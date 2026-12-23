@@ -1,0 +1,53 @@
+{
+  "repo": "https://github.com/chrisbremmer/letter-of-the-law",
+  "headline": "Judges are about to choose the town's look",
+  "runAgents": 25,
+  "steps": [
+    { "name": "Prototypes and contests", "state": "now", "note": "Test the risky parts, pick a design and an art style, write the build plan" },
+    { "name": "One playable week", "state": "next", "note": "One problem, one law, start to finish in the chosen style" },
+    { "name": "Full game", "state": "next", "note": "Every system built side by side by separate agents" },
+    { "name": "Testing and balance", "state": "next", "note": "Bots, law tests, playtesters and reviewers try to break it" },
+    { "name": "Polish", "state": "next", "note": "A blind panel scores it and the weakest part gets fixed first" },
+    { "name": "Private publish", "state": "next", "note": "Put it online for you and check the live page" }
+  ],
+  "gallery": [
+    { "id": "golden-harbour", "name": "Golden harbour" },
+    { "id": "engraved-atlas", "name": "Engraved atlas" },
+    { "id": "storybook-gouache", "name": "Storybook gouache" },
+    { "id": "carved-theatre", "name": "Carved theatre" },
+    { "id": "northern-storm", "name": "Northern storm" }
+  ],
+  "galleryTitle": "Five looks are competing for the town",
+  "gates": [
+    { "name": "Same town and laws always give the same result", "target": "100 of 100 runs" },
+    { "name": "Unseen laws read fairly with live Claude", "target": "At least 90%" },
+    { "name": "Unseen laws read fairly without Claude", "target": "At least 80%" },
+    { "name": "Attempts to trick the clerk that work", "target": "0" },
+    { "name": "Kinds of loophole nobody scripted", "target": "At least 12" },
+    { "name": "Doing nothing loses the long game", "target": "At least 95%" },
+    { "name": "Careless play wins", "target": "15 to 35%" },
+    { "name": "Thoughtful play wins", "target": "50 to 75%" },
+    { "name": "Best win rate from repeating one law", "target": "40% or less" },
+    { "name": "First-timers win the short game", "target": "50 to 75%" },
+    { "name": "Frame rate on this Mac at 1440p", "target": "60, never below 45" },
+    { "name": "Frame rate on a slowed-down phone view", "target": "At least 30" },
+    { "name": "Longest stutter", "target": "Under 100 ms" },
+    { "name": "Time to load", "target": "Under 5 seconds" },
+    { "name": "Memory growth over three games", "target": "Under 10%" },
+    { "name": "Link opened to first funny consequence", "target": "Under 60 seconds" },
+    { "name": "Testers who finish without help", "target": "At least 8 of 10" },
+    { "name": "Testers who play again", "target": "At least 8 of 10" },
+    { "name": "Blind visual score", "target": "At least 8 of 10" },
+    { "name": "Newspaper claims that really happened", "target": "100%" },
+    { "name": "Errors across a full game", "target": "0" },
+    { "name": "Full game works without Claude", "target": "Yes" }
+  ],
+  "names": {
+    "proto:emergence": "Unscripted loopholes", "proto:compiler": "Reading laws", "proto:render": "Frame-rate budget", "proto:platform": "Browser limits and sound",
+    "design:systems": "Design led by depth", "design:comedy": "Design led by comedy", "design:clarity": "Design led by clarity", "design:drama": "Design led by drama",
+    "judge-design:1": "Design judge: phone player", "judge-design:2": "Design judge: systems expert", "judge-design:3": "Design judge: comedy editor",
+    "art:golden-harbour": "Look: golden harbour", "art:engraved-atlas": "Look: engraved atlas", "art:storybook-gouache": "Look: storybook gouache", "art:carved-theatre": "Look: carved theatre", "art:northern-storm": "Look: northern storm",
+    "judge-art:1": "Art judge: art director", "judge-art:2": "Art judge: player", "judge-art:3": "Art judge: technical lead", "art:final": "Refining the winning look",
+    "design:final": "Merging the final design", "architect": "Build plan", "critic:1": "Plan critic: simulation", "critic:2": "Plan critic: graphics and interface", "architect:revise": "Fixing the build plan"
+  }
+}
