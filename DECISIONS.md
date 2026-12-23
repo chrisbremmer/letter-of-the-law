@@ -7,3 +7,4 @@
 - Asked to swarm harder: added law reading, economy and voice swarms beside stage 1, because their inputs were ready and their files do not overlap. Later stages got bigger specialist teams, not more copies of the same job.
 - The law reader got its own contest because the prototype scored 73% against an 80% gate, and its author warned that a bigger library alone would not fix it.
 - The look is the carved toy theatre: mean 8.0 from three judges. One judge preferred golden harbour and warned that the theatre reads as a flat shelf of houses, so the refinement has to fix camera depth.
+- The development machine is shared with unrelated heavy jobs. Frame-time results now carry the machine's load, and a gate counts only when measured with load below the core count.

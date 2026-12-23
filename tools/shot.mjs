@@ -45,6 +45,7 @@ try {
   result.readyMs = Date.now() - t0;
   if (o.eval) result.eval = await page.evaluate(o.eval);
   await page.waitForTimeout(Number(o.wait ?? 500));
+  if (o.fps) { const load = os.loadavg()[0], cores = os.cpus().length; result.machine = { load: +load.toFixed(1), cores, busy: load > cores }; if (load > cores) result.warning = 'Machine is busy with other work: treat these frame times as a floor and measure again later before recording a gate.'; }
   if (o.fps) result.fps = await page.evaluate((secs) => new Promise((done) => {
     const d = []; let last = performance.now(); const end = last + secs * 1000;
     requestAnimationFrame(function f(t) { const n = performance.now(); d.push(n - last); last = n; if (n < end) return requestAnimationFrame(f);
