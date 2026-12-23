@@ -1,7 +1,7 @@
 {
  "repo": "https://github.com/chrisbremmer/letter-of-the-law",
- "headline": "The toy theatre won. Artists are refining it now",
- "runAgents": 97,
+ "headline": "Writers are filling the town with gossip while artists finish the look",
+ "runAgents": 118,
  "steps": [
   {
    "name": "Prototypes and contests",
@@ -255,7 +255,28 @@
   "sound:clockwork": "Music: clockwork",
   "sound:shanty-chamber": "Music: sea-flavoured strings",
   "sound:critic": "Music critic",
-  "sound:final": "Final soundtrack"
+  "sound:final": "Final soundtrack",
+  "script:bounties": "Writer: rats and bounties",
+  "edit:bounties": "Editor: rats and bounties",
+  "script:prices": "Writer: prices and dodges",
+  "edit:prices": "Editor: prices and dodges",
+  "script:shortage": "Writer: shortages",
+  "edit:shortage": "Editor: shortages",
+  "script:hours": "Writer: opening hours and fines",
+  "edit:hours": "Editor: opening hours and fines",
+  "script:borders": "Writer: smuggling",
+  "edit:borders": "Editor: smuggling",
+  "script:homes": "Writer: homes and rent",
+  "edit:homes": "Editor: homes and rent",
+  "script:work": "Writer: jobs and licences",
+  "edit:work": "Editor: jobs and licences",
+  "script:inspection": "Writer: inspections",
+  "edit:inspection": "Editor: inspections",
+  "script:quiet": "Writer: quiet weeks",
+  "edit:quiet": "Editor: quiet weeks",
+  "script:endings": "Writer: endings",
+  "edit:endings": "Editor: endings",
+  "script:check": "Checking the whole script"
  },
  "stageStart": 0,
  "phases": {
@@ -270,7 +291,9 @@
   "Economy": "Town economy",
   "Loophole hunt": "Loophole hunt",
   "Voice": "Comedy writers' room",
-  "Sound": "Music and sound contest"
+  "Sound": "Music and sound contest",
+  "Script": "Writing the game text",
+  "Script check": "Whole-script check"
  },
  "paused": {
   "wf_179c9c57-ce3": 1798065393159
