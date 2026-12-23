@@ -7,6 +7,7 @@ import { mkdir, rm, stat, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { serve } from './serve.mjs';
+import { takeSlot } from './heavy.mjs';
 
 const argv = process.argv.slice(2), page0 = argv.shift(), o = {};
 for (let i = 0; i < argv.length; i++) { const k = argv[i].replace(/^--/, ''); o[k] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true; }
@@ -25,10 +26,11 @@ async function lock() {
     await new Promise((r) => setTimeout(r, 300));
   }
 }
-let held = false, browser, srv;
+let held = false, browser, srv, release;
 const result = { errors: [] };
 try {
   if (o.fps) { await lock(); held = true; }
+  release = await takeSlot(); // at most two heavy jobs across the project
   srv = await serve(o.root ?? '.');
   const [w, h] = (o.phone ? '390x844' : o.size ?? '1440x900').split('x').map(Number);
   const kind = o.browser ?? 'chrome';
@@ -55,5 +57,5 @@ try {
   result.gpu = await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'); const e = g?.getExtension('WEBGL_debug_renderer_info'); return g ? g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER) : null; });
   if (o.out) { await mkdir(path.dirname(o.out), { recursive: true }); await page.screenshot({ path: o.out }); result.out = o.out; }
 } catch (e) { result.fatal = String(e); process.exitCode = 1; }
-finally { await browser?.close(); await srv?.close(); if (held) await rm(LOCK, { recursive: true, force: true }); }
+finally { await browser?.close(); await srv?.close(); if (held) await rm(LOCK, { recursive: true, force: true }); await release?.(); }
 console.log(JSON.stringify(result, null, 1));

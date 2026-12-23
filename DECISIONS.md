@@ -8,3 +8,4 @@
 - The law reader got its own contest because the prototype scored 73% against an 80% gate, and its author warned that a bigger library alone would not fix it.
 - The look is the carved toy theatre: mean 8.0 from three judges. One judge preferred golden harbour and warned that the theatre reads as a flat shelf of houses, so the refinement has to fix camera depth.
 - The development machine is shared with unrelated heavy jobs. Frame-time results now carry the machine's load, and a gate counts only when measured with load below the core count.
+- At most two CPU-heavy jobs at once, enforced by `tools/heavy.mjs`, because the Mac is shared with other sessions. Agents still think and write in parallel; only heavy commands queue.

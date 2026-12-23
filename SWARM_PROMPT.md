@@ -77,6 +77,8 @@ The orchestrator plans, launches workflows, reads results and decides. Agents do
 
 Work in a public GitHub repo. Commit and push after every meaningful, passing step, not just at phase ends. Only the orchestrator commits and pushes. Before each push, scan for secrets, personal details and absolute local paths. Never force-push. Two agents never edit the same file at the same time.
 
+**At most two CPU-heavy jobs run at once, across the whole project.** This Mac is shared with other work. Start every simulation batch, training run, audio render, test suite or browser script with `node tools/heavy.mjs <command>`, which queues for one of two slots. `tools/shot.mjs` queues by itself. A script must not start several busy workers inside one slot. This rule overrides any instruction to run checks side by side. Allow for queueing time in command timeouts.
+
 ### Phase 0: prove the risky parts (about 6 agents)
 
 Build throwaway tests: 200 residents rendering at speed; simulation in a worker; rule compilation on 40 varied laws; a tiny town where a rat bounty really does lead to rat breeding, unscripted. If one fails, change the design now and record it.
