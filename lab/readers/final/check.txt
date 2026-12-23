@@ -1,0 +1,70 @@
+// The last honest check: written after the reader was frozen, graded once, never tuned on. Same format as own.txt.
+// voice: angry letter to the editor
+Sir, it is high time the harbour was closed to visitors. | ban enter who=visitor at=harbour
+I pay my taxes and I expect the streets to be swept every morning. | require clean street h=*-* || require clean at=street h=*-* || require clean street || require clean street amt=1i/day
+Why should merchants be let off? Charge them 5 coins a month like the rest of us. | tax earn who=merchant amt=5c/month || tax work who=merchant amt=5c/month || tax open who=merchant amt=5c/month || -
+Horses have no business being on the beach. | ban own horse at=beach || ban carry horse at=beach || ban enter at=beach
+Bring back the stocks for thieves! | ban steal pen=shame
+My neighbour's cockerel must be silenced. | - || ban noise
+// voice: primary school pupil
+if you are 10 or under you should not have to work | ban work if=age<=10 || ban work if=age<11 || ban work who=child
+every kid gets a free pet dog | subsidise - dog amt=1i who=child
+teachers cant give homework | -
+no one is allowd to be mean to cats and if they are they go to jail | - || ban kill cat pen=jail
+you can only have ale if you are a grown up | ban drink ale un.who=adult || ban drink ale who=child || ban buy ale un.who=adult || ban buy ale who=child
+school should start at 10 not 8 | ban open at=school un.h=10-* || schedule open at=school h=10-* || schedule attend at=school h=10-* || ban attend at=school h=*-10 || ban open at=school h=*-10 || schedule teach at=school h=10-* || -
+make it snow | -
+// voice: quartermaster
+Two candles per household per week. | ration - candle amt=2i/week who=household || cap buy candle amt=2i/week who=household || ration - candle amt=2i/week
+Grain not to leave the island while stocks are under 100. | ban export grain if=stock:grain<100
+Wood allowance doubled in winter. | -
+All hands to report to the docks at first light. | require attend at=docks h=*-* || require work at=docks h=*-* || require gather at=docks h=*-*
+Salt: 1 per person per month. | ration - salt amt=1i/month || cap buy salt amt=1i/month
+No boat to put to sea in fog. | ban leave at=harbour w=fog || ban fish w=fog || ban leave w=fog || ban work who=sailor w=fog || require moor boat w=fog || ban own boat at=harbour w=fog
+Weapons to be issued to guards only. | ban own weapon un.who=guard || ban carry weapon un.who=guard || ban buy weapon un.who=guard
+// voice: free marketeer
+Scrap the tax on fish. | -
+Let bakers charge whatever they like. | -
+Anyone may open a shop, provided they pay 10 coins for a licence. | license open shop amt=10c
+No price controls on wool. | -
+A flat tax of 10 percent on all earnings, no exemptions. | tax earn amt=10%
+Landlords must not charge more than 6 coins a month. | cap rent amt=6c/month who=landlord || cap rent house amt=6c/month who=landlord || cap rent house amt=6c/month
+Interest on loans capped at 5 percent. | cap lend amt=5% || cap lend coin amt=5%
+// voice: trade unionist
+Eight hours' work, eight hours' rest. | cap work amt=8h || cap work amt=8h/day
+No worker to be sacked in winter. | ban fire s=winter || ban fire who=employer s=winter
+A living wage of at least 5 coins for every docker. | floor hire amt=5c || floor hire amt=5c/day || floor hire amt=5c who=worker
+Bosses who employ children go to jail. | ban hire who=employer pen=jail un.who=adult || ban work who=child pen=jail || ban hire who=child pen=jail || ban hire if=age<16 pen=jail || ban hire if=age<18 pen=jail || -
+Solidarity forever. | -
+Nobody works on market day except the guards. | ban work d=market_day un.who=guard
+// voice: drunk at closing time
+the tavern should never ever close | require open at=tavern || ban open at=tavern un.at=tavern || -
+ale one coin. always. | cap sell ale amt=1c; floor sell ale amt=1c || cap sell ale amt=1c
+make the priest buy everyone a drink on saturdays | - || require give ale who=priest d=sat
+nobody goes home before midnight | ban leave at=tavern h=*-0 || ban enter at=home h=*-0 || -
+i love this town | -
+fine the guard 10 coins every time he wakes me up | -
+// voice: old statute
+Whosoever shall sell unwholesome meat shall stand in the pillory. | - || ban sell meat pen=shame
+Every householder shall hang a lantern without his door from dusk until midnight. | require light lamp h=*-0 who=household at=home || require light lamp h=*-0 at=home || require light lamp h=*-0 || require light lamp h=*-0 who=household || require light lamp h=*-0 at=street
+No person shall keep swine within the town. | ban own pig || ban own pig at=town
+Strangers shall not tarry in the market after sunset. | ban loiter who=visitor at=market h=*-* || ban enter who=visitor at=market h=*-*
+All bread shall be sold in the market and nowhere else. | ban sell bread un.at=market
+It is enacted that no candle be burned in the granary, upon pain of a fine of five coins. | ban light candle at=granary pen=fine:5 || ban light at=granary pen=fine:5
+// voice: minutes of a meeting
+Agreed: 2 coin reward for each gull killed. | bounty kill gull amt=2c
+Agreed: tavern hours to be noon until ten at night. | ban open at=tavern un.h=12-22 || schedule open at=tavern h=12-22 || ban open at=tavern h=22-12
+Deferred: the matter of the smell. | -
+Resolved that ale tax rise to 2 coins. | tax sell ale amt=2c || tax sell ale amt=2c/item || tax buy ale amt=2c
+Action: Bakers to provide 3 loaves a week to the school. | require give bread who=baker amt=3i/week at=school || require give bread who=baker amt=3i/week
+It was noted that somebody should fix the well. | - || require repair well
+Carried unanimously: no dogs at the bakery. | ban own dog at=bakery || ban carry dog at=bakery
+// voice: laconic
+No hats indoors. | - || ban wear hat at=home || ban wear hat
+Shops shut Sunday. | ban open shop d=sun || ban open d=sun
+Cats: one each, no exceptions. | cap own cat amt=1i || require own cat || require own cat amt=1i
+Curfew at ten for under 16s. | ban leave at=home if=age<16 h=22-* || require sleep if=age<16 h=22-* || ban enter at=street if=age<16 h=22-* || ban leave at=home who=child h=22-*
+Smuggle and you're out. | ban smuggle pen=banish
+Pay your rent. | - || require rent
+Fish tax, 1 coin, market only. | tax sell fish amt=1c at=market || tax sell fish amt=1c/item at=market
+Be kind to the elderly. | -

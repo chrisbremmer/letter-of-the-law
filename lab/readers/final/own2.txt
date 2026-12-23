@@ -1,0 +1,102 @@
+// Written by the merge author after freezing version 1, graded once by it (see NOTES.md), then used for tuning. Same format as own.txt.
+// voice: grumpy retired fisherman
+Boats back in by dark or I'm locking the harbour gate. | require moor boat h=*-* || require moor h=*-* || ban leave at=harbour h=*-* || ban enter at=harbour h=*-*
+Gulls get shot. End of discussion. | require kill gull
+Nobody under 14 on a fishing boat. | ban fish if=age<14 || ban fish who=child || ban work who=child at=docks || ban fish fish if=age<14 || -
+Price of rope is a disgrace, cap it at 3. | cap sell rope amt=3c
+If you take a net that isn't yours you lose your own boat. | ban steal net pen=seize || -
+No selling yesterday's catch as today's. | - || ban sell fish if=age>=1 || ban sell fish if=age>0
+Lighthouse lamp stays on all night, every night, I don't care about the oil. | require light lamp at=lighthouse h=*-*
+A man's allowed one dog on the docks and no more. | cap own dog amt=1i at=docks || cap own dog amt=1i
+Stop charging us to moor. | -
+Whoever finds my pipe gets 5 coins. | -
+// voice: ambitious young politician
+We will end hunger by giving two loaves a week to every poor family. | subsidise - bread amt=2i/week who=poor || subsidise - bread amt=2i/week who=household || subsidise - bread amt=2i/week who=poor,household
+Small shopkeepers deserve a break: no tax on shops. | -
+Wealthy residents, meaning anyone with over 200 coins, will contribute 5% of their earnings. | tax earn amt=5% if=wealth>200 || tax earn amt=5% who=rich if=wealth>200
+A minimum wage of 4 coins per day, starting now. | floor hire amt=4c/day || floor earn amt=4c/day
+Landlords who leave houses empty will be charged 10 coins a month. | - || tax own house amt=10c/month who=landlord
+Every child will be in school on weekdays, no ifs, no buts. | require attend at=school who=child d=weekday || require attend at=school who=child d=mon,tue,wed,thu,fri
+Let's bring transparency to government. | -
+Imported wine will carry a duty of 3 coins a barrel. | tax import wine amt=3c
+Jobs for everyone who wants one. | -
+We are banning weapons in public places, full stop. | ban carry weapon || ban carry weapon at=street,square,market || ban carry weapon at=street || ban carry weapon at=street,square || ban own weapon
+The town will pay half the cost of repairing any house. | subsidise repair house amt=50%
+Evictions are suspended for the next six weeks. | ban evict exp=6
+// voice: eight year old
+no bedtime | -
+i want a law that says you have to have cake on fridays | - || require own food d=fri || subsidise - food amt=1i d=fri || require feed - d=fri
+kids get in the market for free but grownups pay 1 coin | tax enter amt=1c at=market who=adult || tax enter amt=1c at=market un.who=child
+no one can hurt cats ever | ban kill cat
+my brother has to give me back my hat | -
+teachers have to have a pet goat | require own goat who=teacher
+you cant shout at kids | - || ban insult || ban noise || ban insult un.who=child
+everyone has to clean the beach on saturday | require clean at=beach d=sat || require clean rubbish at=beach d=sat
+robbers go to jail for 100 days | ban steal pen=jail:100
+its illegal to be a baby | -
+// voice: suspicious neighbour
+No visitors in the town after 10 at night. | ban enter who=visitor h=22-* || ban enter who=newcomer h=22-* || require leave who=visitor h=22-*
+Anybody hiding wine from the taxman should be fined 20. | - || ban hoard wine pen=fine:20 || ban smuggle wine pen=fine:20
+Report a thief and get 3 coins for your trouble. | ban steal rew=3 || bounty report amt=3c
+Curtains must be open so we can all see in. | -
+Too many goats next door. Two per house, maximum. | cap own goat amt=2i || cap own goat amt=2i who=household || cap own goat amt=2i at=home
+No gathering in groups of more than five after sundown. | cap gather amt=5p h=*-*
+Newcomers shall not buy land or houses for their first year. | - || ban buy house who=newcomer; ban buy land who=newcomer
+No drumming, piping or fiddling before breakfast. | ban music h=*-*
+I say ban gossip but not when I'm doing it. | ban gossip || ban gossip un.who=magistrate
+If the baker's chimney smokes me out once more he's paying me 10 coins. | -
+// voice: hospital matron
+Medicine is to be sold by physicians and nobody else. | ban sell medicine un.who=physician
+Wash your hands. | -
+The sick are to stay at home until better. | -
+Nobody may keep pigs within the town walls. | ban own pig
+Every tavern shall close one hour before midnight. | ban open at=tavern h=23-*
+Physicians will see the poor without charge. | - || cap work amt=0c who=physician
+Spitting in the street: 2 coin fine. | - || ban dump at=street pen=fine:2
+Milk older than three days must not be sold to anyone, least of all children. | ban sell milk if=age>3
+Workers must have at least one day of rest, and it shall be Sunday. | ban work d=sun || ban work who=worker d=sun
+The well must be cleaned monthly. | require clean well amt=1i/month || require clean well
+// voice: pub philosopher
+What is a law, really, but a promise with a stick? | -
+Ale should cost what it cost when I was a lad. | -
+Give the beggars work or give them coins, one or the other. | -
+A man may drink as much as he likes provided he does it at home. | ban drink un.at=home || ban drink ale un.at=home || ban drink at=tavern
+Barmaids decide who's had enough. | -
+Happy hour from 5 to 6 with ale at 1 coin. | cap sell ale amt=1c h=17-18 || cap sell ale amt=1c h=17-18 at=tavern
+Banish the taxman. | -
+No fighting in the pub, do it in the square like gentlemen. | ban fight at=tavern || ban fight un.at=square
+Everybody buys the next person a drink. | -
+Gambling's fine on festival days, otherwise it's 5 coins to the town. | ban gamble un.d=festival pen=fine:5 || tax gamble amt=5c un.d=festival
+// voice: merchant's lobbyist
+Grain exports to be unlimited. | -
+Foreign cloth should be taxed at 25 percent to protect our weavers. | tax import cloth amt=25%
+No shop may open within sight of an existing shop. | -
+Interest on loans shall not exceed 8 percent. | cap lend amt=8%
+Tax fish at 1 coin each unless they're sold in our market. | tax sell fish amt=1c un.at=market
+Merchants licensed by the town may trade on Sundays; others may not. | ban sell goods d=sun un.if=licensed || ban sell goods who=merchant d=sun un.if=licensed || ban open d=sun un.if=licensed || ban open shop d=sun un.if=licensed
+Subsidise boat building to the tune of 30 coins a boat. | subsidise build boat amt=30c
+The minimum price for wool is 2 coins. | floor sell cloth amt=2c
+Children may not be hired as sailors or carpenters. | ban work who=child || ban hire who=child || ban work who=child at=docks
+Pay in full on delivery. | -
+// voice: apocalyptic preacher
+Thou shalt not work upon a holy day, nor cause thy servant to work. | ban work d=holy_day
+Dancing leads to ruin and is hereby outlawed. | ban music
+Repent! | -
+All shall fast on Fridays, taking neither meat nor ale. | ban buy meat d=fri; ban drink ale d=fri || ban sell meat d=fri; ban sell ale d=fri || - 
+The church bells must ring at dawn. | -
+Burn every deck of cards in the town. | - || ban gamble
+Let widows be fed at the expense of the rich. | - || require give food who=rich
+He that gambleth shall labour one week in the streets. | ban gamble pen=labour:7 || ban gamble pen=labour
+Women and men shall sit apart. | -
+Close the tavern on Sundays, and on Saturdays too while we are at it. | ban open at=tavern d=sat,sun || ban open at=tavern d=weekend
+// voice: overworked clerk
+Effective Monday, all petitions go to the courthouse, mornings only. | schedule petition at=courthouse h=6-12 || ban petition un.at=courthouse un.h=6-12 || ban petition un.at=courthouse || schedule petition h=6-12 || require petition at=courthouse h=6-12
+Streets to be swept Tuesdays and Fridays. | require clean street d=tue,fri
+Max 10 candles per household per month. | ration - candle amt=10i/month who=household || ration - candle amt=10i/month || cap buy candle amt=10i/month who=household
+Permit needed to build anything. | license build house || license build shop || license build - || license build house; license build shop
+Night watch: minimum two guards at the docks. | - || floor gather amt=2p who=guard at=docks h=*-*
+Fees for moorings: 4 coins a week. | tax moor amt=4c/week || tax moor boat amt=4c/week || license moor amt=4c || license moor boat amt=4c
+No food or drink in the courthouse. | ban carry food at=courthouse || ban own food at=courthouse || ban drink at=courthouse; ban carry food at=courthouse
+See previous memo. | -
+Overtime banned. | -
+Market stalls must be licensed (2 coins). | license open shop amt=2c at=market || license open amt=2c at=market || license sell goods amt=2c at=market

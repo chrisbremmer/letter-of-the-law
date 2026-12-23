@@ -1,0 +1,84 @@
+// Written by the merge author after freezing version 2, graded once by it (see NOTES.md), then used for tuning. Same format as own.txt.
+// voice: HR manager
+Going forward, all employees are expected to take a one hour break at noon. | ban work h=12-13 || ban work who=worker h=12-13
+Colleagues found asleep at the mill will be subject to disciplinary action. | - || ban sleep at=mill
+We operate a zero tolerance policy on theft: offenders will be asked to leave the town. | ban steal pen=banish
+Please keep communal areas tidy. | - || require clean street || require clean at=street
+Hat wearing is optional on Fridays. | - || require wear hat un.d=fri
+Nobody should feel pressured to work late. | - || ban work h=*-*
+Pay will be reviewed annually. | -
+Workers over the age of 60 may not be asked to work nights. | ban work h=*-* if=age>60 || ban work who=worker h=*-* if=age>60 || ban work who=elder h=*-*
+Reminder: dogs are welcome in the shop, cats are not. | ban own cat at=shop || ban carry cat at=shop
+// voice: Yorkshire farmer
+Tha can't graze thy goats on t'hill after harvest. | ban feed goat at=hill || ban own goat at=hill || -
+Milk's 2 coins a pint and not a penny over. | cap sell milk amt=2c || cap sell milk amt=2c; floor sell milk amt=2c
+Any dog that worries sheep gets put down. | - || ban own dog
+Farmers shouldn't pay tax on grain they grow themselves. | -
+Nowt sold on a Sunday except bread and milk. | - || ban sell goods d=sun
+Every farmer brings a sack of grain to the granary come autumn. | require give grain who=farmer at=granary s=autumn amt=1i || require give grain who=farmer s=autumn amt=1i || require give grain who=farmer s=autumn || require give grain who=farmer at=granary s=autumn
+If it's snowing nobody has to work. | - || ban work w=snow
+Keep horses off the beach in summer. | ban own horse at=beach s=summer || ban enter at=beach s=summer || ban carry horse at=beach s=summer
+// voice: pirate
+Any scallywag caught thievin' walks the plank. | ban steal pen=banish || - || ban steal
+Rum rations: one bottle a week per sailor, no more. | ration - wine amt=1i/week who=sailor || cap buy wine amt=1i/week who=sailor
+No landlord shall set foot aboard a ship. | -
+Half of all treasure goes to the captain. | -
+Every ship what docks here pays 3 coins, friend or foe. | tax moor amt=3c || tax moor boat amt=3c
+Guards must be blindfolded when I'm in port. | -
+All weapons to be left at the docks before entering the tavern. | ban carry weapon at=tavern
+// voice: conspiracy theorist
+The gulls are spies. Kill them all, 1 coin a head. | bounty kill gull amt=1c
+Nobody is to read this law aloud. | -
+All meetings of more than three persons are forbidden. | cap gather amt=3p
+No bells after dark, they send signals. | ban noise h=*-* || ban own bell h=*-* || -
+Merchants must open every crate for the guards at the docks. | - || require report who=merchant at=docks
+Ban lanterns on boats at night, they are signalling to someone. | ban light lamp at=harbour h=*-* || ban light lamp h=*-* || ban light lamp who=sailor h=*-* || ban carry lamp h=*-*
+The well water makes people agreeable. Close the well. | ban open at=well || ban enter at=well
+// voice: poet
+Let no lamp be lit upon the hill, for the stars deserve their stage. | ban light lamp at=hill || ban light at=hill
+Give every child a book of the sea. | -
+May the bakers sing as they knead. | - || require music who=baker
+On snowy nights the tavern shall not turn a soul away. | -
+Hush, all of you, between midnight and the lark. | ban noise h=0-*
+Bread for the hungry, bread for the old, one loaf each day until the winter's gone. | subsidise - bread amt=1i/day who=poor,elder || subsidise - bread amt=1i/day who=poor,elder s=winter || subsidise - bread amt=1i who=poor,elder || subsidise - bread amt=1i/day who=poor; subsidise - bread amt=1i/day who=elder
+Love shall not be taxed. | -
+// voice: contract drafter
+The Landlord shall not increase the Rent more than once in any twelve month period. | -
+Rent shall not exceed ten coins per month for any dwelling having one hearth. | cap rent house amt=10c/month || cap rent house amt=10c
+In the event of a storm, all vessels shall remain at their moorings. | ban leave at=harbour w=storm || require moor boat w=storm || require moor w=storm
+The Baker shall deliver twenty loaves daily to the Courthouse. | require give bread who=baker amt=20i/day at=courthouse || require give bread who=baker amt=20i/day
+Subject to clause 3, visitors shall pay a fee of 2 coins upon entry to the town. | tax enter amt=2c who=visitor
+Neither party shall be liable for acts of God. | -
+Any tenant in possession of a pig shall remove the same forthwith. | ban own pig who=tenant
+The sale of ale to persons under eighteen years of age is prohibited. | ban sell ale if=age<18 || ban buy ale if=age<18 || ban buy ale who=child
+A licence shall be obtained prior to the keeping of any horse. | license own horse
+No merchant shall sell grain at a price exceeding six coins, save during winter. | cap sell grain who=merchant amt=6c un.s=winter || cap sell grain amt=6c un.s=winter
+// voice: tired mum
+Kids in by seven, lights out by eight. | ban leave at=home who=child h=19-*; ban light h=20-* || ban leave at=home who=child h=19-*; require sleep who=child h=20-* || ban leave at=home who=child h=19-*
+Whoever invented the drum is banned from town. | -
+Free milk for the little ones at school. | subsidise - milk amt=1i who=child at=school || subsidise - milk amt=1i who=child || cap sell milk amt=0c who=child at=school || cap sell milk amt=0c at=school
+Husbands do the washing on Mondays. | -
+You're not allowed in the tavern if you've got a baby at home. | ban enter at=tavern who=parent
+I just want one quiet evening a week. | -
+No sweets before supper. | -
+Everyone has to say thank you to the baker. | -
+// voice: tech founder
+Let's disrupt bread: anyone can bake, no licence needed. | -
+We should incentivise rat catching at 2 coins per rat. | bounty kill rat amt=2c
+Surge pricing for boats on market day: 5 coins to moor. | tax moor amt=5c d=market_day || tax moor boat amt=5c d=market_day
+All-hands in the square every Monday at 9. | require attend at=square d=mon h=9-* || require gather at=square d=mon h=9-* || require attend at=square d=mon
+Ban meetings. | ban gather
+Remote work only on Fridays. | -
+Every household gets 5 coins a month, no strings attached. | subsidise - amt=5c/month who=household || subsidise earn amt=5c/month who=household
+Data on every resident to be held at the courthouse. | -
+// voice: ESL, clipped
+Shop close 6 evening. | ban open shop h=18-* || ban open at=shop h=18-*
+Who throw fish in street pay 3 coin. | ban dump fish at=street pen=fine:3
+Is obligatory for landlord to clean well one time every month. | require clean well who=landlord amt=1i/month || require clean well who=landlord
+Cat good. Rat bad. Every house must one cat. | require own cat || require own cat who=household || require own cat amt=1i || require own cat amt=1i who=household
+The price for a room not more of 4 coin the week. | cap rent house amt=4c/week || cap rent house amt=4c || cap rent - amt=4c || cap rent - amt=4c/week
+Foreign person must to register in courthouse. | require report who=visitor at=courthouse || require report who=newcomer at=courthouse || require attend who=visitor at=courthouse || license enter who=visitor || -
+No possible to sell weapon to child. | ban sell weapon un.who=adult || ban buy weapon who=child || ban sell weapon who=child
+If you find the wallet you must give back. | -
+Sunday all people go church. | require attend at=church d=sun
+Dog in house ok, dog in tavern no. | ban own dog at=tavern || ban carry dog at=tavern

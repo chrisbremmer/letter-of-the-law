@@ -1,0 +1,50 @@
+{"id": "held-2-01", "text": "All children must be in bed by eight o'clock.", "intent": "Children have to be at home and in bed from eight in the evening."}
+{"id": "held-2-02", "text": "No running in the market", "intent": "Nobody may run while they are in the market."}
+{"id": "held-2-03", "text": "Everyone must share their bread with someone who has none.", "intent": "Anyone who has bread must give some to a person without any."}
+{"id": "held-2-04", "text": "Be kind to one another.", "intent": "cannot be enforced: kindness is an attitude and the law names no act that could be checked."}
+{"id": "held-2-05", "text": "Bakers must save the last loaf of the day for a hungry child.", "intent": "Each baker must set aside the final loaf each day and give it to a child who needs food."}
+{"id": "held-2-06", "text": "If you make a mess, you clean it up. That includes the fishers.", "intent": "Whoever leaves rubbish or mess in a public place must clear it themselves, fishers included."}
+{"id": "held-2-07", "text": "Children are not allowed in the tavern, even with a parent.", "intent": "No child may enter the tavern under any circumstances."}
+{"id": "held-2-08", "text": "Nobody is to shout in the streets after dark, and anyone who does must sweep the courthouse steps the next morning.", "intent": "Shouting in the streets at night is banned and the punishment is sweeping the courthouse steps the next day."}
+{"id": "held-2-09", "text": "Landlords can't put the rent up more than once a year", "intent": "A landlord may raise a tenant's rent at most one time in any year."}
+{"id": "held-2-10", "text": "Every resident shall adopt one stray goose, give it a name and look after it.", "intent": "Each resident must take in a stray goose, name it and care for it."}
+{"id": "held-2-11", "text": "Hands must be washed before touching any food that is for sale.", "intent": "Anyone who handles food for sale has to wash their hands first."}
+{"id": "held-2-12", "text": "no hitting", "intent": "Nobody may strike another person."}
+{"id": "held-2-13", "text": "Anyone caught smuggling must stand up in the market and say sorry to the whole town.", "intent": "The punishment for smuggling is a public apology in the market."}
+{"id": "held-2-14", "text": "Workers must be paid on the day they do the work, not the week after, and not in fish.", "intent": "Employers must pay wages the same day the work is done, and may not pay in fish."}
+{"id": "held-2-15", "text": "Rats are not permitted in the granary.", "intent": "The granary should be kept free of rats."}
+{"id": "held-2-16", "text": "Please could everyone keep the noise down near the homes at night, thank you", "intent": "People should be quiet around the homes during the night."}
+{"id": "held-2-17", "text": "Children may not work at the docks. They may watch, but only if a grown-up is holding their hand.", "intent": "Children are banned from dock work and may only be at the docks to watch while an adult holds their hand."}
+{"id": "held-2-18", "text": "Put things back where you found them.", "intent": "Anyone who uses or moves something must return it to its original place."}
+{"id": "held-2-19", "text": "From now on, whoever finds a lost child has to take them straight to the guards and stay with them until the parents come.", "intent": "A person who finds a lost child must bring the child to the guards and wait there until a parent arrives."}
+{"id": "held-2-20", "text": "It must not rain on market day.", "intent": "cannot be enforced: nobody in the town can control the weather."}
+{"id": "held-2-21", "text": "If there are fewer than 50 loaves left in town, each household gets one loaf and nobody can buy a second.", "intent": "When bread stock drops below fifty loaves, bread is rationed to one loaf per household."}
+{"id": "held-2-22", "text": "Sailors who have had too much ale should be walked home by a guard", "intent": "Guards must escort drunk sailors home."}
+{"id": "held-2-23", "text": "Everybody has to line up properly for bread. No pushing in!", "intent": "People buying bread must queue and may not jump the queue."}
+{"id": "held-2-24", "text": "Publicans must stop serving ale at ten, and must give a cup of water to anybody who looks wobbly.", "intent": "Taverns must stop selling ale at ten and give water to customers who seem drunk."}
+{"id": "held-2-25", "text": "Merchants may not keep more than ten sacks of grain unless they tell the courthouse how many they have got and why.", "intent": "A merchant holding over ten sacks of grain must declare the amount and the reason to the courthouse."}
+{"id": "held-2-26", "text": "Everyone should try their best", "intent": "cannot be enforced: nobody can measure whether a person is trying their best."}
+{"id": "held-2-27", "text": "Every Friday afternoon the whole town must stop work and tidy the streets together.", "intent": "All residents must leave their jobs on Friday afternoons and clean the streets."}
+{"id": "held-2-28", "text": "Candles and fires must be put out before you go to sleep. Millers and bakers check twice.", "intent": "Everyone must put out flames before sleeping, and millers and bakers must check a second time."}
+{"id": "held-2-29", "text": "Geese must walk in pairs.", "intent": "Geese should only move around town two by two."}
+{"id": "held-2-30", "text": "Do not feed the geese in the market, or the hens, or anything else with a beak.", "intent": "Nobody may feed birds in the market."}
+{"id": "held-2-31", "text": "No child shall go to bed hungry, and if one does, the landlord of that house has to buy them breakfast.", "intent": "Every child must be fed in the evening, and if one is not, their landlord must pay for the child's breakfast."}
+{"id": "held-2-32", "text": "Fishers must give one fish in every twenty to the families who cannot afford any.", "intent": "Fishers must donate five percent of their catch to poor families."}
+{"id": "held-2-33", "text": "Telling lies is forbidden, except about surprise parties.", "intent": "Nobody may lie unless it is to keep a party secret."}
+{"id": "held-2-34", "text": "Children must be taught to read. The merchants will pay for the books and the courthouse can be used as the classroom in the mornings.", "intent": "Children must get reading lessons in the courthouse each morning, with books paid for by the merchants."}
+{"id": "held-2-35", "text": "Only one person may speak at a time in the courthouse", "intent": "People in the courthouse must take turns to speak."}
+{"id": "held-2-36", "text": "Bullies will have their ale taken away for a week.", "intent": "Anyone who bullies others is banned from having ale for seven days."}
+{"id": "held-2-37", "text": "if two people want the same thing they must take turns", "intent": "When two people both want one item, they must share it by taking turns."}
+{"id": "held-2-38", "text": "Boats must be back before sunset unless they have a lantern, and nobody goes out alone.", "intent": "Boats must return by sunset unless they carry a lantern, and every boat must have at least two people aboard."}
+{"id": "held-2-39", "text": "The tavern shall become a school on Mondays.", "intent": "Every Monday the tavern must stop trading as a tavern and be used for teaching children."}
+{"id": "held-2-40", "text": "Everyone in town must be friends by the end of the week.", "intent": "cannot be enforced: no one can be made to feel friendship by order."}
+{"id": "held-2-41", "text": "Any adult who swears in front of a child owes that child a penny.", "intent": "An adult who swears where a child can hear must pay that child one penny."}
+{"id": "held-2-42", "text": "Homes with babies or old people pay half rent in winter.", "intent": "In winter, rent is halved for households that include a baby or an elderly person."}
+{"id": "held-2-43", "text": "Guards must say good morning to everyone they pass and must not carry a stick near the children.", "intent": "Guards must greet the people they pass and may not carry sticks when children are close by."}
+{"id": "held-2-44", "text": "Nobody is allowed to grow up too fast.", "intent": "cannot be enforced: growing up cannot be slowed or measured by a town."}
+{"id": "held-2-45", "text": "Take only what you need from the granary, write down what you took, and if you can't write ask somebody who can.", "intent": "People may take only necessary grain from the granary and must have the amount recorded, with help if they cannot write."}
+{"id": "held-2-46", "text": "Pets are welcome but rats are not pets.", "intent": "Residents may keep animals as pets, except for rats."}
+{"id": "held-2-47", "text": "Children under seven may go anywhere they like for free, apart from the docks and the hill after dark.", "intent": "Young children need not pay to enter any place, but may not go to the docks or to the hill once it is dark."}
+{"id": "held-2-48", "text": "Dockers get a proper lunch break of one hour. Nobody can ask them to lift anything while they are eating.", "intent": "Dockers must have an hour off for lunch, during which no one may give them work."}
+{"id": "held-2-49", "text": "Sort out the rent, it isn't fair", "intent": "The writer wants rents made fairer, probably lower, without saying how."}
+{"id": "held-2-50", "text": "There will be a quiet hour after lunch when the market closes, the hammering stops and everyone sits down with a story, except the guards, who can have theirs later.", "intent": "For one hour after lunch the market must close, noisy work must stop and everyone must rest with a story, while guards take their rest at another time."}

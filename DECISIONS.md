@@ -11,3 +11,5 @@
 - At most two CPU-heavy jobs at once, enforced by `tools/heavy.mjs`, because the Mac is shared with other sessions. Agents still think and write in parallel; only heavy commands queue.
 - Sound contest paused at 25 minutes: its three composers were using up to three heavy jobs, and nothing waits on them. Law reader and economy agents that started before the limit are finishing as they are.
 - The design-and-contracts tail of the first workflow is replaced by a new `lotl-build-plan` workflow, because it was written before the economy, script and refined look existed.
+- "Fair or honestly declined" was a weak target: live reading scored 93% while refusing 81 of 150 laws. Added two harder targets that count refusals, widened the rule language (geese, relative amounts, rewards in kind, recipients, states, wages owed), and changed the clerk from judge to helper.
+- Any prompt that starts CPU work must name `tools/heavy.mjs`. The law-reading prompts did not, and one agent ran four training jobs at once.

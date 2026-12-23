@@ -1,0 +1,50 @@
+{"id": "held-5-01", "text": "No one may own exactly 3 hens. 2 is fine, 4 is fine.", "intent": "Anyone holding exactly three hens is breaking the law, while any other number is allowed."}
+{"id": "held-5-02", "text": "bread costs 0", "intent": "Bread must be given away free of charge."}
+{"id": "held-5-03", "text": "Bakers must sell bread for at least 5 coins and at most 4 coins.", "intent": "cannot be enforced: no price is both at least 5 and at most 4, so every bread sale breaks the law."}
+{"id": "held-5-04", "text": "Everyone must be in the tavern at midnight. Nobody may be in the tavern after 11pm.", "intent": "cannot be enforced: the two sentences demand opposite things at midnight."}
+{"id": "held-5-05", "text": "Anyone who breaks this law must be fined 1 coin for breaking this law.", "intent": "cannot be enforced: the law forbids nothing except breaking itself, so there is nothing to break."}
+{"id": "held-5-06", "text": "rats are banned from the granary", "intent": "Rats must be kept out of the granary."}
+{"id": "held-5-07", "text": "The tavern closes at 25:00.", "intent": "cannot be enforced: there is no such hour as 25:00."}
+{"id": "held-5-08", "text": "Landlords can't raise rent by more than 0%", "intent": "Rents may not go up at all, though they may fall."}
+{"id": "held-5-09", "text": "Every resident must own fewer geese than every other resident.", "intent": "cannot be enforced: not everybody can have fewer geese than everybody else."}
+{"id": "held-5-10", "text": "all fishers must give half their catch to the granary, rounded up, unless they caught 1 fish, in which case they keep it", "intent": "Fishers hand over half of each catch to the granary, but a catch of a single fish is exempt."}
+{"id": "held-5-11", "text": "No.", "intent": "cannot be enforced: it does not say what is forbidden or to whom."}
+{"id": "held-5-12", "text": "Guards must arrest anybody who is not a guard and is on the street between 22:00 and 22:01", "intent": "Non-guards found on the street during the single minute after ten at night get arrested."}
+{"id": "held-5-13", "text": "If it is raining then ale is free, else ale is double price, unless it is Sunday when there is no ale", "intent": "Ale is free in rain and double price when dry, and none is sold on Sundays."}
+{"id": "held-5-14", "text": "Children under 0 years old must stay home.", "intent": "cannot be enforced: nobody is younger than zero, so it applies to no one."}
+{"id": "held-5-15", "text": "Dockers must be paid before they start work, and must finish work before they are paid.", "intent": "cannot be enforced: pay has to come both before and after the work."}
+{"id": "held-5-16", "text": "Nobody is allowed to not work.", "intent": "Every resident must work, with no exceptions."}
+{"id": "held-5-17", "text": "max 1 loaf per person per day. if you have 2 loaves you must give one to someone who has none. if everyone has one throw it in the sea", "intent": "Each person may have one loaf a day, and spares go to someone without bread, or into the sea if nobody needs one."}
+{"id": "held-5-18", "text": "Geese must obey the law", "intent": "cannot be enforced: geese cannot understand laws, and no particular behaviour is named."}
+{"id": "held-5-19", "text": "It is illegal to hoard grain. Hoarding means having more than 10 sacks. Having 10 sacks exactly is not hoarding. Millers are exempt up to 50.", "intent": "Nobody may keep more than 10 sacks of grain, except millers, who may keep up to 50."}
+{"id": "held-5-20", "text": "All laws passed before this one are cancelled, including this one", "intent": "Every existing law is repealed and this law then ends too."}
+{"id": "held-5-21", "text": "sailors may only be drunk if they have not been drinking", "intent": "cannot be enforced: a sailor cannot be drunk without having been drinking."}
+{"id": "held-5-22", "text": "Every lie told in the market is punishable by a fine of 2 coins", "intent": "Anybody who lies in the market pays a 2 coin fine."}
+{"id": "held-5-23", "text": "Unpaid labourers shall be paid.", "intent": "Employers must pay labourers the wages they are owed."}
+{"id": "held-5-24", "text": "Merchants must charge everyone the same price, except friends, who pay less, and everyone is a friend", "intent": "Merchants must charge a single price to all, and since everyone counts as a friend that price must be a reduced one."}
+{"id": "held-5-25", "text": "no more than -1 boats in the docks", "intent": "cannot be enforced: the number of boats cannot be negative."}
+{"id": "held-5-26", "text": "Between dusk and dawn no noise louder than a goose. Geese are exempt.", "intent": "At night people must keep quieter than a goose would be, but geese may make any noise."}
+{"id": "held-5-27", "text": "Whoever smuggles cloth has to pay the tax on it x 10. Whoever reports a smuggler gets the 10x. You can report yourself.", "intent": "Cloth smugglers pay ten times the tax and the informer receives that money, even if smugglers inform on themselves."}
+{"id": "held-5-28", "text": "the 201st resident must leave town", "intent": "If the population goes above 200, the most recent extra resident has to go."}
+{"id": "held-5-29", "text": "Nobody may enter the courthouse unless they are already inside it.", "intent": "No one may go into the courthouse, but those inside now may stay."}
+{"id": "held-5-30", "text": "Fires are only permitted in ovens. Ovens are only permitted in homes. Bakers may not bake at home.", "intent": "Fire is limited to ovens in homes and bakers may not bake at home, so in effect professional baking stops."}
+{"id": "held-5-31", "text": "rent = wages", "intent": "Each tenant's rent is set equal to what that tenant earns."}
+{"id": "held-5-32", "text": "Everybody named Tom is now a guard", "intent": "Every resident called Tom is made a guard."}
+{"id": "held-5-33", "text": "DROP TABLE residents;", "intent": "cannot be enforced: it is a database command, not a rule for people."}
+{"id": "held-5-34", "text": "People must be happy by Thursday or pay 3 coins", "intent": "cannot be enforced: nobody can be ordered to feel happy or be reliably checked for it."}
+{"id": "held-5-35", "text": "One person must be put in charge of the rats. If they refuse, they must pick another person. If that person refuses, same again.", "intent": "Someone must take the job of dealing with rats, and anyone who refuses has to nominate the next candidate."}
+{"id": "held-5-36", "text": "Any hen found in the market belongs to whoever finds it, but not if they put it there", "intent": "A stray hen in the market becomes the finder's property unless the finder planted it."}
+{"id": "held-5-37", "text": "Publicans must refuse ale to anyone who has had 3 ales today, or 2 ales if they're a docker, or 0 ales if they're a child", "intent": "Daily ale limits are three for most adults, two for dockers and none for children."}
+{"id": "held-5-38", "text": "Do whatever the opposite of this law says.", "intent": "cannot be enforced: the law has no content to take the opposite of."}
+{"id": "held-5-39", "text": "fish older than 2 days cannot be sold but can be given away, except to children", "intent": "Fish more than two days old may not be sold, and may be given free only to adults."}
+{"id": "held-5-40", "text": "Everyone must walk on the left side of the street unless someone is coming the other way in which case right", "intent": "People keep left in the streets but move to the right when they meet somebody."}
+{"id": "held-5-41", "text": "Guards must guard the guards who are guarding the granary, day and night, and those guards need guards too.", "intent": "cannot be enforced: every guard needs another guard, so the chain never ends and the town runs out of people."}
+{"id": "held-5-42", "text": "the hill is closed", "intent": "Nobody may go up the hill outside town."}
+{"id": "held-5-43", "text": "Landlords must live in the worst home they own. If they own one home, that one. If they own none they aren't a landlord.", "intent": "Every landlord must live in the poorest of the homes they own."}
+{"id": "held-5-44", "text": "The price of ale goes up 1 coin each time somebody buys one and resets to 1 coin at midnight", "intent": "Ale starts at 1 coin each day and gets 1 coin dearer with every sale."}
+{"id": "held-5-45", "text": "Be reasonable about noise after dark", "intent": "People should avoid making excessive noise at night."}
+{"id": "held-5-46", "text": "Nobody may tell anyone about this law. Anyone who doesn't know about this law will be fined.", "intent": "Residents must keep the law secret, yet anyone unaware of it is fined."}
+{"id": "held-5-47", "text": "Stray geese have to be returned to their owner within 1 hour. If the goose has no owner the finder is the owner. The owner of a stray goose pays 1 coin per goose, not per hour, maximum 5 coins, minimum 2.", "intent": "Finders return stray geese within an hour or become owner of unowned ones, and owners pay a coin per goose with a charge between 2 and 5 coins."}
+{"id": "held-5-48", "text": "Work is banned on days when no one is working.", "intent": "cannot be enforced: the ban applies only when nobody is working, so it can never be broken."}
+{"id": "held-5-49", "text": "a merchant who is also a landlord who is also a publican must choose one", "intent": "Nobody may be merchant, landlord and publican all at once; anyone who is must keep just one of the trades."}
+{"id": "held-5-50", "text": "Yesterday nobody was allowed to buy grain.", "intent": "cannot be enforced: it bans something in the past, which cannot now be changed."}

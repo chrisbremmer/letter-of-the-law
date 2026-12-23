@@ -1,0 +1,138 @@
+The price of a loaf must never climb past three coins | cap sell bread amt=3c
+Four coins is as much as a butcher may ask for a sausage | cap sell meat who=butcher amt=4c || cap sell meat amt=4c
+You may not ask more than a coin for a candle | cap sell candle amt=1c
+Cheese under five coins, always | cap sell cheese amt=5c || cap sell cheese amt=4c
+A sack of flour is worth at least three coins and shall not go for less | floor sell flour amt=3c
+Charge whatever you like for wine | -
+Charge the merchants 4 coins a week for their stalls | tax own shop who=merchant amt=4c/week || tax open shop who=merchant amt=4c/week || tax rent shop who=merchant amt=4c/week
+Horse owners shall contribute 2 coins a month | tax own horse amt=2c/month || tax own horse amt=2c/month if=owns:horse
+Add a coin of tax to every pint | tax sell ale amt=1c || tax buy ale amt=1c || tax drink ale amt=1c
+Take a fifth of whatever the fishers earn | tax earn who=fisher amt=20%
+Outsiders pay double | -
+Tourists must pay 2 coins at the gate | tax enter who=visitor amt=2c
+Nobody under ten may set foot in the mill | ban enter at=mill if=age<10 || ban enter who=child at=mill if=age<10
+No strangers in the granary | ban enter who=visitor at=granary
+Sailors: stay out of the church | ban enter who=sailor at=church
+We don't want beggars in the square | ban enter who=beggar at=square || ban beg at=square
+Bar the thieves from the market | ban enter who=thief at=market
+The hill is closed after dark | ban enter at=hill h=21-6
+Nobody on the beach during a storm | ban enter at=beach w=storm
+School for every child, Monday to Friday | require attend who=child at=school d=weekday || require attend who=child at=school d=mon,tue,wed,thu,fri
+Send your children to school | require attend who=child at=school
+Everyone to church on holy days | require attend at=church d=holy_day
+Every able man shall stand guard one night a week | -
+The guards are to be at the harbour whenever it is foggy | require attend who=guard at=harbour w=fog || require work who=guard at=harbour w=fog
+A watchman will stand outside the granary each night | require attend who=guard at=granary h=20-6 || require work who=guard at=granary h=20-6
+Guards work Sundays too | require work who=guard d=sun
+Millers must grind grain every day of the week | -
+Bake more bread! | -
+Each baker owes the poor ten loaves a week | require give bread who=baker amt=10i/week
+Every fisher hands one fish a day to the granary | require give fish who=fisher amt=1i/day || require give fish who=fisher at=granary amt=1i/day
+Those with full bellies must feed the hungry | -
+Wealthy folk will donate 10 coins a month | require give coin who=rich amt=10c/month || require give who=rich amt=10c/month
+Anybody with a dog must keep it off the beach | ban own dog at=beach || ban carry dog at=beach
+Chickens are not welcome in the school | ban own chicken at=school || ban carry chicken at=school
+One pig per family | cap own pig who=household amt=1i
+No house needs more than one cat | cap own cat amt=1i at=home || cap own cat who=household amt=1i || cap own cat amt=1i
+Give up your weapons | ban own weapon || ban carry weapon
+Leave your knives at the door of the tavern | ban carry weapon at=tavern
+Swords are for guards | ban own weapon un.who=guard || ban carry weapon un.who=guard
+Anyone who draws a knife in a fight is banished | -
+Selling stolen goods lands you in jail for five days | -
+Steal once and you pay ten coins | ban steal pen=fine:10
+Stealing fish gets you three days in jail | ban steal fish pen=jail:3
+Robbery is punished by banishment | ban steal pen=banish
+Vandals will be made to repair what they broke | -
+Don't let anyone hoard medicine | ban hoard medicine
+Hoarders forfeit everything | ban hoard goods pen=seize || ban hoard food pen=seize
+Nobody needs forty sacks of grain, ten is the limit | cap own grain amt=10i || cap hoard grain amt=10i
+Candles are rationed: three a week per household | ration - candle who=household amt=3i/week
+A person may draw two buckets from the well each day | -
+Bread queue: one loaf, one person | cap buy bread amt=1i || cap own bread amt=1i
+No seconds at supper | -
+No booze on a Sunday | ban drink ale d=sun || ban sell ale d=sun || ban buy ale d=sun
+The pub can't sell beer before eleven in the morning | ban sell ale at=tavern h=0-11 || ban sell ale h=0-11 || ban sell ale at=tavern h=6-11
+Stop serving at midnight | ban sell ale h=0-6 || ban sell ale at=tavern h=0-6 || ban sell food h=0-6
+Children can't buy wine | ban buy wine who=child
+The guard on duty stays sober | ban drink who=guard || ban drink ale who=guard
+I can't sleep with all that singing, ban it after nine | ban music h=21-6
+Dancing in the square is forbidden on holy days | ban music at=square d=holy_day
+Musicians may play only at the festival | ban music who=musician un.d=festival || ban music un.d=festival
+Play music in the square every market day | require music at=square d=market_day || require music who=musician at=square d=market_day
+Bell ringers, not before eight! | -
+Shutters down by seven on weekdays | ban open shop h=19-6 d=weekday || ban open h=19-6 d=weekday
+Shopkeepers are free to close when they like | -
+Bakeries open at five in the morning | -
+The market runs from dawn till noon | schedule open at=market h=6-12
+Nobody opens on festival days | ban open d=festival || ban open shop d=festival
+No one has to work past eight at night | ban work h=20-6
+Labourers get no more than twelve hours a day of work | cap work who=worker amt=12h/day || cap work who=worker amt=12h
+Children may help at the market but not at the docks | ban work who=child at=docks
+No child shall go fishing alone | -
+Pay your labourers four coins a day or better | floor hire amt=4c/day || floor hire who=employer amt=4c/day
+Servants cannot be paid less than 2 coins a day | floor hire amt=2c/day || floor hire who=employer amt=2c/day
+Nobody's wage may top 20 coins a day | cap hire amt=20c/day || cap earn amt=20c/day
+A landlord can't collect rent in winter | ban rent who=landlord s=winter || ban rent house who=landlord s=winter || cap rent house who=landlord s=winter amt=0c
+Six coins a week, that's the top rent | cap rent house amt=6c/week
+Landlords who evict a widow pay 15 coins | ban evict who=landlord pen=fine:15 || ban evict pen=fine:15 || tax evict who=landlord amt=15c
+Nobody loses their house because they are poor | ban evict who=poor || ban evict
+The town pays for repairs to the boats | subsidise repair boat amt=100%
+Build a house and the town gives you 30 coins | subsidise build house amt=30c || bounty build house amt=30c
+Five coins to whoever brings back a stolen net | -
+Rat catchers earn 2 coins per rat | bounty kill rat amt=2c
+A coin a gull | bounty kill gull amt=1c
+There's a prize of 50 coins for building a lighthouse | -
+Whoever turns in a thief gets 6 coins | ban steal rew=6 || bounty report amt=6c
+Double the reward for rats | -
+Shoot the seagulls | require kill gull
+Don't kill the cats, they eat the rats | ban kill cat
+It's a crime to hurt a horse | ban kill horse
+Horses can't be sold abroad | ban export horse
+Nothing leaves by ship without a licence | license export goods
+Wood stays on the island | ban export wood
+No more imports of cloth | ban import cloth
+Don't bring in wine from outside | ban import wine
+A permit to import medicine is 3 coins | license import medicine amt=3c
+Street traders need a permit | license sell goods at=street || license sell goods who=merchant at=street || license sell goods || license sell goods who=merchant
+Nobody builds without permission | license build house
+Keep lamps burning on the docks all night | require light lamp at=docks h=20-6
+No lights on the beach at night, the smugglers use them | ban light at=beach h=20-6 || ban light lamp at=beach h=20-6
+Blow out your candles by ten | ban light candle h=22-6
+Fires are banned in the summer heat | ban light s=summer || ban light w=heat || ban light s=summer w=heat
+When the snow falls every household clears its street | require clean street who=household w=snow
+Carpenters will mend the church | require repair who=carpenter at=church
+Wash the market down every Saturday night | require clean at=market d=sat h=20-6 || require clean at=market d=sat
+Throw your slops in the street and you'll pay 3 coins | ban dump rubbish at=street pen=fine:3
+No one fishes on Mondays, let the fish rest | ban fish d=mon
+Fishing off the docks is not allowed | ban fish at=docks
+Boats bigger than mine may not enter the harbour | -
+Every boat needs a name | -
+Each sailor must write to his mother | -
+Nobody marries a miller | -
+Marriages may only take place in spring | ban marry un.s=spring
+Married couples get a goat | subsidise - goat who=married amt=1i
+Parents get 3 coins a week for the children | subsidise who=parent amt=3c/week
+Newlyweds live free for a year | -
+The unemployed must report to the courthouse every Monday | require report who=unemployed at=courthouse d=mon || require attend who=unemployed at=courthouse d=mon
+Everyone without work shall clean the streets | require clean street who=unemployed
+The magistrate may not own a shop | ban own shop who=magistrate
+Priests can't gamble | ban gamble who=priest
+Betting on horses is illegal | ban gamble
+Speak only when spoken to | -
+Every Tuesday is cancelled | -
+Nobody may be better than anyone else | -
+Laws must be short | -
+Everybody has to agree with me | -
+Make the harbour deeper | -
+The tide owes us an apology | -
+Beauty shall be taxed | -
+Time off for good behaviour | -
+Forgive all debts | -
+Treat animals well | -
+Whoever is loudest wins | -
+Sell half your boats | -
+Bread must be shared equally | -
+The tavern must change its name | -
+Clocks must agree | -
+Merchants must tell buyers where the cloth came from | -
+If nobody buys the fish, lower the price | -

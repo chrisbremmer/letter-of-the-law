@@ -1,0 +1,50 @@
+{"id": "held-1-01", "text": "no one works more than 8 hours a day", "intent": "Nobody may work longer than eight hours in one day."}
+{"id": "held-1-02", "text": "Everyone gets a tea break at 10 and at 3. Paid.", "intent": "All workers get two paid breaks a day, at ten and at three."}
+{"id": "held-1-03", "text": "kill the rats", "intent": "Residents should kill the rats in town."}
+{"id": "held-1-04", "text": "Anyone who catches a rat in the granary gets a free pint at the tavern", "intent": "Reward each granary rat caught with one free ale."}
+{"id": "held-1-05", "text": "landlords cant put the rent up more than once a year", "intent": "Rent may be raised at most once in any year."}
+{"id": "held-1-06", "text": "if you dont pay your workers by friday you go in the stocks saturday", "intent": "Employers who have not paid wages by Friday are put in the stocks on Saturday."}
+{"id": "held-1-07", "text": "bosses have to do one day a week on the docks same as everyone else", "intent": "Merchants, landlords and other employers must do one day of dock work each week."}
+{"id": "held-1-08", "text": "no geese in the market", "intent": "Geese are not allowed in the market."}
+{"id": "held-1-09", "text": "whoever owns the geese has to keep them penned up, and if one gets out it belongs to whoever catches it", "intent": "Goose owners must pen their geese, and an escaped goose becomes the property of the person who catches it."}
+{"id": "held-1-10", "text": "be nice to each other", "intent": "cannot be enforced: being nice is too vague for anyone to check or punish."}
+{"id": "held-1-11", "text": "make it stop raining on workdays", "intent": "cannot be enforced: nobody in the town controls the weather."}
+{"id": "held-1-12", "text": "Free bread for kids.", "intent": "Children get bread without paying."}
+{"id": "held-1-13", "text": "bread can't cost more than 2 coins, and bakers can't make the loaves smaller to get round it", "intent": "Cap the price of a loaf at two coins and forbid bakers from shrinking loaves to dodge the cap."}
+{"id": "held-1-14", "text": "no singing after midnight unless its someones birthday", "intent": "Singing is banned after midnight, except when it is somebody's birthday."}
+{"id": "held-1-15", "text": "Sailors get 3 drinks max then the publican has to cut them off", "intent": "Publicans must stop serving a sailor after three drinks."}
+{"id": "held-1-16", "text": "anyone caught smuggling has to give half of it to the poorest house in town", "intent": "Caught smugglers must hand half their smuggled goods to the poorest household."}
+{"id": "held-1-17", "text": "nobody carries anything heavier than 25 kilos on their own, get a mate", "intent": "Loads over 25 kilos must be carried by at least two people."}
+{"id": "held-1-18", "text": "All rich people have to share", "intent": "The wealthy must give some of what they have to people with less."}
+{"id": "held-1-19", "text": "shut the tavern on sundays. actually no, shut it sunday mornings only", "intent": "The tavern must be closed on Sunday mornings but may open the rest of Sunday."}
+{"id": "held-1-20", "text": "no open fires near the granary and theres got to be two buckets of water by every door in town", "intent": "Ban open fires near the granary and require two buckets of water beside every door."}
+{"id": "held-1-21", "text": "Guards aren't allowed in the tavern when they're on shift", "intent": "On-duty guards may not go into the tavern."}
+{"id": "held-1-22", "text": "if there's a bread shortage nobody buys more than one loaf a day until its over", "intent": "During a bread shortage each person may buy only one loaf a day."}
+{"id": "held-1-23", "text": "stop hoarding grain!!", "intent": "Nobody may stockpile grain."}
+{"id": "held-1-24", "text": "Any merchant with more than ten sacks of grain has to sell the extra at the normal price within 3 days or the guards take it and give it out for free at the market", "intent": "Merchants holding over ten sacks must sell the surplus at the usual price within three days, or guards seize it and hand it out free at the market."}
+{"id": "held-1-25", "text": "everyone has to be happy", "intent": "cannot be enforced: nobody can be made to feel happy by order."}
+{"id": "held-1-26", "text": "same pay for the same job, dont care who you are", "intent": "People doing the same job must be paid the same wage."}
+{"id": "held-1-27", "text": "dockers get double wages when its dark", "intent": "Dock workers are paid twice their wage for work at night."}
+{"id": "held-1-28", "text": "no work on your birthday", "intent": "Nobody has to work on their own birthday."}
+{"id": "held-1-29", "text": "lock up anyone who's thinking about stealing", "intent": "cannot be enforced: no one can know what another person is thinking."}
+{"id": "held-1-30", "text": "Thieves have to work for the person they robbed for a week, no wages", "intent": "A thief must work unpaid for a week for the victim."}
+{"id": "held-1-31", "text": "every cat gets a fish a day as long as its catching rats", "intent": "Each cat that catches rats is given one fish a day."}
+{"id": "held-1-32", "text": "landlords have to fix the roof before they ask for any rent", "intent": "A landlord may not collect rent on a home until its roof is repaired."}
+{"id": "held-1-33", "text": "rent is half price if you've got kids or you're out of work", "intent": "People with children or without work pay half the normal rent."}
+{"id": "held-1-34", "text": "Quiet after 10pm. If you make a racket you sweep the streets next morning.", "intent": "Loud noise after ten at night is banned, and offenders sweep the streets the next morning."}
+{"id": "held-1-35", "text": "ban mondays", "intent": "cannot be enforced: a town cannot stop a day of the week from coming round."}
+{"id": "held-1-36", "text": "fishers have to chuck the little ones back", "intent": "Fishers must return undersized fish to the sea."}
+{"id": "held-1-37", "text": "nobody can own more than two houses", "intent": "Each person may own at most two houses."}
+{"id": "held-1-38", "text": "Every boat that comes in gets searched by a guard, but if they find nothing the guard has to help unload it", "intent": "Guards must search each arriving boat, and must help unload any boat where they find nothing."}
+{"id": "held-1-39", "text": "the person who's been in the job longest picks their shifts first", "intent": "Workers choose shifts in order of how long they have been in the job."}
+{"id": "held-1-40", "text": "no lending money to drunk people", "intent": "Nobody may lend money to someone who is drunk."}
+{"id": "held-1-41", "text": "Keep the streets clean", "intent": "Residents must keep the streets free of mess."}
+{"id": "held-1-42", "text": "if your hen gets in someone elses garden they get to keep the eggs but not the hen", "intent": "When a hen strays into another person's garden, that person keeps the eggs but must return the hen."}
+{"id": "held-1-43", "text": "merchants must tell the truth about what's in the sack", "intent": "Merchants must describe the goods they sell honestly."}
+{"id": "held-1-44", "text": "Children don't work. They can feed the hens but thats it.", "intent": "Children may not do any work except feeding hens."}
+{"id": "held-1-45", "text": "whoever finishes the last of the ale has to go and help brew the next lot", "intent": "The person who drinks the last of the ale must help brew the next batch."}
+{"id": "held-1-46", "text": "no more accidents on the docks", "intent": "cannot be enforced: accidents are not chosen, so an order cannot prevent them."}
+{"id": "held-1-47", "text": "Unpaid overtime is theft and you get done for it like any other thief", "intent": "Making people work extra hours without pay is treated and punished as theft."}
+{"id": "held-1-48", "text": "one big dinner on the hill every month, everybody brings something, nobody has to work that day except the guards and they get a plate sent down", "intent": "Hold a monthly shared meal on the hill where all residents bring food and have the day off, apart from guards, who work and have food sent to them."}
+{"id": "held-1-49", "text": "if two people are fighting they both get chucked in the harbour, dont care who started it", "intent": "Everyone caught fighting is thrown in the harbour whoever began it."}
+{"id": "held-1-50", "text": "I'm in charge now so everyone gives me 1 coin a week and nobody else is allowed to tax anyone", "intent": "Every resident pays the ruler one coin a week, and no one else may collect taxes."}

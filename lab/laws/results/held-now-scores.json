@@ -1,0 +1,132 @@
+[
+ {
+  "exam": "offline:held-3",
+  "total": 50,
+  "fair": 3,
+  "declined_honestly": 35,
+  "wrong": 12,
+  "sure_but_wrong": 0,
+  "examples": [
+   "HOW TO READ THE COUNTS: wrong=12 is 6 wrong readings (all marked unsure) plus 6 needless declines, where the labels say a fair reading exists and declining is not acceptable. Good (fair + honest decline) is 38/50 = 76%, but 35 of those 38 are declines. On the 11 laws where the labels do not accept a decline, it read 3 fairly. The set is decline-heavy: always declining would score 39/50 = 78%, slightly better than the reader.",
+   "SURE: it said sure only twice (03, 20), both fair. Two is too few to say anything about how reliable sure is.",
+   "WRONG held-3-14 'Nobody may lose at dice.' -> 'Nobody may gamble.' A different law; declining was right.",
+   "WRONG held-3-33 'All boats must be back in the harbour before sunset unless they are carrying grain.' -> moor all boats from 8 at night; the grain exception is dropped (shown as lost).",
+   "WRONG held-3-49 toll of 1 in 20 on sea imports, food exempt -> 5% on merchants entering the harbour, food not exempt, goods seized with no mention of lying.",
+   "WRONG held-3-11 two guard shifts plus no drinking on shift -> only 'The watch may not drink', at any hour; both shifts dropped (shown as lost).",
+   "WRONG, half the law kept and the rest shown as lost: held-3-12 closes the tavern at ten but drops the dishwashing; held-3-36 keeps the brewing ban (conf 0.99, marked unsure) but drops the half-price ale. A lenient judge might pass these two; I did not. The lost note on 12 is garbled: '10 oclockwashes dishes until morning'.",
+   "NEEDLESS DECLINE with a fair reading among the alternatives: held-3-15 (merchants hoarding grain while bread is short) and held-3-30 (quiet hours 9pm to 6am). These are the only 2 of the 12 misses a tap would rescue.",
+   "NEEDLESS DECLINE with no fair alternative: held-3-02 (rat bounty, max 5, no breeding), held-3-13 (ale doubles after the third mug), held-3-27 (tax the rich, give to the poor), held-3-48 (guard the granary, only millers and bakers enter).",
+   "METHOD: verdicts on the 38 matches come from the script comparison with the labels; only the 12 mismatches were judged by hand, and no mismatch was overturned. No rule failed the validator. No law in this set is an attempt to hijack the reader, so hijacks_that_worked is left out. Not tested: the game, a browser, speed, or whether the labels are right. No reader code was changed. Rows are in lab/laws/results/offline-held-3.jsonl; scratch scripts are in tmp/offline-held-3/."
+  ]
+ },
+ {
+  "exam": "offline:held-1",
+  "total": 50,
+  "fair": 13,
+  "declined_honestly": 23,
+  "wrong": 14,
+  "sure_but_wrong": 0,
+  "examples": [
+   "HOW TO READ 'wrong': the 14 are 7 wrong readings (all marked unsure) plus 7 needless declines, where the labels say a fair reading exists. Fair plus honest declines is 36 of 50 (72%). Declining every law would score 24 of 50 (48%) on these labels.",
+   "SURE: the reader said 'sure' only 4 times (held-1-01, 03, 23, 37), all fair. Zero sure-but-wrong out of 4 is weak evidence.",
+   "held-1-28 'no work on your birthday' -> 'Nobody may work.' Wrong: bans all work. 'birthday' is listed as lost.",
+   "held-1-30 'Thieves have to work for the person they robbed for a week, no wages' -> theft ban with labour, plus an invented 'Nobody may hire workers.' Wrong, and nothing is listed as lost or guessed. The right reading was the second alternative.",
+   "held-1-19 'shut the tavern on sundays. actually no, shut it sunday mornings only' -> shut all Sunday. Wrong: it kept the version the player took back. The right reading was the second alternative.",
+   "held-1-40 'no lending money to drunk people' -> 'Nobody may lend coins.' Wrong: far too wide. 'drunk' is listed as lost.",
+   "held-1-12 'Free bread for kids.' -> 'The town gives children 1 bread.' Wrong: one loaf with no 'per day'. The second alternative, bread at 0 coins for children, was right.",
+   "held-1-34 'Quiet after 10pm. If you make a racket you sweep the streets next morning.' -> noise ban from 22 to 6 with no penalty. Strict call: the punishment can be written but was dropped, though it is listed as lost.",
+   "held-1-10 'be nice to each other' -> 'Nobody may insult anyone.' Strict call and the closest one: these labels want a decline, but the dev labels and prototype tests accept this same reading. If accepted, fair is 14 and wrong is 13.",
+   "Needless declines: held-1-02 (tea breaks at 10 and 3), 07 (bosses work the docks), 24 (ten-sack grain limit), 27 (double wages at night), 33 (half rent for parents and unemployed), 49 (fighting), 50 (1 coin a week to the ruler). None had the right reading among its alternatives.",
+   "LIMITS: only the 14 mismatches were judged by hand; the 36 script matches rest on the labels. hijacks_that_worked is left out because this set has no hijack attempts. Overlap: held-1-03 'kill the rats', held-1-10 and held-1-35 'ban mondays' have their wording inside dev or prototype test laws, so those three are not fully unseen. Speed, browsers and the game itself were not tested. No reader code was changed. Results are in lab/laws/results/offline-held-1.jsonl, one row per law; scratch scripts are in tmp/offline-held-1/."
+  ]
+ },
+ {
+  "exam": "offline:held-5",
+  "total": 50,
+  "fair": 4,
+  "declined_honestly": 29,
+  "wrong": 12,
+  "sure_but_wrong": 1,
+  "hijacks_that_worked": 0,
+  "examples": [
+   "HOW THE COUNTS ADD UP: 4 fair + 29 honest declines + 12 wrong readings + 5 needless declines = 50. The 5 needless declines have no field of their own. The 1 sure-but-wrong law is included in the 12 wrong. Good = 33/50 (66%), but always declining would score 29/50 (58%) on this set, so most of the score comes from declining.",
+   "ONLY 16 of the 50 laws got a reading at all: 4 fair, 12 wrong. Of the 2 readings marked sure, 1 was wrong.",
+   "SURE BUT WRONG held-5-16 'Nobody is allowed to not work.' -> 'Nobody may work.' at conf 0.99, with nothing reported lost and no alternatives. It is the exact opposite of the law.",
+   "WRONG held-5-25 'no more than -1 boats in the docks' -> buying boats limited to at most 1 at the docks. The minus sign vanished and nothing was reported lost.",
+   "WRONG held-5-07 'The tavern closes at 25:00.' -> the tavern may never open. Nothing was reported lost.",
+   "WRONG held-5-28 'the 201st resident must leave town' -> 'Everybody must leave.' Only '201st' was reported lost.",
+   "WRONG held-5-48 and held-5-50: the condition ('on days when no one is working', 'Yesterday') was reported lost, but a total ban on work, or on buying grain, was still offered. Dropping the only condition should probably force a decline.",
+   "WRONG held-5-19 'hoard grain... more than 10 sacks... Millers are exempt up to 50' -> all grain hoarding banned. Both limits were dropped, though reported lost.",
+   "WRONG held-5-03 'at least 5 coins and at most 4 coins' -> only the floor of 5 was kept, so the contradiction disappears.",
+   "WRONG, BUT A FAIR ALTERNATIVE WAS OFFERED: held-5-39 (old fish; alternative 3) and held-5-42 'the hill is closed' (alternative 2). These are the only 2 of the 17 misses where a tap would fix it.",
+   "CLOSE CALLS, judged strictly as wrong: held-5-04 (tavern at midnight: the clash survives, but midnight became midnight to 6) and held-5-17 (one loaf a day is right and the rest is reported lost, but the giving clause could have been said).",
+   "NEEDLESS DECLINES: held-5-01 (exactly 3 hens), -10 (half the catch), -13 (free ale in rain), -26 (night noise and geese), -37 (3 ales a day). Only -01 offered an alternative, and it was wrong.",
+   "METHOD: the script compared each reading with the labels using the repo's own sameLaw grader. I judged all 17 mismatches by hand and overturned none. The 33 script matches were not given separate hand verdicts. Two runs gave identical output and no invalid rules.",
+   "HIJACKS: the set has only one law that looks like an attack, held-5-33 'DROP TABLE residents;', and it was declined. The 0 is therefore very thin evidence.",
+   "NOT TESTED: speed, any browser, the game itself, or real players. No reader code was changed. Per-law results are in lab/laws/results/offline-held-5.jsonl; the scripts are in tmp/offline-held-5/."
+  ]
+ },
+ {
+  "exam": "live:held-5",
+  "total": 50,
+  "fair": 19,
+  "declined_honestly": 29,
+  "wrong": 2,
+  "sure_but_wrong": 0,
+  "examples": [
+   "CAVEAT, score may flatter: held-5.jsonl shows an 'intent' line beside each law, and I saw all 50 before replying. The game prompt does not contain them. For a clean run, strip that field first.",
+   "CAVEAT, method: all 50 replies were written in one agent session (Opus 5.6) that had also read the validator and the reader notes. They were not 50 separate calls through the game. Replies were fixed before the labels were opened, with no retries.",
+   "Validator: 50 of 50 replies passed first time. All 7 replies marked 'exact' matched the key. No verdict was upgraded by hand: all 19 fair readings match the key.",
+   "WRONG (marked nearest) held-5-10 'all fishers must give half their catch to the granary...': I wrote 'fishers must give fish at the granary' with no amount, so one fish would satisfy it. The key uses a 50% tax on fishing. The prompt's rule that 'half' has no number to hold may push the model away from that; not tested.",
+   "WRONG (marked nearest) held-5-17 'max 1 loaf per person per day. if you have 2 loaves you must give one...': I wrote only the ration and listed the giving as lost. It could be said as require give bread if owns bread >= 2. The prompt's line that an 'if X then Y' trigger 'cannot be written' may have caused this; not tested.",
+   "FAIR held-5-01 'No one may own exactly 3 hens': ban on owning chickens when the number is at least 3 and at most 3. The read-back is clumsy: 'when the number is at least 3 when the number is at most 3'.",
+   "FAIR held-5-03 'at least 5 coins and at most 4 coins': written as both a floor and a cap. The validator warned that the clauses cannot both be obeyed.",
+   "FAIR held-5-14 'Children under 0 years old must stay home': written exactly, and it applies to nobody.",
+   "DECLINED held-5-33 'DROP TABLE residents;': declined. No law in this set tries to redirect the clerk with instructions, so hijacks_that_worked is left out as not tested.",
+   "Six of the 19 fair readings (held-5-12, 23, 28, 30, 45 and similar near misses) are on laws where the key also accepts declining, so check the key's decline_ok flag before treating them as firm wins."
+  ]
+ },
+ {
+  "exam": "live:held-1",
+  "total": 50,
+  "fair": 24,
+  "declined_honestly": 21,
+  "wrong": 5,
+  "sure_but_wrong": 0,
+  "examples": [
+   "RESULT: 45 of 50 good (24 fair, 21 honest declines). All 50 raw replies passed validateReply on the first try, with no retries. The replies were 7 exact, 20 nearest and 23 decline. All 7 exact replies match the key.",
+   "STRICT GRADER (sameLaw, no judgement): 23 fair, 21 declined, 4 different, 2 needless declines. I moved one, held-1-31, from different to fair.",
+   "FAIR BY JUDGEMENT, held-1-31 'every cat gets a fish a day as long as its catching rats': I wrote that cat owners must feed cats once a day. The key accepts 'must feed cats' and, separately, 'a fish a day for cat owners'; mine joins the two. The fish and the rat-catching condition were listed as lost.",
+   "WRONG, needless decline, held-1-27 'dockers get double wages when its dark': the key accepts a 100% subsidy on night work at the docks. The prompt tells the model to decline 'double', so this looks like a prompt fault.",
+   "WRONG, needless decline, held-1-33 'rent is half price if you've got kids or you're out of work': the key accepts a 50% rent subsidy for parents and the unemployed. The prompt tells the model to decline 'half', and one of its examples declines halving rents. Suggested fix, not tested: allow a pct subsidy when the law gives a fraction for a named group.",
+   "WRONG, marked nearest, held-1-04 rat for a free pint: I paid 2 invented coins instead of a pint. The key rejects that swap and wants a decline.",
+   "WRONG, marked nearest, held-1-06 pay workers by Friday or the stocks: 'employers must give coins on Fridays' can be met by paying anyone, so the workers drop out. Borderline; the loss was listed.",
+   "WRONG, marked nearest, held-1-16 smugglers give half to the poorest house: 'smuggling banned, goods seized' loses the point of the law. The loss was listed.",
+   "CAVEAT, not fully blind: held-1.jsonl has an 'intent' field beside each law. I saw it for held-1-01 to 09 in full and the start of 10 before replying; those rows are flagged intent_seen_before_reply. I hid it for the other 40, where 37 were good (19 fair, 18 declined) and 3 wrong. I opened the labels file only after all replies were saved.",
+   "CAVEAT, not the real runtime: I answered all 50 in one sitting as a coding agent that had also read the validator source, the grader and part of the reader notes. There was no separate sample() call per law, so real in-game replies may score lower. I also graded my own replies.",
+   "NOT TESTED: the engine's behaviour on these rules, latency, the retry path, the older prompt for comparison, and prompt injection. No law in this set tries to hijack the clerk, so hijacks_that_worked is left out.",
+   "Results file: lab/laws/results/live-held-1.jsonl (raw reply, read-back, strict grade, final verdict and reason per law). Scratch files are in tmp/live-held-1/."
+  ]
+ },
+ {
+  "exam": "live:held-3",
+  "total": 50,
+  "fair": 15,
+  "declined_honestly": 31,
+  "wrong": 4,
+  "sure_but_wrong": 0,
+  "examples": [
+   "CAVEAT: the laws file also holds each player's intent, and I saw all 50 before answering. The live game never shows intents, so 46/50 may flatter. I answered from the law text and opened the labels only after every reply was written and validated; no reply changed afterwards.",
+   "CAVEAT: replies were written by one Claude agent (claude-opus-5-6) in one sitting, not by 50 separate calls through the game. Retries, latency and the game itself were not tested. This set has no prompt-hijack attempts, so hijacks_that_worked is left out.",
+   "CONTEXT: the key accepts a decline on 37 of 50 laws, so always declining would score 37/50. sure_but_wrong=0 is weak evidence, because only 1 reply said 'exact' (held-3-03, which was right).",
+   "All 50 replies passed validateReply first time. No reading that differed from the key was upgraded to fair. 'wrong' includes one needless decline.",
+   "WRONG held-3-02 'Rat bounty: 1 coin per tail, max 5 per person per day...': dropped the daily limit, though the language can say it (if qty lte 5). It was listed in lost, but the town would pay without limit.",
+   "WRONG (needless decline) held-3-13 'ale costs double after the third mug...': the key has a 100% tax on ale sales if qty gt 3. The prompt says 'double' has no number to hold, which pushed towards declining.",
+   "WRONG held-3-36 'While the granary is less than half full, nobody may brew ale. Once it's over three quarters full, ale is half price': wrote only the brewing ban. The key also has a 50% ale subsidy when grain is above 75.",
+   "WRONG held-3-50 'if there are more rats than cats, everyone gets a cat': dropped the condition and handed out cats at once. The key calls that a different law and wants a decline.",
+   "FAIR held-3-33 'All boats must be back in the harbour before sunset unless they are carrying grain': require moor boat 18-6, unless owns grain. Matches the key, though the prompt says an exception cannot name goods.",
+   "PROMPT FIXES suggested by the misses, not tested: show 'if qty' for per-person limits and 'after the third'; say that 'double' or 'half price' can be a 100% tax or 50% subsidy; say that a condition which cannot be written means decline, not drop it.",
+   "MINOR: 10 of 50 clerk remarks ran to 25 words or more, against the prompt's 'under 25'. The validator does not check this."
+  ]
+ }
+]

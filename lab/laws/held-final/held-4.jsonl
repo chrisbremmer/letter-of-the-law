@@ -1,0 +1,50 @@
+{"id":"held-4-01","text":"No geese in the streets.","intent":"Geese are banned from the town's streets."}
+{"id":"held-4-02","text":"Everyone must be quiet after the sun goes down, and I mean everyone, sailors included.","intent":"Nobody, sailors included, may make noise after sunset."}
+{"id":"held-4-03","text":"Whoever owns a goose has to keep it penned up at night or pay two coins to the neighbour it woke.","intent":"Goose owners must pen their geese at night, and if they do not they pay two coins to the neighbour who was disturbed."}
+{"id":"held-4-04","text":"the tavern shuts at nine o'clock. no ifs no buts","intent":"The tavern must close at nine every night without exception."}
+{"id":"held-4-05","text":"Children are to be indoors by dusk unless they are with a parent or running an errand for their grandmother.","intent":"Children must be home by dusk except when accompanied by a parent or on an errand for a grandmother."}
+{"id":"held-4-06","text":"Geese must not honk.","intent":"cannot be enforced: geese cannot understand or obey a ban on honking."}
+{"id":"held-4-07","text":"Any goose found wandering in the market belongs to whoever catches it, and they may eat it","intent":"A stray goose in the market becomes the property of the person who catches it, who is free to eat it."}
+{"id":"held-4-08","text":"Singing is allowed in the tavern but not outside of it once it's dark.","intent":"After dark people may sing inside the tavern but nowhere outside it."}
+{"id":"held-4-09","text":"People should have better manners","intent":"The writer wants everyone to be more polite, without saying what counts as polite."}
+{"id":"held-4-10","text":"Bakers must set aside ten loaves every morning for widows and old folk, free of charge.","intent":"Each baker must give ten free loaves every morning to widows and the elderly."}
+{"id":"held-4-11","text":"If a sailor is drunk and shouting, the guards are to take him to the docks and he's not to come back up into town till morning.","intent":"Guards must remove drunk, shouting sailors to the docks, and those sailors are barred from town until morning."}
+{"id":"held-4-12","text":"No landlord may raise the rent on anybody over sixty.","intent":"Landlords may not increase rent for tenants older than sixty."}
+{"id":"held-4-13","text":"No hammering, sawing, barrel rolling or shouting about fish before eight in the morning.","intent":"Noisy work and fish sellers' shouting are banned before eight in the morning."}
+{"id":"held-4-14","text":"Send all the geese up the hill and keep them there","intent":"All geese must be moved to the hill outside town and not allowed back."}
+{"id":"held-4-15","text":"Every household shall keep a cat, on account of the rats.","intent":"Each household must own a cat so that the rats are kept down."}
+{"id":"held-4-16","text":"A person may keep hens but no more than six, and no cockerels at all because of the crowing.","intent":"Residents may keep at most six hens and may not keep any cockerels."}
+{"id":"held-4-17","text":"The wind is not to rattle my shutters any more.","intent":"cannot be enforced: nobody can make the wind stop blowing."}
+{"id":"held-4-18","text":"Dockers must wear soft shoes if they walk past the houses before dawn","intent":"Dockers passing homes before dawn must wear quiet footwear."}
+{"id":"held-4-19","text":"I want one day a week with no noise. Sunday. No market, no tavern, no hammering, and the boats can wait.","intent":"On Sundays the market and tavern stay shut, and noisy work and boat work stop."}
+{"id":"held-4-20","text":"Fine anyone who feeds a goose. 5 coins.","intent":"Anyone who feeds a goose pays a fine of five coins."}
+{"id":"held-4-21","text":"Everybody who works must be paid by the end of the week, in coin, not in fish.","intent":"Employers must pay their workers weekly and in money rather than goods."}
+{"id":"held-4-22","text":"It is forbidden to be a nuisance.","intent":"People may not bother others, though the writer does not say what counts as a nuisance."}
+{"id":"held-4-23","text":"Nobody is to keep more grain at home than their family can eat in a month. Anything over goes to the granary, and the granary is to give it out when bread is short.","intent":"Households may hold only a month's grain, with the surplus sent to the granary and handed out during bread shortages."}
+{"id":"held-4-24","text":"Fishermen, wipe your boots before you come in the market!!","intent":"Fishers must clean their boots before entering the market."}
+{"id":"held-4-25","text":"No whistling.","intent":"Whistling is banned everywhere at all times."}
+{"id":"held-4-26","text":"If a goose bites a child, the owner pays the child's mother three coins and the goose goes in a pot.","intent":"When a goose bites a child its owner pays the mother three coins and the goose is killed for food."}
+{"id":"held-4-27","text":"The publican has to water the ale after the second mug","intent":"Publicans must serve a customer weakened ale once they have had two mugs."}
+{"id":"held-4-28","text":"Everyone must love their neighbour","intent":"cannot be enforced: no town can compel or check what people feel."}
+{"id":"held-4-29","text":"Put out your fires and candles before you go to sleep. A guard should go round and knock on any door where there's still a light at midnight, but knock softly.","intent":"Residents must put out flames before bed, and guards must quietly check any home still lit at midnight."}
+{"id":"held-4-30","text":"Only one bell may be rung in this town and only for fire, death or a wedding.","intent":"Bell ringing is limited to a single bell, used only for fires, deaths and weddings."}
+{"id":"held-4-31","text":"Merchants can't sell geese here, not alive. Dead and plucked is fine.","intent":"Merchants may not sell live geese in town but may sell dead, plucked ones."}
+{"id":"held-4-32","text":"young men must carry shopping home for any old woman who asks","intent":"Young men are obliged to carry an elderly woman's shopping home when she asks."}
+{"id":"held-4-33","text":"All geese shall leave town by Friday, except Mrs Pell's old gander who is deaf and does no harm.","intent":"All geese must be gone from town by Friday, apart from one named neighbour's gander."}
+{"id":"held-4-34","text":"The price of bread must never go above 2 coins, not even in a bad year","intent":"Bread may never be sold for more than two coins, whatever the harvest."}
+{"id":"held-4-35","text":"Anyone caught shouting in the street at night must spend the next morning sweeping it.","intent":"People who shout in the street at night are punished by sweeping it the following morning."}
+{"id":"held-4-36","text":"No child is to work on the docks or up at the mill. They may help their own mother and father at home but not past supper.","intent":"Children may not work at the docks or mill, and may help their parents at home only until supper."}
+{"id":"held-4-37","text":"Smugglers must hand in half of what they bring ashore, and if they do it quietly we'll say no more about it.","intent":"Smugglers who quietly give up half of their goods will not be punished."}
+{"id":"held-4-38","text":"nobody can be ill this winter","intent":"cannot be enforced: people cannot choose not to fall ill."}
+{"id":"held-4-39","text":"Dogs that bark after ten should be brought inside. Dogs that chase geese can do as they like.","intent":"Owners must bring in dogs that bark after ten, while dogs that chase geese are free from any restriction."}
+{"id":"held-4-40","text":"Pay one coin to anyone who brings a dead rat to the courthouse, but not to children, they'll only start breeding them.","intent":"Adults are paid one coin for each dead rat brought to the courthouse, and children are not eligible."}
+{"id":"held-4-41","text":"Guards on night watch must not talk louder than a whisper unless there is a fire or a thief.","intent":"Night guards must whisper except when raising the alarm over a fire or a thief."}
+{"id":"held-4-42","text":"Something has to be done about those geese.","intent":"The writer wants action against the geese but does not say what it should be."}
+{"id":"held-4-43","text":"Carts are not allowed on the cobbles by the houses between supper and breakfast, unless it's the doctor","intent":"Carts may not use the residential streets overnight except when carrying the doctor."}
+{"id":"held-4-44","text":"If you want to play the fiddle you must ask everyone on your street first and if even one says no then it's no.","intent":"Fiddle playing needs the agreement of every resident of the street, any one of whom can refuse."}
+{"id":"held-4-45","text":"A landlord whose roof leaks gets no rent until its mended.","intent":"Tenants owe no rent while the landlord has left the roof leaking."}
+{"id":"held-4-46","text":"Goose owners pay a tax of one coin per goose per week. The money goes to buying wool for the old folks' stockings.","intent":"Owners pay a weekly tax of one coin per goose, which is spent on wool for the elderly."}
+{"id":"held-4-47","text":"Babies may cry in the daytime only.","intent":"cannot be enforced: babies cannot control when they cry."}
+{"id":"held-4-48","text":"Please could people not slam their doors","intent":"Residents must not slam doors."}
+{"id":"held-4-49","text":"When the granary is less than half full, no grain goes to the brewers. Bread before beer, my mother always said.","intent":"Grain may not be used for brewing while the granary is under half full, so that it is kept for bread."}
+{"id":"held-4-50","text":"I take back the bit about whistling. You may whistle if you can hold a tune, but not near my window and never at the geese, it sets them off.","intent":"The whistling ban is lifted for tuneful whistlers, except near the writer's window or at geese."}

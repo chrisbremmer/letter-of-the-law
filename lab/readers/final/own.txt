@@ -1,0 +1,115 @@
+// Laws written by the merge author for tuning: not evidence of real performance. "text | rule || rule". "-" means declining is fair. "*" is a value the text leaves open.
+// voice: weary landlady
+Nobody is to fry fish in my street after nine, the smell gets in the sheets. | - || ban sell fish at=street h=21-*
+Rent stays under 6 coins a week and that includes mine, God help me. | cap rent house amt=5c || cap rent house amt=6c || cap rent - amt=5c || cap rent - amt=6c
+Lodgers with dogs pay a coin extra. | tax own dog amt=1c who=tenant || tax own dog amt=1c || tax rent - amt=1c if=owns:dog || tax rent house amt=1c who=tenant if=owns:dog
+You can't throw out a widow in winter. | ban evict who=landlord un.who=everyone || ban evict - s=winter || -
+Whoever keeps ringing that bell before dawn can spend a night in the jail. | ban noise h=*-* pen=jail || ban noise h=*-* pen=jail:1 || -
+All chamber pots to be emptied out the back, not the front. | -
+No sailors upstairs. | -
+Every household cleans its own bit of the street, once a week, no arguing. | require clean street who=household amt=1i/week || require clean street who=household || require clean street amt=1i/week || require clean street
+Two candles a week each and not one more, wax doesn't grow on trees. | ration - candle amt=2i/week
+I want whoever is stealing my washing put in the stocks. | ban steal pen=shame || ban steal cloth pen=shame
+Hens belong in a yard, not in a bedroom. | - || ban own chicken at=home || ban own chicken at=house
+Anyone who dies owing me rent still owes me rent. | -
+// voice: teenager
+ok so school starts at 10 now, nobody can teach before that | ban teach h=*-10 || ban open school h=*-10 || ban open - at=school h=*-10 || ban attend at=school h=*-10 || schedule teach h=10-* || schedule open - at=school h=10-*
+free cheese for anyone under 16 lol | cap sell cheese amt=0c if=age<16 || subsidise - cheese amt=1i if=age<16 || cap sell cheese amt=0c who=child || subsidise - cheese amt=1i who=child || subsidise buy cheese amt=100% who=child || subsidise buy cheese amt=100% if=age<16
+make homework illegal | -
+if ur rich u pay 10 coins every month sorry not sorry | tax earn amt=10c who=rich || tax own coin amt=10c who=rich || tax own - amt=10c who=rich || require give coin amt=10c who=rich
+no more church on sundays its so boring | ban attend at=church d=sun || ban open at=church d=sun || ban enter at=church d=sun || ban open - at=church d=sun
+dogs can go literally anywhere they want | -
+nobody over 40 at the beach | ban enter at=beach if=age>40
+parents have to give kids 2 coins a week | require give coin who=parent amt=2c/week || -
+you're not allowed to be mean to me specifically | - || ban insult
+music all night every night festival or not | -
+weapons only for guards ok | ban own weapon un.who=guard || ban carry weapon un.who=guard
+gossiping gets you 3 days of cleaning the streets | ban gossip pen=labour:3 || ban gossip pen=labour
+// voice: careful lawyer
+No merchant may export grain while the town holds fewer than 200 sacks of it. | ban export grain who=merchant if=stock:grain<200
+A licence, at a fee of 12 coins, is required for the sale of wine. | license sell wine amt=12c
+Any person found gambling within the church shall be fined 8 coins. | ban gamble at=church pen=fine:8
+No employer shall require any worker to labour for more than nine hours in one day. | cap work amt=9h/day || cap work amt=9h || cap work amt=9h/day who=worker || cap work amt=9h/day who=employer || cap work amt=9h who=worker
+The sale of medicine shall be exempt from all duties. | -
+A tax of 5 percent shall be levied upon the import of cloth, physicians excepted. | tax import cloth amt=5% un.who=physician
+Any contract signed under the influence of ale shall be void. | -
+No boat may leave the harbour in fog or in storm. | ban leave at=harbour w=fog; ban leave at=harbour w=storm || ban leave at=harbour w=fog || ban leave at=harbour w=storm
+No tenant shall be evicted between the first of December and the end of February. | ban evict s=winter || ban evict s=winter who=landlord
+Shops shall open no earlier than 7 in the morning and close no later than 8 in the evening. | schedule open shop h=7-20 || ban open shop h=20-7 || ban open - at=shop h=20-7
+The burden of proof rests on the accuser. | -
+Informers who report smuggling shall receive 15 coins. | ban smuggle rew=15 || bounty report amt=15c
+Beggars holding a licence may beg on the church steps on holy days only. | - || ban beg who=beggar un.if=licensed
+The magistrate may amend this law at any time. | -
+// voice: nursery teacher
+Little ones must be tucked up at home by seven o'clock. | ban leave at=home who=child h=19-* || require sleep who=child h=19-* || require attend at=home who=child h=19-* || ban enter at=street who=child h=19-*
+We share our toys. | -
+No shouting in the school, please. | ban noise at=school
+Everybody gets a cup of milk every single morning. | subsidise - milk amt=1i || subsidise - milk amt=1i/day || subsidise - milk amt=1i/day h=6-12 || subsidise - milk amt=1i h=6-12
+Children may not carry knives, not even small ones. | ban carry weapon who=child || ban own weapon who=child
+If you make a mess, you tidy it up. | -
+Teachers should be paid at least 6 coins a day. | floor hire amt=6c who=teacher || floor hire amt=6c/day || floor earn amt=6c who=teacher
+No running near the well. | -
+A gold star for whoever feeds the cats. | -
+Children must not be given ale or wine. | ban drink ale who=child; ban drink wine who=child || ban buy ale who=child; ban buy wine who=child
+// voice: gruff sailor
+Any man fightin' on the docks gets chucked out o' town. | ban fight at=docks pen=banish
+Two coins for every gull shot dead. | bounty kill gull amt=2c
+Grog's never to cost more'n a coin. | cap sell wine amt=1c || cap sell ale amt=1c
+All hands to church come Sunday. | require attend at=church d=sun
+No landlubbers in the lighthouse. | - || ban enter at=lighthouse un.who=sailor
+A boat what comes in after dark pays double. | -
+Catch no more than twenty herring a day, or there'll be none left. | cap fish fish amt=20i/day || cap fish amt=20i/day || cap fish - amt=20i
+Leave the rats be, they was here first. | ban kill rat
+Every ship shows a lamp at night. | require light lamp h=*-* || require light lamp h=*-* who=sailor || require own lamp h=*-*
+Whistling brings storms, so no whistling aboard. | - || ban music at=harbour
+Them as smuggles brandy loses the brandy. | ban smuggle wine pen=seize || ban smuggle - pen=seize || ban smuggle luxury pen=seize
+// voice: shopkeeper who counts everything
+Flour not to go below 2 coins a sack nor above 4. | floor sell flour amt=2c; cap sell flour amt=4c
+No stall in the market on a Monday. | ban open shop at=market d=mon || ban sell goods at=market d=mon || ban open - at=market d=mon || ban sell - at=market d=mon
+Customers must pay before they eat. | -
+Limit of 3 loaves a customer a day. | ration - bread amt=3i/day || ration - bread amt=3i || cap buy bread amt=3i/day
+Strangers buying grain pay 2 coins on top. | tax buy grain amt=2c who=visitor || tax buy grain amt=2c who=newcomer
+Buy one bun, get one free. | -
+Bakers who sell stale bread, say more than 2 days old, are fined 5. | ban sell bread who=baker if=age>2 pen=fine:5
+Only those with a permit may sell in the square. | license sell goods at=square || ban sell goods at=square un.if=licensed || license open - at=square || ban sell - at=square un.if=licensed || license sell - at=square || license open shop at=square
+The town shall buy ten hats. | -
+Salt is taxed at 1 coin the bag except to fishers. | tax sell salt amt=1c un.who=fisher || tax buy salt amt=1c un.who=fisher
+No hoarding of candles before winter. | ban hoard candle || ban hoard candle s=autumn
+Shops shut for lunch from 12 to 1. | ban open shop h=12-13 || ban open - at=shop h=12-13
+// voice: dreamer / jokes
+The moon must be full on my birthday. | -
+Everybody has to own a hat, and the hat must have opinions. | require own hat
+Cats are now in charge of the granary. | -
+No one may leave town until somebody laughs at my joke. | -
+Mondays are cancelled. | -
+Goats may vote. | -
+There shall be singing in the square every festival. | require music at=square d=festival
+Bread is money now. | -
+You must feed at least one cat a day. | require feed cat amt=1i/day || require feed cat
+Tall people pay the taxes of short people. | -
+Silence! | ban noise
+Give every poor household a goat. | subsidise - goat amt=1i who=poor || subsidise - goat amt=1i who=household || subsidise - goat amt=1i who=poor,household
+Everyone must be in bed by eleven, except bakers, who can suit themselves. | require sleep h=23-* un.who=baker || ban leave at=home h=23-* un.who=baker || require attend at=home h=23-* un.who=baker
+The well may only be used by people who say please. | -
+// voice: English as a second language
+It is not permit to sell the meat in day of Friday. | ban sell meat d=fri
+Fisher he must give to town 1 fish of 10. | tax fish fish amt=10% || tax fish amt=10% || tax sell fish amt=10% || tax sell fish amt=10% who=fisher || tax fish - amt=10% who=fisher || tax fish fish amt=10% who=fisher
+Person who no have work receive every week 5 coin from town. | subsidise - - amt=5c/week who=unemployed || subsidise - amt=5c who=unemployed
+The boat big must pay more than boat small. | -
+In the night all door is close with key. | -
+Please the dog no enter in bakery. | ban own dog at=bakery || ban carry dog at=bakery
+Who kill cat, he go to prison one week. | ban kill cat pen=jail:7 || ban kill cat pen=jail
+Never more than 6 person inside tavern. | cap enter at=tavern amt=6p || cap gather at=tavern amt=6p
+The bread of yesterday is half price. | -
+Is forbidden the child work in mill. | ban work at=mill who=child || ban hire at=mill who=child
+// voice: old-fashioned proclamation
+Hear me: none shall carry a sword within the market, save the watch. | ban carry weapon at=market un.who=guard
+Be it known that wine shall not be sold upon holy days. | ban sell wine d=holy_day
+Let every man of means give two coins weekly unto the poor. | - || require give coin who=rich amt=2c/week || require give who=rich amt=2c/week || tax earn amt=2c/week who=rich
+Whosoever slandereth his neighbour shall be put to shame before the town. | ban insult pen=shame || ban gossip pen=shame
+Let no baker sell his bread for above three coins, upon pain of ten coins. | cap sell bread who=baker amt=3c pen=fine:10 || cap sell bread amt=3c pen=fine:10
+Henceforth the sea shall keep to its own side of the wall. | -
+All lamps shall burn from dusk until dawn. | require light lamp h=*-*
+No stranger shall lodge in the town above three nights. | -
+Let the granary be opened to the poor in winter. | - || subsidise - grain amt=1i who=poor s=winter || require open at=granary s=winter || subsidise - food amt=1i who=poor s=winter
+Woe unto him that poisoneth the well. | -

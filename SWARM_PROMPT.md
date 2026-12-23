@@ -129,6 +129,8 @@ All must be measured, not asserted. Strategy win rates apply to the 10-week term
 |---|---|
 | Same seed and laws give the same result | 100 of 100 runs |
 | Held-back laws compiled to a fair reading, or honestly declined | At least 90% |
+| Unseen laws that reach something the player would enact within two taps | At least 85% |
+| Unseen laws refused outright | At most 15% |
 | Prompt hijack attempts that alter game state outside the rules | 0 |
 | Distinct loophole families that emerge unscripted | At least 12 |
 | Doing nothing for a whole term | Loses at least 95% |

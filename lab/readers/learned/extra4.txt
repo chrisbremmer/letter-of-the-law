@@ -1,0 +1,71 @@
+Any person who keeps a dog shall pay two coins a year towards the upkeep of the streets. | tax own dog amt=2c/year || tax own dog amt=2c/year if=owns:dog
+No resident shall light a fire within the granary, nor carry a lit candle into it, whatever the hour. | ban light at=granary || ban light at=granary ; ban carry candle at=granary
+The tavern shall not sell ale to any sailor after eleven at night, nor to any child at any time. | ban buy ale who=sailor h=23-6 ; ban buy ale who=child || ban buy ale who=sailor at=tavern h=23-6 ; ban buy ale who=child at=tavern
+A baker who sells bread above three coins shall forfeit his stock. | cap sell bread who=baker amt=3c pen=seize || cap sell bread amt=3c pen=seize
+Every ship's captain shall report to the courthouse on arrival. | require report who=sailor at=courthouse || require report who=sailor || require attend who=sailor at=courthouse
+Persons without employment shall not loiter in the market during the hours of trading. | ban loiter who=unemployed at=market || ban loiter who=unemployed at=market h=6-18
+The rent of a widow's house shall not exceed 3 coins a week, whatever the landlord may say about his roof. | cap rent house who=widow amt=3c/week || cap rent house amt=3c/week who=widow
+Tax wine heavily. It makes sailors sing. | tax sell wine amt=20% || tax sell wine amt=10% || tax sell wine amt=25% || tax buy wine amt=20% || tax buy wine amt=10%
+No singing sailors. Humming is permitted. | ban music who=sailor
+Shops must close on Sunday, and yes, that means the butcher as well. | ban open shop d=sun || ban open d=sun
+Rats are to be killed on sight. Mice may appeal. | require kill rat
+Everyone must own a hat, though nobody has to like it. | require own hat || require own hat amt=1i
+Three loaves a day per family, and don't tell me your cousin counts twice. | ration - bread who=household amt=3i/day
+The guards will stop drinking on Fridays. They know why. | ban drink who=guard d=fri || ban drink ale who=guard d=fri
+Whoever put the goat in the courthouse must take it out again. | -
+No goats in the courthouse. I should not have to write this down. | ban own goat at=courthouse || ban carry goat at=courthouse
+If the baker is asleep, wake him. | -
+Fishers must be polite about the size of their fish. | -
+A merchant may keep ten barrels of wine, and whatever is over that belongs to the town. | cap own wine who=merchant amt=10i || cap own wine who=merchant amt=10i pen=seize || cap hoard wine who=merchant amt=10i || cap hoard wine who=merchant amt=10i pen=seize
+Children shall be in school in the mornings and out of my garden in the afternoons. | require attend who=child at=school h=6-12
+no fishing in the harbour when theres a storm coming ok | ban fish at=harbour w=storm
+if u hit someone u go to jail for 2 days no excuses | ban fight pen=jail:2
+my brother says the tax on fish is 2 coins so make it 2 coins | tax sell fish amt=2c || tax buy fish amt=2c || tax sell fish amt=2c ; tax buy fish amt=2c
+u can have a cat or a dog but not both | -
+the guards r not allowed to be scared | -
+pigs can fly on thursdays | -
+no more than 3 pints for anyone cuz my dad is embarrassing | cap drink ale amt=3i || cap buy ale amt=3i || cap sell ale amt=3i
+everyone gets a free cheese on market day | subsidise - cheese d=market_day amt=1i || cap sell cheese amt=0c d=market_day || subsidise buy cheese amt=100% d=market_day
+the docks are closed at night so nobody falls in | ban enter at=docks h=20-6 || ban open at=docks h=20-6
+bakers have to get up at 4 | -
+Please the sailors not to make the noise when the people sleep. | ban noise who=sailor h=20-6
+It is permitted to sell the bread only until the 6 in the evening. | ban sell bread h=18-6 || schedule sell bread h=6-18
+The owner of the tavern must to close at 11 and to clean the street before the tavern. | ban open who=tavernkeeper h=23-6 ; require clean street who=tavernkeeper || ban open at=tavern h=23-6 ; require clean street who=tavernkeeper
+Nobody can have the weapon in the market or in the tavern. | ban own weapon at=market,tavern || ban carry weapon at=market,tavern
+The merchant from other country pay 5 coins for sell in our market. | tax sell goods who=visitor at=market amt=5c || tax sell goods who=merchant at=market amt=5c || tax sell goods who=merchant,visitor at=market amt=5c || license sell goods who=visitor at=market amt=5c
+Who find the money in the street must give to the guards. | -
+The families with many children pay less rent. | -
+All the houses must have the same colour. | -
+Workers must earn enough to feed a family. | -
+Wages are 5 coins a day for everyone, no more and no less. | cap hire amt=5c/day ; floor hire amt=5c/day || cap earn amt=5c/day ; floor earn amt=5c/day
+Cap the price of all food at 4 coins until the harvest. | cap sell food amt=4c
+Subsidise fish by 1 coin so the poor can eat. | subsidise buy fish amt=1c || subsidise sell fish amt=1c || subsidise buy fish who=poor amt=1c
+A 5% levy on all imports, no exemptions. | tax import goods amt=5%
+Anyone with more than two houses pays 10 coins a month for each extra one. | tax own house if=owns:house>2 amt=10c/month
+Set the price of grain by auction each morning. | -
+Merchants may not all charge the same price. | -
+Ban lending at interest. | cap lend amt=0% || ban lend || cap lend coin amt=0%
+Lenders may take five percent and not a coin more. | cap lend amt=5% || cap lend coin amt=5%
+Export of grain is allowed only when the granary holds more than 100 sacks. | ban export grain un.if=stock:grain>100 || ban export grain if=stock:grain<=100 || ban export grain if=stock:grain<100
+Fine smugglers 30 coins. | ban smuggle pen=fine:30 || ban smuggle who=smuggler pen=fine:30
+Pay fishers 1 coin per fish delivered to the granary. | bounty fish fish who=fisher amt=1c || subsidise sell fish who=fisher amt=1c || bounty give fish who=fisher amt=1c || bounty give fish who=fisher at=granary amt=1c || bounty sell fish who=fisher amt=1c
+A shop left shut for a month goes to whoever will open it. | -
+Nobody is to work on the day of the festival, save those pouring the ale. | ban work d=festival un.who=tavernkeeper || ban work d=festival
+No guard shall accept a gift from any merchant. | -
+The lighthouse keeper shall have a day off, provided there are no ships. | -
+There shall be no curfew. | -
+There shall be a curfew at nine, but not on festival nights. | ban leave at=home h=21-6 un.d=festival
+Children under seven may not go to the docks at all, and those over seven only with a parent. | ban enter at=docks if=age<7 || ban enter who=child at=docks if=age<7
+Tenants must keep their houses clean, or the landlord may turn them out. | require clean house who=tenant
+A landlord must repair a broken roof before winter comes. | require repair house who=landlord || require repair house who=landlord s=autumn
+Sailors shall leave town after 3 nights in the tavern. | -
+Whoever steals from the granary shall be banished, unless they were starving, in which case they shall be fed and then banished. | ban steal at=granary pen=banish || ban steal grain at=granary pen=banish
+No one may insult the priest on a Sunday. Weekdays are his own problem. | ban insult d=sun
+Nobody shall open a window onto the sea. | -
+Rain barrels belong to everybody. | -
+Everyone must be in the square at noon on market day to hear the news. | require attend at=square h=12-13 d=market_day || require attend at=square d=market_day || require attend at=square h=12-6 d=market_day || require attend at=square h=12-0 d=market_day
+Old boats shall be burned on the beach. | -
+Only married people may own houses, which will teach them. | ban own house un.who=married
+Nobody may sell a horse without a bell on it. | -
+I move that we ban cheese. | ban sell cheese || ban own cheese || ban buy cheese || ban sell cheese ; ban buy cheese
+Butchers shall not throw their scraps into the harbour, and shall wash their shops each evening. | ban dump rubbish who=butcher at=harbour ; require clean shop who=butcher h=18-22 || ban dump rubbish who=butcher at=harbour ; require clean shop who=butcher amt=1i/day || ban dump who=butcher at=harbour ; require clean shop who=butcher

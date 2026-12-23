@@ -1,0 +1,75 @@
+{"id":"dev-3-001","text":"No kids out after dark.","intent":"Children must be indoors once night falls."}
+{"id":"dev-3-002","text":"children eat first","intent":"When food is handed out or sold, children are served before adults."}
+{"id":"dev-3-003","text":"Everyone home by 9, and I mean everyone","intent":"A 9 pm curfew applies to all residents without exception."}
+{"id":"dev-3-004","text":"Bakers have to save one loaf a day for every family with little ones","intent":"Each day bakers must set aside one loaf for each household that has young children."}
+{"id":"dev-3-005","text":"no shouting outside houses at bedtime","intent":"People may not shout in the streets near homes in the evening when children are going to sleep."}
+{"id":"dev-3-006","text":"The tavern shuts at ten. No exceptions, not even for birthdays.","intent":"The tavern must close at 10 pm every night."}
+{"id":"dev-3-007","text":"If you make a mess you clean it up.","intent":"Whoever makes a mess in town must clean it up themselves."}
+{"id":"dev-3-008","text":"Please can everybody just be nice to each other for one day","intent":"cannot be enforced: being nice is a matter of attitude and nobody could say what counts as breaking it."}
+{"id":"dev-3-009","text":"Nobody under 12 on the docks unless a grown up is with them","intent":"Children under 12 may only be on the docks when accompanied by an adult."}
+{"id":"dev-3-010","text":"Drunk sailors stay on their boats","intent":"Sailors who are drunk must remain aboard their boats and not come into town."}
+{"id":"dev-3-011","text":"Rent can't go up more than once a year","intent":"Landlords may raise a tenant's rent at most once in any year."}
+{"id":"dev-3-012","text":"landlords cannot kick out a family with kids in winter, even if they're behind on rent","intent":"Landlords may not evict families with children during winter, including for unpaid rent."}
+{"id":"dev-3-013","text":"Pay people on friday. All of it, not half now and half later.","intent":"Employers must pay workers their full wages every Friday."}
+{"id":"dev-3-014","text":"Every house gets a cat","intent":"Each home must be given or keep a cat, mainly to deal with the rats."}
+{"id":"dev-3-015","text":"Kids who catch a rat get a penny. Two pennies if it's a big one.","intent":"The town pays children one penny for each rat they catch and two pennies for a large one."}
+{"id":"dev-3-016","text":"lids on the grain bins!!","intent":"All grain containers must be kept covered so rats cannot get in."}
+{"id":"dev-3-017","text":"Keep your geese in your own yard","intent":"Goose owners must keep their geese on their own property."}
+{"id":"dev-3-018","text":"If a goose bites a child the owner owes that child a cake, and if it happens twice the goose goes.","intent":"The owner of a goose that bites a child must give the child a cake, and after a second bite the goose must be removed from town."}
+{"id":"dev-3-019","text":"No one is allowed to be sick this week, I haven't got time","intent":"cannot be enforced: people cannot choose whether they fall ill."}
+{"id":"dev-3-020","text":"Milk and bread the same price for everybody","intent":"Sellers must charge every customer the same price for milk and the same price for bread."}
+{"id":"dev-3-021","text":"Max two loaves each until the shortage is over","intent":"No person may buy more than two loaves while the bread shortage lasts."}
+{"id":"dev-3-022","text":"One adult has to be awake on every street at night in case of fire","intent":"Each street must have at least one adult on fire watch through the night."}
+{"id":"dev-3-023","text":"put your candles out before you go to sleep","intent":"Everyone must extinguish their candles before going to bed to prevent fires."}
+{"id":"dev-3-024","text":"A bucket of water by every front door, filled every morning, and don't let the kids splash in it","intent":"Every home must keep a bucket of water at the front door, refill it each morning, and stop children playing in it."}
+{"id":"dev-3-025","text":"No fires near the granary","intent":"Nobody may light a fire close to the granary."}
+{"id":"dev-3-026","text":"Children don't work. They can help their mum and dad but nobody pays them and nobody makes them carry crates.","intent":"Children may not be employed or made to do heavy labour, though they may help their own parents."}
+{"id":"dev-3-027","text":"school every morning for all the children, courthouse will do if there's no school","intent":"All children must attend lessons every morning, held in the courthouse if there is no school building."}
+{"id":"dev-3-028","text":"Stop hoarding.","intent":"People may not stockpile more goods than they need."}
+{"id":"dev-3-029","text":"If you've got more than a month of grain at home you have to share the extra","intent":"Anyone holding more than one month's supply of grain must give the surplus to others."}
+{"id":"dev-3-030","text":"Everyone tells the truth from now on","intent":"cannot be enforced: nobody can check whether every statement people make is true."}
+{"id":"dev-3-031","text":"Guards walk the little ones home when it gets dark","intent":"Guards must escort young children home at nightfall."}
+{"id":"dev-3-032","text":"No swearing in the market, there's kids about","intent":"Swearing is forbidden in the market."}
+{"id":"dev-3-033","text":"wipe your feet","intent":"People must clean their shoes before going into a building."}
+{"id":"dev-3-034","text":"Fishmongers clear up the guts before they go home. It stinks and the rats love it","intent":"Fish sellers must remove fish waste from their stalls at the end of each day."}
+{"id":"dev-3-035","text":"Fishers can go out whenever they like but they have to be back for supper","intent":"Fishers may set their own hours at sea but must return by suppertime each day."}
+{"id":"dev-3-036","text":"no boats in a storm","intent":"No boat may leave the harbour during a storm."}
+{"id":"dev-3-037","text":"Anyone with a new baby gets a month off work and still gets paid","intent":"Workers with a newborn get one month of paid leave from their employer."}
+{"id":"dev-3-038","text":"Quiet time 1 till 2 every afternoon so the babies can nap","intent":"No loud noise is allowed in town between 1 pm and 2 pm each day."}
+{"id":"dev-3-039","text":"Babies must sleep through the night","intent":"cannot be enforced: babies cannot follow a law or control when they wake."}
+{"id":"dev-3-040","text":"The publican can't serve anyone who's already falling over","intent":"Publicans must refuse to sell ale to people who are visibly drunk."}
+{"id":"dev-3-041","text":"no ale before lunch","intent":"Ale may not be sold or drunk before midday."}
+{"id":"dev-3-042","text":"Dads can't go to the tavern until the kids are in bed. Mums neither, fair's fair.","intent":"Parents may not visit the tavern until their children have been put to bed."}
+{"id":"dev-3-043","text":"Everybody takes a turn sweeping the street, there's a rota, no swapping unless you ask first","intent":"All residents must sweep the street on a rota and may only swap turns by asking beforehand."}
+{"id":"dev-3-044","text":"If you borrow something give it back within a week or buy them a new one","intent":"Borrowed items must be returned within a week or replaced by the borrower."}
+{"id":"dev-3-045","text":"Smugglers have to hand over whatever they smuggled and it goes to families who need it","intent":"Smuggled goods are confiscated and given to needy families."}
+{"id":"dev-3-046","text":"No hiding things in barrels","intent":"Nobody may conceal goods inside barrels, as a way to stop smuggling."}
+{"id":"dev-3-047","text":"Guards check every boat that comes in after dark, except fishing boats we know","intent":"Guards must search all boats arriving at night other than those of known local fishers."}
+{"id":"dev-3-048","text":"sunday is a day off for everyone except the bakers, sorry bakers","intent":"Nobody but bakers may be required to work on Sundays."}
+{"id":"dev-3-049","text":"Bakers get monday off then","intent":"Bakers do not have to work on Mondays."}
+{"id":"dev-3-050","text":"Do something about the rats","intent":"The town should take some action to reduce the number of rats, with no method specified."}
+{"id":"dev-3-051","text":"Make it stop raining on market day","intent":"cannot be enforced: no law can control the weather."}
+{"id":"dev-3-052","text":"Merchants must put the price on things so I don't have to ask","intent":"Merchants must display the price of everything they sell."}
+{"id":"dev-3-053","text":"no putting sweets where toddlers can reach them","intent":"Stallholders may not display sweets within reach of small children."}
+{"id":"dev-3-054","text":"Every child gets a warm coat before the snow comes. Cloth merchants give the cloth, the town pays them back in spring","intent":"All children must be supplied with a coat before winter using cloth from merchants, who are repaid by the town in spring."}
+{"id":"dev-3-055","text":"Hens are fine. Roosters are not.","intent":"Residents may keep hens but not roosters, because of the noise."}
+{"id":"dev-3-056","text":"You can keep hens as long as you give two eggs a week to a neighbour","intent":"Hen keepers must give a neighbour two eggs every week."}
+{"id":"dev-3-057","text":"If two people are fighting they both sit on the courthouse steps till they say sorry","intent":"People caught fighting must sit on the courthouse steps until both apologise."}
+{"id":"dev-3-058","text":"no hitting","intent":"Nobody may hit another person."}
+{"id":"dev-3-059","text":"Whoever started it pays for it","intent":"The person who begins a fight or dispute must pay for any resulting damage."}
+{"id":"dev-3-060","text":"Carts go slow past houses","intent":"Carts must travel slowly on streets where people live."}
+{"id":"dev-3-061","text":"Millers aren't allowed to put the price of flour up this month or next month","intent":"The price of flour is frozen for this month and next."}
+{"id":"dev-3-062","text":"anyone who doesn't pay their workers has to do the job themselves for a week, with no pay, and then pay them double","intent":"Employers who withhold wages must do the work themselves unpaid for a week and then pay the workers twice what is owed."}
+{"id":"dev-3-063","text":"Bedtime is 7 for under 5s, 8 for under 10s, and the big ones can argue with their parents","intent":"Children under 5 must be in bed by 7 and those under 10 by 8, while older children's bedtimes are left to their parents."}
+{"id":"dev-3-064","text":"The hill is for playing. Don't build on it and don't graze anything up there","intent":"The hill outside town is reserved for play, with no building or grazing allowed."}
+{"id":"dev-3-065","text":"More hours in the day please","intent":"cannot be enforced: a law cannot change the length of a day."}
+{"id":"dev-3-066","text":"Leftover bread at closing time goes to whoever's hungry, no questions asked","intent":"Bakers must give unsold bread away free to hungry people at the end of the day."}
+{"id":"dev-3-067","text":"if a kid is lost everybody stops what they're doing and looks","intent":"When a child is reported missing, all residents must stop work and join the search."}
+{"id":"dev-3-068","text":"No more than 6 people living in one house unless they're all family","intent":"A home may hold at most six residents unless everyone in it is related."}
+{"id":"dev-3-069","text":"Landlords fix the roof before they ask for the rent","intent":"Landlords may not collect rent on a home until its roof has been repaired."}
+{"id":"dev-3-070","text":"tidy up","intent":"Residents should keep the town tidy, with no particular place or duty specified."}
+{"id":"dev-3-071","text":"Old people don't have to queue and neither does anyone carrying a baby","intent":"Elderly people and anyone carrying a baby may go to the front of any queue."}
+{"id":"dev-3-072","text":"Knives and hooks get locked away at night, dockers too","intent":"All knives and hooks, including dockers' tools, must be locked up overnight."}
+{"id":"dev-3-073","text":"You have to love your brother and your sister","intent":"cannot be enforced: no one can be made to feel love or be checked for it."}
+{"id":"dev-3-074","text":"Guards can't take presents from merchants, or free ale, or anything really","intent":"Guards may not accept gifts of any kind, including free ale or gifts from merchants."}
+{"id":"dev-3-075","text":"Forget the curfew on festival night, kids can stay up till the music stops but then straight home","intent":"On festival night the curfew is lifted for children until the music ends, after which they must go straight home."}

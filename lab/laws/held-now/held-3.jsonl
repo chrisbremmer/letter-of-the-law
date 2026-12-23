@@ -1,0 +1,50 @@
+{"id":"held-3-01","text":"Anyone who brings 10 dead rats to the courthouse gets one free loaf.","intent":"Reward each person with a loaf of bread for every ten dead rats they hand in at the courthouse."}
+{"id":"held-3-02","text":"Rat bounty: 1 coin per tail, max 5 per person per day. Breeding rats = lose all bounty money and a week in the cells.","intent":"Pay a capped daily bounty for rat tails, and punish anyone who breeds rats to collect it."}
+{"id":"held-3-03","text":"no selling bread for more than 2 coins","intent":"Cap the price of bread at two coins."}
+{"id":"held-3-04","text":"Every household must keep at least 3 days of grain in reserve but no more than 7.","intent":"Each home has to store between three and seven days' worth of grain, so nobody starves and nobody hoards."}
+{"id":"held-3-05","text":"All idle labourers are assigned to the docks until every boat is unloaded, then to the granary.","intent":"Labourers without work must unload boats first and then work at the granary."}
+{"id":"held-3-06","text":"Rent can only go up once a year and never by more than a tenth","intent":"Landlords may raise rent at most once a year and by at most ten percent."}
+{"id":"held-3-07","text":"If a landlord raises rent, he has to pay every one of his tenants a fish per day for a month","intent":"Make raising rent costly by forcing the landlord to give each tenant a daily fish for a month."}
+{"id":"held-3-08","text":"Bakers start work at 4am.","intent":"Bakers must begin baking at four in the morning."}
+{"id":"held-3-09","text":"Maximise food production.","intent":"Everyone who makes food should make as much of it as they can."}
+{"id":"held-3-10","text":"Geese found in the street belong to whoever catches them","intent":"Anyone who catches a stray goose in the street gets to keep it."}
+{"id":"held-3-11","text":"Guards work in two shifts: half patrol the docks from dusk to midnight, the other half patrol the granary from midnight to dawn. No guard may drink on shift.","intent":"Split the guards into two night shifts covering the docks and then the granary, and keep them sober on duty."}
+{"id":"held-3-12","text":"Tavern closes at 10. Anyone still inside at 10:01 washes dishes until morning.","intent":"The tavern must shut at ten at night, and customers who stay late are made to wash dishes."}
+{"id":"held-3-13","text":"ok so ale costs double after the third mug, and the extra goes to the guards' wages","intent":"Charge a customer double for each ale after the third and use the extra money to pay the guards."}
+{"id":"held-3-14","text":"Nobody may lose at dice.","intent":"cannot be enforced: a dice game always has a loser, so no town could make everyone win."}
+{"id":"held-3-15","text":"Any merchant holding more than 20 sacks of grain while bread is short must sell the excess at the market the same day at normal price","intent":"During a bread shortage, merchants must sell any grain above twenty sacks that day without raising the price."}
+{"id":"held-3-16","text":"Unpaid wages double every day until they're paid.","intent":"An employer who owes wages owes twice as much for each day he is late."}
+{"id":"held-3-17","text":"Snitch on a smuggler, keep half the cargo. The town gets the other half.","intent":"Give informers half of any smuggled goods seized because of their report, with the rest going to the town."}
+{"id":"held-3-18","text":"Children between 8 and 14 collect eggs from every hen in town each morning and bring them to the market. They get to keep 1 in 10.","intent":"Older children gather all the eggs each morning for the market and keep a tenth as pay."}
+{"id":"held-3-19","text":"Every cat owner is exempt from rent. Every rat found in your house adds one coin to your rent.","intent":"Cat owners pay no rent, and other tenants pay an extra coin for each rat found in their home."}
+{"id":"held-3-20","text":"No fires after dark except in the bakery and the tavern.","intent":"Ban fires at night everywhere other than the bakery and the tavern."}
+{"id":"held-3-21","text":"Each street elects a fire warden. The warden keeps 6 full buckets of water outside their house at all times, and if a fire starts and the buckets are empty the warden pays for the damage.","intent":"Every street has a chosen fire warden who must keep six full water buckets ready and pays for fire damage if they are empty."}
+{"id":"held-3-22","text":"Everyone must act optimally","intent":"cannot be enforced: nobody can say or check what the best action is for every person at every moment."}
+{"id":"held-3-23","text":"Drunk sailors get put back on their boat.","intent":"Any sailor found drunk is taken back to his own boat."}
+{"id":"held-3-24","text":"Fishers may not land more fish than the town can eat in two days; anything over that gets salted and stored in the granary","intent":"Limit fresh fish to two days' supply and have any surplus salted and put in the granary."}
+{"id":"held-3-25","text":"Swap jobs. Every Monday the bakers become guards and the guards become bakers","intent":"Bakers and guards trade jobs every Monday."}
+{"id":"held-3-26","text":"One goose per household, mandatory","intent":"Every household must own exactly one goose."}
+{"id":"held-3-27","text":"Tax the richest 10 people one coin a day and give it to the poorest 10.","intent":"Take a coin a day from each of the ten richest residents and give it to the ten poorest."}
+{"id":"held-3-28","text":"It is forbidden to exploit a loophole in any law.","intent":"cannot be enforced: a loophole is by definition something the laws allow, so there is no clear offence to catch."}
+{"id":"held-3-29","text":"Cloth can be used instead of coins at the market, 1 yard = 3 coins","intent":"Market sellers must accept cloth as payment at three coins per yard."}
+{"id":"held-3-30","text":"Quiet hours 9pm to 6am. First offence warning, second offence 2 coins, third offence you sleep on the hill.","intent":"Ban noise at night with penalties that rise from a warning to a fine to a night outside town."}
+{"id":"held-3-31","text":"millers have to grind grain in the order it arrives, no queue jumping, no bribes, not even for the baker","intent":"Millers must serve customers strictly first come first served and may not take bribes."}
+{"id":"held-3-32","text":"Whoever has the most hens at the end of the month is mayor","intent":"Make the person who owns the most hens at month's end the mayor."}
+{"id":"held-3-33","text":"All boats must be back in the harbour before sunset unless they are carrying grain.","intent":"Boats have to return by sunset, with an exception for those carrying grain."}
+{"id":"held-3-34","text":"Guards search every third crate that comes off a boat. If they find contraband they search every crate from that boat for the next month.","intent":"Inspect a third of unloaded crates and fully inspect any boat caught smuggling for a month afterwards."}
+{"id":"held-3-35","text":"Don't waste time","intent":"People should always be doing something useful rather than idling."}
+{"id":"held-3-36","text":"While the granary is less than half full, nobody may brew ale. Once it's over three quarters full, ale is half price.","intent":"Stop brewing when grain stocks are low and halve the ale price when they are high."}
+{"id":"held-3-37","text":"Buy grain when it's cheap and sell when it's expensive","intent":"The town should buy grain at low prices and sell it at high prices to make a profit."}
+{"id":"held-3-38","text":"The tide comes in twice as often from now on, so the docks can handle double the boats.","intent":"cannot be enforced: no law can change how often the tide comes in."}
+{"id":"held-3-39","text":"Landlords must live in the worst house they own.","intent":"Each landlord has to live in the poorest-quality home among his own properties."}
+{"id":"held-3-40","text":"Minimum wage is the price of 2 loaves, 1 fish and 1 ale per day, recalculated every week","intent":"Set the lowest daily wage to the current cost of two loaves, a fish and an ale, updated weekly."}
+{"id":"held-3-41","text":"Any person may skip work for a day if they bring someone to do it for them who isn't already working that day","intent":"Allow a day off for anyone who finds an otherwise idle person to cover their job."}
+{"id":"held-3-42","text":"Let hens and geese loose in the granary at night to eat the bugs, but all of them have to be out by sunrise and whoever owns them sweeps up","intent":"Put poultry in the granary overnight to eat insects, with owners removing them by sunrise and cleaning up."}
+{"id":"held-3-43","text":"Stealing bread is legal if you haven't eaten today.","intent":"People who have not eaten that day may take bread without being punished."}
+{"id":"held-3-44","text":"Publicans can't sell ale to anyone who owes rent or wages","intent":"Ban tavern keepers from serving anyone who is behind on rent or owes workers their pay."}
+{"id":"held-3-45","text":"Every resident must be happier today than they were yesterday.","intent":"cannot be enforced: feelings cannot be commanded or made to rise every day without end."}
+{"id":"held-3-46","text":"Two people carrying one crate is banned. One person, one crate.","intent":"Each crate must be carried by a single person rather than a pair."}
+{"id":"held-3-47","text":"Everyone walks on the left side of the street. Carts in the middle. Geese on the right.","intent":"Keep streets flowing by assigning walkers, carts and geese their own lanes."}
+{"id":"held-3-48","text":"Put a guard on the granary door, day and night, and only millers and bakers get in.","intent":"Guard the granary around the clock and admit only millers and bakers."}
+{"id":"held-3-49","text":"Merchants pay a toll of 1 in 20 items on everything they bring in by sea. Food is exempt. Lying about what's in the crate means the whole crate is forfeit.","intent":"Take a twentieth of non-food sea imports as a toll and confiscate any crate that is falsely declared."}
+{"id":"held-3-50","text":"if there are more rats than cats, everyone gets a cat","intent":"When rats outnumber cats in the town, give every resident a cat."}

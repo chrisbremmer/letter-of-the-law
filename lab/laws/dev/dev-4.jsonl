@@ -1,0 +1,75 @@
+{"id": "dev-4-001", "text": "All geese are now police officers.", "intent": "Geese get the powers and duties of guards."}
+{"id": "dev-4-002", "text": "everyone must walk backwards on tuesdays", "intent": "On Tuesdays every person has to walk backwards."}
+{"id": "dev-4-003", "text": "Bread is illegal. Toast is fine.", "intent": "Bread may not be sold or eaten, but toasted bread is allowed."}
+{"id": "dev-4-004", "text": "The baker must apologise to every loaf before slicing it.", "intent": "Bakers have to say sorry to each loaf before they cut it."}
+{"id": "dev-4-005", "text": "no one is allowed to die", "intent": "cannot be enforced: a town cannot stop people from dying by forbidding it."}
+{"id": "dev-4-006", "text": "Rats shall pay rent.", "intent": "Rats living in the town must pay rent like human tenants."}
+{"id": "dev-4-007", "text": "Landlords must live in the smallest house they own and the tenants get the big one", "intent": "Each landlord has to move into their smallest property and give the largest to tenants."}
+{"id": "dev-4-008", "text": "If a hen crosses the road, she must state her reasons in writing to the courthouse within 24 hours.", "intent": "Any hen that crosses a street must file a written explanation at the courthouse within a day."}
+{"id": "dev-4-009", "text": "ban mondays", "intent": "cannot be enforced: a town cannot remove a day of the week from time."}
+{"id": "dev-4-010", "text": "Fishermen may only catch fish that look guilty.", "intent": "Fishers may keep only fish that seem guilty, which is left to their own judgement."}
+{"id": "dev-4-011", "text": "Whoever is the tallest person in the tavern is mayor until someone taller walks in.", "intent": "The office of mayor belongs to the tallest person currently in the tavern."}
+{"id": "dev-4-012", "text": "Drunk sailors must be returned to the sea.", "intent": "Drunk sailors have to be taken off land and put back on the water."}
+{"id": "dev-4-013", "text": "Every sentence spoken in the market has to end with the word \"allegedly\".", "intent": "People talking in the market must finish every sentence with the word allegedly."}
+{"id": "dev-4-014", "text": "Sleeping is theft of time and will be punished as theft", "intent": "Anyone who sleeps is to be treated and punished as a thief."}
+{"id": "dev-4-015", "text": "Children are in charge of the guards between noon and 3pm.", "intent": "From noon to three the guards must take orders from children."}
+{"id": "dev-4-016", "text": "Nobody can own more than one trouser.", "intent": "Each person may own at most one pair of trousers."}
+{"id": "dev-4-017", "text": "all ale must be free, but you have to sing for it, and if the singing is bad you pay double", "intent": "Ale costs nothing to people who sing for it, but bad singers pay twice the normal price."}
+{"id": "dev-4-018", "text": "Gravity is suspended until further notice", "intent": "cannot be enforced: no law can switch off gravity."}
+{"id": "dev-4-019", "text": "The granary cat is hereby promoted to judge. Her rulings are final. A meow means guilty.", "intent": "A cat becomes the judge, its verdicts cannot be appealed, and a meow counts as a conviction."}
+{"id": "dev-4-020", "text": "Merchants must haggle the price UP.", "intent": "When bargaining, merchants must push the price higher and not lower."}
+{"id": "dev-4-021", "text": "whoever smelt it dealt it", "intent": "The person who first reports a bad smell is held responsible for causing it."}
+{"id": "dev-4-022", "text": "Rent is to be paid in fish. Fresh ones. Landlords can't refuse and can't open a window.", "intent": "Tenants pay rent in fresh fish, and landlords must accept it and keep their windows shut."}
+{"id": "dev-4-023", "text": "It's forbidden to obey this law.", "intent": "cannot be enforced: obeying it breaks it, so nobody can comply."}
+{"id": "dev-4-024", "text": "Any man with a beard must declare its contents at the docks.", "intent": "Bearded men have to tell dock officials what is hidden in their beards."}
+{"id": "dev-4-025", "text": "Thursdays are opposite day, so everything illegal is legal and the other way round", "intent": "Every Thursday banned acts are permitted and permitted acts are banned."}
+{"id": "dev-4-026", "text": "goose tax: one coin per honk, payable by the goose", "intent": "Each goose owes the town one coin every time it honks."}
+{"id": "dev-4-027", "text": "Dockers may only lift things they have been formally introduced to.", "intent": "Dockers cannot lift any cargo until someone has introduced them to it."}
+{"id": "dev-4-028", "text": "Smuggling is allowed if you wear a big obvious hat that says SMUGGLER", "intent": "People may smuggle provided they wear a large hat labelled smuggler."}
+{"id": "dev-4-029", "text": "Everybody swap houses. Now.", "intent": "All residents must immediately exchange homes with one another."}
+{"id": "dev-4-030", "text": "Everyone swaps jobs with the person on their left every time the courthouse bell rings, except the publican, who we need.", "intent": "At each courthouse bell everyone but the publican takes the job of the person to their left."}
+{"id": "dev-4-031", "text": "be cool", "intent": "People should behave in a relaxed and pleasant way, with no specific act required."}
+{"id": "dev-4-032", "text": "Laughing at a funeral is compulsory but only at the good bits.", "intent": "Mourners must laugh during the funny or pleasant moments of a funeral."}
+{"id": "dev-4-033", "text": "Guards must ask the thief nicely three times before chasing him, and the thief gets a head start of one full pie.", "intent": "Guards must politely ask a thief to stop three times and then wait as long as it takes to eat a pie before chasing."}
+{"id": "dev-4-034", "text": "No more than 4 opinions per household per week", "intent": "Each household may voice at most four opinions in a week."}
+{"id": "dev-4-035", "text": "Millers and bakers are not allowed to look at each other.", "intent": "Millers and bakers may not make eye contact."}
+{"id": "dev-4-036", "text": "Make it illegal to be hungry", "intent": "Being hungry becomes an offence."}
+{"id": "dev-4-037", "text": "The hill is now a citizen and gets a vote.", "intent": "The hill outside town is given citizenship and voting rights."}
+{"id": "dev-4-038", "text": "Anyone caught hoarding grain has to wear all of it.", "intent": "People who hoard grain must carry their whole hoard on their body."}
+{"id": "dev-4-039", "text": "All fires must be scheduled one week in advance with the courthouse.", "intent": "No fire may start unless the courthouse was told a week before."}
+{"id": "dev-4-040", "text": "If your neighbour is noisy at night you are legally required to join in, louder.", "intent": "People who hear a noisy neighbour at night must make even more noise themselves."}
+{"id": "dev-4-041", "text": "Wages are doubled! Prices are tripled! Nobody is allowed to do the maths!", "intent": "Wages go up twofold, prices go up threefold, and working out the effect is forbidden."}
+{"id": "dev-4-042", "text": "the shortest guard must be carried by the tallest guard at all times while on duty", "intent": "While on duty the tallest guard has to carry the shortest guard."}
+{"id": "dev-4-043", "text": "Boats have right of way on the streets.", "intent": "Boats go first over everyone else when they are on the streets."}
+{"id": "dev-4-044", "text": "You may steal one (1) item per day as long as you leave a thank you note.", "intent": "Each person may take one thing a day without paying if they leave a note of thanks."}
+{"id": "dev-4-045", "text": "Everyone is called Geoff.", "intent": "Every resident's name is changed to Geoff."}
+{"id": "dev-4-046", "text": "Everyone named Geoff is banished", "intent": "Any person called Geoff must leave the town."}
+{"id": "dev-4-047", "text": "The rats in the granary have formed a union and the town must negotiate in good faith", "intent": "The town must bargain fairly with the granary rats as an organised group."}
+{"id": "dev-4-048", "text": "Cloth can't be sold to naked people because they're obviously not regular customers", "intent": "Merchants may not sell cloth to anyone who is wearing no clothes."}
+{"id": "dev-4-049", "text": "Any person who says \"in my day\" must be given a chair and then ignored for one hour.", "intent": "Anyone who says that phrase gets a seat and nobody may respond to them for an hour."}
+{"id": "dev-4-050", "text": "Each egg has to be signed by the hen who laid it.", "intent": "No egg is valid unless it carries a mark from the hen that laid it."}
+{"id": "dev-4-051", "text": "Tomorrow is cancelled. Go home.", "intent": "cannot be enforced: the town cannot stop the next day from arriving."}
+{"id": "dev-4-052", "text": "Publicans must drink one ale for every ale they sell, and they can't fall over, that's a fine of 5 coins", "intent": "Publicans have to match every ale sold with one they drink and pay five coins if they fall over."}
+{"id": "dev-4-053", "text": "its illegal to break the law", "intent": "Breaking any law is itself an offence."}
+{"id": "dev-4-054", "text": "Fish must be thrown, not handed, from seller to buyer. Dropping it counts as a purchase.", "intent": "Fish sellers must throw fish to customers, and a customer who drops one has to buy it."}
+{"id": "dev-4-055", "text": "Married couples must settle arguments by arm wrestling in the market square while the children take bets.", "intent": "Spouses must resolve disputes with public arm wrestling, and children may bet on the result."}
+{"id": "dev-4-056", "text": "If it rains the merchants are to blame and must each give a loaf to whoever got the wettest, unless it is also windy, in which case blame the fishers.", "intent": "On rainy days each merchant gives a loaf to the wettest person, but if there is wind too the fishers owe it instead."}
+{"id": "dev-4-057", "text": "Labourers who haven't been paid may sit on their boss until they are.", "intent": "Unpaid workers may sit on their employer until the wages are handed over."}
+{"id": "dev-4-058", "text": "Every pie must contain a surprise. The surprise can't be good", "intent": "Pie makers must hide something unexpected and unpleasant in every pie."}
+{"id": "dev-4-059", "text": "No whispering in the tavern, no shouting in the tavern, no medium talking in the tavern", "intent": "Nobody may speak at any volume in the tavern."}
+{"id": "dev-4-060", "text": "Guards arrest the guards.", "intent": "Guards must arrest one another."}
+{"id": "dev-4-061", "text": "For every rat you catch you must release two hens into the courthouse", "intent": "Anyone who catches a rat has to let two hens loose in the courthouse."}
+{"id": "dev-4-062", "text": "The first person to finish their bread each morning becomes king till lunch. The king may not have any more bread.", "intent": "Whoever eats their bread first rules until lunch but is denied more bread in that time."}
+{"id": "dev-4-063", "text": "shoes on hands, gloves on feet. no exceptions. ok one exception, dave", "intent": "Everyone but Dave has to wear shoes on their hands and gloves on their feet."}
+{"id": "dev-4-064", "text": "Nobody shall think about geese.", "intent": "cannot be enforced: nobody can see or control what people are thinking."}
+{"id": "dev-4-065", "text": "Rent goes down every time a landlord sneezes. Pepper is now free.", "intent": "Each landlord sneeze lowers rent, and pepper is given away at no cost."}
+{"id": "dev-4-066", "text": "Anyone over the age of 40 must be in bed by 7 unless they can do a cartwheel", "intent": "People older than forty have a seven o'clock bedtime unless they can perform a cartwheel."}
+{"id": "dev-4-067", "text": "The town's official language is now clucking.", "intent": "Residents must communicate by clucking like hens."}
+{"id": "dev-4-068", "text": "All ships entering the harbour have to be complimented by at least two dockers. \"Nice boat\" does not count.", "intent": "At least two dockers must give each arriving ship a sincere compliment other than nice boat."}
+{"id": "dev-4-069", "text": "Bury the ale on the hill and don't tell anyone where, including me", "intent": "Someone must bury the ale on the hill and keep the location secret from everyone, the lawmaker included."}
+{"id": "dev-4-070", "text": "You're only allowed to be drunk if everyone's drunk", "intent": "Being drunk is permitted only when the entire town is drunk."}
+{"id": "dev-4-071", "text": "Fines must be paid by whoever is standing closest to the criminal.", "intent": "The person nearest to an offender pays the fine in place of the offender."}
+{"id": "dev-4-072", "text": "Queueing is banned. The market will operate on a system of eye contact and shame.", "intent": "Nobody may queue in the market, and turns are settled by looks and social pressure."}
+{"id": "dev-4-073", "text": "It is an offence to be the second person to arrive anywhere.", "intent": "Whoever arrives second at any place commits an offence."}
+{"id": "dev-4-074", "text": "Geese can marry, own property and run a tavern, but under no circumstances may a goose become a landlord. We have standards.", "intent": "Geese get the right to marry, own property and run a tavern but are barred from being landlords."}
+{"id": "dev-4-075", "text": "do whatever the baker's wife says for a week then do the opposite for a week and then write me a report", "intent": "Residents obey the baker's wife for one week, defy her the next week, and then submit a written report."}

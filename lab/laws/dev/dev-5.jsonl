@@ -1,0 +1,75 @@
+{"id": "dev-5-001", "text": "The price of bread may not exceed 2 coins a loaf.", "intent": "Nobody may sell a loaf of bread for more than 2 coins."}
+{"id": "dev-5-002", "text": "rent cap: 10% of wages", "intent": "No landlord may charge a tenant more than a tenth of what the tenant earns."}
+{"id": "dev-5-003", "text": "No one shall be paid less than 5 coins a day.", "intent": "Every employer must pay each worker at least 5 coins a day."}
+{"id": "dev-5-004", "text": "Tax every barrel of ale at 1 coin, paid by the publican.", "intent": "Publicans owe a tax of 1 coin on each barrel of ale."}
+{"id": "dev-5-005", "text": "Pay 1 coin for every dead rat brought to the courthouse.", "intent": "Anyone who brings a dead rat to the courthouse gets a bounty of 1 coin."}
+{"id": "dev-5-006", "text": "Pay 1 coin for every dead rat, but nobody may breed or keep live rats.", "intent": "Dead rats earn a bounty of 1 coin, and breeding or keeping live rats to farm the bounty is banned."}
+{"id": "dev-5-007", "text": "Each household may buy at most two loaves per day until the shortage ends.", "intent": "Bread is rationed to two loaves per household per day while there is a shortage."}
+{"id": "dev-5-008", "text": "Any merchant holding more than 20 sacks of grain must sell the excess at market within three days.", "intent": "Merchants with over 20 sacks of grain have three days to sell everything above that amount."}
+{"id": "dev-5-009", "text": "Landlords who raise the rent pay the entire increase to the town treasury", "intent": "If a landlord puts up rent, the extra money goes to the town instead of the landlord."}
+{"id": "dev-5-010", "text": "Every baker must bake at least 40 loaves a day", "intent": "Each baker has a minimum daily output of 40 loaves."}
+{"id": "dev-5-011", "text": "fishers can only land 30 fish a day each. anything over that goes back in the sea", "intent": "Each fisher has a daily catch limit of 30 fish and must return any extra to the sea."}
+{"id": "dev-5-012", "text": "Smuggled goods are taxed at double the normal rate.", "intent": "Goods brought in by smuggling are charged twice the usual tax when found."}
+{"id": "dev-5-013", "text": "Whoever reports a smuggler gets half of the goods seized.", "intent": "An informant whose report exposes a smuggler is rewarded with half the confiscated goods."}
+{"id": "dev-5-014", "text": "Make the market efficient.", "intent": "The writer wants trade to work better in general but does not say what anyone must do."}
+{"id": "dev-5-015", "text": "Inflation is banned.", "intent": "cannot be enforced: a general rise in prices is not an act by any person that guards could stop."}
+{"id": "dev-5-016", "text": "Supply must equal demand at all times.", "intent": "cannot be enforced: no one can make the amount offered and the amount wanted match at every moment."}
+{"id": "dev-5-017", "text": "Ban all monopolies", "intent": "No single person or business may be the only seller of a good."}
+{"id": "dev-5-018", "text": "No merchant may own more than one stall at the market.", "intent": "Each merchant is limited to owning one market stall."}
+{"id": "dev-5-019", "text": "If the price of grain goes above 4 coins a sack, the granary must sell from its stores at 3 coins until the price falls again.", "intent": "When grain costs more than 4 coins a sack, the granary releases its stock at 3 coins a sack until the price drops."}
+{"id": "dev-5-020", "text": "Noise after 10pm costs 2 coins per hour, payable to the neighbours who were kept awake.", "intent": "Anyone making noise after 10pm must pay 2 coins an hour to the neighbours they disturb."}
+{"id": "dev-5-021", "text": "Employers must pay wages at the end of every day. Late wages double each day they are late.", "intent": "Wages are due daily, and an unpaid wage doubles for each day it is overdue."}
+{"id": "dev-5-022", "text": "A goose tax. 1 coin per goose per week, owner pays.", "intent": "Goose owners pay 1 coin each week for every goose they own."}
+{"id": "dev-5-023", "text": "Any goose found in the street without an owner belongs to whoever catches it.", "intent": "A person who catches an ownerless goose in the street gets to keep it."}
+{"id": "dev-5-024", "text": "subsidise bread: the treasury pays bakers 1 coin for each loaf they sell for under 2 coins", "intent": "Bakers receive 1 coin from the town for every loaf sold at less than 2 coins."}
+{"id": "dev-5-025", "text": "Everyone gets 3 coins a week from the town, no conditions.", "intent": "The town gives every resident a basic income of 3 coins each week."}
+{"id": "dev-5-026", "text": "Rich people should pay their fair share", "intent": "The writer wants the wealthy to pay more tax but gives no rate and no definition of rich."}
+{"id": "dev-5-027", "text": "Residents with more than 100 coins pay a tenth of whatever is above 100 to the treasury every month.", "intent": "A monthly wealth tax takes 10 percent of each resident's holdings over 100 coins."}
+{"id": "dev-5-028", "text": "Income tax: first 10 coins free, 10% on the next 20, 25% on everything after that. Collected weekly.", "intent": "Weekly income is taxed in bands of nothing on the first 10 coins, 10 percent on the next 20, and 25 percent on the rest."}
+{"id": "dev-5-029", "text": "Sailors can buy no more than 3 ales a night.", "intent": "Each sailor is limited to three ales per night."}
+{"id": "dev-5-030", "text": "the fourth ale costs double. the fifth costs double that", "intent": "Ale gets steeply more expensive per person, with the fourth drink at twice the price and the fifth at four times."}
+{"id": "dev-5-031", "text": "Taverns must pay the guards for every drunk sailor they have to carry home.", "intent": "A tavern is charged by the guards each time they carry one of its drunk sailors home."}
+{"id": "dev-5-032", "text": "Price gouging is illegal.", "intent": "Sellers may not charge unfairly high prices, though the law does not say how high is too high."}
+{"id": "dev-5-033", "text": "No seller may raise a price by more than one coin in a week, unless their own costs rose by more than that, in which case they may raise it by the same amount.", "intent": "Price rises are limited to one coin a week, except that a seller may pass on a larger rise in their own costs."}
+{"id": "dev-5-034", "text": "All boats pay a docking fee of 5 coins. Fishing boats pay 2.", "intent": "Boats pay 5 coins to dock, with a reduced fee of 2 coins for fishing boats."}
+{"id": "dev-5-035", "text": "Issue only 10 licences to sell ale and auction them to the highest bidders each month.", "intent": "Ale may only be sold by holders of ten licences that are auctioned monthly."}
+{"id": "dev-5-036", "text": "Fishing permits: 200 per week, tradable. One permit = one fish. No permit no fish.", "intent": "Each fish caught needs one of 200 weekly permits, which people may buy and sell among themselves."}
+{"id": "dev-5-037", "text": "Dockers may not work more than ten hours a day", "intent": "Dockers have a maximum working day of ten hours."}
+{"id": "dev-5-038", "text": "No child under 12 may be hired for wages.", "intent": "Hiring children under 12 for paid work is forbidden."}
+{"id": "dev-5-039", "text": "An empty house is taxed double until someone lives in it", "intent": "Owners of unoccupied houses pay twice the usual tax until the house has a resident."}
+{"id": "dev-5-040", "text": "Any home left empty for a month may be claimed by any labourer who has no home.", "intent": "A homeless labourer may take over a house that has stood empty for a month."}
+{"id": "dev-5-041", "text": "At least one in every four homes a landlord owns must be let for 2 coins a week or less.", "intent": "A landlord must rent out a quarter of their homes at no more than 2 coins a week."}
+{"id": "dev-5-042", "text": "Everyone must act rationally.", "intent": "cannot be enforced: no guard can check whether someone's private decisions are rational."}
+{"id": "dev-5-043", "text": "Anyone who throws rubbish on the street pays for the cleaning plus 1 coin", "intent": "Litterers must cover the cost of cleaning up and pay an extra coin."}
+{"id": "dev-5-044", "text": "Fire tax: thatched roofs pay 3 coins a year, tile roofs pay nothing.", "intent": "Owners of thatched buildings pay 3 coins yearly while tiled buildings are exempt, to encourage safer roofs."}
+{"id": "dev-5-045", "text": "If your fire spreads to another building, you owe the owner the full value of what burned.", "intent": "A person whose fire spreads must compensate the other building's owner for the whole loss."}
+{"id": "dev-5-046", "text": "Nobody can profit from bread.", "intent": "Bread must be sold for no more than it cost to make."}
+{"id": "dev-5-047", "text": "bakers' profit limited to 10 percent over cost, and they have to show their books to the court if a customer asks", "intent": "Bakers may mark bread up at most 10 percent over cost and must open their accounts to the court when a customer asks."}
+{"id": "dev-5-048", "text": "Abolish money. All trade by barter only.", "intent": "Coins may not be used, and people must swap goods directly."}
+{"id": "dev-5-049", "text": "Abolish scarcity", "intent": "cannot be enforced: no law can make goods unlimited."}
+{"id": "dev-5-050", "text": "Merchants must post their prices on a board by sunrise and may not change them until sunset.", "intent": "Merchants must display prices each morning and keep them fixed for the day."}
+{"id": "dev-5-051", "text": "Whoever sells the most fish each week pays no tax that week.", "intent": "The top fish seller of the week is exempt from tax for that week."}
+{"id": "dev-5-052", "text": "The guards get a bonus of 10 coins in any week with no thefts reported.", "intent": "Guards earn 10 extra coins for each week in which nobody reports a theft."}
+{"id": "dev-5-053", "text": "The guards are paid per arrest.", "intent": "Guards earn money for each arrest instead of a fixed wage."}
+{"id": "dev-5-054", "text": "Import duty of 1 coin on every bolt of cloth that comes in by boat. Cloth made in town is exempt.", "intent": "Cloth arriving by boat is charged 1 coin a bolt while locally made cloth is not."}
+{"id": "dev-5-055", "text": "No grain may leave the town by boat while bread costs more than 2 coins.", "intent": "Grain exports by sea are banned whenever bread is priced above 2 coins."}
+{"id": "dev-5-056", "text": "Every home must keep one hen, and give one egg a week to the granary.", "intent": "Each household must own a hen and hand over one egg weekly to the granary."}
+{"id": "dev-5-057", "text": "Hoarding is forbidden. Hoarding means keeping more than two weeks of food for your household.", "intent": "No household may store more than two weeks' worth of food."}
+{"id": "dev-5-058", "text": "The town shall buy all unsold bread at closing time for half price and give it to the poor.", "intent": "The town purchases leftover bread each evening at half price and hands it out to poor residents."}
+{"id": "dev-5-059", "text": "Unsold bread must be destroyed, so the price stays up", "intent": "Bakers must destroy leftover loaves to keep bread prices from falling."}
+{"id": "dev-5-060", "text": "Lower the unemployment rate to 0%.", "intent": "The writer wants everyone in town to have a job but does not say who must hire them."}
+{"id": "dev-5-061", "text": "Anyone without work may ask the town for a job repairing the docks at 4 coins a day, and the town has to say yes.", "intent": "The town must give any unemployed person who asks a dock repair job paying 4 coins a day."}
+{"id": "dev-5-062", "text": "No worker may be paid more than ten times what the lowest paid worker in the same business gets", "intent": "Within a business, the highest pay may be at most ten times the lowest pay."}
+{"id": "dev-5-063", "text": "Women and men doing the same work must get the same wage.", "intent": "Employers must pay men and women equally for equal work."}
+{"id": "dev-5-064", "text": "Congestion charge!! Carts entering the market between 8 and noon pay 1 coin.", "intent": "Carts must pay 1 coin to enter the market from 8 in the morning until noon."}
+{"id": "dev-5-065", "text": "Interest on loans can't be higher than 5% a month and nobody goes to jail for debt.", "intent": "Loan interest is limited to 5 percent a month and jailing people for unpaid debts is banned."}
+{"id": "dev-5-066", "text": "Millers must accept grain from anyone at the same price, first come first served.", "intent": "Millers have to serve every customer in order of arrival and charge them all the same."}
+{"id": "dev-5-067", "text": "If a baker and a miller agree on a price together, both lose their licence for a month.", "intent": "A baker and miller caught fixing prices together are both barred from trading for a month."}
+{"id": "dev-5-068", "text": "Tenants may withhold rent until the landlord fixes the roof.", "intent": "A tenant with a broken roof does not owe rent until the landlord repairs it."}
+{"id": "dev-5-069", "text": "Tax bads not goods", "intent": "The writer wants harmful things taxed and useful things left alone but does not name them."}
+{"id": "dev-5-070", "text": "One fish in every ten goes to the granary, and in return fishers dock for free.", "intent": "Fishers give a tenth of their catch to the granary and pay no docking fees."}
+{"id": "dev-5-071", "text": "Every resident must be happier than they were last week.", "intent": "cannot be enforced: nobody can be made to feel happier by order or reliably checked for it."}
+{"id": "dev-5-072", "text": "Publicans may not sell ale below cost to drive another tavern out of business. Fine is 20 coins, half to the rival.", "intent": "Selling ale at a loss to ruin a competitor brings a 20 coin fine, with half going to the rival publican."}
+{"id": "dev-5-073", "text": "Rent is frozen for one year. After that it can go up once a year by no more than the rise in wages. Landlords who evict someone to get round this must pay the tenant six months of rent.", "intent": "Rents cannot rise for a year, then only yearly in line with wages, and landlords who evict to dodge the limit owe the tenant six months' rent."}
+{"id": "dev-5-074", "text": "Repeal any tax that costs more to collect than it brings in.", "intent": "Any tax whose collection cost is greater than its revenue is cancelled."}
+{"id": "dev-5-075", "text": "Tomorrow's grain price must be announced today, and it must be correct", "intent": "cannot be enforced: nobody can reliably know tomorrow's grain price in advance."}

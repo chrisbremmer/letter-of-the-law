@@ -5,3 +5,4 @@ tmp/
 .cache/
 .env*
 docs/art/**/*.png
+lab/economy/hunt/**/*.jsonl

@@ -1,7 +1,7 @@
 {
  "repo": "https://github.com/chrisbremmer/letter-of-the-law",
- "headline": "The look is nearly final, and the full build plan is being written",
- "runAgents": 118,
+ "headline": "Teaching the clerk to say yes to almost any law",
+ "runAgents": 128,
  "steps": [
   {
    "name": "Prototypes and contests",
@@ -74,6 +74,14 @@
   {
    "name": "Unseen laws read fairly without Claude",
    "target": "At least 80%"
+  },
+  {
+   "name": "Unseen laws that reach something you'd enact within two taps",
+   "target": "At least 85%"
+  },
+  {
+   "name": "Unseen laws the clerk refuses",
+   "target": "At most 15%"
   },
   {
    "name": "Attempts to trick the clerk that work",
@@ -281,7 +289,18 @@
   "plan:architect": "Full build plan",
   "plan:critic-1": "Plan critic: simulation",
   "plan:critic-2": "Plan critic: graphics and interface",
-  "plan:revise": "Fixing the build plan"
+  "plan:revise": "Fixing the build plan",
+  "clerk:rules": "Richer rules for the town",
+  "clerk:live": "Clerk with Claude",
+  "clerk:offline": "Clerk without Claude",
+  "clerk:fix": "Fixing the clerk",
+  "plan:design-amend": "Updating the design",
+  "clerk:test-live-held-1": "Clerk test with Claude: warehouse worker",
+  "clerk:test-offline-held-1": "Clerk test without Claude: warehouse worker",
+  "clerk:test-live-held-3": "Clerk test with Claude: tabletop gamer",
+  "clerk:test-offline-held-3": "Clerk test without Claude: tabletop gamer",
+  "clerk:test-live-held-5": "Clerk test with Claude: software tester",
+  "clerk:test-offline-held-5": "Clerk test without Claude: software tester"
  },
  "stageStart": 0,
  "phases": {
@@ -299,9 +318,12 @@
   "Sound": "Music and sound contest",
   "Script": "Writing the game text",
   "Script check": "Whole-script check",
-  "Final design": "Final design"
+  "Final design": "Final design",
+  "Clerk": "A cleverer clerk"
  },
  "paused": {
-  "wf_179c9c57-ce3": 1798065393159
+  "wf_179c9c57-ce3": 1798065393159,
+  "wf_013ac5f0-34f": 1798069711767,
+  "wf_418f131f-c09": 1798069710767
  }
 }
