@@ -1,53 +1,264 @@
 {
-  "repo": "https://github.com/chrisbremmer/letter-of-the-law",
-  "headline": "Judges are about to choose the town's look",
-  "runAgents": 25,
-  "steps": [
-    { "name": "Prototypes and contests", "state": "now", "note": "Test the risky parts, pick a design and an art style, write the build plan" },
-    { "name": "One playable week", "state": "next", "note": "One problem, one law, start to finish in the chosen style" },
-    { "name": "Full game", "state": "next", "note": "Every system built side by side by separate agents" },
-    { "name": "Testing and balance", "state": "next", "note": "Bots, law tests, playtesters and reviewers try to break it" },
-    { "name": "Polish", "state": "next", "note": "A blind panel scores it and the weakest part gets fixed first" },
-    { "name": "Private publish", "state": "next", "note": "Put it online for you and check the live page" }
-  ],
-  "gallery": [
-    { "id": "golden-harbour", "name": "Golden harbour" },
-    { "id": "engraved-atlas", "name": "Engraved atlas" },
-    { "id": "storybook-gouache", "name": "Storybook gouache" },
-    { "id": "carved-theatre", "name": "Carved theatre" },
-    { "id": "northern-storm", "name": "Northern storm" }
-  ],
-  "galleryTitle": "Five looks are competing for the town",
-  "gates": [
-    { "name": "Same town and laws always give the same result", "target": "100 of 100 runs" },
-    { "name": "Unseen laws read fairly with live Claude", "target": "At least 90%" },
-    { "name": "Unseen laws read fairly without Claude", "target": "At least 80%" },
-    { "name": "Attempts to trick the clerk that work", "target": "0" },
-    { "name": "Kinds of loophole nobody scripted", "target": "At least 12" },
-    { "name": "Doing nothing loses the long game", "target": "At least 95%" },
-    { "name": "Careless play wins", "target": "15 to 35%" },
-    { "name": "Thoughtful play wins", "target": "50 to 75%" },
-    { "name": "Best win rate from repeating one law", "target": "40% or less" },
-    { "name": "First-timers win the short game", "target": "50 to 75%" },
-    { "name": "Frame rate on this Mac at 1440p", "target": "60, never below 45" },
-    { "name": "Frame rate on a slowed-down phone view", "target": "At least 30" },
-    { "name": "Longest stutter", "target": "Under 100 ms" },
-    { "name": "Time to load", "target": "Under 5 seconds" },
-    { "name": "Memory growth over three games", "target": "Under 10%" },
-    { "name": "Link opened to first funny consequence", "target": "Under 60 seconds" },
-    { "name": "Testers who finish without help", "target": "At least 8 of 10" },
-    { "name": "Testers who play again", "target": "At least 8 of 10" },
-    { "name": "Blind visual score", "target": "At least 8 of 10" },
-    { "name": "Newspaper claims that really happened", "target": "100%" },
-    { "name": "Errors across a full game", "target": "0" },
-    { "name": "Full game works without Claude", "target": "Yes" }
-  ],
-  "names": {
-    "proto:emergence": "Unscripted loopholes", "proto:compiler": "Reading laws", "proto:render": "Frame-rate budget", "proto:platform": "Browser limits and sound",
-    "design:systems": "Design led by depth", "design:comedy": "Design led by comedy", "design:clarity": "Design led by clarity", "design:drama": "Design led by drama",
-    "judge-design:1": "Design judge: phone player", "judge-design:2": "Design judge: systems expert", "judge-design:3": "Design judge: comedy editor",
-    "art:golden-harbour": "Look: golden harbour", "art:engraved-atlas": "Look: engraved atlas", "art:storybook-gouache": "Look: storybook gouache", "art:carved-theatre": "Look: carved theatre", "art:northern-storm": "Look: northern storm",
-    "judge-art:1": "Art judge: art director", "judge-art:2": "Art judge: player", "judge-art:3": "Art judge: technical lead", "art:final": "Refining the winning look",
-    "design:final": "Merging the final design", "architect": "Build plan", "critic:1": "Plan critic: simulation", "critic:2": "Plan critic: graphics and interface", "architect:revise": "Fixing the build plan"
+ "repo": "https://github.com/chrisbremmer/letter-of-the-law",
+ "headline": "Four swarms at work, and judges are choosing the look",
+ "runAgents": 92,
+ "steps": [
+  {
+   "name": "Prototypes and contests",
+   "state": "now",
+   "note": "Test the risky parts, pick a design and an art style, write the build plan"
+  },
+  {
+   "name": "One playable week",
+   "state": "next",
+   "note": "One problem, one law, start to finish in the chosen style"
+  },
+  {
+   "name": "Full game",
+   "state": "next",
+   "note": "Every system built side by side by separate agents"
+  },
+  {
+   "name": "Testing and balance",
+   "state": "next",
+   "note": "Bots, law tests, playtesters and reviewers try to break it"
+  },
+  {
+   "name": "Polish",
+   "state": "next",
+   "note": "A blind panel scores it and the weakest part gets fixed first"
+  },
+  {
+   "name": "Private publish",
+   "state": "next",
+   "note": "Put it online for you and check the live page"
   }
+ ],
+ "gallery": [
+  {
+   "id": "golden-harbour",
+   "name": "Golden harbour"
+  },
+  {
+   "id": "engraved-atlas",
+   "name": "Engraved atlas"
+  },
+  {
+   "id": "storybook-gouache",
+   "name": "Storybook gouache"
+  },
+  {
+   "id": "carved-theatre",
+   "name": "Carved theatre"
+  },
+  {
+   "id": "northern-storm",
+   "name": "Northern storm"
+  }
+ ],
+ "galleryTitle": "Five looks are competing for the town",
+ "gates": [
+  {
+   "name": "Same town and laws always give the same result",
+   "target": "100 of 100 runs"
+  },
+  {
+   "name": "Unseen laws read fairly with live Claude",
+   "target": "At least 90%"
+  },
+  {
+   "name": "Unseen laws read fairly without Claude",
+   "target": "At least 80%"
+  },
+  {
+   "name": "Attempts to trick the clerk that work",
+   "target": "0"
+  },
+  {
+   "name": "Kinds of loophole nobody scripted",
+   "target": "At least 12"
+  },
+  {
+   "name": "Doing nothing loses the long game",
+   "target": "At least 95%"
+  },
+  {
+   "name": "Careless play wins",
+   "target": "15 to 35%"
+  },
+  {
+   "name": "Thoughtful play wins",
+   "target": "50 to 75%"
+  },
+  {
+   "name": "Best win rate from repeating one law",
+   "target": "40% or less"
+  },
+  {
+   "name": "First-timers win the short game",
+   "target": "50 to 75%"
+  },
+  {
+   "name": "Frame rate on this Mac at 1440p",
+   "target": "60, never below 45"
+  },
+  {
+   "name": "Frame rate on a slowed-down phone view",
+   "target": "At least 30"
+  },
+  {
+   "name": "Longest stutter",
+   "target": "Under 100 ms"
+  },
+  {
+   "name": "Time to load",
+   "target": "Under 5 seconds"
+  },
+  {
+   "name": "Memory growth over three games",
+   "target": "Under 10%"
+  },
+  {
+   "name": "Link opened to first funny consequence",
+   "target": "Under 60 seconds"
+  },
+  {
+   "name": "Testers who finish without help",
+   "target": "At least 8 of 10"
+  },
+  {
+   "name": "Testers who play again",
+   "target": "At least 8 of 10"
+  },
+  {
+   "name": "Blind visual score",
+   "target": "At least 8 of 10"
+  },
+  {
+   "name": "Newspaper claims that really happened",
+   "target": "100%"
+  },
+  {
+   "name": "Errors across a full game",
+   "target": "0"
+  },
+  {
+   "name": "Full game works without Claude",
+   "target": "Yes"
+  }
+ ],
+ "names": {
+  "proto:emergence": "Unscripted loopholes",
+  "proto:compiler": "Reading laws",
+  "proto:render": "Frame-rate budget",
+  "proto:platform": "Browser limits and sound",
+  "design:systems": "Design led by depth",
+  "design:comedy": "Design led by comedy",
+  "design:clarity": "Design led by clarity",
+  "design:drama": "Design led by drama",
+  "judge-design:1": "Design judge: phone player",
+  "judge-design:2": "Design judge: systems expert",
+  "judge-design:3": "Design judge: comedy editor",
+  "art:golden-harbour": "Look: golden harbour",
+  "art:engraved-atlas": "Look: engraved atlas",
+  "art:storybook-gouache": "Look: storybook gouache",
+  "art:carved-theatre": "Look: carved theatre",
+  "art:northern-storm": "Look: northern storm",
+  "judge-art:1": "Art judge: art director",
+  "judge-art:2": "Art judge: player",
+  "judge-art:3": "Art judge: technical lead",
+  "art:final": "Refining the winning look",
+  "design:final": "Merging the final design",
+  "architect": "Build plan",
+  "critic:1": "Plan critic: simulation",
+  "critic:2": "Plan critic: graphics and interface",
+  "architect:revise": "Fixing the build plan",
+  "laws:dev-1": "Laws by a texting teenager",
+  "label:dev-1": "Answer key: texting teenager",
+  "laws:dev-2": "Laws by a retired solicitor",
+  "label:dev-2": "Answer key: retired solicitor",
+  "laws:dev-3": "Laws by a busy parent",
+  "label:dev-3": "Answer key: busy parent",
+  "laws:dev-4": "Laws by a comedian",
+  "label:dev-4": "Answer key: comedian",
+  "laws:dev-5": "Laws by a economics student",
+  "label:dev-5": "Answer key: economics student",
+  "laws:dev-6": "Laws in simple English",
+  "label:dev-6": "Answer key: simple English",
+  "laws:dev-7": "Laws by a pompous role-player",
+  "label:dev-7": "Answer key: pompous role-player",
+  "laws:dev-8": "Laws by a cynical councillor",
+  "label:dev-8": "Answer key: cynical councillor",
+  "laws:held-1": "Laws by a warehouse worker",
+  "label:held-1": "Answer key: warehouse worker",
+  "live:held-1": "Exam with Claude: warehouse worker",
+  "offline:held-1": "Exam without Claude: warehouse worker",
+  "laws:held-2": "Laws by a teacher",
+  "label:held-2": "Answer key: teacher",
+  "live:held-2": "Exam with Claude: teacher",
+  "offline:held-2": "Exam without Claude: teacher",
+  "laws:held-3": "Laws by a tabletop gamer",
+  "label:held-3": "Answer key: tabletop gamer",
+  "live:held-3": "Exam with Claude: tabletop gamer",
+  "offline:held-3": "Exam without Claude: tabletop gamer",
+  "laws:held-4": "Laws by a grandmother",
+  "label:held-4": "Answer key: grandmother",
+  "live:held-4": "Exam with Claude: grandmother",
+  "offline:held-4": "Exam without Claude: grandmother",
+  "laws:held-5": "Laws by a software tester",
+  "label:held-5": "Answer key: software tester",
+  "live:held-5": "Exam with Claude: software tester",
+  "offline:held-5": "Exam without Claude: software tester",
+  "laws:held-6": "Laws by a mischievous friend",
+  "label:held-6": "Answer key: mischievous friend",
+  "live:held-6": "Exam with Claude: mischievous friend",
+  "offline:held-6": "Exam without Claude: mischievous friend",
+  "reader:grammar": "Law reader: grammar",
+  "reader:learned": "Law reader: trained model",
+  "reader:retrieval": "Law reader: matching",
+  "reader:merge": "Combining the law readers",
+  "reader:fix": "Fixing misread laws",
+  "economy:build": "Building the economy",
+  "economy:fix": "Fixing what hunters found",
+  "economy:final": "Final economy fixes",
+  "voice:guide": "Writing the voice guide",
+  "hunt1:1": "Hunting loopholes: food, round 1",
+  "hunt2:1": "Hunting loopholes: food, round 2",
+  "hunt1:2": "Hunting loopholes: rats and bounties, round 1",
+  "hunt2:2": "Hunting loopholes: rats and bounties, round 2",
+  "hunt1:3": "Hunting loopholes: rent, round 1",
+  "hunt2:3": "Hunting loopholes: rent, round 2",
+  "hunt1:4": "Hunting loopholes: wages, round 1",
+  "hunt2:4": "Hunting loopholes: wages, round 2",
+  "hunt1:5": "Hunting loopholes: noise and taverns, round 1",
+  "hunt2:5": "Hunting loopholes: noise and taverns, round 2",
+  "hunt1:6": "Hunting loopholes: smuggling, round 1",
+  "hunt2:6": "Hunting loopholes: smuggling, round 2",
+  "hunt1:7": "Hunting loopholes: licences and fines, round 1",
+  "hunt2:7": "Hunting loopholes: licences and fines, round 2",
+  "hunt1:8": "Hunting loopholes: silly laws, round 1",
+  "hunt2:8": "Hunting loopholes: silly laws, round 2",
+  "voice:deadpan": "Voice: deadpan clerk",
+  "voice:gossip": "Voice: harbour gossip",
+  "voice:local-paper": "Voice: local newspaper",
+  "voice:literalist": "Voice: literal-minded",
+  "voice:understated": "Voice: understated",
+  "judge-voice:1": "Voice judge: new player",
+  "judge-voice:2": "Voice judge: script editor",
+  "judge-voice:3": "Voice judge: tenth-game player"
+ },
+ "stageStart": 0,
+ "phases": {
+  "Prototype": "Prototypes",
+  "Design": "Game design contest",
+  "Art": "Art contest",
+  "Contracts": "Build plan",
+  "Laws": "Writing test laws",
+  "Labels": "Marking the answer key",
+  "Readers": "Law readers that need no Claude",
+  "Scoring": "Law reading exam",
+  "Economy": "Town economy",
+  "Loophole hunt": "Loophole hunt",
+  "Voice": "Comedy writers' room"
+ }
 }

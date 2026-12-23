@@ -1,0 +1,22 @@
+:root{--ink:#2a1a12;--red:#9a2a1c;--paper:#f1e3c2}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0a0505;color:var(--ink);font-family:"Old Standard TT",Georgia,serif}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-family:"Holtwood One SC",Georgia,serif;color:#d9a545;font-size:20px;background:repeating-linear-gradient(90deg,#3a080c 0,#7a1418 26px,#8d1c1e 34px,#5a0e12 52px,#3a080c 64px);transition:transform 1.4s cubic-bezier(.7,0,.3,1);text-shadow:0 2px 0 #1a0406;z-index:5}
+#load.gone{display:none}#load.up{transform:translateY(-102%)}
+#sheet{position:fixed;right:max(34px,3vw);top:0;width:308px;transform:translateY(-110%);transition:transform 1.5s cubic-bezier(.2,1.25,.4,1);transform-origin:50% 0;z-index:3}
+#sheet.down{transform:none}
+.cord{position:absolute;top:0;width:3px;height:46px;background:repeating-linear-gradient(160deg,#caa566 0 3px,#7d5c30 3px 5px);box-shadow:1px 1px 2px #0008}.cord.a{left:52px}.cord.b{right:52px}
+.paper{margin-top:40px;position:relative;padding:26px 26px 30px;background:radial-gradient(120% 90% at 30% 10%,#fbf1d8 0,#f1e3c2 55%,#dcc698 100%);box-shadow:0 1px 0 #fff8 inset,0 -2px 6px #8a6a3a55 inset,0 2px 3px #0006,0 18px 34px #0007;border-radius:2px;border-top:9px solid #6b4227;border-bottom:9px solid #6b4227;border-image:linear-gradient(180deg,#a4713f,#5c3620 70%,#3a2012) 9}
+.paper:before,.paper:after{content:"";position:absolute;left:-13px;right:-13px;height:13px;border-radius:7px;background:linear-gradient(90deg,#f0c766 0,#a8752a 5px,#7d5418 10px,transparent 10px calc(100% - 10px),#7d5418 calc(100% - 10px),#e0ae4c calc(100% - 4px),#8a5f1e),linear-gradient(180deg,#c08a52,#6b4227 55%,#3a2012);box-shadow:0 3px 5px #0006}
+.paper:before{top:-12px}.paper:after{bottom:-12px}
+header{font-family:"Holtwood One SC",Georgia,serif;font-size:19px;line-height:1.12;text-align:center;color:var(--red);letter-spacing:.01em}
+.no{margin:8px 0 12px;text-align:center;font-style:italic;font-size:15px;border-bottom:3px double #2a1a1288;padding-bottom:9px}
+#law-text{margin:0;font-size:22px;line-height:1.28;font-weight:700;min-height:0}#law-text span{color:#2a1a1240;transition:color .25s}#law-text span.said{color:var(--ink)}#law-text span.now{color:var(--red)}
+#clerk{margin-top:14px;padding-top:10px;border-top:1px solid #2a1a1266;font-size:15.5px;line-height:1.36;padding-right:52px}#clerk b{font-weight:400;font-style:italic;color:var(--red)}#clerk p{margin:3px 0 0}
+.seal{position:absolute;right:16px;bottom:16px;width:52px;height:52px;border-radius:47% 53% 50% 50%/52% 48% 54% 46%;background:radial-gradient(circle at 35% 30%,#e0604a 0,#a8281c 40%,#701410 100%);box-shadow:0 2px 4px #0006,0 0 0 5px #9a2418 inset,0 1px 0 6px #e8705a66 inset}.seal:after{content:"L";position:absolute;inset:0;display:grid;place-items:center;font-family:"Holtwood One SC",serif;font-size:19px;color:#6c120c;text-shadow:0 1px 0 #e0705a}
+nav{position:fixed;left:max(26px,2.4vw);bottom:max(22px,env(safe-area-inset-bottom));display:flex;gap:12px;z-index:3}
+button{font:700 16px "Old Standard TT",Georgia,serif;color:#f6e3b4;min-height:46px;padding:0 18px 0 12px;display:flex;align-items:center;gap:10px;border:0;border-radius:6px;cursor:pointer;background:linear-gradient(180deg,#8a5734,#5c3620 60%,#43240f);box-shadow:0 1px 0 #d59a62 inset,0 -2px 0 #2a1408 inset,0 0 0 2px #2a1408,0 0 0 3.5px #c79642,0 6px 14px #0008;text-shadow:0 1px 1px #1a0a04}
+button:active{transform:translateY(1px)}button:focus-visible{outline:3px solid #ffe7a8;outline-offset:6px}
+.disc,.lens{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a6,#dba13c 50%,#8a5a18);box-shadow:0 1px 2px #0008}.disc{background:linear-gradient(90deg,#f0be50 50%,#cfd8dc 50%);border:2px solid #8a5a18}.lens{background:radial-gradient(circle at 40% 35%,#e8fbff 0,#7fb0b4 35%,#27424c 60%,#d9a545 62%,#8a5a18 100%)}
+@media (max-width:640px){#sheet{right:14px;left:14px;width:auto}.paper{margin-top:22px;padding:16px 18px 18px}.cord{height:28px}header{font-size:16px}.no{margin:4px 0 8px;padding-bottom:6px;font-size:14px}#law-text{font-size:18px}#clerk{font-size:14px;line-height:1.28;margin-top:7px;padding-top:6px;padding-right:46px}.seal{width:42px;height:42px;right:12px;bottom:12px}.seal:after{font-size:15px}nav{left:14px;right:14px}button{flex:1;justify-content:center}}
+@media (prefers-reduced-motion:reduce){#sheet,#load{transition:none}}

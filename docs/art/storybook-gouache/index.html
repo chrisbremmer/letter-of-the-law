@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Letter of the Law: storybook gouache</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=Grenze+Gotisch:wght@500;600&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+<style>
+  :root { --ink: #3a2740; --plum: #6a4560; --coral: #c8432f; --display: 'Grenze Gotisch', 'Palatino Linotype', serif; --body: 'Averia Serif Libre', 'Iowan Old Style', Georgia, serif; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #8fbdb8; color: var(--ink); font-family: var(--body); }
+  #scene { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; opacity: 0; transition: opacity .5s; }
+  .ready #scene { opacity: 1; }
+  .sheet { position: fixed; box-sizing: border-box; }
+  .sheet > canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  #notice { left: 26px; bottom: 26px; width: 364px; padding: 30px 34px 30px; transform: rotate(-1.1deg); transform-origin: 0 100%; isolation: isolate; }
+  #notice h1 { margin: 0 0 6px; font: 400 14px/1.3 var(--body); color: var(--plum); }
+  #law { margin: 0; font: 600 45px/.94 var(--display); text-wrap: balance; }
+  .w { display: inline-block; position: relative; opacity: 0; animation: say .34s var(--d) ease-out forwards; }
+  .hot::before { content: ''; position: absolute; z-index: -1; inset: 58% -5px 2px -5px; background: #f2ab3e; border-radius: 40% 10% 45% 8% / 60% 30% 70% 40%; transform: scaleX(0) rotate(-1.5deg); transform-origin: 0 50%; animation: swipe .5s 4.1s cubic-bezier(.3,.7,.3,1) forwards; }
+  #notice h2 { margin: 17px 0 7px; padding-top: 13px; font: 700 15.5px/1.2 var(--body); border-top: 2.5px solid #d9b98a; }
+  #read { margin: 0; }
+  #read div { display: grid; grid-template-columns: 90px 1fr; gap: 10px; padding: 3px 0; font-size: 15.5px; line-height: 1.32; opacity: 0; animation: say .4s var(--d) ease-out forwards; }
+  dt { color: var(--plum); white-space: nowrap; } dd { margin: 0; }
+  .loop dt, .loop dd { color: #a8321f; } .loop dd { font-weight: 700; }
+  #tags { right: 24px; top: 22px; display: flex; gap: 4px; padding: 11px 15px; transform: rotate(.7deg); isolation: isolate; }
+  #tags button { min-height: 44px; padding: 0 13px; border: 0; background: none; color: #fff4d8; font: 700 16px/1 var(--body); cursor: pointer; border-radius: 6px; }
+  #tags button:hover { color: #ffd277; } #tags button:focus-visible { outline: 3px solid #ffd277; outline-offset: -2px; }
+  @keyframes say { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  @keyframes swipe { to { transform: scaleX(1) rotate(-1.5deg); } }
+  @media (max-width: 640px) {
+    #notice { left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); width: auto; padding: 22px 26px 22px; transform: rotate(-.5deg); }
+    #law { font-size: 37px; } #notice h1 { font-size: 13px; margin-bottom: 3px; } #notice h2 { margin: 11px 0 4px; padding-top: 9px; } #read div { font-size: 15px; } #read div:not(.loop) { display: none; }
+    #tags { top: max(8px, env(safe-area-inset-top)); right: 8px; padding: 8px 10px; }
+  }
+  @media (max-height: 560px) { #notice h2, #read { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .w, #read div, .hot::before { animation-duration: .01s; animation-delay: 0s; } }
+</style>
+</head>
+<body>
+<canvas id="scene" role="img" aria-label="A painted harbour town. In the market square a crier reads a new law to a crowd, while a man carries a goose toward the tavern."></canvas>
+<section id="notice" class="sheet"><canvas aria-hidden="true"></canvas>
+  <h1>By order of the Magistrate</h1><p id="law"></p>
+  <h2>How the clerk read it</h2><dl id="read"></dl>
+</section>
+<nav id="tags" class="sheet" aria-label="View"><canvas aria-hidden="true"></canvas><button id="bTime"></button><button id="bView"></button></nav>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

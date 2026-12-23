@@ -16,7 +16,8 @@ const clean = (s, n = 260) => String(s ?? '').replaceAll(CWD + '/', '').replaceA
 async function runDirs() {
   const project = path.join(HOME, '.claude/projects', CWD.replace(/[^a-zA-Z0-9]/g, '-')), dirs = [];
   for (const s of await ls(project)) for (const w of await ls(path.join(project, s, 'subagents/workflows'))) if (w.startsWith('wf_')) dirs.push(path.join(project, s, 'subagents/workflows', w));
-  return dirs;
+  const born = new Map(await Promise.all(dirs.map(async (d) => [d, (await stat(d).catch(() => ({ birthtimeMs: 0 }))).birthtimeMs])));
+  return dirs.sort((a, b) => born.get(a) - born.get(b));
 }
 const lines = async (f) => (await readFile(f, 'utf8').catch(() => '')).split('\n').filter(Boolean).flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } });
 

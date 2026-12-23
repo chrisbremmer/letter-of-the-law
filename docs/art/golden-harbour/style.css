@@ -1,0 +1,34 @@
+:root{--ink:#2a1a0e;--face:"IM Fell DW Pica",Georgia,serif;--caps:"IM Fell French Canon SC",Georgia,serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:.004;transition:opacity .9s}
+.ready #view{opacity:1}
+
+/* the law: a sheet of rag paper lying in the same light as the town */
+#sheet{position:fixed;left:max(26px,2.6vw);bottom:max(30px,4.4vh);width:min(342px,84vw);transform:rotate(-1.3deg);transform-origin:20% 100%;color:var(--ink);font-family:var(--face);opacity:0;translate:0 14px;transition:opacity .8s .5s,translate .9s .5s cubic-bezier(.2,.7,.2,1);filter:drop-shadow(1px 1px 1px rgba(30,16,6,.5)) drop-shadow(14px 16px 18px rgba(24,12,4,.42))}
+.ready #sheet{opacity:1;translate:0 0}
+#paper{position:absolute;left:-14px;top:-14px}
+[data-time=night] #paper{filter:brightness(.78) sepia(.18) saturate(1.15)}
+.ink{position:relative;padding:28px 32px 30px}
+.head{margin:0;font-style:italic;font-size:16px}
+h1{font:400 32px/1 var(--caps);margin:5px 0 13px;text-wrap:balance;letter-spacing:.002em}
+#law{font-size:21px;line-height:1.27;margin:0 0 15px;text-wrap:pretty}
+.sub{font-style:italic;font-size:16px;margin:0 0 3px}
+#clerk{font-size:16px;line-height:1.32;margin:0;padding-right:62px;text-wrap:pretty}
+.w{color:transparent;text-shadow:none;transition:color .5s}
+.w.on{color:inherit}
+#seal{position:absolute;right:20px;bottom:18px;width:74px;height:74px;opacity:0;scale:1.5;rotate:-12deg;transition:opacity .12s,scale .22s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(2px 3px 2px rgba(40,10,5,.45))}
+.sealed #seal{opacity:1;scale:1}
+
+#ctl{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:2px;font-family:var(--face)}
+#ctl button{font:inherit;font-size:17px;color:#f6ead0;text-shadow:0 1px 3px rgba(20,10,4,.85);background:none;border:0;border-bottom:2px solid transparent;padding:9px 11px 6px;cursor:pointer}
+#ctl button:hover{color:#fff}
+#ctl button:focus-visible{outline:2px solid #f6ead0;outline-offset:-2px}
+[data-time=day] #ctl [data-t=day],[data-time=night] #ctl [data-t=night],[data-view=wide] #ctl [data-v=wide],[data-view=close] #ctl [data-v=close]{border-bottom-color:#e2b155}
+#ctl i{width:14px}
+@media (max-width:600px){
+ #sheet{left:50%;margin-left:-43vw;width:86vw;bottom:max(64px,9vh)}
+ .ink{padding:22px 24px 22px}h1{font-size:28px;margin-bottom:9px}#law{font-size:19px;margin-bottom:10px}#clerk{font-size:16px;padding-right:78px}
+ #ctl{left:0;right:0;justify-content:center;bottom:max(10px,env(safe-area-inset-bottom))}#ctl button{padding:12px 13px 8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

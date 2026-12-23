@@ -91,11 +91,15 @@ Build throwaway tests: 200 residents rendering at speed; simulation in a worker;
 
 One week, one crisis, one law, start to finish, in the chosen art style. Do not widen until a fresh agent plays it and can explain what happened and why.
 
-### Phase 3: parallel build (about 14 agents)
+### Phase 3: parallel build (about 45 agents)
 
-Each owns separate files: simulation core, economy, resident decision-making, rule engine and validator, law compiler prompts, lawyer schemes, offline mode, town and terrain, residents and animation, lighting and weather, interface, onboarding, audio, crises and writing. Every module ships with tests. Integrate continuously, not at the end.
+Run several workflows side by side whenever their files do not overlap. Two groups work at once.
 
-### Phase 4: break it (about 16 agents per round)
+**Specialist art teams (about 25).** One artist each for the courthouse, tavern, granary, market, homes, docks and ships, lighthouse and landmarks, streets and terrain, sea, sky and weather, foliage, props and signs, residents, animation, animals, and night lighting. Each builds to the style guide in a shared viewer, goes through at least three rounds with a separate hostile critic, and is accepted only from screenshots beside its neighbours. A lighting lead and a composition lead own the whole picture.
+
+**System teams (about 20).** Each owns separate files: simulation core, economy, resident decision-making, rule engine and validator, law compiler prompts, lawyer schemes, offline mode, town and terrain, residents and animation, lighting and weather, interface, onboarding, audio, crises and writing. Every module ships with tests. Integrate continuously, not at the end.
+
+### Phase 4: break it (about 28 agents per round)
 
 - **Bots:** thousands of seeded headless terms with different strategies. Tune from the data.
 - **Law corpus:** agents who have not seen the compiler prompts write 300 laws: sensible, vague, contradictory, poetic, hostile, in other languages, and attempts to hijack the prompt. Hold back 150 for final scoring.
@@ -105,11 +109,11 @@ Each owns separate files: simulation core, economy, resident decision-making, ru
 
 Verify each finding before fixing it. Fix, rerun, repeat.
 
-### Phase 5: polish tournament (about 12 agents per round)
+### Phase 5: polish tournament (about 24 agents per round)
 
-A blind panel scores screenshots, video frames and play transcripts for: first ten seconds, visual quality, clarity, humour, depth, sound, and "would you show this to a friend?" Fix the lowest score first. Keep a change only if a blind before-and-after comparison prefers it.
+A blind panel scores screenshots, video frames and play transcripts for: first ten seconds, visual quality, clarity, humour, depth, sound, and "would you show this to a friend?" Fix the three lowest scores at the same time. For each, two or three agents build competing fixes and the blind panel picks one. Keep a change only if a blind before-and-after comparison prefers it.
 
-Stop after 6 rounds, or when 2 rounds in a row bring no measured improvement.
+Stop after 10 rounds, or when 2 rounds in a row bring no measured improvement.
 
 ### Phase 6: ship (about 4 agents)
 

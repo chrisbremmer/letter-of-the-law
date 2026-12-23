@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Golden Harbour: art direction study</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@0;1&family=IM+Fell+French+Canon+SC&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="A harbour town seen from above"></canvas>
+<article id="sheet" aria-label="A law being read out in the market square">
+  <canvas id="paper" aria-hidden="true"></canvas>
+  <div class="ink">
+    <p class="head">Read aloud in the Market Square</p>
+    <h1>A Law Concerning Rats</h1>
+    <p id="law"></p>
+    <p class="sub">How the clerk read it</p>
+    <p id="clerk"></p>
+  </div>
+  <canvas id="seal" aria-hidden="true"></canvas>
+</article>
+<nav id="ctl" aria-label="View">
+  <button type="button" data-t="day">Day</button><button type="button" data-t="night">Night</button><i></i><button type="button" data-v="wide">Town</button><button type="button" data-v="close">Square</button>
+</nav>
+<script type="module" src="js/main.js"></script>
+<script type="module">
+for (const b of document.querySelectorAll('#ctl button')) b.addEventListener('click', () => b.dataset.t ? window.setTime?.(b.dataset.t) : window.setView?.(b.dataset.v));
+</script>
+</body>
+</html>

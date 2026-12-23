@@ -55,7 +55,6 @@ let S=null,pic=null,night=false;
 const dur=ms=>{const m=Math.max(0,Math.round(ms/6e4));return m<1?'<1 min':m<60?m+' min':Math.floor(m/60)+' h '+m%60+' min'};
 const at=t=>new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const big=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?Math.round(n/1e3)+'k':n;
-const PH={Prototype:'Prototypes',Design:'Game design contest',Art:'Art contest',Contracts:'Build plan'};
 function gallery(){const g=S.gallery||[];if(!g.length)return;pic=g.find(x=>x.id===pic?.id)||g[0];
  $('pic').src=`img/${encodeURIComponent(pic.id)}-${night&&!pic.single?'night':'day'}.jpg`;$('pic').alt=`${pic.name}, a 3D harbour town${night?' at night':''}`;
  $('gt').textContent=S.galleryTitle||'';$('cap').textContent=pic.score?`Judges' score ${pic.score} of 10`:'';
@@ -65,14 +64,14 @@ $('tl').addEventListener('toggle',e=>{const i=e.target.dataset.i;e.target.open?o
 function tick(){if(!S)return;const old=Date.now()-S.updatedAt,late=old>12e5;$('live').className='live'+(late?' old':'');
  $('stamp').textContent=(old<9e4?'Updated just now':`Updated ${dur(old)} ago`)+(late?', so this may be out of date':'');
  document.querySelectorAll('[data-s]').forEach(e=>e.textContent=dur(Date.now()-e.dataset.s))}
-function render(s){S=s;const A=s.agents||[],run=A.filter(a=>a.state==='running'),done=A.filter(a=>a.state==='done'),last=s.runs?.at(-1),cur=A.filter(a=>a.run===last);
+function render(s){S=s;const A=s.agents||[],run=A.filter(a=>a.state==='running'),done=A.filter(a=>a.state==='done'),cur=A.filter(a=>a.start>=(s.stageStart||0));
  $('head').textContent=s.headline||'Building';
  $('figs').innerHTML=[[`${cur.filter(a=>a.state!=='running').length} of ${s.runAgents||cur.length}`,'agents finished in this stage'],[run.length,'working now'],[big(A.reduce((t,a)=>t+a.tokens,0)),'tokens written so far']].map(([n,l])=>`<div><b class="n">${E(n)}</b><span>${l}</span></div>`).join('');
  gallery();
  $('steps').innerHTML=(s.steps||[]).map(p=>`<li class="${E(p.state)}"><strong>${E(p.name)}</strong><em>${{done:'Done',now:'In progress'}[p.state]||''}</em> ${E(p.note)}</li>`).join('');
  $('wh').textContent=run.length?`Working right now: ${run.length} agent${run.length>1?'s':''}`:'Working right now';
  $('work').innerHTML=run.map(a=>`<div><strong>${E(a.name)}<time data-s="${+a.start}"></time></strong><p>${E(a.now||'Starting')}</p></div>`).join('')||'<p class="none">No agents are running at the moment. The next stage is being prepared.</p>';
- const by=[];for(const a of A){const k=a.run+a.phase;let g=by.find(x=>x.k===k);if(!g)by.push(g={k,n:PH[a.phase]||a.phase,a:[]});g.a.push(a)}
+ const by=[];for(const a of A){const k=a.run+a.phase;let g=by.find(x=>x.k===k);if(!g)by.push(g={k,n:s.phases?.[a.phase]||a.phase,a:[]});g.a.push(a)}
  $('tl').innerHTML=by.reverse().map(g=>{const all=A.filter(a=>g.k.startsWith(a.run)),t0=Math.min(...all.map(a=>a.start)),t1=Math.max(...all.map(a=>a.end||s.updatedAt)),w=t1-t0||1;
   return `<div class="grp">${E(g.n)}</div>`+g.a.map(a=>{const e=a.end||s.updatedAt;return `<details class="a ${a.state==='running'?'run':E(a.state)}" data-i="${E(a.id)}"${open.has(a.id)?' open':''}><summary><span>${E(a.name)}</span><span class="t"><i style="left:${(a.start-t0)/w*99}%;width:${Math.max(.5,(e-a.start)/w*99)}%"></i></span><span>${a.state==='failed'?'Failed':a.state==='running'?'Working':dur(e-a.start)}</span></summary><p>${E(a.said||a.now||'No report yet')}${a.shots>4?` Looked at ${+a.shots} of its own screenshots.`:''}</p></details>`}).join('')}).join('');
  const G=s.gates||[],ok=G.filter(g=>g.pass===true).length,m=G.filter(g=>g.result).length;$('gh').textContent=m?`Quality checks: ${ok} of ${G.length} met`:'Quality checks: none measured yet';
