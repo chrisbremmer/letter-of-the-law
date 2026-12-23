@@ -1,0 +1,3476 @@
+[
+ {
+  "id": "sh-gossip-01",
+  "kind": "gossip",
+  "family": "shifted-hours",
+  "when": "A law in force bans tavern opening from {before}. {first}'s tavern was open past {before} until that law, shuts at {before} now, and has added {hour}, an hour the law does not cover, with that law logged as the cause.",
+  "text": "The law says {first} has to shut at {before}. It doesn't say {hour}, so that's when {first} opens.",
+  "fills": [
+   {
+    "first": "Magda",
+    "before": "ten at night",
+    "hour": "four in the morning"
+   },
+   {
+    "first": "Magda",
+    "before": "eight at night",
+    "hour": "two in the morning"
+   },
+   {
+    "first": "Sten",
+    "before": "ten at night",
+    "hour": "midnight"
+   },
+   {
+    "first": "Tilda",
+    "before": "midnight",
+    "hour": "six in the morning"
+   },
+   {
+    "first": "Tilda",
+    "before": "ten at night",
+    "hour": "two in the afternoon"
+   }
+  ]
+ },
+ {
+  "id": "sh-gossip-02",
+  "kind": "gossip",
+  "family": "shifted-hours",
+  "when": "No tavern was open at {before} this week, because of a law. The speaker and {friend} each visited a tavern at {hour} this week.",
+  "text": "You can't get a drink at {before} now. You can get one at {hour}. {friend} and I have both checked.",
+  "fills": [
+   {
+    "before": "ten at night",
+    "hour": "four in the morning",
+    "friend": "Jory"
+   },
+   {
+    "before": "eight at night",
+    "hour": "six in the morning",
+    "friend": "Peg"
+   },
+   {
+    "before": "midnight",
+    "hour": "two in the morning",
+    "friend": "Ned"
+   },
+   {
+    "before": "ten at night",
+    "hour": "midnight",
+    "friend": "Lettice"
+   },
+   {
+    "before": "ten at night",
+    "hour": "four in the afternoon",
+    "friend": "Vera"
+   }
+  ]
+ },
+ {
+  "id": "sh-gossip-03",
+  "kind": "gossip",
+  "family": "shifted-hours",
+  "when": "A law bans taverns from opening in the evening. {friend} slept, visited {first}'s tavern at {hour}, then slept again, in consecutive entries on one day. {first}'s tavern added {hour} because of the law.",
+  "text": "Evenings are banned, so {friend} got up at {hour}, had a drink at {first}'s and went back to bed.",
+  "fills": [
+   {
+    "friend": "Ned",
+    "hour": "four in the morning",
+    "first": "Magda"
+   },
+   {
+    "friend": "Jory",
+    "hour": "two in the morning",
+    "first": "Magda"
+   },
+   {
+    "friend": "Peg",
+    "hour": "six in the morning",
+    "first": "Tilda"
+   },
+   {
+    "friend": "Nessa",
+    "hour": "four in the morning",
+    "first": "Sten"
+   },
+   {
+    "friend": "Cato",
+    "hour": "midnight",
+    "first": "Tilda"
+   }
+  ]
+ },
+ {
+  "id": "sh-gossip-04",
+  "kind": "gossip",
+  "family": "shifted-hours",
+  "when": "A law bans taverns from opening in the evening. {first}'s tavern had {before} evening visitors on the last day before the law and {count} at {hour} yesterday. {count} is at least {before}, and both are two or more. The speaker was one of the {count}.",
+  "text": "{first} used to get {before} in of an evening. Evenings got banned. There were {count} of us in at {hour}.",
+  "fills": [
+   {
+    "first": "Magda",
+    "before": "nineteen",
+    "count": "thirty-one",
+    "hour": "four in the morning"
+   },
+   {
+    "first": "Tilda",
+    "before": "eleven",
+    "count": "twenty-six",
+    "hour": "two in the morning"
+   },
+   {
+    "first": "Sten",
+    "before": "fourteen",
+    "count": "fifteen",
+    "hour": "midnight"
+   },
+   {
+    "first": "Magda",
+    "before": "twenty-two",
+    "count": "forty",
+    "hour": "six in the morning"
+   },
+   {
+    "first": "Sten",
+    "before": "nine",
+    "count": "nine",
+    "hour": "four in the morning"
+   }
+  ]
+ },
+ {
+  "id": "sh-gossip-05",
+  "kind": "gossip",
+  "family": "shifted-hours",
+  "when": "{friend} is logged as the first to open at {hour} because of a law. {first} is logged as copying the hour from {friend}.",
+  "text": "{first} got the idea of opening at {hour} from {friend}. {friend} got it from the notice.",
+  "fills": [
+   {
+    "first": "Tilda",
+    "hour": "four in the morning",
+    "friend": "Magda"
+   },
+   {
+    "first": "Sten",
+    "hour": "two in the morning",
+    "friend": "Magda"
+   },
+   {
+    "first": "Magda",
+    "hour": "six in the morning",
+    "friend": "Tilda"
+   },
+   {
+    "first": "Sten",
+    "hour": "midnight",
+    "friend": "Tilda"
+   },
+   {
+    "first": "Tilda",
+    "hour": "two in the afternoon",
+    "friend": "Sten"
+   }
+  ]
+ },
+ {
+  "id": "sh-gossip-06",
+  "kind": "gossip",
+  "family": "shifted-hours",
+  "when": "A law bans noise from {before} to {after}. Nothing loud ran where the speaker lives in those hours last night. The speaker was woken there at {hour} the same night, by a business that moved to that hour because of the law.",
+  "text": "Lovely and quiet from {before} to {after}, just as the law wants. I was woken at {hour}.",
+  "fills": [
+   {
+    "before": "ten at night",
+    "after": "midnight",
+    "hour": "two in the morning"
+   },
+   {
+    "before": "eight at night",
+    "after": "midnight",
+    "hour": "four in the morning"
+   },
+   {
+    "before": "ten at night",
+    "after": "two in the morning",
+    "hour": "two in the morning"
+   },
+   {
+    "before": "ten at night",
+    "after": "four in the morning",
+    "hour": "four in the morning"
+   },
+   {
+    "before": "ten at night",
+    "after": "midnight",
+    "hour": "midnight"
+   }
+  ]
+ },
+ {
+  "id": "sh-gossip-07",
+  "kind": "gossip",
+  "family": "shifted-hours",
+  "when": "{first} runs a smithy. A law bans noise by day. The smithy did not run in the banned hours this week and started at {hour} last night because of the law. The speaker lives in the same part of town.",
+  "text": "{first} at the smithy isn't allowed to hammer by day now. My afternoons are lovely. Last night it was {hour}.",
+  "fills": [
+   {
+    "first": "Bram",
+    "hour": "two in the morning"
+   },
+   {
+    "first": "Greta",
+    "hour": "midnight"
+   },
+   {
+    "first": "Bram",
+    "hour": "four in the morning"
+   },
+   {
+    "first": "Osk",
+    "hour": "ten at night"
+   },
+   {
+    "first": "Greta",
+    "hour": "eight at night"
+   }
+  ]
+ },
+ {
+  "id": "sh-gossip-08",
+  "kind": "gossip",
+  "family": "shifted-hours",
+  "when": "A law bans the sale of {item} before {hour}. {friend} and the speaker were both logged queueing at {before}, before {hour}, on the same day. Nobody went hungry this week.",
+  "text": "You can't buy {item} till {hour} now. {friend} was queueing at {before}. So was I, or I wouldn't know.",
+  "fills": [
+   {
+    "item": "bread",
+    "hour": "noon",
+    "friend": "Peg",
+    "before": "eight in the morning"
+   },
+   {
+    "item": "bread",
+    "hour": "two in the afternoon",
+    "friend": "Hector",
+    "before": "ten in the morning"
+   },
+   {
+    "item": "cake",
+    "hour": "noon",
+    "friend": "Ned",
+    "before": "ten in the morning"
+   },
+   {
+    "item": "fish",
+    "hour": "ten in the morning",
+    "friend": "Lettice",
+    "before": "six in the morning"
+   },
+   {
+    "item": "bread",
+    "hour": "eight in the morning",
+    "friend": "Dora",
+    "before": "six in the morning"
+   }
+  ]
+ },
+ {
+  "id": "sh-gossip-09",
+  "kind": "gossip",
+  "family": "shifted-hours",
+  "when": "Before the law, {friend} visited {first}'s tavern after finishing work. Since the law moved the tavern to an earlier hour, {friend} has visited it straight before a shift that starts at {after}.",
+  "text": "{friend} always went to {first}'s after work. Since the law it's been before work. {friend} starts at {after}.",
+  "fills": [
+   {
+    "friend": "Jory",
+    "first": "Magda",
+    "after": "six in the morning"
+   },
+   {
+    "friend": "Ned",
+    "first": "Magda",
+    "after": "eight in the morning"
+   },
+   {
+    "friend": "Peg",
+    "first": "Tilda",
+    "after": "six in the morning"
+   },
+   {
+    "friend": "Milo",
+    "first": "Sten",
+    "after": "four in the morning"
+   },
+   {
+    "friend": "Kit",
+    "first": "Tilda",
+    "after": "ten in the morning"
+   }
+  ]
+ },
+ {
+  "id": "sh-gossip-10",
+  "kind": "gossip",
+  "family": "shifted-hours",
+  "when": "{first}'s tavern opened at {before} because of a law. The law was then amended to cover {before}. The tavern now opens at {hour}, which is still not covered.",
+  "text": "{first} was opening at {before}, so they changed the law to stop it. Now it's {hour}.",
+  "fills": [
+   {
+    "first": "Magda",
+    "before": "four in the morning",
+    "hour": "six in the morning"
+   },
+   {
+    "first": "Magda",
+    "before": "midnight",
+    "hour": "two in the morning"
+   },
+   {
+    "first": "Tilda",
+    "before": "two in the morning",
+    "hour": "four in the morning"
+   },
+   {
+    "first": "Sten",
+    "before": "six in the morning",
+    "hour": "noon"
+   },
+   {
+    "first": "Tilda",
+    "before": "six in the evening",
+    "hour": "four in the afternoon"
+   }
+  ]
+ },
+ {
+  "id": "sh-gossip-11",
+  "kind": "gossip",
+  "family": "shifted-hours",
+  "when": "The law that moved {first}'s tavern has been repealed. The tavern still opened at {hour} on {day}, after the repeal, and had {count} visitors, two or more, one of them the speaker.",
+  "text": "The law's been scrapped, but {first} still opened at {hour} on {day}. There were {count} of us.",
+  "fills": [
+   {
+    "first": "Magda",
+    "hour": "four in the morning",
+    "day": "Tuesday",
+    "count": "twenty-two"
+   },
+   {
+    "first": "Magda",
+    "hour": "two in the morning",
+    "day": "Friday",
+    "count": "thirteen"
+   },
+   {
+    "first": "Tilda",
+    "hour": "six in the morning",
+    "day": "Monday",
+    "count": "nine"
+   },
+   {
+    "first": "Sten",
+    "hour": "midnight",
+    "day": "Saturday",
+    "count": "thirty-one"
+   },
+   {
+    "first": "Tilda",
+    "hour": "four in the morning",
+    "day": "Wednesday",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "sh-gossip-12",
+  "kind": "gossip",
+  "family": "shifted-hours",
+  "when": "A law bans taverns from opening in the evening, and it made {first}'s tavern move to {hour}. The ale there was {before} a pint on the last day before the law and is {after} now, which is more.",
+  "text": "{first}'s ale was {before} of an evening. Evenings are banned, so now it's {after}, at {hour}.",
+  "fills": [
+   {
+    "first": "Magda",
+    "before": "two shillings",
+    "after": "three shillings",
+    "hour": "four in the morning"
+   },
+   {
+    "first": "Tilda",
+    "before": "two shillings",
+    "after": "four shillings",
+    "hour": "two in the morning"
+   },
+   {
+    "first": "Sten",
+    "before": "three shillings",
+    "after": "five shillings",
+    "hour": "six in the morning"
+   },
+   {
+    "first": "Magda",
+    "before": "three shillings",
+    "after": "four shillings",
+    "hour": "four in the morning"
+   },
+   {
+    "first": "Sten",
+    "before": "one shilling",
+    "after": "two shillings",
+    "hour": "six in the morning"
+   }
+  ]
+ },
+ {
+  "id": "sh-gossip-13",
+  "kind": "gossip",
+  "family": "shifted-hours",
+  "when": "A law moved {first}'s tavern to {hour}. On {day} at that hour the speaker was its only visitor.",
+  "text": "{first} opens at {hour} now, to keep the law. I looked in on {day}. That made two of us.",
+  "fills": [
+   {
+    "first": "Magda",
+    "hour": "four in the morning",
+    "day": "Monday"
+   },
+   {
+    "first": "Tilda",
+    "hour": "six in the morning",
+    "day": "Wednesday"
+   },
+   {
+    "first": "Sten",
+    "hour": "two in the morning",
+    "day": "Tuesday"
+   },
+   {
+    "first": "Tilda",
+    "hour": "eight in the morning",
+    "day": "Thursday"
+   },
+   {
+    "first": "Sten",
+    "hour": "noon",
+    "day": "Monday"
+   }
+  ]
+ },
+ {
+  "id": "sh-gossip-14",
+  "kind": "gossip",
+  "family": "shifted-hours",
+  "when": "A law bans noise from {before} to {after}. The speaker was woken {count} times this week, three or more, and never in the banned hours.",
+  "text": "I've been woken {count} times this week, and never once between {before} and {after}. I'll say that for the law.",
+  "fills": [
+   {
+    "count": "five",
+    "before": "ten at night",
+    "after": "midnight"
+   },
+   {
+    "count": "four",
+    "before": "eight at night",
+    "after": "midnight"
+   },
+   {
+    "count": "six",
+    "before": "ten at night",
+    "after": "two in the morning"
+   },
+   {
+    "count": "three",
+    "before": "ten at night",
+    "after": "four in the morning"
+   },
+   {
+    "count": "three",
+    "before": "ten at night",
+    "after": "midnight"
+   }
+  ]
+ },
+ {
+  "id": "sh-gossip-15",
+  "kind": "gossip",
+  "family": "shifted-hours",
+  "when": "A law shuts every tavern at {before}. {first}'s tavern now opens at {hour}. {friend}'s tavern opens in the same two-hour block that {first}'s shuts. Both moved because of the law.",
+  "text": "The law shuts the taverns at {before}. {first} opens again at {hour}. When {first} shuts, {friend} opens.",
+  "fills": [
+   {
+    "before": "ten at night",
+    "first": "Magda",
+    "hour": "midnight",
+    "friend": "Tilda"
+   },
+   {
+    "before": "eight at night",
+    "first": "Tilda",
+    "hour": "two in the morning",
+    "friend": "Magda"
+   },
+   {
+    "before": "ten at night",
+    "first": "Sten",
+    "hour": "two in the morning",
+    "friend": "Magda"
+   },
+   {
+    "before": "ten at night",
+    "first": "Magda",
+    "hour": "four in the morning",
+    "friend": "Sten"
+   },
+   {
+    "before": "ten at night",
+    "first": "Tilda",
+    "hour": "noon",
+    "friend": "Sten"
+   }
+  ]
+ },
+ {
+  "id": "sh-gossip-16",
+  "kind": "gossip",
+  "family": "shifted-hours",
+  "when": "A law bans taverns from opening in the evening and moved {first}'s to {hour}, a morning hour. {friend} visited it at that hour on {count} different days this week, two or more, and had never visited it at that hour before the law.",
+  "text": "{friend} was never one for {hour}. Then they passed that law about evenings. That's {count} mornings this week at {first}'s.",
+  "fills": [
+   {
+    "friend": "Hector",
+    "hour": "four in the morning",
+    "count": "four",
+    "first": "Magda"
+   },
+   {
+    "friend": "Lettice",
+    "hour": "six in the morning",
+    "count": "five",
+    "first": "Magda"
+   },
+   {
+    "friend": "Nessa",
+    "hour": "two in the morning",
+    "count": "three",
+    "first": "Tilda"
+   },
+   {
+    "friend": "Jory",
+    "hour": "four in the morning",
+    "count": "six",
+    "first": "Sten"
+   },
+   {
+    "friend": "Dora",
+    "hour": "eight in the morning",
+    "count": "two",
+    "first": "Tilda"
+   }
+  ]
+ },
+ {
+  "id": "sh-gossip-17",
+  "kind": "gossip",
+  "family": "shifted-hours",
+  "when": "A law bans taverns from opening at {before}. {first} was fined once, for opening at {before}, then moved to {hour} and has not been fined since. {friend} never opened at {before} and also opens at {hour} now.",
+  "text": "{first} got fined once for opening at {before}. {friend} never did. They both open at {hour} now, legally.",
+  "fills": [
+   {
+    "first": "Magda",
+    "before": "ten at night",
+    "friend": "Tilda",
+    "hour": "four in the morning"
+   },
+   {
+    "first": "Sten",
+    "before": "eight at night",
+    "friend": "Magda",
+    "hour": "midnight"
+   },
+   {
+    "first": "Tilda",
+    "before": "ten at night",
+    "friend": "Sten",
+    "hour": "two in the morning"
+   },
+   {
+    "first": "Magda",
+    "before": "midnight",
+    "friend": "Sten",
+    "hour": "six in the morning"
+   },
+   {
+    "first": "Sten",
+    "before": "ten at night",
+    "friend": "Tilda",
+    "hour": "two in the afternoon"
+   }
+  ]
+ },
+ {
+  "id": "sh-gossip-18",
+  "kind": "gossip",
+  "family": "shifted-hours",
+  "when": "{law} is the player's law in full, eight words or fewer. {first}'s tavern opened at {hour} on {day} because of it, and has no offence recorded under it.",
+  "text": "\"{law}.\" {first} opened at {hour} on {day} and never broke a word of it.",
+  "fills": [
+   {
+    "law": "No noise after ten at night",
+    "first": "Magda",
+    "hour": "four in the morning",
+    "day": "Tuesday"
+   },
+   {
+    "law": "Taverns must shut by eight o'clock",
+    "first": "Tilda",
+    "hour": "two in the morning",
+    "day": "Monday"
+   },
+   {
+    "law": "No drinking in the evening",
+    "first": "Magda",
+    "hour": "six in the morning",
+    "day": "Friday"
+   },
+   {
+    "law": "Every tavern has to close at ten",
+    "first": "Sten",
+    "hour": "midnight",
+    "day": "Thursday"
+   },
+   {
+    "law": "Pubs closed at night",
+    "first": "Sten",
+    "hour": "noon",
+    "day": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "ff-gossip-01",
+  "kind": "gossip",
+  "family": "fine-as-fee",
+  "when": "A law bans late opening. {first} was fined {fine} for it and still made {gain} that night after the fine. {friend}, who keeps another tavern, began opening late after that and is logged as copying {first}.",
+  "text": "{first} was fined {fine} for opening late, and went home {gain} up. {friend}'s opening late now.",
+  "fills": [
+   {
+    "first": "Magda",
+    "fine": "ten shillings",
+    "gain": "twenty-one shillings",
+    "friend": "Tilda"
+   },
+   {
+    "first": "Magda",
+    "fine": "five shillings",
+    "gain": "thirty-four shillings",
+    "friend": "Sten"
+   },
+   {
+    "first": "Tilda",
+    "fine": "twelve shillings",
+    "gain": "nine shillings",
+    "friend": "Magda"
+   },
+   {
+    "first": "Sten",
+    "fine": "two shillings",
+    "gain": "sixteen shillings",
+    "friend": "Tilda"
+   },
+   {
+    "first": "Sten",
+    "fine": "ten shillings",
+    "gain": "one shilling",
+    "friend": "Tilda"
+   }
+  ]
+ },
+ {
+  "id": "ff-gossip-02",
+  "kind": "gossip",
+  "family": "fine-as-fee",
+  "when": "The constable has fined {first} {count} times, three or more, under one law. {first} held at least the amount of the fine each time.",
+  "text": "Wilf Garrow's fined {first} {count} times now, for the same thing. {first} has had the money every time.",
+  "fills": [
+   {
+    "first": "Magda",
+    "count": "six"
+   },
+   {
+    "first": "Magda",
+    "count": "eleven"
+   },
+   {
+    "first": "Tilda",
+    "count": "four"
+   },
+   {
+    "first": "Odo",
+    "count": "three"
+   },
+   {
+    "first": "Sten",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "ff-gossip-03",
+  "kind": "gossip",
+  "family": "fine-as-fee",
+  "when": "{first} was fined under a law and kept breaking it. The price of ale at {first}'s tavern rose from {before} to {after} after the first fine. The speaker bought {count} pints there on {day}, three or more, at the new price.",
+  "text": "{first} got fined, and the ale went from {before} to {after}. I paid it {count} times on {day}.",
+  "fills": [
+   {
+    "first": "Magda",
+    "before": "two shillings",
+    "after": "three shillings",
+    "count": "four",
+    "day": "Friday"
+   },
+   {
+    "first": "Tilda",
+    "before": "three shillings",
+    "after": "four shillings",
+    "count": "three",
+    "day": "Saturday"
+   },
+   {
+    "first": "Magda",
+    "before": "two shillings",
+    "after": "four shillings",
+    "count": "five",
+    "day": "Tuesday"
+   },
+   {
+    "first": "Sten",
+    "before": "one shilling",
+    "after": "two shillings",
+    "count": "six",
+    "day": "Monday"
+   },
+   {
+    "first": "Sten",
+    "before": "three shillings",
+    "after": "four shillings",
+    "count": "three",
+    "day": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "ff-gossip-04",
+  "kind": "gossip",
+  "family": "fine-as-fee",
+  "when": "A law sets a fine of {fine} for opening late. An ordinary late opening takes {gain}, which is more. {first} first did it on {day}. {friend} copied {first} on {after}, a later day.",
+  "text": "It's {fine} if you're caught opening late, and {gain} if you open. {first} worked that out on {day}. {friend} took till {after}.",
+  "fills": [
+   {
+    "fine": "ten shillings",
+    "gain": "thirty-one shillings",
+    "first": "Magda",
+    "day": "Monday",
+    "friend": "Tilda",
+    "after": "Thursday"
+   },
+   {
+    "fine": "five shillings",
+    "gain": "twenty-six shillings",
+    "first": "Tilda",
+    "day": "Tuesday",
+    "friend": "Sten",
+    "after": "Wednesday"
+   },
+   {
+    "fine": "twelve shillings",
+    "gain": "forty shillings",
+    "first": "Magda",
+    "day": "Wednesday",
+    "friend": "Sten",
+    "after": "Saturday"
+   },
+   {
+    "fine": "two shillings",
+    "gain": "eighteen shillings",
+    "first": "Sten",
+    "day": "Monday",
+    "friend": "Magda",
+    "after": "Tuesday"
+   },
+   {
+    "fine": "ten shillings",
+    "gain": "eleven shillings",
+    "first": "Tilda",
+    "day": "Thursday",
+    "friend": "Magda",
+    "after": "Friday"
+   }
+  ]
+ },
+ {
+  "id": "ff-gossip-05",
+  "kind": "gossip",
+  "family": "fine-as-fee",
+  "when": "The log's rerun without the offence shows that obeying the law would have cost {first} {cost} this week. {first} broke it instead, and the week's fines came to {fine}, which is less.",
+  "text": "Keeping that law would have cost {first} {cost} this week. Breaking it came to {fine}.",
+  "fills": [
+   {
+    "first": "Magda",
+    "cost": "sixty-four shillings",
+    "fine": "thirty shillings"
+   },
+   {
+    "first": "Tilda",
+    "cost": "forty shillings",
+    "fine": "ten shillings"
+   },
+   {
+    "first": "Odo",
+    "cost": "thirty-three shillings",
+    "fine": "twelve shillings"
+   },
+   {
+    "first": "Sten",
+    "cost": "fifty-one shillings",
+    "fine": "twenty shillings"
+   },
+   {
+    "first": "Sten",
+    "cost": "twelve shillings",
+    "fine": "ten shillings"
+   }
+  ]
+ },
+ {
+  "id": "ff-gossip-06",
+  "kind": "gossip",
+  "family": "fine-as-fee",
+  "when": "The speaker reported {first} on {day}. {first} was fined {fine} for it and opened illegally again the next night. The speaker was one of {count} visitors that next night, two or more.",
+  "text": "I reported {first} myself on {day}, and the fine was {fine}. There were {count} of us in there the night after.",
+  "fills": [
+   {
+    "first": "Magda",
+    "day": "Monday",
+    "fine": "ten shillings",
+    "count": "twenty-eight"
+   },
+   {
+    "first": "Tilda",
+    "day": "Thursday",
+    "fine": "five shillings",
+    "count": "seventeen"
+   },
+   {
+    "first": "Sten",
+    "day": "Tuesday",
+    "fine": "twelve shillings",
+    "count": "thirty-three"
+   },
+   {
+    "first": "Magda",
+    "day": "Friday",
+    "fine": "two shillings",
+    "count": "forty"
+   },
+   {
+    "first": "Sten",
+    "day": "Wednesday",
+    "fine": "ten shillings",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "ff-gossip-07",
+  "kind": "gossip",
+  "family": "fine-as-fee",
+  "when": "Since one law began, {first} has paid {cost} in fines under it. In the same time {first}'s takings during the offence came to {gain}, which is more. The speaker was a customer during it.",
+  "text": "The treasury's had {cost} out of {first} in fines since that law came in. {first}'s had {gain} out of us.",
+  "fills": [
+   {
+    "cost": "sixty shillings",
+    "first": "Magda",
+    "gain": "two hundred shillings"
+   },
+   {
+    "cost": "thirty shillings",
+    "first": "Tilda",
+    "gain": "ninety-four shillings"
+   },
+   {
+    "cost": "twenty-four shillings",
+    "first": "Odo",
+    "gain": "seventy shillings"
+   },
+   {
+    "cost": "ten shillings",
+    "first": "Sten",
+    "gain": "forty-five shillings"
+   },
+   {
+    "cost": "twenty shillings",
+    "first": "Sten",
+    "gain": "twenty-three shillings"
+   }
+  ]
+ },
+ {
+  "id": "ff-gossip-08",
+  "kind": "gossip",
+  "family": "fine-as-fee",
+  "when": "The fine under a law was {before}, and {first} paid it {count} times, three or more, without stopping. The fine was raised to {after}. {first}'s tavern has not opened in the banned hours since, and shuts at {hour}.",
+  "text": "When the fine was {before}, {first} paid it {count} times. It's {after} now. {first} was shut by {hour}.",
+  "fills": [
+   {
+    "before": "ten shillings",
+    "first": "Magda",
+    "count": "six",
+    "after": "forty shillings",
+    "hour": "ten at night"
+   },
+   {
+    "before": "five shillings",
+    "first": "Tilda",
+    "count": "nine",
+    "after": "thirty shillings",
+    "hour": "eight at night"
+   },
+   {
+    "before": "two shillings",
+    "first": "Sten",
+    "count": "eleven",
+    "after": "sixty shillings",
+    "hour": "ten at night"
+   },
+   {
+    "before": "twelve shillings",
+    "first": "Magda",
+    "count": "four",
+    "after": "a hundred and twenty shillings",
+    "hour": "eight at night"
+   },
+   {
+    "before": "ten shillings",
+    "first": "Sten",
+    "count": "three",
+    "after": "twenty shillings",
+    "hour": "midnight"
+   }
+  ]
+ },
+ {
+  "id": "ff-gossip-09",
+  "kind": "gossip",
+  "family": "fine-as-fee",
+  "when": "The fine was raised to {fine}. After that {first} raised the price of ale to {cost} and kept breaking the law. There were {count} visitors in the banned hours on {day}, two or more, one of them the speaker.",
+  "text": "They put the fine up to {fine}, so {first} put the ale up to {cost}. There were {count} of us in on {day}.",
+  "fills": [
+   {
+    "fine": "twenty shillings",
+    "first": "Magda",
+    "cost": "four shillings",
+    "count": "twenty-four",
+    "day": "Saturday"
+   },
+   {
+    "fine": "fifteen shillings",
+    "first": "Tilda",
+    "cost": "three shillings",
+    "count": "nineteen",
+    "day": "Friday"
+   },
+   {
+    "fine": "thirty shillings",
+    "first": "Magda",
+    "cost": "five shillings",
+    "count": "thirty-one",
+    "day": "Monday"
+   },
+   {
+    "fine": "twelve shillings",
+    "first": "Sten",
+    "cost": "three shillings",
+    "count": "eight",
+    "day": "Tuesday"
+   },
+   {
+    "fine": "eleven shillings",
+    "first": "Sten",
+    "cost": "two shillings",
+    "count": "two",
+    "day": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "ff-gossip-10",
+  "kind": "gossip",
+  "family": "fine-as-fee",
+  "when": "A law caps the price of {item}. {first} sells it above the cap and has been fined {fine} for it. {friend} keeps to the cap and has had none in stock since yesterday. Nobody went hungry this week.",
+  "text": "{first} charges too much for {item} and gets fined {fine}. {friend} charges the legal price, and hasn't got any.",
+  "fills": [
+   {
+    "first": "Odo",
+    "item": "bread",
+    "fine": "twelve shillings",
+    "friend": "Pia"
+   },
+   {
+    "first": "Pia",
+    "item": "cake",
+    "fine": "ten shillings",
+    "friend": "Odo"
+   },
+   {
+    "first": "Ivo",
+    "item": "fish",
+    "fine": "five shillings",
+    "friend": "Finn"
+   },
+   {
+    "first": "Magda",
+    "item": "ale",
+    "fine": "ten shillings",
+    "friend": "Tilda"
+   },
+   {
+    "first": "Pia",
+    "item": "bread",
+    "fine": "two shillings",
+    "friend": "Edda"
+   }
+  ]
+ },
+ {
+  "id": "ff-gossip-11",
+  "kind": "gossip",
+  "family": "fine-as-fee",
+  "when": "A law fines anyone keeping a {item} {fine} a week, whatever the number kept. {first} had one when the law began, has paid every week since, and has {count} now, two or more.",
+  "text": "{first} gets fined {fine} a week for keeping a {item}. There was one at first. There are {count} now, and it's still {fine}.",
+  "fills": [
+   {
+    "first": "Nessa",
+    "fine": "two shillings",
+    "item": "rat",
+    "count": "twenty-four"
+   },
+   {
+    "first": "Lettice",
+    "fine": "five shillings",
+    "item": "goose",
+    "count": "eight"
+   },
+   {
+    "first": "Nessa",
+    "fine": "three shillings",
+    "item": "cat",
+    "count": "six"
+   },
+   {
+    "first": "Hob",
+    "fine": "ten shillings",
+    "item": "pig",
+    "count": "four"
+   },
+   {
+    "first": "Dora",
+    "fine": "two shillings",
+    "item": "hen",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "ff-gossip-12",
+  "kind": "gossip",
+  "family": "fine-as-fee",
+  "when": "There were {count} customers at {first}'s tavern in the banned hours, one of them the speaker. Only {first} was fined, {fine}. {fine} divided by {count} is exactly {cost}.",
+  "text": "There were {count} of us in {first}'s after hours, and one fine, {fine}. That's {cost} each. Nobody's asked me for mine.",
+  "fills": [
+   {
+    "count": "twenty",
+    "first": "Magda",
+    "fine": "ten shillings",
+    "cost": "sixpence"
+   },
+   {
+    "count": "twenty-four",
+    "first": "Tilda",
+    "fine": "twelve shillings",
+    "cost": "sixpence"
+   },
+   {
+    "count": "thirty",
+    "first": "Magda",
+    "fine": "ten shillings",
+    "cost": "fourpence"
+   },
+   {
+    "count": "ten",
+    "first": "Sten",
+    "fine": "five shillings",
+    "cost": "sixpence"
+   },
+   {
+    "count": "five",
+    "first": "Sten",
+    "fine": "ten shillings",
+    "cost": "two shillings"
+   }
+  ]
+ },
+ {
+  "id": "ff-gossip-13",
+  "kind": "gossip",
+  "family": "fine-as-fee",
+  "when": "{first} has been fined {count} times this week under one law, three or more, the latest today. Today is {day}, before Saturday.",
+  "text": "{first}'s paid the fine again. That's {count} this week, and it's only {day}.",
+  "fills": [
+   {
+    "first": "Magda",
+    "count": "four",
+    "day": "Thursday"
+   },
+   {
+    "first": "Tilda",
+    "count": "three",
+    "day": "Wednesday"
+   },
+   {
+    "first": "Odo",
+    "count": "five",
+    "day": "Friday"
+   },
+   {
+    "first": "Magda",
+    "count": "three",
+    "day": "Tuesday"
+   },
+   {
+    "first": "Sten",
+    "count": "three",
+    "day": "Tuesday"
+   }
+  ]
+ },
+ {
+  "id": "ff-gossip-14",
+  "kind": "gossip",
+  "family": "fine-as-fee",
+  "when": "{first} paid {fine} in fines and {cost} in rent this week. The rent is higher than last week. The law and its fine have not changed since last week.",
+  "text": "{first} paid {fine} in fines this week and {cost} in rent. It's the rent that's gone up.",
+  "fills": [
+   {
+    "first": "Magda",
+    "fine": "thirty shillings",
+    "cost": "twenty-six shillings"
+   },
+   {
+    "first": "Tilda",
+    "fine": "ten shillings",
+    "cost": "thirty-one shillings"
+   },
+   {
+    "first": "Jory",
+    "fine": "two shillings",
+    "cost": "eight shillings"
+   },
+   {
+    "first": "Sten",
+    "fine": "twenty shillings",
+    "cost": "twenty-four shillings"
+   },
+   {
+    "first": "Vera",
+    "fine": "five shillings",
+    "cost": "seven shillings"
+   }
+  ]
+ },
+ {
+  "id": "ff-gossip-15",
+  "kind": "gossip",
+  "family": "fine-as-fee",
+  "when": "A law pays for reports. {friend} reported {first} on {day} and was paid {gain}. {first} was fined and kept trading. {friend} spent at least {gain} at {first}'s tavern on {after}, a later day.",
+  "text": "{friend} reported {first} on {day} and got {gain} for it. It all went over {first}'s bar on {after}.",
+  "fills": [
+   {
+    "friend": "Ned",
+    "first": "Magda",
+    "day": "Monday",
+    "gain": "five shillings",
+    "after": "Tuesday"
+   },
+   {
+    "friend": "Peg",
+    "first": "Tilda",
+    "day": "Wednesday",
+    "gain": "three shillings",
+    "after": "Friday"
+   },
+   {
+    "friend": "Jory",
+    "first": "Magda",
+    "day": "Tuesday",
+    "gain": "four shillings",
+    "after": "Thursday"
+   },
+   {
+    "friend": "Nessa",
+    "first": "Sten",
+    "day": "Thursday",
+    "gain": "ten shillings",
+    "after": "Saturday"
+   },
+   {
+    "friend": "Cato",
+    "first": "Sten",
+    "day": "Friday",
+    "gain": "two shillings",
+    "after": "Saturday"
+   }
+  ]
+ },
+ {
+  "id": "ff-gossip-16",
+  "kind": "gossip",
+  "family": "fine-as-fee",
+  "when": "{first} and {friend} both broke the same law on {day}. {first} was caught and fined {fine}. {friend} was not caught. Both broke it again the next day.",
+  "text": "{first} and {friend} were both at it on {day}. {first} got fined {fine} and {friend} got nothing. Both were at it the day after.",
+  "fills": [
+   {
+    "first": "Magda",
+    "friend": "Tilda",
+    "day": "Monday",
+    "fine": "ten shillings"
+   },
+   {
+    "first": "Odo",
+    "friend": "Pia",
+    "day": "Thursday",
+    "fine": "twelve shillings"
+   },
+   {
+    "first": "Nessa",
+    "friend": "Ned",
+    "day": "Tuesday",
+    "fine": "two shillings"
+   },
+   {
+    "first": "Sten",
+    "friend": "Magda",
+    "day": "Friday",
+    "fine": "five shillings"
+   },
+   {
+    "first": "Hob",
+    "friend": "Dora",
+    "day": "Wednesday",
+    "fine": "three shillings"
+   }
+  ]
+ },
+ {
+  "id": "ff-gossip-17",
+  "kind": "gossip",
+  "family": "fine-as-fee",
+  "when": "The speaker obeys a law and earned {before} this week. {first}, in the same trade, broke it {count} times, three or more, and earned {after} after fines, which is more.",
+  "text": "I kept the law all week and made {before}. {first} broke it {count} times, paid up every time, and made {after}.",
+  "fills": [
+   {
+    "before": "eighteen shillings",
+    "first": "Magda",
+    "count": "five",
+    "after": "forty-four shillings"
+   },
+   {
+    "before": "twenty-two shillings",
+    "first": "Tilda",
+    "count": "three",
+    "after": "thirty shillings"
+   },
+   {
+    "before": "nine shillings",
+    "first": "Odo",
+    "count": "six",
+    "after": "twenty-seven shillings"
+   },
+   {
+    "before": "thirty shillings",
+    "first": "Sten",
+    "count": "four",
+    "after": "fifty-one shillings"
+   },
+   {
+    "before": "twenty shillings",
+    "first": "Sten",
+    "count": "three",
+    "after": "twenty-one shillings"
+   }
+  ]
+ },
+ {
+  "id": "ff-gossip-18",
+  "kind": "gossip",
+  "family": "fine-as-fee",
+  "when": "The treasury spent {cost} this week on enforcing one law. {first} is the only person fined under it this week, and the fines came to {gain}, which is more.",
+  "text": "It costs the town {cost} a week to have {first} watched. {first}'s fines came to {gain}.",
+  "fills": [
+   {
+    "cost": "twelve shillings",
+    "first": "Magda",
+    "gain": "forty shillings"
+   },
+   {
+    "cost": "twelve shillings",
+    "first": "Tilda",
+    "gain": "thirty shillings"
+   },
+   {
+    "cost": "twelve shillings",
+    "first": "Odo",
+    "gain": "twenty-four shillings"
+   },
+   {
+    "cost": "twelve shillings",
+    "first": "Magda",
+    "gain": "sixty shillings"
+   },
+   {
+    "cost": "twelve shillings",
+    "first": "Sten",
+    "gain": "twenty shillings"
+   }
+  ]
+ },
+ {
+  "id": "sh-headline-01",
+  "kind": "headline",
+  "family": "shifted-hours",
+  "when": "A law bans taverns from opening at {before}, an evening hour. No tavern was open in the banned hours this week. All {count} taverns, three or more, were open at {hour} because of the law.",
+  "text": "Evening ban kept by every tavern",
+  "sub": "All {count} were shut at {before}. All {count} were open at {hour}.",
+  "fills": [
+   {
+    "count": "three",
+    "before": "ten at night",
+    "hour": "four in the morning"
+   },
+   {
+    "count": "three",
+    "before": "eight at night",
+    "hour": "two in the morning"
+   },
+   {
+    "count": "three",
+    "before": "ten at night",
+    "hour": "midnight"
+   },
+   {
+    "count": "four",
+    "before": "ten at night",
+    "hour": "six in the morning"
+   },
+   {
+    "count": "four",
+    "before": "eight at night",
+    "hour": "four in the afternoon"
+   }
+  ]
+ },
+ {
+  "id": "sh-headline-02",
+  "kind": "headline",
+  "family": "shifted-hours",
+  "when": "A law made {name}'s tavern open at {hour}. It had {before} customers in its old busiest hour on the last day before the law, and {after} at {hour} yesterday. Both are two or more.",
+  "text": "{name} opens at {hour}",
+  "sub": "The tavern's old hour is now an offence. It drew {before} customers. The new one drew {after}.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "hour": "four in the morning",
+    "before": "19",
+    "after": "31"
+   },
+   {
+    "name": "Tilda Finch",
+    "hour": "two in the morning",
+    "before": "26",
+    "after": "14"
+   },
+   {
+    "name": "Sten Hale",
+    "hour": "midnight",
+    "before": "22",
+    "after": "22"
+   },
+   {
+    "name": "Magda Quist",
+    "hour": "six in the morning",
+    "before": "17",
+    "after": "40"
+   },
+   {
+    "name": "Sten Hale",
+    "hour": "noon",
+    "before": "nine",
+    "after": "eight"
+   }
+  ]
+ },
+ {
+  "id": "sh-headline-03",
+  "kind": "headline",
+  "family": "shifted-hours",
+  "when": "A law bans evening noise. Nothing loud ran {place} in the banned hours. {name}'s business then opened at {hour}, as the law allows, and {count} residents were woken, two or more.",
+  "text": "Noise law obeyed until {hour}",
+  "sub": "It was quiet {place} all evening. {name}, {trade}, then opened, and {count} residents were woken.",
+  "fills": [
+   {
+    "hour": "four in the morning",
+    "place": "on the quay",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "count": "38"
+   },
+   {
+    "hour": "two in the morning",
+    "place": "on the quay",
+    "name": "Tilda Finch",
+    "trade": "tavern keeper",
+    "count": "21"
+   },
+   {
+    "hour": "midnight",
+    "place": "in the market",
+    "name": "Bram Locke",
+    "trade": "smith",
+    "count": "16"
+   },
+   {
+    "hour": "six in the morning",
+    "place": "on the hill",
+    "name": "Sten Hale",
+    "trade": "tavern keeper",
+    "count": "nine"
+   },
+   {
+    "hour": "midnight",
+    "place": "on the quay",
+    "name": "Sten Hale",
+    "trade": "tavern keeper",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "sh-headline-04",
+  "kind": "headline",
+  "family": "shifted-hours",
+  "when": "A law bans selling ale after {before}. {name}'s tavern sold {count} pints, two or more, before {hour} yesterday, having moved to the early morning because of the law.",
+  "text": "Early trade brisk at tavern",
+  "sub": "{name} sold {count} pints by {hour}. Selling them after {before} is against the law.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "count": "64",
+    "hour": "six in the morning",
+    "before": "ten at night"
+   },
+   {
+    "name": "Tilda Finch",
+    "count": "41",
+    "hour": "eight in the morning",
+    "before": "eight at night"
+   },
+   {
+    "name": "Magda Quist",
+    "count": "87",
+    "hour": "four in the morning",
+    "before": "ten at night"
+   },
+   {
+    "name": "Sten Hale",
+    "count": "29",
+    "hour": "ten in the morning",
+    "before": "eight at night"
+   },
+   {
+    "name": "Sten Hale",
+    "count": "18",
+    "hour": "eight in the morning",
+    "before": "ten at night"
+   }
+  ]
+ },
+ {
+  "id": "sh-headline-05",
+  "kind": "headline",
+  "family": "shifted-hours",
+  "when": "The law that moved {name}'s tavern to {hour} was repealed on {day}. The tavern has opened at {hour} every day since, for at least two days, and had {count} customers yesterday, two or more.",
+  "text": "Tavern keeps the hours, not the law",
+  "sub": "The law went on {day}. {name} still opens at {hour}. Yesterday {count} people came.",
+  "fills": [
+   {
+    "day": "Monday",
+    "name": "Magda Quist",
+    "hour": "four in the morning",
+    "count": "27"
+   },
+   {
+    "day": "Tuesday",
+    "name": "Tilda Finch",
+    "hour": "six in the morning",
+    "count": "15"
+   },
+   {
+    "day": "Wednesday",
+    "name": "Sten Hale",
+    "hour": "two in the morning",
+    "count": "33"
+   },
+   {
+    "day": "Monday",
+    "name": "Magda Quist",
+    "hour": "two in the morning",
+    "count": "19"
+   },
+   {
+    "day": "Thursday",
+    "name": "Sten Hale",
+    "hour": "eight in the morning",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "sh-headline-06",
+  "kind": "headline",
+  "family": "shifted-hours",
+  "when": "{friend} was first to open at {hour} because of a law, and was the only one for {count} days, two or more. {name} copied the hour on {day}. {friend} still opens then.",
+  "text": "Second tavern discovers {hour}",
+  "sub": "{name} opened then on {day}. {friend} had the hour alone for {count} days.",
+  "fills": [
+   {
+    "hour": "four in the morning",
+    "name": "Tilda Finch",
+    "day": "Thursday",
+    "friend": "Magda Quist",
+    "count": "three"
+   },
+   {
+    "hour": "two in the morning",
+    "name": "Sten Hale",
+    "day": "Saturday",
+    "friend": "Magda Quist",
+    "count": "five"
+   },
+   {
+    "hour": "midnight",
+    "name": "Magda Quist",
+    "day": "Wednesday",
+    "friend": "Tilda Finch",
+    "count": "two"
+   },
+   {
+    "hour": "six in the morning",
+    "name": "Sten Hale",
+    "day": "Friday",
+    "friend": "Tilda Finch",
+    "count": "four"
+   },
+   {
+    "hour": "noon",
+    "name": "Tilda Finch",
+    "day": "Tuesday",
+    "friend": "Sten Hale",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "sh-headline-07",
+  "kind": "headline",
+  "family": "shifted-hours",
+  "when": "A tavern ban was amended to cover more hours, {before} among them. {name}'s tavern opened at {before} until then and opens at {hour} now, which is lawful.",
+  "text": "Ban lengthened; tavern moves along",
+  "sub": "It now covers {before}, {name}'s old hour. {name} opens at {hour}.",
+  "fills": [
+   {
+    "before": "four in the morning",
+    "name": "Magda Quist",
+    "hour": "six in the morning"
+   },
+   {
+    "before": "midnight",
+    "name": "Magda Quist",
+    "hour": "two in the morning"
+   },
+   {
+    "before": "two in the morning",
+    "name": "Tilda Finch",
+    "hour": "four in the morning"
+   },
+   {
+    "before": "six in the morning",
+    "name": "Sten Hale",
+    "hour": "noon"
+   },
+   {
+    "before": "six in the evening",
+    "name": "Sten Hale",
+    "hour": "four in the afternoon"
+   }
+  ]
+ },
+ {
+  "id": "sh-headline-08",
+  "kind": "headline",
+  "family": "shifted-hours",
+  "when": "A law bans noise by day. {name}'s smithy has not run in the banned hours since, and ran at {hour} last night because of the law. {count} residents were woken, two or more.",
+  "text": "Daytime hammering stopped",
+  "sub": "{name}, smith, has not hammered by day since the law. At {hour}, {count} residents were woken.",
+  "fills": [
+   {
+    "name": "Bram Locke",
+    "hour": "two in the morning",
+    "count": "44"
+   },
+   {
+    "name": "Greta Stow",
+    "hour": "midnight",
+    "count": "31"
+   },
+   {
+    "name": "Bram Locke",
+    "hour": "four in the morning",
+    "count": "18"
+   },
+   {
+    "name": "Osk Crabb",
+    "hour": "ten at night",
+    "count": "twelve"
+   },
+   {
+    "name": "Greta Stow",
+    "hour": "ten at night",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "sh-headline-09",
+  "kind": "headline",
+  "family": "shifted-hours",
+  "when": "The constable was posted at {name}'s tavern at {before}, a banned hour, found it shut and recorded no offence. It opened at {hour} the same night, lawfully.",
+  "text": "Constable finds tavern shut",
+  "sub": "Mr Garrow called at {before} and had nothing to report. {name} opened at {hour}.",
+  "fills": [
+   {
+    "before": "ten at night",
+    "name": "Magda Quist",
+    "hour": "four in the morning"
+   },
+   {
+    "before": "eight at night",
+    "name": "Tilda Finch",
+    "hour": "midnight"
+   },
+   {
+    "before": "ten at night",
+    "name": "Magda Quist",
+    "hour": "two in the morning"
+   },
+   {
+    "before": "midnight",
+    "name": "Sten Hale",
+    "hour": "six in the morning"
+   },
+   {
+    "before": "ten at night",
+    "name": "Sten Hale",
+    "hour": "midnight"
+   }
+  ]
+ },
+ {
+  "id": "sh-headline-10",
+  "kind": "headline",
+  "family": "shifted-hours",
+  "when": "A law bans selling {item} before {hour}. At {before}, earlier than that, {count} people were logged queueing, two or more. Nobody went hungry this week.",
+  "text": "Queue opens ahead of shop",
+  "sub": "No {item} may be sold before {hour}. At {before} there were {count} people waiting.",
+  "fills": [
+   {
+    "item": "bread",
+    "hour": "noon",
+    "before": "ten in the morning",
+    "count": "34"
+   },
+   {
+    "item": "bread",
+    "hour": "ten in the morning",
+    "before": "eight in the morning",
+    "count": "21"
+   },
+   {
+    "item": "cake",
+    "hour": "two in the afternoon",
+    "before": "noon",
+    "count": "16"
+   },
+   {
+    "item": "fish",
+    "hour": "noon",
+    "before": "ten in the morning",
+    "count": "nine"
+   },
+   {
+    "item": "bread",
+    "hour": "eight in the morning",
+    "before": "six in the morning",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "sh-headline-11",
+  "kind": "headline",
+  "family": "shifted-hours",
+  "when": "On {day} everyone with a shift starting at {after} worked it. {count} of them, two or more, were in {name}'s tavern in the block just before. A law bans that tavern from opening in the evening, and it has moved to the morning.",
+  "text": "No worker late on {day}",
+  "sub": "Of those due at {after}, {count} came directly from {name}'s tavern, now forbidden evenings.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "after": "six in the morning",
+    "count": "23",
+    "name": "Magda Quist"
+   },
+   {
+    "day": "Monday",
+    "after": "eight in the morning",
+    "count": "17",
+    "name": "Magda Quist"
+   },
+   {
+    "day": "Friday",
+    "after": "six in the morning",
+    "count": "eleven",
+    "name": "Tilda Finch"
+   },
+   {
+    "day": "Thursday",
+    "after": "eight in the morning",
+    "count": "nine",
+    "name": "Sten Hale"
+   },
+   {
+    "day": "Wednesday",
+    "after": "ten in the morning",
+    "count": "two",
+    "name": "Sten Hale"
+   }
+  ]
+ },
+ {
+  "id": "ff-headline-01",
+  "kind": "headline",
+  "family": "fine-as-fee",
+  "when": "{name} has been fined {count} times, three or more, under one law, {fine} each time, and is still breaking it. Takings during the offence came to {gain}, more than the fines.",
+  "text": "One resident fined {count} times",
+  "sub": "{name}, {trade}, was charged {fine} on each occasion and has taken {gain}.",
+  "fills": [
+   {
+    "count": "six",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "fine": "ten shillings",
+    "gain": "94 shillings"
+   },
+   {
+    "count": "eleven",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "fine": "five shillings",
+    "gain": "210 shillings"
+   },
+   {
+    "count": "four",
+    "name": "Odo Pell",
+    "trade": "baker",
+    "fine": "twelve shillings",
+    "gain": "77 shillings"
+   },
+   {
+    "count": "three",
+    "name": "Bram Locke",
+    "trade": "smith",
+    "fine": "two shillings",
+    "gain": "40 shillings"
+   },
+   {
+    "count": "three",
+    "name": "Sten Hale",
+    "trade": "tavern keeper",
+    "fine": "ten shillings",
+    "gain": "32 shillings"
+   }
+  ]
+ },
+ {
+  "id": "ff-headline-02",
+  "kind": "headline",
+  "family": "fine-as-fee",
+  "when": "One law has brought in {gain} in fines since it began. All of it was paid by {name}, who broke the law again yesterday.",
+  "text": "New law raises {gain}",
+  "sub": "The whole sum was paid by {name}, {trade}, who is still breaking it.",
+  "fills": [
+   {
+    "gain": "60 shillings",
+    "name": "Magda Quist",
+    "trade": "tavern keeper"
+   },
+   {
+    "gain": "35 shillings",
+    "name": "Tilda Finch",
+    "trade": "tavern keeper"
+   },
+   {
+    "gain": "48 shillings",
+    "name": "Odo Pell",
+    "trade": "baker"
+   },
+   {
+    "gain": "110 shillings",
+    "name": "Magda Quist",
+    "trade": "tavern keeper"
+   },
+   {
+    "gain": "ten shillings",
+    "name": "Sten Hale",
+    "trade": "tavern keeper"
+   }
+  ]
+ },
+ {
+  "id": "ff-headline-03",
+  "kind": "headline",
+  "family": "fine-as-fee",
+  "when": "{name} keeps a tavern. {name}'s fines under one law rose from {before} last week to {after} this week. The tavern's takings rose by {gain}, more than the extra fines.",
+  "text": "Fines up, takings up",
+  "sub": "{name} paid {before} in fines last week and {after} this week. The tavern took {gain} more.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "before": "20 shillings",
+    "after": "40 shillings",
+    "gain": "51 shillings"
+   },
+   {
+    "name": "Tilda Finch",
+    "before": "ten shillings",
+    "after": "30 shillings",
+    "gain": "44 shillings"
+   },
+   {
+    "name": "Magda Quist",
+    "before": "30 shillings",
+    "after": "60 shillings",
+    "gain": "72 shillings"
+   },
+   {
+    "name": "Sten Hale",
+    "before": "five shillings",
+    "after": "15 shillings",
+    "gain": "18 shillings"
+   },
+   {
+    "name": "Sten Hale",
+    "before": "ten shillings",
+    "after": "20 shillings",
+    "gain": "eleven shillings"
+   }
+  ]
+ },
+ {
+  "id": "ff-headline-04",
+  "kind": "headline",
+  "family": "fine-as-fee",
+  "when": "{name} was fined {fine} for opening in banned hours, took {gain} the same night, and was fined {fine} again on {day}, the next day. {name}'s trade is tavern keeper.",
+  "text": "Tavern keeper settles debt to town",
+  "sub": "It was {fine}. {name} took {gain} the same night, and was fined {fine} again on {day}.",
+  "fills": [
+   {
+    "fine": "ten shillings",
+    "name": "Magda Quist",
+    "gain": "31 shillings",
+    "day": "Tuesday"
+   },
+   {
+    "fine": "five shillings",
+    "name": "Tilda Finch",
+    "gain": "26 shillings",
+    "day": "Friday"
+   },
+   {
+    "fine": "twelve shillings",
+    "name": "Magda Quist",
+    "gain": "40 shillings",
+    "day": "Thursday"
+   },
+   {
+    "fine": "two shillings",
+    "name": "Sten Hale",
+    "gain": "19 shillings",
+    "day": "Wednesday"
+   },
+   {
+    "fine": "ten shillings",
+    "name": "Sten Hale",
+    "gain": "twelve shillings",
+    "day": "Saturday"
+   }
+  ]
+ },
+ {
+  "id": "ff-headline-05",
+  "kind": "headline",
+  "family": "fine-as-fee",
+  "when": "The fine was raised from {before} to {after}. {name} has broken the law and paid the new fine {count} times since, three or more.",
+  "text": "Fine raised, and paid",
+  "sub": "It went from {before} to {after}. {name}, {trade}, has paid the new sum {count} times.",
+  "fills": [
+   {
+    "before": "ten shillings",
+    "after": "20 shillings",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "count": "four"
+   },
+   {
+    "before": "five shillings",
+    "after": "ten shillings",
+    "name": "Tilda Finch",
+    "trade": "tavern keeper",
+    "count": "three"
+   },
+   {
+    "before": "two shillings",
+    "after": "five shillings",
+    "name": "Odo Pell",
+    "trade": "baker",
+    "count": "six"
+   },
+   {
+    "before": "twelve shillings",
+    "after": "15 shillings",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "count": "three"
+   },
+   {
+    "before": "ten shillings",
+    "after": "eleven shillings",
+    "name": "Sten Hale",
+    "trade": "tavern keeper",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "ff-headline-06",
+  "kind": "headline",
+  "family": "fine-as-fee",
+  "when": "The fine for late opening was raised from {before} to {after}. {name} paid the old fine {count} times, three or more. Since the rise the tavern has not opened in the banned hours, and shuts at {hour}.",
+  "text": "Late opening ends",
+  "sub": "At {before}, {name} was fined {count} times. At {after}, the tavern shut at {hour}.",
+  "fills": [
+   {
+    "before": "ten shillings",
+    "name": "Magda Quist",
+    "count": "six",
+    "after": "40 shillings",
+    "hour": "ten at night"
+   },
+   {
+    "before": "five shillings",
+    "name": "Tilda Finch",
+    "count": "nine",
+    "after": "30 shillings",
+    "hour": "eight at night"
+   },
+   {
+    "before": "two shillings",
+    "name": "Magda Quist",
+    "count": "eleven",
+    "after": "60 shillings",
+    "hour": "ten at night"
+   },
+   {
+    "before": "twelve shillings",
+    "name": "Sten Hale",
+    "count": "four",
+    "after": "120 shillings",
+    "hour": "eight at night"
+   },
+   {
+    "before": "ten shillings",
+    "name": "Sten Hale",
+    "count": "three",
+    "after": "20 shillings",
+    "hour": "midnight"
+   }
+  ]
+ },
+ {
+  "id": "ff-headline-07",
+  "kind": "headline",
+  "family": "fine-as-fee",
+  "when": "{name} paid {cost} in fines this week, more than everyone else together. All other fines came to {gain}, which is above zero.",
+  "text": "Treasury's best customer named",
+  "sub": "{name}, {trade}, paid {cost} in fines this week. The rest of the town managed {gain}.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "cost": "60 shillings",
+    "gain": "14 shillings"
+   },
+   {
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "cost": "40 shillings",
+    "gain": "22 shillings"
+   },
+   {
+    "name": "Odo Pell",
+    "trade": "baker",
+    "cost": "36 shillings",
+    "gain": "twelve shillings"
+   },
+   {
+    "name": "Tilda Finch",
+    "trade": "tavern keeper",
+    "cost": "30 shillings",
+    "gain": "two shillings"
+   },
+   {
+    "name": "Sten Hale",
+    "trade": "tavern keeper",
+    "cost": "20 shillings",
+    "gain": "18 shillings"
+   }
+  ]
+ },
+ {
+  "id": "ff-headline-08",
+  "kind": "headline",
+  "family": "fine-as-fee",
+  "when": "{name} paid more fines this week than anyone, {count} of them, two or more. {name} also ended the week with more money than anyone, {gain}.",
+  "text": "Most fined resident is also richest",
+  "sub": "{name}, {trade}, paid {count} fines this week and has {gain} left.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "count": "six",
+    "gain": "412 shillings"
+   },
+   {
+    "name": "Nessa Crake",
+    "trade": "rat catcher",
+    "count": "three",
+    "gain": "690 shillings"
+   },
+   {
+    "name": "Ivo Sard",
+    "trade": "harbourmaster",
+    "count": "five",
+    "gain": "530 shillings"
+   },
+   {
+    "name": "Tilda Finch",
+    "trade": "tavern keeper",
+    "count": "four",
+    "gain": "288 shillings"
+   },
+   {
+    "name": "Odo Pell",
+    "trade": "baker",
+    "count": "two",
+    "gain": "205 shillings"
+   }
+  ]
+ },
+ {
+  "id": "ff-headline-09",
+  "kind": "headline",
+  "family": "fine-as-fee",
+  "when": "{name} was fined {fine}. Afterwards the price of ale at {name}'s tavern rose from {before} to {after}, and {count} pints were sold at the new price yesterday, two or more.",
+  "text": "Tavern's fine reaches its customers",
+  "sub": "{name} was fined {fine}. Ale then went from {before} to {after}, and {count} pints were sold.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "fine": "ten shillings",
+    "before": "two shillings",
+    "after": "three shillings",
+    "count": "58"
+   },
+   {
+    "name": "Tilda Finch",
+    "fine": "twelve shillings",
+    "before": "two shillings",
+    "after": "four shillings",
+    "count": "37"
+   },
+   {
+    "name": "Magda Quist",
+    "fine": "20 shillings",
+    "before": "three shillings",
+    "after": "four shillings",
+    "count": "71"
+   },
+   {
+    "name": "Sten Hale",
+    "fine": "five shillings",
+    "before": "one shilling",
+    "after": "two shillings",
+    "count": "26"
+   },
+   {
+    "name": "Sten Hale",
+    "fine": "ten shillings",
+    "before": "two shillings",
+    "after": "three shillings",
+    "count": "nine"
+   }
+  ]
+ },
+ {
+  "id": "ff-headline-10",
+  "kind": "headline",
+  "family": "fine-as-fee",
+  "when": "{friend} reported {name}'s tavern on {day}. {name} was fined {fine}. {friend} visited the same tavern during banned hours the next night.",
+  "text": "Neighbour reports tavern, then visits it",
+  "sub": "{friend} informed on {name} on {day}. The fine was {fine}. {friend} drank there the next night.",
+  "fills": [
+   {
+    "friend": "Ned Rudd",
+    "name": "Magda Quist",
+    "day": "Monday",
+    "fine": "ten shillings"
+   },
+   {
+    "friend": "Nessa Crake",
+    "name": "Magda Quist",
+    "day": "Thursday",
+    "fine": "five shillings"
+   },
+   {
+    "friend": "Peg Rudd",
+    "name": "Tilda Finch",
+    "day": "Tuesday",
+    "fine": "twelve shillings"
+   },
+   {
+    "friend": "Lettice Dray",
+    "name": "Sten Hale",
+    "day": "Friday",
+    "fine": "two shillings"
+   },
+   {
+    "friend": "Cato Vane",
+    "name": "Sten Hale",
+    "day": "Wednesday",
+    "fine": "ten shillings"
+   }
+  ]
+ },
+ {
+  "id": "ff-headline-11",
+  "kind": "headline",
+  "family": "fine-as-fee",
+  "when": "A law caps the price of {item}. {name} was fined {fine} for charging more and sold all of the day's {count}, ten or more, above the cap. Nobody went hungry this week.",
+  "text": "Illegally priced {item} sells out",
+  "sub": "{name}, {trade}, was fined {fine} for the price and sold all {count}.",
+  "fills": [
+   {
+    "item": "bread",
+    "name": "Odo Pell",
+    "trade": "baker",
+    "fine": "twelve shillings",
+    "count": "61"
+   },
+   {
+    "item": "cake",
+    "name": "Pia Thorn",
+    "trade": "baker",
+    "fine": "ten shillings",
+    "count": "24"
+   },
+   {
+    "item": "fish",
+    "name": "Finn Crabb",
+    "trade": "fisherman",
+    "fine": "five shillings",
+    "count": "48"
+   },
+   {
+    "item": "bread",
+    "name": "Odo Pell",
+    "trade": "baker",
+    "fine": "two shillings",
+    "count": "85"
+   },
+   {
+    "item": "cake",
+    "name": "Pia Thorn",
+    "trade": "baker",
+    "fine": "ten shillings",
+    "count": "13"
+   }
+  ]
+ },
+ {
+  "id": "sh-caption-01",
+  "kind": "caption",
+  "family": "shifted-hours",
+  "when": "{name}'s tavern opened at {hour}, in the first block after a ban ended, because of the law. Shown at that moment.",
+  "text": "{hour}. The law has stopped. {name} has started.",
+  "fills": [
+   {
+    "hour": "Four in the morning",
+    "name": "Magda Quist"
+   },
+   {
+    "hour": "Midnight",
+    "name": "Magda Quist"
+   },
+   {
+    "hour": "Two in the morning",
+    "name": "Tilda Finch"
+   },
+   {
+    "hour": "Six in the morning",
+    "name": "Bram Locke"
+   },
+   {
+    "hour": "Midnight",
+    "name": "Sten Hale"
+   }
+  ]
+ },
+ {
+  "id": "sh-caption-02",
+  "kind": "caption",
+  "family": "shifted-hours",
+  "when": "A law shuts this tavern in the evening. It opened at {hour} because of the law. Shown when it opens.",
+  "text": "Closed by law. Open by {hour}.",
+  "fills": [
+   {
+    "hour": "four in the morning"
+   },
+   {
+    "hour": "two in the morning"
+   },
+   {
+    "hour": "midnight"
+   },
+   {
+    "hour": "six in the morning"
+   },
+   {
+    "hour": "two in the afternoon"
+   }
+  ]
+ },
+ {
+  "id": "sh-caption-03",
+  "kind": "caption",
+  "family": "shifted-hours",
+  "when": "This tavern had {count} customers at {hour}, one or more, and none in the banned hours of the same night. It moved because of the law.",
+  "text": "Customers at {hour}: {count}. In the banned hours: none.",
+  "fills": [
+   {
+    "hour": "four in the morning",
+    "count": "31"
+   },
+   {
+    "hour": "two in the morning",
+    "count": "19"
+   },
+   {
+    "hour": "midnight",
+    "count": "26"
+   },
+   {
+    "hour": "six in the morning",
+    "count": "nine"
+   },
+   {
+    "hour": "noon",
+    "count": "one"
+   }
+  ]
+ },
+ {
+  "id": "sh-caption-04",
+  "kind": "caption",
+  "family": "shifted-hours",
+  "when": "{friend} is in a tavern that moved to this hour because of a law, and has a shift starting at {after}, in the next block.",
+  "text": "{friend} starts work at {after}. This is before.",
+  "fills": [
+   {
+    "friend": "Jory",
+    "after": "six in the morning"
+   },
+   {
+    "friend": "Ned",
+    "after": "eight in the morning"
+   },
+   {
+    "friend": "Peg",
+    "after": "six in the morning"
+   },
+   {
+    "friend": "Lettice",
+    "after": "four in the morning"
+   },
+   {
+    "friend": "Kit",
+    "after": "ten in the morning"
+   }
+  ]
+ },
+ {
+  "id": "sh-caption-05",
+  "kind": "caption",
+  "family": "shifted-hours",
+  "when": "{law} is the player's law in full, six words or fewer. The tavern on screen is open at {hour}, lawfully, and never opened at that hour before the law.",
+  "text": "\"{law}\". It is {hour}.",
+  "fills": [
+   {
+    "law": "No noise after ten at night",
+    "hour": "four in the morning"
+   },
+   {
+    "law": "Taverns must shut by eight",
+    "hour": "two in the morning"
+   },
+   {
+    "law": "No drinking in the evening",
+    "hour": "six in the morning"
+   },
+   {
+    "law": "no singing before midnight",
+    "hour": "midnight"
+   },
+   {
+    "law": "Pubs closed at night",
+    "hour": "noon"
+   }
+  ]
+ },
+ {
+  "id": "sh-caption-06",
+  "kind": "caption",
+  "family": "shifted-hours",
+  "when": "{name} runs a smithy. A law bans noise by day. The smithy is running at night because of it, and it is dark on screen.",
+  "text": "{name}, smith. Hammering by day is banned.",
+  "fills": [
+   {
+    "name": "Bram Locke"
+   },
+   {
+    "name": "Greta Stow"
+   },
+   {
+    "name": "Osk Crabb"
+   },
+   {
+    "name": "Hob Dell"
+   },
+   {
+    "name": "Vera Pike"
+   }
+  ]
+ },
+ {
+  "id": "ff-caption-01",
+  "kind": "caption",
+  "family": "fine-as-fee",
+  "when": "{name} was fined {fine} and opened illegally again the same day. Shown at that opening.",
+  "text": "{name} pays {fine}, then opens.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "fine": "ten shillings"
+   },
+   {
+    "name": "Tilda Finch",
+    "fine": "five shillings"
+   },
+   {
+    "name": "Magda Quist",
+    "fine": "40 shillings"
+   },
+   {
+    "name": "Sten Hale",
+    "fine": "two shillings"
+   },
+   {
+    "name": "Sten Hale",
+    "fine": "twelve shillings"
+   }
+  ]
+ },
+ {
+  "id": "ff-caption-02",
+  "kind": "caption",
+  "family": "fine-as-fee",
+  "when": "The person on screen has just paid fine number {count} under one law, two or more, all for the same act. That person's trade is {trade}.",
+  "text": "Fine number {count}. Same offence, same {trade}.",
+  "fills": [
+   {
+    "count": "six",
+    "trade": "tavern keeper"
+   },
+   {
+    "count": "eleven",
+    "trade": "tavern keeper"
+   },
+   {
+    "count": "four",
+    "trade": "baker"
+   },
+   {
+    "count": "three",
+    "trade": "smith"
+   },
+   {
+    "count": "two",
+    "trade": "tavern keeper"
+   }
+  ]
+ },
+ {
+  "id": "ff-caption-03",
+  "kind": "caption",
+  "family": "fine-as-fee",
+  "when": "The person on screen was fined {fine} for an offence and took {gain} by it the same day, which is more.",
+  "text": "Fined {fine}. Took {gain}.",
+  "fills": [
+   {
+    "fine": "ten shillings",
+    "gain": "31 shillings"
+   },
+   {
+    "fine": "five shillings",
+    "gain": "44 shillings"
+   },
+   {
+    "fine": "twelve shillings",
+    "gain": "27 shillings"
+   },
+   {
+    "fine": "two shillings",
+    "gain": "18 shillings"
+   },
+   {
+    "fine": "ten shillings",
+    "gain": "eleven shillings"
+   }
+  ]
+ },
+ {
+  "id": "ff-caption-04",
+  "kind": "caption",
+  "family": "fine-as-fee",
+  "when": "There were {count} customers, two or more, in this business during the banned hours, and one fine was given.",
+  "text": "Customers: {count}. Fines: one.",
+  "fills": [
+   {
+    "count": "28"
+   },
+   {
+    "count": "41"
+   },
+   {
+    "count": "17"
+   },
+   {
+    "count": "nine"
+   },
+   {
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "ff-caption-05",
+  "kind": "caption",
+  "family": "fine-as-fee",
+  "when": "The fine was raised from {before} to {after}. {first}'s tavern is open in the banned hours after the rise.",
+  "text": "The fine was {before}. It is {after}. {first} is open.",
+  "fills": [
+   {
+    "before": "ten shillings",
+    "after": "20 shillings",
+    "first": "Magda"
+   },
+   {
+    "before": "five shillings",
+    "after": "ten shillings",
+    "first": "Tilda"
+   },
+   {
+    "before": "two shillings",
+    "after": "five shillings",
+    "first": "Magda"
+   },
+   {
+    "before": "twelve shillings",
+    "after": "15 shillings",
+    "first": "Sten"
+   },
+   {
+    "before": "ten shillings",
+    "after": "eleven shillings",
+    "first": "Sten"
+   }
+  ]
+ },
+ {
+  "id": "ff-caption-06",
+  "kind": "caption",
+  "family": "fine-as-fee",
+  "when": "{name} paid the old fine at least twice without stopping. The fine was raised to {after}. {name}'s tavern is shut in the banned hours for the first time since the rise.",
+  "text": "{name} is shut. The fine is now {after}.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "after": "40 shillings"
+   },
+   {
+    "name": "Tilda Finch",
+    "after": "30 shillings"
+   },
+   {
+    "name": "Magda Quist",
+    "after": "60 shillings"
+   },
+   {
+    "name": "Sten Hale",
+    "after": "120 shillings"
+   },
+   {
+    "name": "Sten Hale",
+    "after": "20 shillings"
+   }
+  ]
+ },
+ {
+  "id": "ff-caption-07",
+  "kind": "caption",
+  "family": "fine-as-fee",
+  "when": "A law bans opening in some hours. {first}'s tavern has opened in them every day this week and paid {cost} in fines, which is above zero.",
+  "text": "Open all week. {first}'s fines: {cost}.",
+  "fills": [
+   {
+    "first": "Magda",
+    "cost": "50 shillings"
+   },
+   {
+    "first": "Tilda",
+    "cost": "30 shillings"
+   },
+   {
+    "first": "Magda",
+    "cost": "70 shillings"
+   },
+   {
+    "first": "Sten",
+    "cost": "15 shillings"
+   },
+   {
+    "first": "Sten",
+    "cost": "ten shillings"
+   }
+  ]
+ },
+ {
+  "id": "sh-petition-01",
+  "kind": "petition",
+  "family": "shifted-hours",
+  "when": "The petitioner keeps a tavern and was first to open at {hour} because of a law. {friend}, who keeps another, copied the hour, and the petitioner's takings then fell.",
+  "text": "I opened at {hour} first. Now {friend} opens then as well. It is perfectly legal. I ask for a law against {hour}, beginning with {friend}.",
+  "fills": [
+   {
+    "hour": "four in the morning",
+    "friend": "Tilda Finch"
+   },
+   {
+    "hour": "two in the morning",
+    "friend": "Magda Quist"
+   },
+   {
+    "hour": "midnight",
+    "friend": "Sten Hale"
+   },
+   {
+    "hour": "six in the morning",
+    "friend": "Magda Quist"
+   },
+   {
+    "hour": "two in the afternoon",
+    "friend": "Sten Hale"
+   }
+  ]
+ },
+ {
+  "id": "sh-petition-02",
+  "kind": "petition",
+  "family": "shifted-hours",
+  "when": "The petitioner asked for a law against noise at {before}, and it passed. Before it, the petitioner was awake at {before} every night. The petitioner has since been woken at {hour} by a business that moved because of the law.",
+  "text": "I asked for quiet at {before} and have it. I am now woken at {hour}. I ask for the noise to be put back. I was up anyway.",
+  "fills": [
+   {
+    "before": "ten at night",
+    "hour": "four in the morning"
+   },
+   {
+    "before": "eight at night",
+    "hour": "two in the morning"
+   },
+   {
+    "before": "ten at night",
+    "hour": "midnight"
+   },
+   {
+    "before": "ten at night",
+    "hour": "six in the morning"
+   },
+   {
+    "before": "eight at night",
+    "hour": "midnight"
+   }
+  ]
+ },
+ {
+  "id": "sh-petition-03",
+  "kind": "petition",
+  "family": "shifted-hours",
+  "when": "A law bans taverns from opening except in the early morning. The petitioner has visited {name}'s tavern at {hour} on two or more days this week, and has a shift starting at {after}, in the next block.",
+  "text": "{name}'s tavern may only open early, by law. I am there at {hour} and due at work at {after}. I ask you to move work.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "hour": "four in the morning",
+    "after": "six in the morning"
+   },
+   {
+    "name": "Magda Quist",
+    "hour": "six in the morning",
+    "after": "eight in the morning"
+   },
+   {
+    "name": "Tilda Finch",
+    "hour": "two in the morning",
+    "after": "four in the morning"
+   },
+   {
+    "name": "Sten Hale",
+    "hour": "four in the morning",
+    "after": "six in the morning"
+   },
+   {
+    "name": "Sten Hale",
+    "hour": "eight in the morning",
+    "after": "ten in the morning"
+   }
+  ]
+ },
+ {
+  "id": "sh-petition-04",
+  "kind": "petition",
+  "family": "shifted-hours",
+  "when": "The petitioner is a baker who opens at {hour}. Because of a law, the nearest tavern now shuts at {hour}. {count} of its customers, two or more, bought from the bakery on their way home this week.",
+  "text": "The new law empties the tavern at {hour}, which is when I open. I have sold {count} loaves to people walking home. I ask you not to improve the law.",
+  "fills": [
+   {
+    "hour": "six in the morning",
+    "count": "73"
+   },
+   {
+    "hour": "eight in the morning",
+    "count": "41"
+   },
+   {
+    "hour": "six in the morning",
+    "count": "28"
+   },
+   {
+    "hour": "ten in the morning",
+    "count": "16"
+   },
+   {
+    "hour": "six in the morning",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "sh-petition-05",
+  "kind": "petition",
+  "family": "shifted-hours",
+  "when": "The petitioner keeps a tavern and has not opened in the banned hours, {before} among them, for {weeks} weeks, two or more. The tavern opens at {hour} because of the law, and neighbours were woken by it this week.",
+  "text": "I have kept your law for {weeks} weeks and never once opened at {before}. I ask you to tell my neighbours so. They will only talk about {hour}.",
+  "fills": [
+   {
+    "weeks": "two",
+    "before": "ten at night",
+    "hour": "four in the morning"
+   },
+   {
+    "weeks": "three",
+    "before": "eight at night",
+    "hour": "two in the morning"
+   },
+   {
+    "weeks": "four",
+    "before": "ten at night",
+    "hour": "midnight"
+   },
+   {
+    "weeks": "three",
+    "before": "midnight",
+    "hour": "six in the morning"
+   },
+   {
+    "weeks": "two",
+    "before": "ten at night",
+    "hour": "midnight"
+   }
+  ]
+ },
+ {
+  "id": "ff-petition-01",
+  "kind": "petition",
+  "family": "fine-as-fee",
+  "when": "The petitioner has been fined {fine} on {count} nights this week, two or more, under one law, by Constable Garrow, and is still breaking it.",
+  "text": "I have been fined {fine} on {count} nights this week. I ask to pay for the whole month together. It would save Mr Garrow the walk.",
+  "fills": [
+   {
+    "fine": "ten shillings",
+    "count": "five"
+   },
+   {
+    "fine": "five shillings",
+    "count": "six"
+   },
+   {
+    "fine": "twelve shillings",
+    "count": "four"
+   },
+   {
+    "fine": "two shillings",
+    "count": "seven"
+   },
+   {
+    "fine": "ten shillings",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "ff-petition-02",
+  "kind": "petition",
+  "family": "fine-as-fee",
+  "when": "The petitioner obeys a law and shuts at {before}. {name}, in the same trade, stays open, was fined {fine}, and took {gain} that night, which is more.",
+  "text": "I shut at {before}, as the law asks. {name} pays {fine}, stays open and takes {gain}. Raise the fine, please, or tell me where to pay it.",
+  "fills": [
+   {
+    "before": "ten at night",
+    "name": "Magda Quist",
+    "fine": "ten shillings",
+    "gain": "31 shillings"
+   },
+   {
+    "before": "eight at night",
+    "name": "Tilda Finch",
+    "fine": "five shillings",
+    "gain": "26 shillings"
+   },
+   {
+    "before": "ten at night",
+    "name": "Magda Quist",
+    "fine": "twelve shillings",
+    "gain": "40 shillings"
+   },
+   {
+    "before": "midnight",
+    "name": "Sten Hale",
+    "fine": "two shillings",
+    "gain": "18 shillings"
+   },
+   {
+    "before": "ten at night",
+    "name": "Sten Hale",
+    "fine": "ten shillings",
+    "gain": "eleven shillings"
+   }
+  ]
+ },
+ {
+  "id": "ff-petition-03",
+  "kind": "petition",
+  "family": "fine-as-fee",
+  "when": "The petitioner has paid a fine of {fine} {count} times under one law, three or more. A rerun of the petitioner's choice with the fine at {after} shows the petitioner obeying.",
+  "text": "I have paid the fine of {fine} {count} times and never complained. I ask you not to raise it. At {after} I should have to obey the law.",
+  "fills": [
+   {
+    "fine": "ten shillings",
+    "count": "six",
+    "after": "40 shillings"
+   },
+   {
+    "fine": "five shillings",
+    "count": "eleven",
+    "after": "30 shillings"
+   },
+   {
+    "fine": "two shillings",
+    "count": "nine",
+    "after": "20 shillings"
+   },
+   {
+    "fine": "twelve shillings",
+    "count": "four",
+    "after": "60 shillings"
+   },
+   {
+    "fine": "ten shillings",
+    "count": "three",
+    "after": "15 shillings"
+   }
+  ]
+ },
+ {
+  "id": "ff-petition-04",
+  "kind": "petition",
+  "family": "fine-as-fee",
+  "when": "{name}'s tavern raised its ale to {after} after being fined. The petitioner has since paid {cost} more there than the same pints would have cost at the old price.",
+  "text": "{name} was fined, and the ale went up to {after}. I have paid {cost} extra since. I ask for a receipt from the court, as I believe that was my fine.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "after": "three shillings",
+    "cost": "nine shillings"
+   },
+   {
+    "name": "Tilda Finch",
+    "after": "four shillings",
+    "cost": "14 shillings"
+   },
+   {
+    "name": "Magda Quist",
+    "after": "five shillings",
+    "cost": "22 shillings"
+   },
+   {
+    "name": "Sten Hale",
+    "after": "three shillings",
+    "cost": "four shillings"
+   },
+   {
+    "name": "Sten Hale",
+    "after": "two shillings",
+    "cost": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "ff-petition-05",
+  "kind": "petition",
+  "family": "fine-as-fee",
+  "when": "The player's law contains the words \"a {item}\" and fines {fine} a week for keeping one, whatever the number. The petitioner pays it every week and now has {count}, two or more.",
+  "text": "I am fined {fine} a week for keeping \"a {item}\". I have {count}. The fine has not changed. I ask that whoever chose the word \"a\" be kept on.",
+  "fills": [
+   {
+    "fine": "two shillings",
+    "item": "rat",
+    "count": "24"
+   },
+   {
+    "fine": "five shillings",
+    "item": "goose",
+    "count": "eight"
+   },
+   {
+    "fine": "three shillings",
+    "item": "cat",
+    "count": "six"
+   },
+   {
+    "fine": "ten shillings",
+    "item": "pig",
+    "count": "four"
+   },
+   {
+    "fine": "two shillings",
+    "item": "hen",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "ff-petition-06",
+  "kind": "petition",
+  "family": "fine-as-fee",
+  "when": "{name} has been fined {count} times, three or more, under a noise law and has taken more than the fines. The petitioner lives in the same part of town and was woken by it this week.",
+  "text": "{name} has been fined {count} times for noise. The treasury has the fines and {name} has the takings. I have the noise. I ask for a share of either.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "count": "six"
+   },
+   {
+    "name": "Tilda Finch",
+    "count": "four"
+   },
+   {
+    "name": "Bram Locke",
+    "count": "eleven"
+   },
+   {
+    "name": "Sten Hale",
+    "count": "three"
+   },
+   {
+    "name": "Greta Stow",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "ff-petition-07",
+  "kind": "petition",
+  "family": "fine-as-fee",
+  "when": "{law} is the player's law without its fine, six words or fewer, and the notice gives the fine as {fine}. The petitioner has paid that fine {count} times, three or more, and is still breaking the law.",
+  "text": "The notice says \"{law}\", then {fine}. I took that for the price, and have paid it {count} times. If I have misread it, I ask for some back.",
+  "fills": [
+   {
+    "law": "No noise after ten at night",
+    "fine": "ten shillings",
+    "count": "six"
+   },
+   {
+    "law": "Taverns must shut by eight",
+    "fine": "five shillings",
+    "count": "eleven"
+   },
+   {
+    "law": "No loaf above two shillings",
+    "fine": "twelve shillings",
+    "count": "four"
+   },
+   {
+    "law": "no geese in the street",
+    "fine": "two shillings",
+    "count": "nine"
+   },
+   {
+    "law": "No singing at night",
+    "fine": "ten shillings",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "sh-clerk-01",
+  "kind": "clerk",
+  "family": "shifted-hours",
+  "when": "A ban ends at {after}. {name}'s business opened at {after}, in the first lawful block, and no offence was recorded.",
+  "text": "The ban ends at {after}. {name} opened at {after}. That is not an offence.",
+  "fills": [
+   {
+    "after": "midnight",
+    "name": "Magda Quist"
+   },
+   {
+    "after": "six in the morning",
+    "name": "Magda Quist"
+   },
+   {
+    "after": "four in the morning",
+    "name": "Tilda Finch"
+   },
+   {
+    "after": "two in the morning",
+    "name": "Sten Hale"
+   },
+   {
+    "after": "midnight",
+    "name": "Bram Locke"
+   }
+  ]
+ },
+ {
+  "id": "sh-clerk-02",
+  "kind": "clerk",
+  "family": "shifted-hours",
+  "when": "The player's law uses the word \"evening\" and gives no hour. The clerk's reading ended it at midnight. {name}'s business opened at midnight because of the law.",
+  "text": "You wrote \"evening\". I have taken it to end at midnight. So has {name}.",
+  "fills": [
+   {
+    "name": "Magda Quist"
+   },
+   {
+    "name": "Tilda Finch"
+   },
+   {
+    "name": "Sten Hale"
+   },
+   {
+    "name": "Bram Locke"
+   },
+   {
+    "name": "Osk Crabb"
+   }
+  ]
+ },
+ {
+  "id": "sh-clerk-03",
+  "kind": "clerk",
+  "family": "shifted-hours",
+  "when": "The law being read bans something for {count} hours of each day, two or more. {total} is 24 less {count}.",
+  "text": "Your ban covers {count} hours in each day. I count {total} that it does not.",
+  "fills": [
+   {
+    "count": "two",
+    "total": "twenty-two"
+   },
+   {
+    "count": "four",
+    "total": "twenty"
+   },
+   {
+    "count": "eight",
+    "total": "sixteen"
+   },
+   {
+    "count": "twelve",
+    "total": "twelve"
+   },
+   {
+    "count": "ten",
+    "total": "fourteen"
+   }
+  ]
+ },
+ {
+  "id": "sh-clerk-04",
+  "kind": "clerk",
+  "family": "shifted-hours",
+  "when": "{name}'s tavern now opens at {hour} because of the law passed on {day}. No offence has been recorded under that law.",
+  "text": "{name} opened at {hour}. The law you passed on {day} is being kept in full.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "hour": "four in the morning",
+    "day": "Monday"
+   },
+   {
+    "name": "Tilda Finch",
+    "hour": "two in the morning",
+    "day": "Monday"
+   },
+   {
+    "name": "Magda Quist",
+    "hour": "midnight",
+    "day": "Sunday"
+   },
+   {
+    "name": "Sten Hale",
+    "hour": "six in the morning",
+    "day": "Monday"
+   },
+   {
+    "name": "Sten Hale",
+    "hour": "two in the afternoon",
+    "day": "Sunday"
+   }
+  ]
+ },
+ {
+  "id": "ff-clerk-01",
+  "kind": "clerk",
+  "family": "fine-as-fee",
+  "when": "The fine under one law is {fine}. It has been paid {count} times, three or more, and every time by {name}.",
+  "text": "The fine is {fine}. I have written {count} receipts for it, all to {name}.",
+  "fills": [
+   {
+    "fine": "ten shillings",
+    "count": "six",
+    "name": "Magda Quist"
+   },
+   {
+    "fine": "five shillings",
+    "count": "eleven",
+    "name": "Magda Quist"
+   },
+   {
+    "fine": "twelve shillings",
+    "count": "four",
+    "name": "Odo Pell"
+   },
+   {
+    "fine": "two shillings",
+    "count": "nine",
+    "name": "Tilda Finch"
+   },
+   {
+    "fine": "ten shillings",
+    "count": "three",
+    "name": "Sten Hale"
+   }
+  ]
+ },
+ {
+  "id": "ff-clerk-02",
+  "kind": "clerk",
+  "family": "fine-as-fee",
+  "when": "{name} has broken one law {count} times, three or more, was fined each time, and has paid every fine.",
+  "text": "{name} has broken this law {count} times and owes nothing.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "count": "six"
+   },
+   {
+    "name": "Magda Quist",
+    "count": "eleven"
+   },
+   {
+    "name": "Odo Pell",
+    "count": "four"
+   },
+   {
+    "name": "Tilda Finch",
+    "count": "three"
+   },
+   {
+    "name": "Sten Hale",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "ff-clerk-03",
+  "kind": "clerk",
+  "family": "fine-as-fee",
+  "when": "The player's law gives a fine of {fine}. {name} was fined once last night and took {gain} by the offence, which is more.",
+  "text": "You set the fine at {fine}. {name} took {gain} that night. Both figures are correct.",
+  "fills": [
+   {
+    "fine": "ten shillings",
+    "name": "Magda Quist",
+    "gain": "thirty-one shillings"
+   },
+   {
+    "fine": "five shillings",
+    "name": "Tilda Finch",
+    "gain": "twenty-six shillings"
+   },
+   {
+    "fine": "twelve shillings",
+    "name": "Magda Quist",
+    "gain": "forty shillings"
+   },
+   {
+    "fine": "two shillings",
+    "name": "Sten Hale",
+    "gain": "eighteen shillings"
+   },
+   {
+    "fine": "ten shillings",
+    "name": "Sten Hale",
+    "gain": "eleven shillings"
+   }
+  ]
+ },
+ {
+  "id": "ff-clerk-04",
+  "kind": "clerk",
+  "family": "fine-as-fee",
+  "when": "The law being read bans late opening and names no fine, so the clerk's reading supplied {fine}. {name}'s tavern took {gain} on its best night last week.",
+  "text": "You named no fine, so I have put {fine}. A good night at {name}'s tavern is {gain}.",
+  "fills": [
+   {
+    "fine": "twelve shillings",
+    "name": "Magda Quist",
+    "gain": "forty-four shillings"
+   },
+   {
+    "fine": "twelve shillings",
+    "name": "Tilda Finch",
+    "gain": "thirty shillings"
+   },
+   {
+    "fine": "ten shillings",
+    "name": "Magda Quist",
+    "gain": "sixty shillings"
+   },
+   {
+    "fine": "twelve shillings",
+    "name": "Sten Hale",
+    "gain": "nineteen shillings"
+   },
+   {
+    "fine": "twelve shillings",
+    "name": "Sten Hale",
+    "gain": "nine shillings"
+   }
+  ]
+ },
+ {
+  "id": "ff-clerk-05",
+  "kind": "clerk",
+  "family": "fine-as-fee",
+  "when": "One law fines {fine} for each offence, the same every time. {name} has just committed offence number {count} under it, two or more.",
+  "text": "This is offence number {count} for {name}. The law asks {fine} for each, and does not ask for more.",
+  "fills": [
+   {
+    "count": "six",
+    "name": "Magda Quist",
+    "fine": "ten shillings"
+   },
+   {
+    "count": "eleven",
+    "name": "Magda Quist",
+    "fine": "five shillings"
+   },
+   {
+    "count": "four",
+    "name": "Odo Pell",
+    "fine": "twelve shillings"
+   },
+   {
+    "count": "three",
+    "name": "Bram Locke",
+    "fine": "two shillings"
+   },
+   {
+    "count": "two",
+    "name": "Sten Hale",
+    "fine": "ten shillings"
+   }
+  ]
+ },
+ {
+  "id": "sh-notice-01",
+  "kind": "notice",
+  "family": "shifted-hours",
+  "when": "A law shuts {name}'s tavern at {before}. The tavern opens at {hour} because of the law. Posted on the tavern door.",
+  "text": "This tavern shuts at {before}, by order of the magistrate. It opens at {hour}, by order of {name}.",
+  "fills": [
+   {
+    "before": "ten at night",
+    "hour": "four in the morning",
+    "name": "Magda Quist"
+   },
+   {
+    "before": "eight at night",
+    "hour": "two in the morning",
+    "name": "Tilda Finch"
+   },
+   {
+    "before": "ten at night",
+    "hour": "midnight",
+    "name": "Magda Quist"
+   },
+   {
+    "before": "midnight",
+    "hour": "six in the morning",
+    "name": "Sten Hale"
+   },
+   {
+    "before": "ten at night",
+    "hour": "noon",
+    "name": "Sten Hale"
+   }
+  ]
+ },
+ {
+  "id": "sh-notice-02",
+  "kind": "notice",
+  "family": "shifted-hours",
+  "when": "A law bans selling ale in the evening. {name}'s tavern moved to {hour}, a morning hour, because of it, and charges {cost} a pint. Posted on the tavern door.",
+  "text": "Breakfast is served here from {hour}. Breakfast is {cost} a pint. {name}, {trade}.",
+  "fills": [
+   {
+    "hour": "four in the morning",
+    "cost": "three shillings",
+    "name": "Magda Quist",
+    "trade": "tavern keeper"
+   },
+   {
+    "hour": "six in the morning",
+    "cost": "two shillings",
+    "name": "Tilda Finch",
+    "trade": "tavern keeper"
+   },
+   {
+    "hour": "six in the morning",
+    "cost": "four shillings",
+    "name": "Magda Quist",
+    "trade": "tavern keeper"
+   },
+   {
+    "hour": "eight in the morning",
+    "cost": "three shillings",
+    "name": "Sten Hale",
+    "trade": "tavern keeper"
+   },
+   {
+    "hour": "ten in the morning",
+    "cost": "two shillings",
+    "name": "Sten Hale",
+    "trade": "tavern keeper"
+   }
+  ]
+ },
+ {
+  "id": "sh-notice-03",
+  "kind": "notice",
+  "family": "shifted-hours",
+  "when": "A law bans noise at {before} and does not cover {hour}. Residents were woken at {hour} last night by a business that moved because of the law. Posted at the courthouse.",
+  "text": "Noise at {before} is an offence and should be reported here. Noise at {hour} is lawful and should not.",
+  "fills": [
+   {
+    "before": "ten at night",
+    "hour": "four in the morning"
+   },
+   {
+    "before": "eight at night",
+    "hour": "two in the morning"
+   },
+   {
+    "before": "ten at night",
+    "hour": "midnight"
+   },
+   {
+    "before": "midnight",
+    "hour": "six in the morning"
+   },
+   {
+    "before": "noon",
+    "hour": "ten at night"
+   }
+  ]
+ },
+ {
+  "id": "ff-notice-01",
+  "kind": "notice",
+  "family": "fine-as-fee",
+  "when": "{count} fines were paid this week, two or more, by {total} people. {total} is smaller than {count}. Posted at the courthouse.",
+  "text": "Fines paid this week: {count}. Persons paying them: {total}.",
+  "fills": [
+   {
+    "count": "14",
+    "total": "one"
+   },
+   {
+    "count": "nine",
+    "total": "one"
+   },
+   {
+    "count": "22",
+    "total": "three"
+   },
+   {
+    "count": "31",
+    "total": "two"
+   },
+   {
+    "count": "two",
+    "total": "one"
+   }
+  ]
+ },
+ {
+  "id": "ff-notice-02",
+  "kind": "notice",
+  "family": "fine-as-fee",
+  "when": "{name}'s tavern raised its ale to {after} after a fine, is still breaking the law, and has paid every fine. Posted on the tavern door.",
+  "text": "Owing to the fine, ale is now {after}. Owing to the ale, the fine is paid. {name}, {trade}.",
+  "fills": [
+   {
+    "after": "three shillings",
+    "name": "Magda Quist",
+    "trade": "tavern keeper"
+   },
+   {
+    "after": "four shillings",
+    "name": "Tilda Finch",
+    "trade": "tavern keeper"
+   },
+   {
+    "after": "five shillings",
+    "name": "Magda Quist",
+    "trade": "tavern keeper"
+   },
+   {
+    "after": "three shillings",
+    "name": "Sten Hale",
+    "trade": "tavern keeper"
+   },
+   {
+    "after": "two shillings",
+    "name": "Sten Hale",
+    "trade": "tavern keeper"
+   }
+  ]
+ },
+ {
+  "id": "ff-notice-03",
+  "kind": "notice",
+  "family": "fine-as-fee",
+  "when": "{name} was fined {fine} under one law on {day}, and {fine} again under the same law on {after}, a later day. Posted at the courthouse.",
+  "text": "Received of {name}, {fine}, on {day}. Received of {name}, {fine}, on {after}. Offence: the same.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "fine": "ten shillings",
+    "day": "Monday",
+    "after": "Tuesday"
+   },
+   {
+    "name": "Odo Pell",
+    "fine": "twelve shillings",
+    "day": "Tuesday",
+    "after": "Thursday"
+   },
+   {
+    "name": "Tilda Finch",
+    "fine": "five shillings",
+    "day": "Wednesday",
+    "after": "Friday"
+   },
+   {
+    "name": "Nessa Crake",
+    "fine": "two shillings",
+    "day": "Monday",
+    "after": "Saturday"
+   },
+   {
+    "name": "Sten Hale",
+    "fine": "ten shillings",
+    "day": "Thursday",
+    "after": "Friday"
+   }
+  ]
+ }
+]

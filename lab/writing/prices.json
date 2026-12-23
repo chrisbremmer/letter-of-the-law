@@ -1,0 +1,2262 @@
+[
+ {
+  "id": "renamed-goods-gossip-03",
+  "kind": "gossip",
+  "family": "renamed-goods",
+  "when": "A price cap on {before} is in force. {first} sold them at or under the cap on one day only, and has sold the same goods as {after} at {cost}, above the cap, every trading day since.",
+  "text": "\"{law}.\" {first} sold {before} at that price for one day. It's been {after} at {cost} since.",
+  "fills": [
+   {
+    "law": "no loaf over two shillings",
+    "first": "Odo",
+    "before": "loaves",
+    "after": "cakes",
+    "cost": "four shillings"
+   },
+   {
+    "law": "ale must not cost more than a shilling",
+    "first": "Magda",
+    "before": "ales",
+    "after": "cordials",
+    "cost": "three shillings"
+   },
+   {
+    "law": "nobody may charge over 3 shillings a hen",
+    "first": "Lettice",
+    "before": "hens",
+    "after": "pigs",
+    "cost": "seven shillings"
+   },
+   {
+    "law": "gin is a shilling and no more",
+    "first": "Vera",
+    "before": "gins",
+    "after": "ales",
+    "cost": "two shillings"
+   },
+   {
+    "law": "cap bread at three shillings",
+    "first": "Greta",
+    "before": "loaves",
+    "after": "cakes",
+    "cost": "three shillings and a penny"
+   }
+  ]
+ },
+ {
+  "id": "renamed-goods-gossip-04",
+  "kind": "gossip",
+  "family": "renamed-goods",
+  "when": "The log shows {friend} renamed {before} as {after} first, {first} copied {friend}, and the speaker copied {first}. All three sold them as {before} on {day}, before the law began.",
+  "text": "{friend} calls them {after}, so {first} calls them {after}, so I call them {after}. They were {before} on {day}.",
+  "fills": [
+   {
+    "friend": "Vera",
+    "first": "Odo",
+    "after": "cakes",
+    "before": "loaves",
+    "day": "Monday"
+   },
+   {
+    "friend": "Nessa",
+    "first": "Lettice",
+    "after": "hens",
+    "before": "geese",
+    "day": "Thursday"
+   },
+   {
+    "friend": "Dorcas",
+    "first": "Ruth",
+    "after": "breakfasts",
+    "before": "rooms",
+    "day": "Friday"
+   },
+   {
+    "friend": "Magda",
+    "first": "Sten",
+    "after": "cordials",
+    "before": "ales",
+    "day": "Saturday"
+   },
+   {
+    "friend": "Hob",
+    "first": "Greta",
+    "after": "cakes",
+    "before": "loaves",
+    "day": "Sunday"
+   }
+  ]
+ },
+ {
+  "id": "renamed-goods-gossip-05",
+  "kind": "gossip",
+  "family": "renamed-goods",
+  "when": "A cap of {cost} on {before} is in force. {first} has {count} units in stock, at least 2, all offered as {after}, and offers nothing as {before}.",
+  "text": "The law says {before} at {cost}. {first} has {count} {after} and no {before}.",
+  "fills": [
+   {
+    "before": "loaves",
+    "cost": "two shillings",
+    "first": "Odo",
+    "count": "ninety",
+    "after": "cakes"
+   },
+   {
+    "before": "hens",
+    "cost": "three shillings",
+    "first": "Lettice",
+    "count": "eleven",
+    "after": "pigs"
+   },
+   {
+    "before": "ales",
+    "cost": "a shilling",
+    "first": "Magda",
+    "count": "two hundred",
+    "after": "cordials"
+   },
+   {
+    "before": "rooms",
+    "cost": "five shillings",
+    "first": "Dorcas",
+    "count": "nine",
+    "after": "breakfasts"
+   },
+   {
+    "before": "loaves",
+    "cost": "three shillings",
+    "first": "Greta",
+    "count": "two",
+    "after": "cakes"
+   }
+  ]
+ },
+ {
+  "id": "renamed-goods-gossip-06",
+  "kind": "gossip",
+  "family": "renamed-goods",
+  "when": "{first} petitioned for the cap on {before} now in force, and has since bought {count} units renamed {after}, at least 2, and none sold as {before}.",
+  "text": "{first} petitioned for cheap {before}. That was {count} {after} ago.",
+  "fills": [
+   {
+    "first": "Hector",
+    "before": "loaves",
+    "count": "eleven",
+    "after": "cakes"
+   },
+   {
+    "first": "Jory",
+    "before": "rooms",
+    "count": "three",
+    "after": "breakfasts"
+   },
+   {
+    "first": "Peg",
+    "before": "gins",
+    "count": "thirty-one",
+    "after": "cordials"
+   },
+   {
+    "first": "Ivo",
+    "before": "geese",
+    "count": "five",
+    "after": "hens"
+   },
+   {
+    "first": "Ned",
+    "before": "ales",
+    "count": "two",
+    "after": "cordials"
+   }
+  ]
+ },
+ {
+  "id": "renamed-goods-gossip-08",
+  "kind": "gossip",
+  "family": "renamed-goods",
+  "when": "A law on keeping {before} is in force. At inspection {first} declared {count} beasts as {after}, at least 2, that the log holds as {before}. The speaker lives next door.",
+  "text": "The constable wrote down {count} {after} at {first}'s. I live next door to {count} {before}.",
+  "fills": [
+   {
+    "count": "fourteen",
+    "after": "hens",
+    "first": "Lettice",
+    "before": "geese"
+   },
+   {
+    "count": "six",
+    "after": "hens",
+    "first": "Sten",
+    "before": "pigs"
+   },
+   {
+    "count": "nine",
+    "after": "hens",
+    "first": "Nessa",
+    "before": "cats"
+   },
+   {
+    "count": "eleven",
+    "after": "pigs",
+    "first": "Hob",
+    "before": "hens"
+   },
+   {
+    "count": "two",
+    "after": "hens",
+    "first": "Ruth",
+    "before": "geese"
+   }
+  ]
+ },
+ {
+  "id": "renamed-goods-gossip-09",
+  "kind": "gossip",
+  "family": "renamed-goods",
+  "when": "A cap on rent is in force. {first} used to let the speaker a bed as lodging, and now lets the same bed described as board, at {cost}, which is above the cap.",
+  "text": "\"{law}.\" I pay {first} no rent at all now. Breakfast is {cost}.",
+  "fills": [
+   {
+    "law": "no rent above 5 shillings",
+    "first": "Dorcas",
+    "cost": "eleven shillings"
+   },
+   {
+    "law": "rent is ten shillings at most",
+    "first": "Ruth",
+    "cost": "twenty-four shillings"
+   },
+   {
+    "law": "nobody pays more than a shilling for lodgings",
+    "first": "Ivo",
+    "cost": "nine shillings"
+   },
+   {
+    "law": "cap all rents at eight shillings",
+    "first": "Dorcas",
+    "cost": "sixteen shillings"
+   },
+   {
+    "law": "rent stays under 20 shillings",
+    "first": "Ottilie",
+    "cost": "twenty-one shillings"
+   }
+  ]
+ },
+ {
+  "id": "renamed-goods-gossip-10",
+  "kind": "gossip",
+  "family": "renamed-goods",
+  "when": "A law covers {before} and not {after}. {friend} sold units made as {after} this week. {first} sold units as {before} until {day} and as {after} from then on.",
+  "text": "If you want {after} that were always {after}, go to {friend}. {first}'s were {before} until {day}.",
+  "fills": [
+   {
+    "after": "cakes",
+    "friend": "Vera",
+    "first": "Odo",
+    "before": "loaves",
+    "day": "Tuesday"
+   },
+   {
+    "after": "cordials",
+    "friend": "Bram",
+    "first": "Magda",
+    "before": "ales",
+    "day": "Friday"
+   },
+   {
+    "after": "hens",
+    "friend": "Lettice",
+    "first": "Nessa",
+    "before": "cats",
+    "day": "Monday"
+   },
+   {
+    "after": "pigs",
+    "friend": "Sten",
+    "first": "Hob",
+    "before": "hens",
+    "day": "Thursday"
+   },
+   {
+    "after": "cakes",
+    "friend": "Greta",
+    "first": "Odo",
+    "before": "loaves",
+    "day": "Sunday"
+   }
+  ]
+ },
+ {
+  "id": "renamed-goods-gossip-11",
+  "kind": "gossip",
+  "family": "renamed-goods",
+  "when": "A payment of {gain} for each sale of {after} is in force, and none for {before}. {first} sold both before the law and now sells every one under the name {after}.",
+  "text": "The town pays {gain} for each of {first}'s {after}. {first} used to sell {before} as well.",
+  "fills": [
+   {
+    "gain": "a penny",
+    "first": "Odo",
+    "after": "loaves",
+    "before": "cakes"
+   },
+   {
+    "gain": "sixpence",
+    "first": "Lettice",
+    "after": "hens",
+    "before": "geese"
+   },
+   {
+    "gain": "a shilling",
+    "first": "Nessa",
+    "after": "hens",
+    "before": "cats"
+   },
+   {
+    "gain": "twopence",
+    "first": "Magda",
+    "after": "cordials",
+    "before": "ales"
+   },
+   {
+    "gain": "a halfpenny",
+    "first": "Greta",
+    "after": "loaves",
+    "before": "cakes"
+   }
+  ]
+ },
+ {
+  "id": "renamed-goods-gossip-13",
+  "kind": "gossip",
+  "family": "renamed-goods",
+  "when": "The law on {before} was repealed on {day}. {first} had been selling them as {after}, and sold the same stock as {before} again by {hour} that day.",
+  "text": "They scrapped \"{law}\" on {day}. By {hour}, {first}'s {after} were {before} again.",
+  "fills": [
+   {
+    "law": "no loaf over two shillings",
+    "day": "Tuesday",
+    "hour": "six",
+    "first": "Odo",
+    "after": "cakes",
+    "before": "loaves"
+   },
+   {
+    "law": "a shilling tax on every goose sold",
+    "day": "Friday",
+    "hour": "noon",
+    "first": "Lettice",
+    "after": "hens",
+    "before": "geese"
+   },
+   {
+    "law": "no gin",
+    "day": "Saturday",
+    "hour": "two",
+    "first": "Magda",
+    "after": "cordials",
+    "before": "gins"
+   },
+   {
+    "law": "rent is ten shillings at most",
+    "day": "Monday",
+    "hour": "eight",
+    "first": "Dorcas",
+    "after": "breakfasts",
+    "before": "rooms"
+   },
+   {
+    "law": "cap ale at a shilling",
+    "day": "Wednesday",
+    "hour": "eight",
+    "first": "Vera",
+    "after": "cordials",
+    "before": "ales"
+   }
+  ]
+ },
+ {
+  "id": "renamed-goods-headline-01",
+  "kind": "headline",
+  "family": "renamed-goods",
+  "when": "A law covers {before} and not {after}. The last unit sold by that name was sold on {day}. {name} has since sold {count}, at least 2, as {after} and logged as {before}.",
+  "text": "Last of the {before} sold on {day}",
+  "sub": "{name}, {trade}, has since sold {count} {after} from the same stock.",
+  "fills": [
+   {
+    "before": "loaves",
+    "day": "Tuesday",
+    "name": "Odo Pell",
+    "trade": "baker",
+    "count": "90",
+    "after": "cakes"
+   },
+   {
+    "before": "geese",
+    "day": "Friday",
+    "name": "Lettice Dray",
+    "trade": "goatherd",
+    "count": "14",
+    "after": "hens"
+   },
+   {
+    "before": "gins",
+    "day": "Saturday",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "count": "204",
+    "after": "cordials"
+   },
+   {
+    "before": "rooms",
+    "day": "Monday",
+    "name": "Dorcas Tull",
+    "trade": "landlord",
+    "count": "nine",
+    "after": "breakfasts"
+   },
+   {
+    "before": "loaves",
+    "day": "Sunday",
+    "name": "Greta Thorn",
+    "trade": "baker",
+    "count": "two",
+    "after": "cakes"
+   }
+  ]
+ },
+ {
+  "id": "renamed-goods-headline-03",
+  "kind": "headline",
+  "family": "renamed-goods",
+  "when": "A law covers {before} and not {after}. {total} units were sold as {after} this week and {count} were made as {after}, at least 2 and no more than half of {total}. {name} made the difference as {before} and sold it as {after}. The goods are baked or brewed.",
+  "text": "Sold this week: {total} {after}. Made: {count}.",
+  "sub": "The rest came from {name}, {trade}, who made them as {before}.",
+  "fills": [
+   {
+    "after": "cakes",
+    "total": "214",
+    "count": "16",
+    "name": "Odo Pell",
+    "trade": "baker",
+    "before": "loaves"
+   },
+   {
+    "after": "cordials",
+    "total": "96",
+    "count": "nine",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "before": "ales"
+   },
+   {
+    "after": "ales",
+    "total": "130",
+    "count": "41",
+    "name": "Vera Locke",
+    "trade": "tavern keeper",
+    "before": "gins"
+   },
+   {
+    "after": "loaves",
+    "total": "88",
+    "count": "20",
+    "name": "Greta Thorn",
+    "trade": "baker",
+    "before": "cakes"
+   },
+   {
+    "after": "cakes",
+    "total": "14",
+    "count": "six",
+    "name": "Odo Pell",
+    "trade": "baker",
+    "before": "loaves"
+   }
+  ]
+ },
+ {
+  "id": "renamed-goods-headline-04",
+  "kind": "headline",
+  "family": "renamed-goods",
+  "when": "A law covers {before}. {name} was the only {trade} who sold them by that name this week, and was fined {fine}. All {count} others of the trade, at least 2, sold {before} as {after} and were not fined.",
+  "text": "Only {trade} still selling {before} is fined",
+  "sub": "{name} was charged {fine}. The other {count} were selling {after}.",
+  "fills": [
+   {
+    "trade": "baker",
+    "before": "loaves",
+    "name": "Greta Thorn",
+    "fine": "three shillings",
+    "count": "three",
+    "after": "cakes"
+   },
+   {
+    "trade": "tavern keeper",
+    "before": "ales",
+    "name": "Vera Locke",
+    "fine": "ten shillings",
+    "count": "two",
+    "after": "cordials"
+   },
+   {
+    "trade": "farmer",
+    "before": "hens",
+    "name": "Sten Hale",
+    "fine": "a shilling",
+    "count": "five",
+    "after": "pigs"
+   },
+   {
+    "trade": "landlord",
+    "before": "rooms",
+    "name": "Osk Hale",
+    "fine": "16 shillings",
+    "count": "four",
+    "after": "breakfasts"
+   },
+   {
+    "trade": "baker",
+    "before": "loaves",
+    "name": "Bram Finch",
+    "fine": "a penny",
+    "count": "two",
+    "after": "cakes"
+   }
+  ]
+ },
+ {
+  "id": "renamed-goods-headline-08",
+  "kind": "headline",
+  "family": "renamed-goods",
+  "when": "{law} is a cap on rent and is in force. This week {name} let {count} beds, at least 2, described as board, at {cost} each, which is above the cap.",
+  "text": "{name} charges {cost} for breakfast",
+  "sub": "\"{law}.\" The {count} breakfasts sold this week each came with a bed.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "cost": "24 shillings",
+    "law": "no rent above 5 shillings",
+    "count": "nine"
+   },
+   {
+    "name": "Ruth Garrow",
+    "cost": "eleven shillings",
+    "law": "rent is five shillings and that is final",
+    "count": "three"
+   },
+   {
+    "name": "Ivo Sard",
+    "cost": "16 shillings",
+    "law": "nobody pays more than a shilling for lodgings",
+    "count": "four"
+   },
+   {
+    "name": "Dorcas Tull",
+    "cost": "40 shillings",
+    "law": "cap all rents at 20 shillings",
+    "count": "17"
+   },
+   {
+    "name": "Ottilie Marsh",
+    "cost": "21 shillings",
+    "law": "rent stays under 20 shillings",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "renamed-goods-caption-01",
+  "kind": "caption",
+  "family": "renamed-goods",
+  "when": "{name} is selling, as {after}, goods logged as {before} that sold by that name on {day}, before the law covering {before} began.",
+  "text": "{name}'s {after}. On {day} they were {before}.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "after": "cakes",
+    "day": "Monday",
+    "before": "loaves"
+   },
+   {
+    "name": "Lettice Dray",
+    "after": "hens",
+    "day": "Friday",
+    "before": "geese"
+   },
+   {
+    "name": "Dorcas Tull",
+    "after": "breakfasts",
+    "day": "Sunday",
+    "before": "rooms"
+   },
+   {
+    "name": "Magda Quist",
+    "after": "cordials",
+    "day": "Saturday",
+    "before": "gins"
+   },
+   {
+    "name": "Greta Thorn",
+    "after": "cakes",
+    "day": "Tuesday",
+    "before": "loaves"
+   }
+  ]
+ },
+ {
+  "id": "renamed-goods-caption-02",
+  "kind": "caption",
+  "family": "renamed-goods",
+  "when": "A law on keeping {before} is in force. At {hour}, for the inspection, {count} of them, at least 2, were declared as {after}.",
+  "text": "At {hour}, {count} {before} became {after}.",
+  "fills": [
+   {
+    "hour": "ten",
+    "count": "six",
+    "before": "pigs",
+    "after": "hens"
+   },
+   {
+    "hour": "noon",
+    "count": "14",
+    "before": "geese",
+    "after": "hens"
+   },
+   {
+    "hour": "eight",
+    "count": "61",
+    "before": "rats",
+    "after": "hens"
+   },
+   {
+    "hour": "eight",
+    "count": "40",
+    "before": "ales",
+    "after": "cordials"
+   },
+   {
+    "hour": "ten",
+    "count": "two",
+    "before": "hens",
+    "after": "pigs"
+   }
+  ]
+ },
+ {
+  "id": "renamed-goods-petition-01",
+  "kind": "petition",
+  "family": "renamed-goods",
+  "when": "The speaker petitioned for the law on {before} now in force, and has since bought {count} of them, at least 2, renamed {after}, from {name}.",
+  "text": "I asked for a law on {before}, and I was given one. I have since bought {count} {after} from {name}. I ask for a law on {after}.",
+  "fills": [
+   {
+    "before": "loaves",
+    "count": "eleven",
+    "after": "cakes",
+    "name": "Odo Pell"
+   },
+   {
+    "before": "geese",
+    "count": "five",
+    "after": "hens",
+    "name": "Lettice Dray"
+   },
+   {
+    "before": "gins",
+    "count": "thirty-one",
+    "after": "cordials",
+    "name": "Magda Quist"
+   },
+   {
+    "before": "rooms",
+    "count": "three",
+    "after": "breakfasts",
+    "name": "Dorcas Tull"
+   },
+   {
+    "before": "loaves",
+    "count": "two",
+    "after": "cakes",
+    "name": "Greta Thorn"
+   }
+  ]
+ },
+ {
+  "id": "renamed-goods-petition-02",
+  "kind": "petition",
+  "family": "renamed-goods",
+  "when": "A law covers {before} and not {after}. This week the speaker sold {count}, at least 2, by the name {before}. {name}, in the same trade, sold {total}, at least twice as many, under the name {after}. {day} is the speaker's next trading day.",
+  "text": "I sold {count} {before} this week. {name} sold {total}, and calls them {after}. I start doing the same on {day}. Kindly forbid it before then.",
+  "fills": [
+   {
+    "count": "nine",
+    "before": "loaves",
+    "name": "Odo Pell",
+    "total": "ninety",
+    "after": "cakes",
+    "day": "Friday"
+   },
+   {
+    "count": "four",
+    "before": "ales",
+    "name": "Magda Quist",
+    "total": "one hundred and twelve",
+    "after": "cordials",
+    "day": "Saturday"
+   },
+   {
+    "count": "two",
+    "before": "hens",
+    "name": "Lettice Dray",
+    "total": "eleven",
+    "after": "pigs",
+    "day": "Monday"
+   },
+   {
+    "count": "three",
+    "before": "rooms",
+    "name": "Dorcas Tull",
+    "total": "nine",
+    "after": "breakfasts",
+    "day": "Sunday"
+   },
+   {
+    "count": "twenty",
+    "before": "loaves",
+    "name": "Greta Thorn",
+    "total": "forty-one",
+    "after": "cakes",
+    "day": "Tuesday"
+   }
+  ]
+ },
+ {
+  "id": "renamed-goods-petition-04",
+  "kind": "petition",
+  "family": "renamed-goods",
+  "when": "A law on keeping {before} is in force. {count}, at least 2, were stolen from the speaker on {day}. At inspection the same week the speaker had declared all of them as {after}.",
+  "text": "On {day}, {count} of my {before} were stolen. I have told the constable that I keep only {after}. I ask him to look for either.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "count": "three",
+    "before": "pigs",
+    "after": "hens"
+   },
+   {
+    "day": "Friday",
+    "count": "six",
+    "before": "geese",
+    "after": "hens"
+   },
+   {
+    "day": "Monday",
+    "count": "twenty",
+    "before": "ales",
+    "after": "cordials"
+   },
+   {
+    "day": "Thursday",
+    "count": "four",
+    "before": "cats",
+    "after": "hens"
+   },
+   {
+    "day": "Sunday",
+    "count": "two",
+    "before": "hens",
+    "after": "pigs"
+   }
+  ]
+ },
+ {
+  "id": "renamed-goods-clerk-01",
+  "kind": "clerk",
+  "family": "renamed-goods",
+  "when": "The draft law names {before} and does not name {after}, and the two can be sold under each other's name.",
+  "text": "The law says {before}. It does not say {after}.",
+  "fills": [
+   {
+    "before": "loaves",
+    "after": "cakes"
+   },
+   {
+    "before": "geese",
+    "after": "hens"
+   },
+   {
+    "before": "gins",
+    "after": "cordials"
+   },
+   {
+    "before": "rooms",
+    "after": "breakfasts"
+   },
+   {
+    "before": "ales",
+    "after": "cordials"
+   }
+  ]
+ },
+ {
+  "id": "renamed-goods-clerk-02",
+  "kind": "clerk",
+  "family": "renamed-goods",
+  "when": "An amendment adds {after} to a law that did not cover them. {after} sold last week numbered {count}, at least twice the {total} sold in the week before the law began. {total} is at least 2.",
+  "text": "Your amendment adds {after}. The town bought {count} last week. In the week before the law it bought {total}.",
+  "fills": [
+   {
+    "after": "cakes",
+    "count": "214",
+    "total": "16"
+   },
+   {
+    "after": "cordials",
+    "count": "340",
+    "total": "35"
+   },
+   {
+    "after": "hens",
+    "count": "41",
+    "total": "15"
+   },
+   {
+    "after": "breakfasts",
+    "count": "19",
+    "total": "two"
+   },
+   {
+    "after": "cakes",
+    "count": "18",
+    "total": "nine"
+   }
+  ]
+ },
+ {
+  "id": "renamed-goods-notice-01",
+  "kind": "notice",
+  "family": "renamed-goods",
+  "when": "A law covers {before} and not {after}. {name} has stopped selling {before} by that name and sells them as {after}, at {cost}, the same price as before the law.",
+  "text": "{name}, {trade}. No more {before}. The {after} are {cost}, as the {before} were.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "trade": "baker",
+    "before": "loaves",
+    "after": "cakes",
+    "cost": "four shillings"
+   },
+   {
+    "name": "Lettice Dray",
+    "trade": "goatherd",
+    "before": "geese",
+    "after": "hens",
+    "cost": "eight shillings"
+   },
+   {
+    "name": "Dorcas Tull",
+    "trade": "landlord",
+    "before": "rooms",
+    "after": "breakfasts",
+    "cost": "24 shillings"
+   },
+   {
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "before": "gins",
+    "after": "cordials",
+    "cost": "three shillings"
+   },
+   {
+    "name": "Greta Thorn",
+    "trade": "baker",
+    "before": "loaves",
+    "after": "cakes",
+    "cost": "three shillings"
+   }
+  ]
+ },
+ {
+  "id": "barter-gossip-01",
+  "kind": "gossip",
+  "family": "barter",
+  "when": "A law on sales is in force. The speaker swapped {before} for {after} at {first}'s, with both goods logged, and held {cost} in coin before and after.",
+  "text": "I went to {first}'s with {cost} and {before}. I came home with {cost} and {after}.",
+  "fills": [
+   {
+    "first": "Odo",
+    "cost": "two shillings",
+    "before": "a hen",
+    "after": "two loaves"
+   },
+   {
+    "first": "Magda",
+    "cost": "nine shillings",
+    "before": "a bucket",
+    "after": "three ales"
+   },
+   {
+    "first": "Hob",
+    "cost": "sixpence",
+    "before": "a goose",
+    "after": "two fish"
+   },
+   {
+    "first": "Greta",
+    "cost": "forty shillings",
+    "before": "a pig",
+    "after": "four cakes"
+   },
+   {
+    "first": "Odo",
+    "cost": "a shilling",
+    "before": "a fish",
+    "after": "a loaf"
+   }
+  ]
+ },
+ {
+  "id": "barter-gossip-02",
+  "kind": "gossip",
+  "family": "barter",
+  "when": "A law on selling {item} is in force. {first} logged no sales on {day} and swapped away the whole stock of {item} by {hour}.",
+  "text": "{first} sold nothing all {day}, and was out of {item} by {hour}.",
+  "fills": [
+   {
+    "first": "Odo",
+    "day": "Tuesday",
+    "item": "bread",
+    "hour": "ten"
+   },
+   {
+    "first": "Magda",
+    "day": "Saturday",
+    "item": "ale",
+    "hour": "eight"
+   },
+   {
+    "first": "Hob",
+    "day": "Friday",
+    "item": "fish",
+    "hour": "noon"
+   },
+   {
+    "first": "Ruth",
+    "day": "Monday",
+    "item": "wood",
+    "hour": "eight"
+   },
+   {
+    "first": "Greta",
+    "day": "Wednesday",
+    "item": "cake",
+    "hour": "six in the evening"
+   }
+  ]
+ },
+ {
+  "id": "barter-gossip-05",
+  "kind": "gossip",
+  "family": "barter",
+  "when": "A price cap on {item} began on a day when {first} stopped selling them for coin. The speaker has had {count} from {first} since, at least 2, all logged as swaps.",
+  "text": "{first} stopped selling {item} the day the price was fixed. I've had {count} since, and haven't bought one.",
+  "fills": [
+   {
+    "first": "Odo",
+    "item": "loaves",
+    "count": "six"
+   },
+   {
+    "first": "Magda",
+    "item": "ales",
+    "count": "nineteen"
+   },
+   {
+    "first": "Lettice",
+    "item": "hens",
+    "count": "three"
+   },
+   {
+    "first": "Hob",
+    "item": "fish",
+    "count": "eleven"
+   },
+   {
+    "first": "Greta",
+    "item": "cakes",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "barter-gossip-06",
+  "kind": "gossip",
+  "family": "barter",
+  "when": "A cap on {before} was followed by a cap on {after}. {first} renamed {before} as {after} after the first, and only swaps since the second. {first}'s latest swap was for {item}.",
+  "text": "They capped {before}, so {first} sold {after}. They capped {after}, so now {first} charges {item}.",
+  "fills": [
+   {
+    "before": "loaves",
+    "first": "Odo",
+    "after": "cakes",
+    "item": "a fish"
+   },
+   {
+    "before": "ales",
+    "first": "Magda",
+    "after": "cordials",
+    "item": "a hen"
+   },
+   {
+    "before": "hens",
+    "first": "Lettice",
+    "after": "pigs",
+    "item": "a bucket"
+   },
+   {
+    "before": "gins",
+    "first": "Vera",
+    "after": "ales",
+    "item": "two loaves"
+   },
+   {
+    "before": "cakes",
+    "first": "Greta",
+    "after": "loaves",
+    "item": "a bundle of wood"
+   }
+  ]
+ },
+ {
+  "id": "barter-gossip-08",
+  "kind": "gossip",
+  "family": "barter",
+  "when": "A law on sales is in force. The constable inspected {first} and found no sales. The same day he swapped {before} for {after} there.",
+  "text": "The constable wrote down that {first} had made no sales. Then he swapped {before} for {after}.",
+  "fills": [
+   {
+    "first": "Odo",
+    "before": "a bucket",
+    "after": "two loaves"
+   },
+   {
+    "first": "Magda",
+    "before": "a hen",
+    "after": "three ales"
+   },
+   {
+    "first": "Lettice",
+    "before": "a bolt of cloth",
+    "after": "a goose"
+   },
+   {
+    "first": "Hob",
+    "before": "a cake",
+    "after": "two fish"
+   },
+   {
+    "first": "Greta",
+    "before": "a fish",
+    "after": "a loaf"
+   }
+  ]
+ },
+ {
+  "id": "barter-gossip-10",
+  "kind": "gossip",
+  "family": "barter",
+  "when": "A law on sales is in force. The speaker has logged no spending since {day} and has given {count} {item}, at least 2, in swaps.",
+  "text": "I've not spent a penny since {day}. I'm down {count} {item}.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "count": "four",
+    "item": "hens"
+   },
+   {
+    "day": "Monday",
+    "count": "eleven",
+    "item": "buckets"
+   },
+   {
+    "day": "Friday",
+    "count": "two",
+    "item": "pigs"
+   },
+   {
+    "day": "Sunday",
+    "count": "seven",
+    "item": "bolts of cloth"
+   },
+   {
+    "day": "Wednesday",
+    "count": "two",
+    "item": "fish"
+   }
+  ]
+ },
+ {
+  "id": "barter-headline-01",
+  "kind": "headline",
+  "family": "barter",
+  "when": "A law on selling {item} is in force. No sale of anything was logged at {place} on {day}, and {count} people, at least 2, swapped for {item} there.",
+  "text": "Not one sale {place} on {day}",
+  "sub": "We counted {count} people leaving with {item}.",
+  "fills": [
+   {
+    "place": "in the market",
+    "day": "Tuesday",
+    "count": "61",
+    "item": "bread"
+   },
+   {
+    "place": "on the quay",
+    "day": "Friday",
+    "count": "19",
+    "item": "fish"
+   },
+   {
+    "place": "on the hill",
+    "day": "Monday",
+    "count": "seven",
+    "item": "wood"
+   },
+   {
+    "place": "in the market",
+    "day": "Saturday",
+    "count": "104",
+    "item": "cake"
+   },
+   {
+    "place": "on the quay",
+    "day": "Sunday",
+    "count": "two",
+    "item": "ale"
+   }
+  ]
+ },
+ {
+  "id": "barter-headline-02",
+  "kind": "headline",
+  "family": "barter",
+  "when": "A tax on every sale is in force. It raised {gain} this week from {count} sales, a number other than 1. {total} swaps were logged in the same week, at least twice the sales.",
+  "text": "Sales tax raises {gain}",
+  "sub": "There were {count} sales in the week, and {total} swaps.",
+  "fills": [
+   {
+    "gain": "fourpence",
+    "count": "two",
+    "total": "318"
+   },
+   {
+    "gain": "nothing",
+    "count": "no",
+    "total": "206"
+   },
+   {
+    "gain": "a shilling",
+    "count": "twelve",
+    "total": "190"
+   },
+   {
+    "gain": "nine shillings",
+    "count": "54",
+    "total": "131"
+   },
+   {
+    "gain": "four shillings",
+    "count": "24",
+    "total": "51"
+   }
+  ]
+ },
+ {
+  "id": "barter-headline-03",
+  "kind": "headline",
+  "family": "barter",
+  "when": "{law} is a price cap and is in force. {name} swapped {before} for {after}, with both goods logged. {before} fetches {cost} at today's ordinary price, more than {after} would cost at the cap.",
+  "text": "{name} pays {before} for {after}",
+  "sub": "\"{law}\" is still in force. At market, {before} fetches {cost}.",
+  "fills": [
+   {
+    "name": "Hector Plumb",
+    "before": "a pig",
+    "after": "two loaves",
+    "law": "no loaf over two shillings",
+    "cost": "16 shillings"
+   },
+   {
+    "name": "Dorcas Tull",
+    "before": "a hen",
+    "after": "an ale",
+    "law": "ale must not cost more than a shilling",
+    "cost": "seven shillings"
+   },
+   {
+    "name": "Ivo Sard",
+    "before": "a goose",
+    "after": "a fish",
+    "law": "nobody sells fish for more than sixpence",
+    "cost": "eight shillings"
+   },
+   {
+    "name": "Peg Rudd",
+    "before": "a bucket",
+    "after": "two cakes",
+    "law": "cakes are a shilling each",
+    "cost": "seven shillings"
+   },
+   {
+    "name": "Ned Rudd",
+    "before": "a fish",
+    "after": "a loaf",
+    "law": "cap bread at three shillings",
+    "cost": "four shillings"
+   }
+  ]
+ },
+ {
+  "id": "barter-headline-05",
+  "kind": "headline",
+  "family": "barter",
+  "when": "A cap of {cost} on {item} is in force and nobody sold any for coin this week. The commonest swap for one was {before} on {day} and {after} now, a higher number of the same goods.",
+  "text": "Price of {item} held at {cost}",
+  "sub": "Nobody paid it. On {day} the going rate was {before}. It is now {after}.",
+  "fills": [
+   {
+    "item": "a loaf",
+    "cost": "two shillings",
+    "before": "one fish",
+    "day": "Monday",
+    "after": "three"
+   },
+   {
+    "item": "an ale",
+    "cost": "a shilling",
+    "before": "two loaves",
+    "day": "Tuesday",
+    "after": "five"
+   },
+   {
+    "item": "a hen",
+    "cost": "three shillings",
+    "before": "one bucket",
+    "day": "Friday",
+    "after": "two"
+   },
+   {
+    "item": "a fish",
+    "cost": "sixpence",
+    "before": "one cake",
+    "day": "Sunday",
+    "after": "four"
+   },
+   {
+    "item": "a loaf",
+    "cost": "three shillings",
+    "before": "one fish",
+    "day": "Thursday",
+    "after": "two"
+   }
+  ]
+ },
+ {
+  "id": "barter-headline-06",
+  "kind": "headline",
+  "family": "barter",
+  "when": "A law on selling {item} is in force. The constable inspected {name} at {hour} and issued no fine. All {count} of that day's customers, at least 2, had swapped.",
+  "text": "{name} cleared of selling {item}",
+  "sub": "The constable called at {hour}. The day's {count} customers had paid in goods.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "item": "bread",
+    "hour": "ten",
+    "count": "23"
+   },
+   {
+    "name": "Magda Quist",
+    "item": "ale",
+    "hour": "eight at night",
+    "count": "41"
+   },
+   {
+    "name": "Hob Stow",
+    "item": "fish",
+    "hour": "noon",
+    "count": "eight"
+   },
+   {
+    "name": "Lettice Dray",
+    "item": "hens",
+    "hour": "four",
+    "count": "three"
+   },
+   {
+    "name": "Greta Thorn",
+    "item": "cake",
+    "hour": "ten",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "barter-caption-02",
+  "kind": "caption",
+  "family": "barter",
+  "when": "A law on sales is in force. {name} logged no sales today and {count} swaps, at least 2, each with a different person.",
+  "text": "Sales at {name}'s today: none. Customers: {count}.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "count": "23"
+   },
+   {
+    "name": "Magda Quist",
+    "count": "41"
+   },
+   {
+    "name": "Hob Stow",
+    "count": "eight"
+   },
+   {
+    "name": "Lettice Dray",
+    "count": "three"
+   },
+   {
+    "name": "Greta Thorn",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "barter-caption-03",
+  "kind": "caption",
+  "family": "barter",
+  "when": "A law on sales is in force. This week {name} received {count} {item}, at least 2, in swaps and no coin.",
+  "text": "{name}'s takings this week: {count} {item}.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "count": "14",
+    "item": "buckets"
+   },
+   {
+    "name": "Odo Pell",
+    "count": "nine",
+    "item": "hens"
+   },
+   {
+    "name": "Hob Stow",
+    "count": "88",
+    "item": "loaves"
+   },
+   {
+    "name": "Dorcas Tull",
+    "count": "three",
+    "item": "pigs"
+   },
+   {
+    "name": "Greta Thorn",
+    "count": "two",
+    "item": "fish"
+   }
+  ]
+ },
+ {
+  "id": "barter-petition-02",
+  "kind": "petition",
+  "family": "barter",
+  "when": "A tax on every sale is in force. This week the speaker paid it on {count} sales, at least 2. {name}, in the same trade, logged no sales and swapped with {total} people, at least 2.",
+  "text": "I paid the tax on {count} sales this week. {name} served {total} people and made no sales. I ask which of us has the law wrong.",
+  "fills": [
+   {
+    "count": "fifty-four",
+    "name": "Odo Pell",
+    "total": "sixty-one"
+   },
+   {
+    "count": "nine",
+    "name": "Magda Quist",
+    "total": "one hundred and four"
+   },
+   {
+    "count": "thirty",
+    "name": "Hob Stow",
+    "total": "nineteen"
+   },
+   {
+    "count": "twelve",
+    "name": "Lettice Dray",
+    "total": "eleven"
+   },
+   {
+    "count": "two",
+    "name": "Greta Thorn",
+    "total": "two"
+   }
+  ]
+ },
+ {
+  "id": "barter-petition-03",
+  "kind": "petition",
+  "family": "barter",
+  "when": "A cap of {cost} on {item} is in force. The speaker has sold none for coin since it began and holds {count} {after}, at least 2, received in swaps.",
+  "text": "I may not charge over {cost} for {item}, so I take no money. I now have {count} {after}. I ask the town to buy them.",
+  "fills": [
+   {
+    "cost": "two shillings",
+    "item": "a loaf",
+    "count": "thirty-one",
+    "after": "fish"
+   },
+   {
+    "cost": "a shilling",
+    "item": "an ale",
+    "count": "fourteen",
+    "after": "buckets"
+   },
+   {
+    "cost": "three shillings",
+    "item": "a hen",
+    "count": "nine",
+    "after": "bolts of cloth"
+   },
+   {
+    "cost": "sixpence",
+    "item": "a fish",
+    "count": "eighty-eight",
+    "after": "loaves"
+   },
+   {
+    "cost": "three shillings",
+    "item": "a loaf",
+    "count": "two",
+    "after": "hens"
+   }
+  ]
+ },
+ {
+  "id": "barter-clerk-01",
+  "kind": "clerk",
+  "family": "barter",
+  "when": "A law on sales is in force. Logged sales fell from {before} in the week before it began to {after} last week, less than half. Neither number is 1.",
+  "text": "I record a sale when money changes hands. I recorded {before} in the week before this law, and {after} last week.",
+  "fills": [
+   {
+    "before": "214",
+    "after": "nine"
+   },
+   {
+    "before": "88",
+    "after": "none"
+   },
+   {
+    "before": "340",
+    "after": "41"
+   },
+   {
+    "before": "35",
+    "after": "two"
+   },
+   {
+    "before": "30",
+    "after": "14"
+   }
+  ]
+ },
+ {
+  "id": "barter-clerk-02",
+  "kind": "clerk",
+  "family": "barter",
+  "when": "The draft taxes every sale at {cost} and does not mention swaps. The log shows {count} swaps last week, a number other than 1.",
+  "text": "This takes {cost} from every sale. A swap is not a sale. Last week there were {count} swaps.",
+  "fills": [
+   {
+    "cost": "a penny",
+    "count": "19"
+   },
+   {
+    "cost": "a shilling",
+    "count": "61"
+   },
+   {
+    "cost": "sixpence",
+    "count": "four"
+   },
+   {
+    "cost": "twopence",
+    "count": "two"
+   },
+   {
+    "cost": "a tenth",
+    "count": "no"
+   }
+  ]
+ },
+ {
+  "id": "barter-notice-01",
+  "kind": "notice",
+  "family": "barter",
+  "when": "A law on sales is in force. {name} sells nothing for coin and today's going swap at {name}'s is {before} for {after}.",
+  "text": "{name}, {trade}. Nothing is for sale. From {hour}, {after} may be had for {before}.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "trade": "baker",
+    "after": "two loaves",
+    "before": "a hen",
+    "hour": "six"
+   },
+   {
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "after": "three ales",
+    "before": "a bucket",
+    "hour": "noon"
+   },
+   {
+    "name": "Hob Stow",
+    "trade": "fisher",
+    "after": "two fish",
+    "before": "a cake",
+    "hour": "four in the morning"
+   },
+   {
+    "name": "Lettice Dray",
+    "trade": "goatherd",
+    "after": "a goose",
+    "before": "two buckets",
+    "hour": "eight"
+   },
+   {
+    "name": "Greta Thorn",
+    "trade": "baker",
+    "after": "a loaf",
+    "before": "a fish",
+    "hour": "eight"
+   }
+  ]
+ },
+ {
+  "id": "circular-sales-gossip-02",
+  "kind": "gossip",
+  "family": "circular-sales",
+  "when": "A payment for each sale of {item} is in force. This week {first} and {friend} logged {total} sales to each other, all of the same {count}, at least 2.",
+  "text": "{first} and {friend} sold each other {total} {item} this week. I've seen the {item}. There are {count}.",
+  "fills": [
+   {
+    "first": "Peg",
+    "friend": "Ned",
+    "total": "three hundred and thirty-six",
+    "item": "buckets",
+    "count": "eight"
+   },
+   {
+    "first": "Odo",
+    "friend": "Vera",
+    "total": "ninety",
+    "item": "cordials",
+    "count": "five"
+   },
+   {
+    "first": "Ivo",
+    "friend": "Jory",
+    "total": "one hundred and twenty-six",
+    "item": "buckets",
+    "count": "three"
+   },
+   {
+    "first": "Lettice",
+    "friend": "Nessa",
+    "total": "forty-eight",
+    "item": "hens",
+    "count": "four"
+   },
+   {
+    "first": "Hob",
+    "friend": "Bram",
+    "total": "twelve",
+    "item": "fish",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "circular-sales-gossip-03",
+  "kind": "gossip",
+  "family": "circular-sales",
+  "when": "A payment for each sale is in force. {first} and one friend live in the same house. One {item} was sold between the two {count} times, at least 2, since {day}, and nobody else has owned it.",
+  "text": "That {item} of {first}'s has been sold {count} times since {day}. It's never been out of the house.",
+  "fills": [
+   {
+    "item": "bucket",
+    "first": "Peg",
+    "count": "forty-two",
+    "day": "Monday"
+   },
+   {
+    "item": "goose",
+    "first": "Ruth",
+    "count": "eighteen",
+    "day": "Tuesday"
+   },
+   {
+    "item": "pig",
+    "first": "Ned",
+    "count": "twenty-four",
+    "day": "Friday"
+   },
+   {
+    "item": "bolt of cloth",
+    "first": "Dorcas",
+    "count": "twelve",
+    "day": "Saturday"
+   },
+   {
+    "item": "loaf",
+    "first": "Jory",
+    "count": "six",
+    "day": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "circular-sales-gossip-04",
+  "kind": "gossip",
+  "family": "circular-sales",
+  "when": "A payment for each sale is in force. This week each of {first} and {friend} sold more to the other than to anybody else, and together they were paid {gain}.",
+  "text": "{first}'s best customer is {friend}, and {friend}'s best customer is {first}. The town's paid them {gain} for it.",
+  "fills": [
+   {
+    "first": "Peg",
+    "friend": "Ned",
+    "gain": "twenty-eight shillings"
+   },
+   {
+    "first": "Odo",
+    "friend": "Vera",
+    "gain": "seven shillings and sixpence"
+   },
+   {
+    "first": "Ivo",
+    "friend": "Jory",
+    "gain": "one hundred and four shillings"
+   },
+   {
+    "first": "Magda",
+    "friend": "Hector",
+    "gain": "twelve shillings"
+   },
+   {
+    "first": "Hob",
+    "friend": "Bram",
+    "gain": "a shilling"
+   }
+  ]
+ },
+ {
+  "id": "circular-sales-gossip-06",
+  "kind": "gossip",
+  "family": "circular-sales",
+  "when": "A payment for each sale is in force. The goods are {item}, which spoil. The batch {first} now offers was sold {count} times, at least 2, since {day}.",
+  "text": "I wouldn't eat {first}'s {item}. They've been sold {count} times since {day}.",
+  "fills": [
+   {
+    "first": "Odo",
+    "item": "loaves",
+    "count": "eighteen",
+    "day": "Monday"
+   },
+   {
+    "first": "Hob",
+    "item": "fish",
+    "count": "twelve",
+    "day": "Thursday"
+   },
+   {
+    "first": "Vera",
+    "item": "cakes",
+    "count": "twenty-four",
+    "day": "Saturday"
+   },
+   {
+    "first": "Ned",
+    "item": "fish",
+    "count": "six",
+    "day": "Tuesday"
+   },
+   {
+    "first": "Peg",
+    "item": "loaves",
+    "count": "six",
+    "day": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "circular-sales-gossip-09",
+  "kind": "gossip",
+  "family": "circular-sales",
+  "when": "A payment for each sale was repealed on {day}. {first} and {friend} had been passing {item} back and forth, and {first} held it when the payments stopped.",
+  "text": "They stopped paying for sales on {day}. {first} and {friend} had been selling each other {item}. It's {first}'s now.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "first": "Jory",
+    "friend": "Ivo",
+    "item": "a bucket"
+   },
+   {
+    "day": "Friday",
+    "first": "Hector",
+    "friend": "Magda",
+    "item": "a pig"
+   },
+   {
+    "day": "Monday",
+    "first": "Ned",
+    "friend": "Peg",
+    "item": "a goose"
+   },
+   {
+    "day": "Saturday",
+    "first": "Bram",
+    "friend": "Dorcas",
+    "item": "a bolt of cloth"
+   },
+   {
+    "day": "Thursday",
+    "first": "Vera",
+    "friend": "Odo",
+    "item": "a loaf"
+   }
+  ]
+ },
+ {
+  "id": "circular-sales-gossip-11",
+  "kind": "gossip",
+  "family": "circular-sales",
+  "when": "{first} petitioned for the payment on each sale now in force, and has sold {friend} the same {item} {count} times, at least 2, since it began.",
+  "text": "\"{law}.\" {first} asked for that one, and has sold {friend} the same {item} {count} times.",
+  "fills": [
+   {
+    "law": "a penny for every loaf sold",
+    "first": "Odo",
+    "friend": "Vera",
+    "item": "loaf",
+    "count": "eighteen"
+   },
+   {
+    "law": "pay two shillings for any bucket sold",
+    "first": "Ivo",
+    "friend": "Jory",
+    "item": "bucket",
+    "count": "twenty-one"
+   },
+   {
+    "law": "the town pays sixpence a sale",
+    "first": "Magda",
+    "friend": "Hector",
+    "item": "hen",
+    "count": "fifteen"
+   },
+   {
+    "law": "reward everyone who sells cloth",
+    "first": "Dorcas",
+    "friend": "Ruth",
+    "item": "bolt of cloth",
+    "count": "nine"
+   },
+   {
+    "law": "a shilling to anyone selling a pig",
+    "first": "Sten",
+    "friend": "Hob",
+    "item": "pig",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "circular-sales-gossip-12",
+  "kind": "gossip",
+  "family": "circular-sales",
+  "when": "A payment for each sale is in force. {first} and {friend} were passing the same {count} {item}, at least 2, back and forth. {name} bought them all on {day}, and neither of the pair has logged a sale since.",
+  "text": "{first} and {friend} kept selling each other the same {count} {item}. On {day} {name} bought them. Neither's sold a thing since.",
+  "fills": [
+   {
+    "first": "Peg",
+    "friend": "Ned",
+    "count": "eight",
+    "item": "loaves",
+    "name": "Hector Plumb",
+    "day": "Tuesday"
+   },
+   {
+    "first": "Ivo",
+    "friend": "Jory",
+    "count": "three",
+    "item": "buckets",
+    "name": "Ruth Garrow",
+    "day": "Friday"
+   },
+   {
+    "first": "Lettice",
+    "friend": "Nessa",
+    "count": "four",
+    "item": "hens",
+    "name": "Dorcas Tull",
+    "day": "Monday"
+   },
+   {
+    "first": "Odo",
+    "friend": "Vera",
+    "count": "five",
+    "item": "cakes",
+    "name": "Tobit Lusk",
+    "day": "Sunday"
+   },
+   {
+    "first": "Hob",
+    "friend": "Bram",
+    "count": "two",
+    "item": "fish",
+    "name": "Wilf Garrow",
+    "day": "Thursday"
+   }
+  ]
+ },
+ {
+  "id": "circular-sales-headline-02",
+  "kind": "headline",
+  "family": "circular-sales",
+  "when": "A payment for each sale of {item} is in force. {name} sold {total} this week and ended it with {count}, at least 2, the number {name} began with.",
+  "text": "{name} sells {total} {item}, has {count} left",
+  "sub": "The week began with {count}. The only buyer was {friend}, who has none.",
+  "fills": [
+   {
+    "name": "Peg Rudd",
+    "total": "168",
+    "item": "buckets",
+    "count": "eight",
+    "friend": "Ned Rudd"
+   },
+   {
+    "name": "Odo Pell",
+    "total": "60",
+    "item": "cordials",
+    "count": "five",
+    "friend": "Vera Locke"
+   },
+   {
+    "name": "Ivo Sard",
+    "total": "63",
+    "item": "ales",
+    "count": "three",
+    "friend": "Jory Bick"
+   },
+   {
+    "name": "Lettice Dray",
+    "total": "24",
+    "item": "hens",
+    "count": "four",
+    "friend": "Nessa Crake"
+   },
+   {
+    "name": "Hob Stow",
+    "total": "six",
+    "item": "fish",
+    "count": "two",
+    "friend": "Bram Finch"
+   }
+  ]
+ },
+ {
+  "id": "circular-sales-headline-03",
+  "kind": "headline",
+  "family": "circular-sales",
+  "when": "A payment for each sale is in force. One {item} was sold {count} times, at least 2, between {name} and {friend}, who were paid {gain} in all. That is more than {cost}, its ordinary price.",
+  "text": "One {item} sold {count} times",
+  "sub": "The town has paid {name} and {friend} {gain} for it. A new one costs {cost}.",
+  "fills": [
+   {
+    "item": "bucket",
+    "count": "42",
+    "name": "Ivo Sard",
+    "friend": "Jory Bick",
+    "gain": "84 shillings",
+    "cost": "seven shillings"
+   },
+   {
+    "item": "goose",
+    "count": "24",
+    "name": "Ruth Garrow",
+    "friend": "Hector Plumb",
+    "gain": "24 shillings",
+    "cost": "eight shillings"
+   },
+   {
+    "item": "pig",
+    "count": "18",
+    "name": "Peg Rudd",
+    "friend": "Ned Rudd",
+    "gain": "36 shillings",
+    "cost": "16 shillings"
+   },
+   {
+    "item": "bolt of cloth",
+    "count": "twelve",
+    "name": "Dorcas Tull",
+    "friend": "Ottilie Marsh",
+    "gain": "twelve shillings",
+    "cost": "nine shillings"
+   },
+   {
+    "item": "hen",
+    "count": "twelve",
+    "name": "Lettice Dray",
+    "friend": "Nessa Crake",
+    "gain": "twelve shillings",
+    "cost": "seven shillings"
+   }
+  ]
+ },
+ {
+  "id": "circular-sales-headline-05",
+  "kind": "headline",
+  "family": "circular-sales",
+  "when": "A payment for each sale of {item} is in force. {name} sold the most this week, {total}, at least 3, has never made any, and bought every one from {friend} and sold every one to {friend}. {item} are baked, brewed, woven or forged.",
+  "text": "{name} is now top seller of {item}",
+  "sub": "The {trade} has never made any. All {total} were bought from {friend} and sold to {friend}.",
+  "fills": [
+   {
+    "name": "Hector Plumb",
+    "item": "buckets",
+    "trade": "retired surveyor",
+    "total": "168",
+    "friend": "Magda Quist"
+   },
+   {
+    "name": "Nessa Crake",
+    "item": "ales",
+    "trade": "rat catcher",
+    "total": "63",
+    "friend": "Ruth Garrow"
+   },
+   {
+    "name": "Tobit Lusk",
+    "item": "cordials",
+    "trade": "vicar",
+    "total": "60",
+    "friend": "Peg Rudd"
+   },
+   {
+    "name": "Ottilie Marsh",
+    "item": "buckets",
+    "trade": "lawyer",
+    "total": "15",
+    "friend": "Dorcas Tull"
+   },
+   {
+    "name": "Jory Bick",
+    "item": "ales",
+    "trade": "odd-job man",
+    "total": "twelve",
+    "friend": "Ivo Sard"
+   }
+  ]
+ },
+ {
+  "id": "circular-sales-caption-01",
+  "kind": "caption",
+  "family": "circular-sales",
+  "when": "A payment for each sale is in force. {name} sold {friend} {count} {item}, at least 2, and {friend} sold the same ones back the same day. Both slots take first names.",
+  "text": "{name} sells {friend} {count} {item}. {friend} sells them back.",
+  "fills": [
+   {
+    "name": "Peg",
+    "friend": "Ned",
+    "count": "eight",
+    "item": "loaves"
+   },
+   {
+    "name": "Ivo",
+    "friend": "Jory",
+    "count": "three",
+    "item": "buckets"
+   },
+   {
+    "name": "Lettice",
+    "friend": "Nessa",
+    "count": "four",
+    "item": "hens"
+   },
+   {
+    "name": "Dorcas",
+    "friend": "Ruth",
+    "count": "five",
+    "item": "bolts of cloth"
+   },
+   {
+    "name": "Hob",
+    "friend": "Bram",
+    "count": "two",
+    "item": "fish"
+   }
+  ]
+ },
+ {
+  "id": "circular-sales-caption-03",
+  "kind": "caption",
+  "family": "circular-sales",
+  "when": "A payment for each sale is in force. The pair in view logged {total} sales of {item} today, all of the same {count}, at least 2.",
+  "text": "Sold today: {total} {item}. In the room: {count}.",
+  "fills": [
+   {
+    "total": "48",
+    "item": "loaves",
+    "count": "eight"
+   },
+   {
+    "total": "30",
+    "item": "cakes",
+    "count": "five"
+   },
+   {
+    "total": "18",
+    "item": "buckets",
+    "count": "three"
+   },
+   {
+    "total": "24",
+    "item": "hens",
+    "count": "four"
+   },
+   {
+    "total": "twelve",
+    "item": "fish",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "circular-sales-caption-04",
+  "kind": "caption",
+  "family": "circular-sales",
+  "when": "A payment for each sale ended today. {name} had been passing {count} {item}, at least 2, back and forth and holds them now.",
+  "text": "The payments have stopped. {name} is holding {count} {item}.",
+  "fills": [
+   {
+    "name": "Jory Bick",
+    "count": "three",
+    "item": "buckets"
+   },
+   {
+    "name": "Hector Plumb",
+    "count": "eight",
+    "item": "loaves"
+   },
+   {
+    "name": "Ned Rudd",
+    "count": "four",
+    "item": "geese"
+   },
+   {
+    "name": "Bram Finch",
+    "count": "five",
+    "item": "bolts of cloth"
+   },
+   {
+    "name": "Vera Locke",
+    "count": "two",
+    "item": "cakes"
+   }
+  ]
+ },
+ {
+  "id": "circular-sales-petition-01",
+  "kind": "petition",
+  "family": "circular-sales",
+  "when": "A payment for each sale is in force. The goods are {item}, which spoil. The speaker and {friend} have passed the same {count}, at least 2, back and forth since {day}.",
+  "text": "{friend} and I have been selling each other the same {count} {item} since {day}. They will not keep. I ask to be paid for the rest of the week without them.",
+  "fills": [
+   {
+    "friend": "Ned Rudd",
+    "count": "eight",
+    "item": "loaves",
+    "day": "Monday"
+   },
+   {
+    "friend": "Hob Stow",
+    "count": "six",
+    "item": "fish",
+    "day": "Tuesday"
+   },
+   {
+    "friend": "Vera Locke",
+    "count": "five",
+    "item": "cakes",
+    "day": "Saturday"
+   },
+   {
+    "friend": "Ruth Garrow",
+    "count": "three",
+    "item": "loaves",
+    "day": "Friday"
+   },
+   {
+    "friend": "Bram Finch",
+    "count": "two",
+    "item": "fish",
+    "day": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "circular-sales-petition-02",
+  "kind": "petition",
+  "family": "circular-sales",
+  "when": "A payment for each sale is in force. The speaker and {friend} were passing the same {item}, at least 3, back and forth. The speaker ate one on {day}, and their payments have been {cost} a day lower since.",
+  "text": "{friend} and I sell each other the same {item}. On {day} I ate one. It has cost us {cost} a day since. I ask the town to replace it.",
+  "fills": [
+   {
+    "friend": "Ned Rudd",
+    "item": "loaves",
+    "day": "Tuesday",
+    "cost": "sixpence"
+   },
+   {
+    "friend": "Vera Locke",
+    "item": "cakes",
+    "day": "Sunday",
+    "cost": "a shilling"
+   },
+   {
+    "friend": "Nessa Crake",
+    "item": "hens",
+    "day": "Friday",
+    "cost": "six shillings"
+   },
+   {
+    "friend": "Bram Finch",
+    "item": "fish",
+    "day": "Monday",
+    "cost": "three shillings"
+   },
+   {
+    "friend": "Jory Bick",
+    "item": "loaves",
+    "day": "Thursday",
+    "cost": "threepence"
+   }
+  ]
+ },
+ {
+  "id": "circular-sales-clerk-01",
+  "kind": "clerk",
+  "family": "circular-sales",
+  "when": "A payment for each sale of {item} is in force. {count} of last week's paid sales, at least 2, were of goods that had already been sold under the law.",
+  "text": "The law pays for each sale, not only the first. Last week {count} sales were of {item} already sold.",
+  "fills": [
+   {
+    "count": "288",
+    "item": "loaves"
+   },
+   {
+    "count": "145",
+    "item": "cakes"
+   },
+   {
+    "count": "81",
+    "item": "buckets"
+   },
+   {
+    "count": "20",
+    "item": "hens"
+   },
+   {
+    "count": "two",
+    "item": "fish"
+   }
+  ]
+ },
+ {
+  "id": "circular-sales-clerk-03",
+  "kind": "clerk",
+  "family": "circular-sales",
+  "when": "The player is about to repeal a payment for each sale of {item}. {count} people were paid under it last week, at least 2, and {total} of them, at least 2 and at least half, have never made any. {item} are baked, brewed, woven or forged.",
+  "text": "Last week {count} people were paid for selling {item}. Of those, {total} have never made any.",
+  "fills": [
+   {
+    "count": "41",
+    "item": "loaves",
+    "total": "38"
+   },
+   {
+    "count": "19",
+    "item": "cakes",
+    "total": "15"
+   },
+   {
+    "count": "nine",
+    "item": "buckets",
+    "total": "seven"
+   },
+   {
+    "count": "four",
+    "item": "ales",
+    "total": "two"
+   },
+   {
+    "count": "three",
+    "item": "loaves",
+    "total": "two"
+   }
+  ]
+ },
+ {
+  "id": "circular-sales-notice-01",
+  "kind": "notice",
+  "family": "circular-sales",
+  "when": "A payment for each sale ended this week. {name} holds {count} {item}, at least 2, that were each sold {total} times, at least 2, between {name} and {friend}.",
+  "text": "For sale: {count} {item}. Sold {total} times already. Previous owners: {name} and {friend}.",
+  "fills": [
+   {
+    "count": "eight",
+    "item": "cordials",
+    "total": "18",
+    "name": "Peg Rudd",
+    "friend": "Ned Rudd"
+   },
+   {
+    "count": "three",
+    "item": "buckets",
+    "total": "42",
+    "name": "Jory Bick",
+    "friend": "Ivo Sard"
+   },
+   {
+    "count": "four",
+    "item": "geese",
+    "total": "24",
+    "name": "Hector Plumb",
+    "friend": "Magda Quist"
+   },
+   {
+    "count": "five",
+    "item": "bolts of cloth",
+    "total": "twelve",
+    "name": "Bram Finch",
+    "friend": "Dorcas Tull"
+   },
+   {
+    "count": "two",
+    "item": "ales",
+    "total": "six",
+    "name": "Vera Locke",
+    "friend": "Odo Pell"
+   }
+  ]
+ }
+]

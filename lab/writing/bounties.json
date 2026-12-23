@@ -1,0 +1,2118 @@
+[
+ {
+  "id": "breeding-for-bounty-gossip-03",
+  "kind": "gossip",
+  "family": "breeding-for-bounty",
+  "when": "{first} learned to breed the item from {friend} on {day}, as logged, while a bounty on it was in force. Both own at least 2, and {first} now owns more than {friend}.",
+  "text": "{friend} taught {first} to breed {item} on {day}, for the bounty. {friend} has {total} now. {first} has {count}.",
+  "fills": [
+   {
+    "friend": "Nessa",
+    "first": "Jory",
+    "item": "rats",
+    "day": "Tuesday",
+    "total": "eleven",
+    "count": "fourteen"
+   },
+   {
+    "friend": "Lettice",
+    "first": "Tobit",
+    "item": "geese",
+    "day": "Monday",
+    "total": "three",
+    "count": "five"
+   },
+   {
+    "friend": "Ruth",
+    "first": "Wilf",
+    "item": "hens",
+    "day": "Friday",
+    "total": "four",
+    "count": "seven"
+   },
+   {
+    "friend": "Peg",
+    "first": "Ned",
+    "item": "rats",
+    "day": "Thursday",
+    "total": "nine",
+    "count": "ten"
+   },
+   {
+    "friend": "Ivo",
+    "first": "Ottilie",
+    "item": "pigs",
+    "day": "Wednesday",
+    "total": "two",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "breeding-for-bounty-gossip-05",
+  "kind": "gossip",
+  "family": "breeding-for-bounty",
+  "when": "A bounty has run for at least 2 weeks. {name} owned exactly two of the item when it began, has bought and caught none since, and has been paid for more than two.",
+  "text": "\"{law}.\" {first} had two {item} that day. {first} has been paid for {count} since.",
+  "fills": [
+   {
+    "law": "two shillings for every dead rat",
+    "first": "Nessa",
+    "item": "rats",
+    "count": "thirty-eight"
+   },
+   {
+    "law": "a pound a head for geese",
+    "first": "Tobit",
+    "item": "geese",
+    "count": "four"
+   },
+   {
+    "law": "pay thirty shillings for each pig",
+    "first": "Dorcas",
+    "item": "pigs",
+    "count": "three"
+   },
+   {
+    "law": "we will buy any hen",
+    "first": "Ottilie",
+    "item": "hens",
+    "count": "six"
+   },
+   {
+    "law": "reward for every rat",
+    "first": "Ned",
+    "item": "rats",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "breeding-for-bounty-gossip-06",
+  "kind": "gossip",
+  "family": "breeding-for-bounty",
+  "when": "A bounty is in force on an animal that also lives wild. {name} owns more of them at home than are loose in the whole town, and at least 2 are loose.",
+  "text": "There are {before} {item} loose in the whole town. {first} has {after} at home.",
+  "fills": [
+   {
+    "before": "nine",
+    "item": "rats",
+    "first": "Nessa",
+    "after": "fourteen"
+   },
+   {
+    "before": "five",
+    "item": "geese",
+    "first": "Lettice",
+    "after": "seven"
+   },
+   {
+    "before": "twelve",
+    "item": "rats",
+    "first": "Tobit",
+    "after": "nineteen"
+   },
+   {
+    "before": "two",
+    "item": "geese",
+    "first": "Dorcas",
+    "after": "four"
+   },
+   {
+    "before": "ten",
+    "item": "rats",
+    "first": "Jory",
+    "after": "eleven"
+   }
+  ]
+ },
+ {
+  "id": "breeding-for-bounty-gossip-08",
+  "kind": "gossip",
+  "family": "breeding-for-bounty",
+  "when": "{friend} learned to breed the item from {first} on {day}, as logged. Nobody is logged as learning it from {friend}. At least 5 households now breed it for the bounty.",
+  "text": "{first} told {friend} about breeding {item} on {day}. {friend} told nobody. There are {count} houses doing it now.",
+  "fills": [
+   {
+    "first": "Nessa",
+    "friend": "Magda",
+    "item": "rats",
+    "day": "Tuesday",
+    "count": "twenty-six"
+   },
+   {
+    "first": "Lettice",
+    "friend": "Hector",
+    "item": "geese",
+    "day": "Monday",
+    "count": "nine"
+   },
+   {
+    "first": "Ruth",
+    "friend": "Tobit",
+    "item": "hens",
+    "day": "Friday",
+    "count": "fourteen"
+   },
+   {
+    "first": "Peg",
+    "friend": "Ned",
+    "item": "rats",
+    "day": "Saturday",
+    "count": "fifty-one"
+   },
+   {
+    "first": "Ottilie",
+    "friend": "Ivo",
+    "item": "pigs",
+    "day": "Thursday",
+    "count": "five"
+   }
+  ]
+ },
+ {
+  "id": "breeding-for-bounty-gossip-09",
+  "kind": "gossip",
+  "family": "breeding-for-bounty",
+  "when": "A bounty is in force. {count} households breed the item because of it, at least 5. One of them belongs to the constable, vicar, harbourmaster or lawyer, given as {trade}.",
+  "text": "There are {count} houses breeding {item} for the bounty. One of them is the {trade}'s.",
+  "fills": [
+   {
+    "count": "sixty-four",
+    "item": "rats",
+    "trade": "constable"
+   },
+   {
+    "count": "a hundred and seventy",
+    "item": "rats",
+    "trade": "vicar"
+   },
+   {
+    "count": "nine",
+    "item": "geese",
+    "trade": "harbourmaster"
+   },
+   {
+    "count": "fourteen",
+    "item": "hens",
+    "trade": "lawyer"
+   },
+   {
+    "count": "five",
+    "item": "pigs",
+    "trade": "vicar"
+   }
+  ]
+ },
+ {
+  "id": "breeding-for-bounty-gossip-10",
+  "kind": "gossip",
+  "family": "breeding-for-bounty",
+  "when": "{name} had wages or takings last week and none this week. All of this week's income is bounty on the item, and it is the larger sum.",
+  "text": "{first} the {trade} made {before} last week. This week it's {after}, every penny of it from {item}.",
+  "fills": [
+   {
+    "first": "Odo",
+    "trade": "baker",
+    "before": "nineteen shillings",
+    "after": "thirty shillings",
+    "item": "hens"
+   },
+   {
+    "first": "Jory",
+    "trade": "odd-job man",
+    "before": "five shillings",
+    "after": "twenty-two shillings",
+    "item": "rats"
+   },
+   {
+    "first": "Magda",
+    "trade": "tavern keeper",
+    "before": "sixteen shillings",
+    "after": "eighteen shillings",
+    "item": "rats"
+   },
+   {
+    "first": "Tobit",
+    "trade": "vicar",
+    "before": "three shillings",
+    "after": "thirteen shillings",
+    "item": "geese"
+   },
+   {
+    "first": "Hob",
+    "trade": "smith",
+    "before": "nine shillings",
+    "after": "ten shillings",
+    "item": "rats"
+   }
+  ]
+ },
+ {
+  "id": "breeding-for-bounty-gossip-12",
+  "kind": "gossip",
+  "family": "breeding-for-bounty",
+  "when": "{weeks} ago, at least 2, {name} handed in all but {count} of the item, at least 2, for the bounty. {name} has bought and caught none since, and by breeding now owns at least as many as before.",
+  "text": "{first} handed in all but {count} {item} {weeks} ago. There are {total} again.",
+  "fills": [
+   {
+    "first": "Nessa",
+    "count": "nine",
+    "item": "rats",
+    "weeks": "two weeks",
+    "total": "twenty-one"
+   },
+   {
+    "first": "Ottilie",
+    "count": "four",
+    "item": "hens",
+    "weeks": "three weeks",
+    "total": "seven"
+   },
+   {
+    "first": "Peg",
+    "count": "eight",
+    "item": "rats",
+    "weeks": "three weeks",
+    "total": "sixteen"
+   },
+   {
+    "first": "Lettice",
+    "count": "three",
+    "item": "geese",
+    "weeks": "five weeks",
+    "total": "five"
+   },
+   {
+    "first": "Jory",
+    "count": "two",
+    "item": "rats",
+    "weeks": "two weeks",
+    "total": "three"
+   }
+  ]
+ },
+ {
+  "id": "breeding-for-bounty-gossip-13",
+  "kind": "gossip",
+  "family": "breeding-for-bounty",
+  "when": "On {day} {first} handed in every one of the item, at least 3. {friend} handed some in the same day, kept {total}, at least 2, and has been paid {gain} in bounty since by breeding alone.",
+  "text": "{first} handed in all {count} {item} on {day}. {friend} kept {total} back, and has been paid {gain} since.",
+  "fills": [
+   {
+    "first": "Hector",
+    "count": "nine",
+    "item": "rats",
+    "day": "Monday",
+    "friend": "Nessa",
+    "total": "eleven",
+    "gain": "sixteen shillings"
+   },
+   {
+    "first": "Wilf",
+    "count": "six",
+    "item": "rats",
+    "day": "Tuesday",
+    "friend": "Ruth",
+    "total": "four",
+    "gain": "six shillings"
+   },
+   {
+    "first": "Tobit",
+    "count": "four",
+    "item": "rats",
+    "day": "Friday",
+    "friend": "Lettice",
+    "total": "seven",
+    "gain": "four shillings"
+   },
+   {
+    "first": "Ned",
+    "count": "seventeen",
+    "item": "rats",
+    "day": "Thursday",
+    "friend": "Peg",
+    "total": "two",
+    "gain": "two shillings"
+   },
+   {
+    "first": "Jory",
+    "count": "three",
+    "item": "rats",
+    "day": "Monday",
+    "friend": "Dorcas",
+    "total": "five",
+    "gain": "eight shillings"
+   }
+  ]
+ },
+ {
+  "id": "importing-for-bounty-gossip-05",
+  "kind": "gossip",
+  "family": "importing-for-bounty",
+  "when": "{name} has bought at least 3 of the item since a bounty on it began, has handed them in, and now owns none. (Homes always keep back one bucket, cat, hen, pig or goose, so in practice this is rats or cloth.)",
+  "text": "{first} has bought {count} {item} since the bounty came in, and hasn't got one.",
+  "fills": [
+   {
+    "first": "Ivo",
+    "count": "seventy",
+    "item": "rats"
+   },
+   {
+    "first": "Ruth",
+    "count": "nine",
+    "item": "bolts of cloth"
+   },
+   {
+    "first": "Tobit",
+    "count": "twenty-two",
+    "item": "rats"
+   },
+   {
+    "first": "Ottilie",
+    "count": "four",
+    "item": "bolts of cloth"
+   },
+   {
+    "first": "Jory",
+    "count": "three",
+    "item": "rats"
+   }
+  ]
+ },
+ {
+  "id": "importing-for-bounty-gossip-06",
+  "kind": "gossip",
+  "family": "importing-for-bounty",
+  "when": "{name} was paid the bounty on {day} for at least 2 of an animal that also lives wild, and has never caught or bred one in this run. All were bought.",
+  "text": "{first} has never caught {item}, nor bred them. On {day} the courthouse paid {first} for {count}.",
+  "fills": [
+   {
+    "first": "Ottilie",
+    "item": "rats",
+    "day": "Friday",
+    "count": "fifty-three"
+   },
+   {
+    "first": "Dorcas",
+    "item": "geese",
+    "day": "Tuesday",
+    "count": "eight"
+   },
+   {
+    "first": "Ivo",
+    "item": "rats",
+    "day": "Wednesday",
+    "count": "twelve"
+   },
+   {
+    "first": "Ruth",
+    "item": "rats",
+    "day": "Thursday",
+    "count": "thirty"
+   },
+   {
+    "first": "Hector",
+    "item": "geese",
+    "day": "Saturday",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "importing-for-bounty-gossip-07",
+  "kind": "gossip",
+  "family": "importing-for-bounty",
+  "when": "The ship sold at least twice as many of the item last week as in the week before the bounty began. The earlier figure is at least 2 and the later at least 10.",
+  "text": "The ship sold {before} {item} here the week before the bounty. Last week it sold {after}.",
+  "fills": [
+   {
+    "before": "twenty",
+    "item": "rats",
+    "after": "three hundred"
+   },
+   {
+    "before": "six",
+    "item": "buckets",
+    "after": "forty-eight"
+   },
+   {
+    "before": "four",
+    "item": "hens",
+    "after": "sixty-one"
+   },
+   {
+    "before": "eleven",
+    "item": "bolts of cloth",
+    "after": "thirty"
+   },
+   {
+    "before": "five",
+    "item": "geese",
+    "after": "ten"
+   }
+  ]
+ },
+ {
+  "id": "importing-for-bounty-gossip-11",
+  "kind": "gossip",
+  "family": "importing-for-bounty",
+  "when": "The courthouse has paid for more of the item since the bounty began on {day} than the whole town had, owned and loose, that morning.",
+  "text": "The courthouse has paid for {after} {item} since {day}. There were {before} in the whole town that morning.",
+  "fills": [
+   {
+    "after": "ninety-seven",
+    "item": "buckets",
+    "day": "Monday",
+    "before": "eighty-eight"
+   },
+   {
+    "after": "six hundred and forty",
+    "item": "rats",
+    "day": "Tuesday",
+    "before": "four hundred and seventy-nine"
+   },
+   {
+    "after": "fifty-two",
+    "item": "geese",
+    "day": "Monday",
+    "before": "thirty"
+   },
+   {
+    "after": "thirty-three",
+    "item": "cats",
+    "day": "Friday",
+    "before": "nineteen"
+   },
+   {
+    "after": "forty-one",
+    "item": "hens",
+    "day": "Wednesday",
+    "before": "forty"
+   }
+  ]
+ },
+ {
+  "id": "release-on-repeal-gossip-01",
+  "kind": "gossip",
+  "family": "release-on-repeal",
+  "when": "{day} was the first day without the bounty. {name} released all of the item, at least 3, that same day.",
+  "text": "The bounty went on {day}. So did {first}'s {item}, all {count} of them.",
+  "fills": [
+   {
+    "day": "Monday",
+    "first": "Nessa",
+    "item": "rats",
+    "count": "fourteen"
+   },
+   {
+    "day": "Monday",
+    "first": "Tobit",
+    "item": "rats",
+    "count": "nineteen"
+   },
+   {
+    "day": "Tuesday",
+    "first": "Peg",
+    "item": "rats",
+    "count": "eleven"
+   },
+   {
+    "day": "Friday",
+    "first": "Hector",
+    "item": "rats",
+    "count": "six"
+   },
+   {
+    "day": "Monday",
+    "first": "Jory",
+    "item": "rats",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "release-on-repeal-gossip-02",
+  "kind": "gossip",
+  "family": "release-on-repeal",
+  "when": "{name} released at least 2 rats at home {place} after a bounty ended. {friend} also lives {place} and has bought at least 2 cats since.",
+  "text": "{first} let {count} rats go {place}. {friend} lives {place} too, and has bought {total} cats.",
+  "fills": [
+   {
+    "first": "Nessa",
+    "count": "fourteen",
+    "place": "on Net Lane",
+    "friend": "Odo",
+    "total": "three"
+   },
+   {
+    "first": "Peg",
+    "count": "eleven",
+    "place": "on the quay",
+    "friend": "Ivo",
+    "total": "six"
+   },
+   {
+    "first": "Jory",
+    "count": "nine",
+    "place": "on the quay",
+    "friend": "Ruth",
+    "total": "four"
+   },
+   {
+    "first": "Ottilie",
+    "count": "twenty",
+    "place": "on Hook Street",
+    "friend": "Tobit",
+    "total": "two"
+   },
+   {
+    "first": "Ned",
+    "count": "three",
+    "place": "on the hill",
+    "friend": "Dorcas",
+    "total": "two"
+   }
+  ]
+ },
+ {
+  "id": "release-on-repeal-gossip-03",
+  "kind": "gossip",
+  "family": "release-on-repeal",
+  "when": "A bounty on cats ended on {day}. {name} has released all but one since, at least 2.",
+  "text": "The bounty on cats ended on {day}. {first} let {count} go and kept one.",
+  "fills": [
+   {
+    "day": "Monday",
+    "first": "Lettice",
+    "count": "five"
+   },
+   {
+    "day": "Tuesday",
+    "first": "Ruth",
+    "count": "four"
+   },
+   {
+    "day": "Friday",
+    "first": "Ivo",
+    "count": "five"
+   },
+   {
+    "day": "Monday",
+    "first": "Hector",
+    "count": "three"
+   },
+   {
+    "day": "Wednesday",
+    "first": "Tobit",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "release-on-repeal-gossip-05",
+  "kind": "gossip",
+  "family": "release-on-repeal",
+  "when": "{name} handed in {total} of the item, at least 2, on the last day of a bounty, still owned {count}, at least 2, and released those on {day}, after it ended.",
+  "text": "{first} got {total} {item} to the courthouse before the bounty ended. The {count} that missed it were let go on {day}.",
+  "fills": [
+   {
+    "first": "Nessa",
+    "total": "eleven",
+    "item": "rats",
+    "count": "thirteen",
+    "day": "Monday"
+   },
+   {
+    "first": "Jory",
+    "total": "six",
+    "item": "rats",
+    "count": "eight",
+    "day": "Monday"
+   },
+   {
+    "first": "Peg",
+    "total": "two",
+    "item": "cats",
+    "count": "three",
+    "day": "Tuesday"
+   },
+   {
+    "first": "Ottilie",
+    "total": "fifteen",
+    "item": "rats",
+    "count": "eleven",
+    "day": "Friday"
+   },
+   {
+    "first": "Ned",
+    "total": "two",
+    "item": "rats",
+    "count": "two",
+    "day": "Monday"
+   }
+  ]
+ },
+ {
+  "id": "release-on-repeal-gossip-07",
+  "kind": "gossip",
+  "family": "release-on-repeal",
+  "when": "{first} learned to breed the item from {friend}, as logged. After the bounty ended both released theirs on {day}, at least 2 each and not the same number.",
+  "text": "It was {friend} who got {first} into {item}. On {day} {friend} let {total} go, and {first} {count}.",
+  "fills": [
+   {
+    "friend": "Nessa",
+    "first": "Magda",
+    "item": "rats",
+    "day": "Monday",
+    "total": "fourteen",
+    "count": "twenty-one"
+   },
+   {
+    "friend": "Ruth",
+    "first": "Wilf",
+    "item": "cats",
+    "day": "Tuesday",
+    "total": "five",
+    "count": "two"
+   },
+   {
+    "friend": "Peg",
+    "first": "Ned",
+    "item": "rats",
+    "day": "Monday",
+    "total": "nine",
+    "count": "eleven"
+   },
+   {
+    "friend": "Lettice",
+    "first": "Jory",
+    "item": "rats",
+    "day": "Friday",
+    "total": "seven",
+    "count": "twelve"
+   },
+   {
+    "friend": "Ottilie",
+    "first": "Hector",
+    "item": "rats",
+    "day": "Monday",
+    "total": "three",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "release-on-repeal-gossip-08",
+  "kind": "gossip",
+  "family": "release-on-repeal",
+  "when": "{name}'s petition asked for the bounty to be repealed. It was, and {name} has released at least 2 of the item since.",
+  "text": "It was {first} who asked for the bounty to be scrapped. {first} has let {count} {item} go since.",
+  "fills": [
+   {
+    "first": "Odo",
+    "count": "eleven",
+    "item": "rats"
+   },
+   {
+    "first": "Tobit",
+    "count": "twenty-three",
+    "item": "rats"
+   },
+   {
+    "first": "Dorcas",
+    "count": "five",
+    "item": "cats"
+   },
+   {
+    "first": "Wilf",
+    "count": "six",
+    "item": "rats"
+   },
+   {
+    "first": "Hector",
+    "count": "two",
+    "item": "rats"
+   }
+  ]
+ },
+ {
+  "id": "release-on-repeal-gossip-09",
+  "kind": "gossip",
+  "family": "release-on-repeal",
+  "when": "{name} bought at least 3 of a lasting item to hand in. The bounty ended on {day} before any were handed in, and {name} still owns exactly that many.",
+  "text": "{first} bought {count} {item} for the bounty. The bounty ended on {day}. {first} has {count} {item}.",
+  "fills": [
+   {
+    "first": "Magda",
+    "count": "fourteen",
+    "item": "buckets",
+    "day": "Monday"
+   },
+   {
+    "first": "Ruth",
+    "count": "nine",
+    "item": "bolts of cloth",
+    "day": "Monday"
+   },
+   {
+    "first": "Ivo",
+    "count": "thirty-one",
+    "item": "buckets",
+    "day": "Tuesday"
+   },
+   {
+    "first": "Hector",
+    "count": "six",
+    "item": "bolts of cloth",
+    "day": "Friday"
+   },
+   {
+    "first": "Jory",
+    "count": "three",
+    "item": "buckets",
+    "day": "Monday"
+   }
+  ]
+ },
+ {
+  "id": "release-on-repeal-gossip-11",
+  "kind": "gossip",
+  "family": "release-on-repeal",
+  "when": "A bounty was repealed and later enacted again. {name} released at least 2 of a wild item when it ended, and has caught at least 2 since it returned on {day}.",
+  "text": "They've brought the bounty back. {first} let {count} {item} go when it ended, and has caught {total} since {day}.",
+  "fills": [
+   {
+    "first": "Nessa",
+    "count": "fourteen",
+    "item": "rats",
+    "total": "seventeen",
+    "day": "Monday"
+   },
+   {
+    "first": "Jory",
+    "count": "nine",
+    "item": "rats",
+    "total": "twelve",
+    "day": "Tuesday"
+   },
+   {
+    "first": "Peg",
+    "count": "eleven",
+    "item": "rats",
+    "total": "eleven",
+    "day": "Monday"
+   },
+   {
+    "first": "Wilf",
+    "count": "five",
+    "item": "rats",
+    "total": "twenty",
+    "day": "Friday"
+   },
+   {
+    "first": "Ned",
+    "count": "three",
+    "item": "rats",
+    "total": "two",
+    "day": "Monday"
+   }
+  ]
+ },
+ {
+  "id": "release-on-repeal-gossip-12",
+  "kind": "gossip",
+  "family": "release-on-repeal",
+  "when": "The speaker sold {first} at least 2 of the item for {cost} on {day}. The bounty on it ended the next day. The speaker still has at least that much money.",
+  "text": "I sold {first} {count} {item} for {cost} on {day}. The bounty was scrapped the day after. I've still got the {cost}.",
+  "fills": [
+   {
+    "first": "Ivo",
+    "count": "eight",
+    "item": "buckets",
+    "cost": "three pounds",
+    "day": "Sunday"
+   },
+   {
+    "first": "Nessa",
+    "count": "twenty",
+    "item": "rats",
+    "cost": "nine shillings",
+    "day": "Sunday"
+   },
+   {
+    "first": "Dorcas",
+    "count": "three",
+    "item": "cats",
+    "cost": "twelve shillings",
+    "day": "Monday"
+   },
+   {
+    "first": "Magda",
+    "count": "five",
+    "item": "bolts of cloth",
+    "cost": "fifty shillings",
+    "day": "Thursday"
+   },
+   {
+    "first": "Hector",
+    "count": "two",
+    "item": "buckets",
+    "cost": "fourteen shillings",
+    "day": "Sunday"
+   }
+  ]
+ },
+ {
+  "id": "breeding-for-bounty-headline-01",
+  "kind": "headline",
+  "family": "breeding-for-bounty",
+  "when": "A bounty has run at least 1 week. More of the item exists in town, owned and loose, than when it began, and at least 10 have been handed in.",
+  "text": "Town hands in {count} {item}, has {after} left",
+  "sub": "There were {before} when the bounty began.",
+  "fills": [
+   {
+    "count": "1,204",
+    "item": "rats",
+    "after": "1,733",
+    "before": "479"
+   },
+   {
+    "count": "61",
+    "item": "geese",
+    "after": "74",
+    "before": "38"
+   },
+   {
+    "count": "140",
+    "item": "hens",
+    "after": "233",
+    "before": "190"
+   },
+   {
+    "count": "28",
+    "item": "pigs",
+    "after": "45",
+    "before": "31"
+   },
+   {
+    "count": "22",
+    "item": "cats",
+    "after": "21",
+    "before": "19"
+   }
+  ]
+ },
+ {
+  "id": "breeding-for-bounty-headline-02",
+  "kind": "headline",
+  "family": "breeding-for-bounty",
+  "when": "{name} was paid the bounty for {count} of a wild animal. {name} caught {before}, at least 2, and bred the rest at home {place}, at least 2. None were bought.",
+  "text": "{name} is paid for {count} {item}",
+  "sub": "The {trade} caught {before}. The rest were born at home {place}.",
+  "fills": [
+   {
+    "name": "Nessa Crake",
+    "count": "41",
+    "item": "rats",
+    "trade": "rat catcher",
+    "before": "nine",
+    "place": "on Net Lane"
+   },
+   {
+    "name": "Reverend Lusk",
+    "count": "seven",
+    "item": "geese",
+    "trade": "vicar",
+    "before": "two",
+    "place": "on the hill"
+   },
+   {
+    "name": "Magda Quist",
+    "count": "26",
+    "item": "rats",
+    "trade": "tavern keeper",
+    "before": "five",
+    "place": "on Hook Street"
+   },
+   {
+    "name": "Lettice Dray",
+    "count": "14",
+    "item": "geese",
+    "trade": "goatherd",
+    "before": "eight",
+    "place": "on the hill"
+   },
+   {
+    "name": "Jory Bick",
+    "count": "13",
+    "item": "rats",
+    "trade": "odd-job man",
+    "before": "eleven",
+    "place": "on the quay"
+   }
+  ]
+ },
+ {
+  "id": "breeding-for-bounty-headline-04",
+  "kind": "headline",
+  "family": "breeding-for-bounty",
+  "when": "At least 5 households breed the item because of a bounty. On {day} exactly one did, and it was {name}'s.",
+  "text": "Households breeding {item} now number {count}",
+  "sub": "On {day} there was one. It was {name}'s.",
+  "fills": [
+   {
+    "item": "rats",
+    "count": "170",
+    "day": "Monday",
+    "name": "Nessa Crake"
+   },
+   {
+    "item": "geese",
+    "count": "twelve",
+    "day": "Tuesday",
+    "name": "Ottilie Marsh"
+   },
+   {
+    "item": "hens",
+    "count": "46",
+    "day": "Friday",
+    "name": "Rev. Tobit Lusk"
+   },
+   {
+    "item": "pigs",
+    "count": "nine",
+    "day": "Monday",
+    "name": "Dorcas Tull"
+   },
+   {
+    "item": "rats",
+    "count": "five",
+    "day": "Thursday",
+    "name": "Ned Rudd"
+   }
+  ]
+ },
+ {
+  "id": "breeding-for-bounty-headline-05",
+  "kind": "headline",
+  "family": "breeding-for-bounty",
+  "when": "A bounty on a wild animal is in force. Fewer are loose than when it began, and residents own more than are loose.",
+  "text": "Fewer {item} in streets since bounty",
+  "sub": "There are {after} loose, down from {before}. Residents have {total} indoors.",
+  "fills": [
+   {
+    "item": "rats",
+    "after": "57",
+    "before": "479",
+    "total": "1,700"
+   },
+   {
+    "item": "geese",
+    "after": "eleven",
+    "before": "38",
+    "total": "64"
+   },
+   {
+    "item": "rats",
+    "after": "203",
+    "before": "400",
+    "total": "288"
+   },
+   {
+    "item": "geese",
+    "after": "24",
+    "before": "30",
+    "total": "41"
+   },
+   {
+    "item": "rats",
+    "after": "390",
+    "before": "402",
+    "total": "395"
+   }
+  ]
+ },
+ {
+  "id": "importing-for-bounty-headline-01",
+  "kind": "headline",
+  "family": "importing-for-bounty",
+  "when": "A bounty on a wild animal is in force. The ship sold {count} here on {day}, at least 10. All were handed in by {hour} that day, for {cost} in all.",
+  "text": "Town imports {count} {item}",
+  "sub": "They landed on {day}. By {hour} the courthouse had paid {cost} for them.",
+  "fills": [
+   {
+    "count": "206",
+    "item": "rats",
+    "day": "Friday",
+    "hour": "noon",
+    "cost": "412 shillings"
+   },
+   {
+    "count": "34",
+    "item": "geese",
+    "day": "Tuesday",
+    "hour": "two o'clock",
+    "cost": "442 shillings"
+   },
+   {
+    "count": "118",
+    "item": "rats",
+    "day": "Friday",
+    "hour": "four o'clock",
+    "cost": "236 shillings"
+   },
+   {
+    "count": "300",
+    "item": "rats",
+    "day": "Tuesday",
+    "hour": "six o'clock",
+    "cost": "600 shillings"
+   },
+   {
+    "count": "ten",
+    "item": "geese",
+    "day": "Friday",
+    "hour": "noon",
+    "cost": "130 shillings"
+   }
+  ]
+ },
+ {
+  "id": "importing-for-bounty-headline-02",
+  "kind": "headline",
+  "family": "importing-for-bounty",
+  "when": "A bounty of {gain} each is in force. The ship brought {count} of the item, at least 10, and sold every one by {hour}, for less each than the bounty.",
+  "text": "Ship sells out of {item} by {hour}",
+  "sub": "It had {count}, at {cost} each. The town pays {gain}.",
+  "fills": [
+   {
+    "item": "rats",
+    "hour": "ten o'clock",
+    "count": "300",
+    "cost": "sevenpence",
+    "gain": "two shillings"
+   },
+   {
+    "item": "buckets",
+    "hour": "noon",
+    "count": "48",
+    "cost": "ten shillings",
+    "gain": "twelve shillings"
+   },
+   {
+    "item": "hens",
+    "hour": "two o'clock",
+    "count": "60",
+    "cost": "ten shillings",
+    "gain": "15 shillings"
+   },
+   {
+    "item": "cats",
+    "hour": "four o'clock",
+    "count": "27",
+    "cost": "six shillings",
+    "gain": "seven shillings"
+   },
+   {
+    "item": "geese",
+    "hour": "six o'clock",
+    "count": "20",
+    "cost": "twelve shillings",
+    "gain": "13 shillings"
+   }
+  ]
+ },
+ {
+  "id": "release-on-repeal-headline-01",
+  "kind": "headline",
+  "family": "release-on-repeal",
+  "when": "A bounty on a wild animal has ended. At least 2 households released {count} between them the next morning, at least 2. {before} and {after} are the number loose before and after, and the second is larger.",
+  "text": "Bounty ends, {count} {item} released",
+  "sub": "They came from {total} houses. The number loose has gone from {before} to {after}.",
+  "fills": [
+   {
+    "count": "1,283",
+    "item": "rats",
+    "total": "163",
+    "before": "57",
+    "after": "1,340"
+   },
+   {
+    "count": "408",
+    "item": "rats",
+    "total": "26",
+    "before": "203",
+    "after": "611"
+   },
+   {
+    "count": "612",
+    "item": "rats",
+    "total": "48",
+    "before": "90",
+    "after": "702"
+   },
+   {
+    "count": "108",
+    "item": "rats",
+    "total": "nine",
+    "before": "310",
+    "after": "418"
+   },
+   {
+    "count": "seven",
+    "item": "rats",
+    "total": "two",
+    "before": "402",
+    "after": "409"
+   }
+  ]
+ },
+ {
+  "id": "release-on-repeal-headline-03",
+  "kind": "headline",
+  "family": "release-on-repeal",
+  "when": "A bounty on a wild animal ended at least 1 week ago. {gain} is what it paid out in its last full week. More are loose now than when it ended. Nobody went without supper this week.",
+  "text": "Town saves {gain} a week by ending bounty",
+  "sub": "There were {before} {item} loose when it ended. There are {after} now.",
+  "fills": [
+   {
+    "gain": "812 shillings",
+    "before": "57",
+    "item": "rats",
+    "after": "1,340"
+   },
+   {
+    "gain": "96 shillings",
+    "before": "203",
+    "item": "rats",
+    "after": "611"
+   },
+   {
+    "gain": "330 shillings",
+    "before": "118",
+    "item": "rats",
+    "after": "540"
+   },
+   {
+    "gain": "41 shillings",
+    "before": "388",
+    "item": "rats",
+    "after": "402"
+   },
+   {
+    "gain": "twelve shillings",
+    "before": "90",
+    "item": "rats",
+    "after": "97"
+   }
+  ]
+ },
+ {
+  "id": "release-on-repeal-headline-06",
+  "kind": "headline",
+  "family": "release-on-repeal",
+  "when": "The Echo's last count gave {before} loose. {name} released {count}, at least 2, after it was taken, and the number is now {after}. Use once per edition.",
+  "text": "Correction to our count of {item}",
+  "sub": "We gave the number loose as {before}. {name} then released {count}. It is now {after}.",
+  "fills": [
+   {
+    "item": "rats",
+    "before": "57",
+    "name": "Nessa Crake",
+    "count": "14",
+    "after": "71"
+   },
+   {
+    "item": "rats",
+    "before": "203",
+    "name": "Ottilie Marsh",
+    "count": "19",
+    "after": "222"
+   },
+   {
+    "item": "rats",
+    "before": "310",
+    "name": "Rev. Tobit Lusk",
+    "count": "20",
+    "after": "330"
+   },
+   {
+    "item": "rats",
+    "before": "118",
+    "name": "Ivo Sard",
+    "count": "eleven",
+    "after": "129"
+   },
+   {
+    "item": "rats",
+    "before": "402",
+    "name": "Jory Bick",
+    "count": "two",
+    "after": "404"
+   }
+  ]
+ },
+ {
+  "id": "breeding-for-bounty-caption-02",
+  "kind": "caption",
+  "family": "breeding-for-bounty",
+  "when": "{name} breeds the bounty item, owns at least 2, and has been paid for at least 2 without catching or buying any.",
+  "text": "{first}'s {item}: {count}. Paid for, {total}. Caught, none.",
+  "fills": [
+   {
+    "first": "Nessa",
+    "item": "rats",
+    "count": "14",
+    "total": "38"
+   },
+   {
+    "first": "Ottilie",
+    "item": "hens",
+    "count": "seven",
+    "total": "16"
+   },
+   {
+    "first": "Tobit",
+    "item": "geese",
+    "count": "six",
+    "total": "three"
+   },
+   {
+    "first": "Dorcas",
+    "item": "pigs",
+    "count": "three",
+    "total": "four"
+   },
+   {
+    "first": "Ned",
+    "item": "rats",
+    "count": "two",
+    "total": "two"
+   }
+  ]
+ },
+ {
+  "id": "breeding-for-bounty-caption-04",
+  "kind": "caption",
+  "family": "breeding-for-bounty",
+  "when": "A bounty of {gain} each is in force. {name} breeds the item because of it and owns at least 2.",
+  "text": "The law pays {gain} each. {name} has {count} {item}.",
+  "fills": [
+   {
+    "gain": "two shillings",
+    "name": "Nessa Crake",
+    "count": "14",
+    "item": "rats"
+   },
+   {
+    "gain": "twelve shillings",
+    "name": "Ottilie Marsh",
+    "count": "seven",
+    "item": "hens"
+   },
+   {
+    "gain": "13 shillings",
+    "name": "Rev. Tobit Lusk",
+    "count": "five",
+    "item": "geese"
+   },
+   {
+    "gain": "20 shillings",
+    "name": "Dorcas Tull",
+    "count": "three",
+    "item": "pigs"
+   },
+   {
+    "gain": "one shilling",
+    "name": "Ned Rudd",
+    "count": "two",
+    "item": "rats"
+   }
+  ]
+ },
+ {
+  "id": "importing-for-bounty-caption-01",
+  "kind": "caption",
+  "family": "importing-for-bounty",
+  "when": "A bounty is in force on the item. {name} is first to buy it from the ship today, and the ship came in with at least 10.",
+  "text": "{name} meets the ship. The ship has {count} {item}.",
+  "fills": [
+   {
+    "name": "Nessa Crake",
+    "count": "300",
+    "item": "rats"
+   },
+   {
+    "name": "Ruth Garrow",
+    "count": "48",
+    "item": "buckets"
+   },
+   {
+    "name": "Ivo Sard",
+    "count": "34",
+    "item": "geese"
+   },
+   {
+    "name": "Ottilie Marsh",
+    "count": "60",
+    "item": "hens"
+   },
+   {
+    "name": "Hector Plumb",
+    "count": "20",
+    "item": "cats"
+   }
+  ]
+ },
+ {
+  "id": "importing-for-bounty-caption-03",
+  "kind": "caption",
+  "family": "importing-for-bounty",
+  "when": "{name} bought the item for {cost}, was paid {gain} for the same ones, a larger sum, and has just bought more.",
+  "text": "Spent, {cost}. Got back, {gain}. {first} is buying again.",
+  "fills": [
+   {
+    "cost": "20 shillings",
+    "gain": "68 shillings",
+    "first": "Ivo"
+   },
+   {
+    "cost": "90 shillings",
+    "gain": "108 shillings",
+    "first": "Ottilie"
+   },
+   {
+    "cost": "60 shillings",
+    "gain": "90 shillings",
+    "first": "Dorcas"
+   },
+   {
+    "cost": "six shillings",
+    "gain": "20 shillings",
+    "first": "Jory"
+   },
+   {
+    "cost": "20 shillings",
+    "gain": "24 shillings",
+    "first": "Hector"
+   }
+  ]
+ },
+ {
+  "id": "importing-for-bounty-caption-04",
+  "kind": "caption",
+  "family": "importing-for-bounty",
+  "when": "{name} bought at least 2 of the item and handed them in for the bounty {count} hours later the same day, at least 2.",
+  "text": "{name} owned these {item} for {count} hours.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "item": "buckets",
+    "count": "two"
+   },
+   {
+    "name": "Ivo Sard",
+    "item": "rats",
+    "count": "four"
+   },
+   {
+    "name": "Ruth Garrow",
+    "item": "hens",
+    "count": "two"
+   },
+   {
+    "name": "Ottilie Marsh",
+    "item": "geese",
+    "count": "six"
+   },
+   {
+    "name": "Hector Plumb",
+    "item": "bolts of cloth",
+    "count": "eight"
+   }
+  ]
+ },
+ {
+  "id": "release-on-repeal-caption-01",
+  "kind": "caption",
+  "family": "release-on-repeal",
+  "when": "A bounty ended on {day}. {name} has just released all of the item, at least 2.",
+  "text": "The bounty ended on {day}. {first} had {count} {item}.",
+  "fills": [
+   {
+    "day": "Monday",
+    "first": "Nessa",
+    "count": "14",
+    "item": "rats"
+   },
+   {
+    "day": "Monday",
+    "first": "Tobit",
+    "count": "19",
+    "item": "rats"
+   },
+   {
+    "day": "Tuesday",
+    "first": "Ivo",
+    "count": "eight",
+    "item": "rats"
+   },
+   {
+    "day": "Friday",
+    "first": "Peg",
+    "count": "eleven",
+    "item": "rats"
+   },
+   {
+    "day": "Monday",
+    "first": "Jory",
+    "count": "two",
+    "item": "rats"
+   }
+  ]
+ },
+ {
+  "id": "release-on-repeal-caption-02",
+  "kind": "caption",
+  "family": "release-on-repeal",
+  "when": "{name} is releasing at least 2 of the item. {day} was the last day of the bounty, when they would have fetched {gain}.",
+  "text": "On {day}, {first}'s {count} {item} were worth {gain}.",
+  "fills": [
+   {
+    "day": "Sunday",
+    "first": "Nessa",
+    "count": "14",
+    "item": "rats",
+    "gain": "28 shillings"
+   },
+   {
+    "day": "Sunday",
+    "first": "Tobit",
+    "count": "15",
+    "item": "rats",
+    "gain": "30 shillings"
+   },
+   {
+    "day": "Monday",
+    "first": "Ivo",
+    "count": "five",
+    "item": "cats",
+    "gain": "35 shillings"
+   },
+   {
+    "day": "Thursday",
+    "first": "Ottilie",
+    "count": "nine",
+    "item": "rats",
+    "gain": "18 shillings"
+   },
+   {
+    "day": "Sunday",
+    "first": "Ned",
+    "count": "two",
+    "item": "rats",
+    "gain": "two shillings"
+   }
+  ]
+ },
+ {
+  "id": "breeding-for-bounty-petition-01",
+  "kind": "petition",
+  "family": "breeding-for-bounty",
+  "when": "A bounty is in force. The petitioner breeds the item, owns at least 2, and spends {cost} a week on their feed.",
+  "text": "I ask for a larger bounty. I feed {count} {item} at my own expense, which is {cost} a week.",
+  "fills": [
+   {
+    "count": "fourteen",
+    "item": "rats",
+    "cost": "six shillings"
+   },
+   {
+    "count": "seven",
+    "item": "hens",
+    "cost": "eight shillings"
+   },
+   {
+    "count": "five",
+    "item": "pigs",
+    "cost": "twenty-one shillings"
+   },
+   {
+    "count": "six",
+    "item": "geese",
+    "cost": "twelve shillings"
+   },
+   {
+    "count": "two",
+    "item": "rats",
+    "cost": "tenpence"
+   }
+  ]
+ },
+ {
+  "id": "breeding-for-bounty-petition-03",
+  "kind": "petition",
+  "family": "breeding-for-bounty",
+  "when": "The petitioner and {friend} both breed the item for the bounty. The petitioner owns at least 2, and {friend} owns more.",
+  "text": "Before anyone counts the {item} at my house, I wish it known that {friend} has {total}. I have only {count}.",
+  "fills": [
+   {
+    "item": "rats",
+    "friend": "Nessa Crake",
+    "total": "fourteen",
+    "count": "thirteen"
+   },
+   {
+    "item": "geese",
+    "friend": "Lettice Dray",
+    "total": "eight",
+    "count": "three"
+   },
+   {
+    "item": "hens",
+    "friend": "Ruth Garrow",
+    "total": "nine",
+    "count": "seven"
+   },
+   {
+    "item": "pigs",
+    "friend": "Dorcas Tull",
+    "total": "four",
+    "count": "two"
+   },
+   {
+    "item": "rats",
+    "friend": "Peg Rudd",
+    "total": "fifteen",
+    "count": "fourteen"
+   }
+  ]
+ },
+ {
+  "id": "breeding-for-bounty-petition-04",
+  "kind": "petition",
+  "family": "breeding-for-bounty",
+  "when": "{friend} breeds the item, owns at least 2, and has been paid {gain} in bounty. The petitioner owns none.",
+  "text": "{friend} keeps {count} {item} and has been paid {gain} for others. I ask that it be stopped, or that I be sold two.",
+  "fills": [
+   {
+    "friend": "Nessa Crake",
+    "count": "fourteen",
+    "item": "rats",
+    "gain": "seventy-six shillings"
+   },
+   {
+    "friend": "Reverend Lusk",
+    "count": "six",
+    "item": "geese",
+    "gain": "thirty-nine shillings"
+   },
+   {
+    "friend": "Odo Pell",
+    "count": "seven",
+    "item": "hens",
+    "gain": "eighty-four shillings"
+   },
+   {
+    "friend": "Dorcas Tull",
+    "count": "three",
+    "item": "pigs",
+    "gain": "sixty shillings"
+   },
+   {
+    "friend": "Jory Bick",
+    "count": "two",
+    "item": "rats",
+    "gain": "four shillings"
+   }
+  ]
+ },
+ {
+  "id": "importing-for-bounty-petition-01",
+  "kind": "petition",
+  "family": "importing-for-bounty",
+  "when": "A bounty is in force. The petitioner bought {count} of the item from the ship on {day}, at least 2, and it sold every one it had that day.",
+  "text": "The ship brought {total} {item} on {day}. I could buy only {count} before they were gone. I ask for a larger ship.",
+  "fills": [
+   {
+    "total": "three hundred",
+    "item": "rats",
+    "day": "Friday",
+    "count": "forty"
+   },
+   {
+    "total": "forty-eight",
+    "item": "buckets",
+    "day": "Tuesday",
+    "count": "six"
+   },
+   {
+    "total": "sixty",
+    "item": "hens",
+    "day": "Friday",
+    "count": "eleven"
+   },
+   {
+    "total": "thirty-four",
+    "item": "geese",
+    "day": "Tuesday",
+    "count": "three"
+   },
+   {
+    "total": "twenty",
+    "item": "cats",
+    "day": "Friday",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "importing-for-bounty-petition-03",
+  "kind": "petition",
+  "family": "importing-for-bounty",
+  "when": "A bounty is in force on a useful item that is not food. Shops {place} have none. The petitioner handed in {count} of the {total}, at least 2.",
+  "text": "The shops {place} are out of {item}. The courthouse has had {total}. I handed in {count}, and should like one back.",
+  "fills": [
+   {
+    "place": "on Hook Street",
+    "item": "buckets",
+    "total": "ninety-seven",
+    "count": "nine"
+   },
+   {
+    "place": "on the quay",
+    "item": "bolts of cloth",
+    "total": "thirty-three",
+    "count": "four"
+   },
+   {
+    "place": "on Net Lane",
+    "item": "buckets",
+    "total": "forty-one",
+    "count": "fourteen"
+   },
+   {
+    "place": "on the hill",
+    "item": "cats",
+    "total": "nineteen",
+    "count": "two"
+   },
+   {
+    "place": "on the quay",
+    "item": "buckets",
+    "total": "twelve",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "release-on-repeal-petition-02",
+  "kind": "petition",
+  "family": "release-on-repeal",
+  "when": "No bounty is in force. The petitioner released {count} of a wild item, at least 2, after the last one ended.",
+  "text": "There are {after} {item} loose in the town. I ask for a bounty on them. I know where {count} of them used to live.",
+  "fills": [
+   {
+    "after": "one thousand three hundred and forty",
+    "item": "rats",
+    "count": "fourteen"
+   },
+   {
+    "after": "six hundred and eleven",
+    "item": "rats",
+    "count": "nineteen"
+   },
+   {
+    "after": "seven hundred and two",
+    "item": "rats",
+    "count": "eleven"
+   },
+   {
+    "after": "four hundred and eighteen",
+    "item": "rats",
+    "count": "six"
+   },
+   {
+    "after": "four hundred and nine",
+    "item": "rats",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "breeding-for-bounty-clerk-01",
+  "kind": "clerk",
+  "family": "breeding-for-bounty",
+  "when": "At drafting. The law pays {gain} for each of the item handed in and sets no condition on its origin.",
+  "text": "This pays {gain} for each of the {item} handed in. It does not ask where they came from.",
+  "fills": [
+   {
+    "gain": "two shillings",
+    "item": "rats"
+   },
+   {
+    "gain": "20 shillings",
+    "item": "pigs"
+   },
+   {
+    "gain": "five shillings",
+    "item": "hens"
+   },
+   {
+    "gain": "13 shillings",
+    "item": "geese"
+   },
+   {
+    "gain": "one shilling",
+    "item": "cats"
+   }
+  ]
+ },
+ {
+  "id": "breeding-for-bounty-clerk-02",
+  "kind": "clerk",
+  "family": "breeding-for-bounty",
+  "when": "A bounty has been in force for {weeks}, at least 2. {total}, at least 2, is a safe minimum: for each person who bought and caught none, the number handed in less the number owned when the law began.",
+  "text": "I have paid for {count} {item} in {weeks}. At least {total} of them were younger than the law.",
+  "fills": [
+   {
+    "count": "1,204",
+    "item": "rats",
+    "weeks": "three weeks",
+    "total": "611"
+   },
+   {
+    "count": "61",
+    "item": "geese",
+    "weeks": "four weeks",
+    "total": "22"
+   },
+   {
+    "count": "140",
+    "item": "hens",
+    "weeks": "three weeks",
+    "total": "76"
+   },
+   {
+    "count": "28",
+    "item": "pigs",
+    "weeks": "five weeks",
+    "total": "nine"
+   },
+   {
+    "count": "three",
+    "item": "rats",
+    "weeks": "two weeks",
+    "total": "two"
+   }
+  ]
+ },
+ {
+  "id": "breeding-for-bounty-clerk-03",
+  "kind": "clerk",
+  "family": "breeding-for-bounty",
+  "when": "The player is about to repeal or amend a bounty. At least 2 households breed the item because of it.",
+  "text": "This law pays {count} households. At my last count they had {total} {item} at home.",
+  "fills": [
+   {
+    "count": "170",
+    "total": "1,700",
+    "item": "rats"
+   },
+   {
+    "count": "nine",
+    "total": "41",
+    "item": "geese"
+   },
+   {
+    "count": "46",
+    "total": "233",
+    "item": "hens"
+   },
+   {
+    "count": "twelve",
+    "total": "45",
+    "item": "pigs"
+   },
+   {
+    "count": "two",
+    "total": "five",
+    "item": "rats"
+   }
+  ]
+ },
+ {
+  "id": "importing-for-bounty-clerk-01",
+  "kind": "clerk",
+  "family": "importing-for-bounty",
+  "when": "At drafting. The law pays {gain} for each of the item, and the ship last sold the same item for less.",
+  "text": "You offer {gain} each for {item}. The ship sells them at {cost}.",
+  "fills": [
+   {
+    "gain": "two shillings",
+    "item": "rats",
+    "cost": "sevenpence"
+   },
+   {
+    "gain": "twelve shillings",
+    "item": "buckets",
+    "cost": "ten shillings"
+   },
+   {
+    "gain": "15 shillings",
+    "item": "hens",
+    "cost": "ten shillings"
+   },
+   {
+    "gain": "16 shillings",
+    "item": "bolts of cloth",
+    "cost": "13 shillings"
+   },
+   {
+    "gain": "13 shillings",
+    "item": "geese",
+    "cost": "twelve shillings"
+   }
+  ]
+ },
+ {
+  "id": "importing-for-bounty-clerk-02",
+  "kind": "clerk",
+  "family": "importing-for-bounty",
+  "when": "A bounty is in force. At least 10 of a lasting item have been handed in, and no law says what becomes of them.",
+  "text": "I have taken in {total} {item}. The law says what I pay, not where to put them.",
+  "fills": [
+   {
+    "total": "97",
+    "item": "buckets"
+   },
+   {
+    "total": "52",
+    "item": "bolts of cloth"
+   },
+   {
+    "total": "410",
+    "item": "bundles of wood"
+   },
+   {
+    "total": "33",
+    "item": "buckets"
+   },
+   {
+    "total": "ten",
+    "item": "buckets"
+   }
+  ]
+ },
+ {
+  "id": "release-on-repeal-clerk-02",
+  "kind": "clerk",
+  "family": "release-on-repeal",
+  "when": "The player is about to repeal a bounty paying {gain}. {name} is the largest holder of the item, with at least 2.",
+  "text": "I can strike out the {gain}. I cannot strike out the {item}. {name} has {count}.",
+  "fills": [
+   {
+    "gain": "two shillings",
+    "item": "rats",
+    "name": "Nessa Crake",
+    "count": "14"
+   },
+   {
+    "gain": "seven shillings",
+    "item": "cats",
+    "name": "Ivo Sard",
+    "count": "five"
+   },
+   {
+    "gain": "twelve shillings",
+    "item": "buckets",
+    "name": "Ottilie Marsh",
+    "count": "14"
+   },
+   {
+    "gain": "three shillings",
+    "item": "rats",
+    "name": "Rev. Tobit Lusk",
+    "count": "19"
+   },
+   {
+    "gain": "one shilling",
+    "item": "rats",
+    "name": "Ned Rudd",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "release-on-repeal-clerk-03",
+  "kind": "clerk",
+  "family": "release-on-repeal",
+  "when": "The player is enacting a bounty on the same wild animal as one repealed {weeks} ago, at least 2. The number loose is different now.",
+  "text": "You repealed this law {weeks} ago. There were {before} {item} loose that day. There are {after} today.",
+  "fills": [
+   {
+    "weeks": "three weeks",
+    "before": "57",
+    "item": "rats",
+    "after": "1,340"
+   },
+   {
+    "weeks": "two weeks",
+    "before": "203",
+    "item": "rats",
+    "after": "611"
+   },
+   {
+    "weeks": "five weeks",
+    "before": "90",
+    "item": "rats",
+    "after": "702"
+   },
+   {
+    "weeks": "four weeks",
+    "before": "310",
+    "item": "rats",
+    "after": "418"
+   },
+   {
+    "weeks": "two weeks",
+    "before": "402",
+    "item": "rats",
+    "after": "409"
+   }
+  ]
+ },
+ {
+  "id": "importing-for-bounty-notice-01",
+  "kind": "notice",
+  "family": "importing-for-bounty",
+  "when": "A bounty of {cost} each is in force. The ship sold every one of the {count} it last brought, at least 10. The treasury holds {total}, less than the bounty on the same number again.",
+  "text": "Next ship, {day}. The last one brought {count} {item}. The treasury pays {cost} each and has {total} left.",
+  "fills": [
+   {
+    "day": "Friday",
+    "count": "300",
+    "item": "rats",
+    "cost": "two shillings",
+    "total": "188 shillings"
+   },
+   {
+    "day": "Tuesday",
+    "count": "48",
+    "item": "buckets",
+    "cost": "twelve shillings",
+    "total": "415 shillings"
+   },
+   {
+    "day": "Friday",
+    "count": "60",
+    "item": "hens",
+    "cost": "15 shillings",
+    "total": "402 shillings"
+   },
+   {
+    "day": "Tuesday",
+    "count": "34",
+    "item": "geese",
+    "cost": "13 shillings",
+    "total": "96 shillings"
+   },
+   {
+    "day": "Friday",
+    "count": "ten",
+    "item": "cats",
+    "cost": "six shillings",
+    "total": "55 shillings"
+   }
+  ]
+ },
+ {
+  "id": "importing-for-bounty-notice-02",
+  "kind": "notice",
+  "family": "importing-for-bounty",
+  "when": "The treasury ran out this week while a bounty was in force. {name} received the last payment, on {day}.",
+  "text": "No more {item} can be paid for. The treasury is empty. The last payment was {gain}, to {name}, on {day}.",
+  "fills": [
+   {
+    "item": "rats",
+    "gain": "64 shillings",
+    "name": "Ivo Sard",
+    "day": "Friday"
+   },
+   {
+    "item": "buckets",
+    "gain": "36 shillings",
+    "name": "Ruth Garrow",
+    "day": "Tuesday"
+   },
+   {
+    "item": "hens",
+    "gain": "90 shillings",
+    "name": "Dorcas Tull",
+    "day": "Friday"
+   },
+   {
+    "item": "geese",
+    "gain": "13 shillings",
+    "name": "Ottilie Marsh",
+    "day": "Saturday"
+   },
+   {
+    "item": "rats",
+    "gain": "two shillings",
+    "name": "Hector Plumb",
+    "day": "Thursday"
+   }
+  ]
+ },
+ {
+  "id": "release-on-repeal-notice-01",
+  "kind": "notice",
+  "family": "release-on-repeal",
+  "when": "{name} bought at least 3 of a lasting item for a bounty that ended on {day}, still owns them, and is offering them all for sale at {cost} the lot.",
+  "text": "For sale, {count} {item}, bought for the bounty that ended on {day}. The lot, {cost}. Apply to {name}, {place}.",
+  "fills": [
+   {
+    "count": "14",
+    "item": "buckets",
+    "day": "Monday",
+    "cost": "56 shillings",
+    "name": "Magda Quist",
+    "place": "Hook Street"
+   },
+   {
+    "count": "nine",
+    "item": "bolts of cloth",
+    "day": "Monday",
+    "cost": "100 shillings",
+    "name": "Ruth Garrow",
+    "place": "Net Lane"
+   },
+   {
+    "count": "31",
+    "item": "buckets",
+    "day": "Tuesday",
+    "cost": "93 shillings",
+    "name": "Ivo Sard",
+    "place": "the quay"
+   },
+   {
+    "count": "six",
+    "item": "bolts of cloth",
+    "day": "Friday",
+    "cost": "54 shillings",
+    "name": "Dorcas Tull",
+    "place": "the hill"
+   },
+   {
+    "count": "three",
+    "item": "buckets",
+    "day": "Monday",
+    "cost": "29 shillings",
+    "name": "Ned Rudd",
+    "place": "the quay"
+   }
+  ]
+ }
+]

@@ -1,0 +1,2596 @@
+[
+ {
+  "id": "law-obeyed-gossip-01",
+  "kind": "gossip",
+  "family": "law-obeyed",
+  "when": "{first} paid the constable at least one fine last week and none this week. The constable bought {item} from {first} on {count} separate visits this week, at least three.",
+  "text": "The constable's paid {first} for {item} {count} times this week. Last week {first} was paying him.",
+  "fills": [
+   {
+    "first": "Magda",
+    "item": "ale",
+    "count": "four"
+   },
+   {
+    "first": "Odo",
+    "item": "bread",
+    "count": "six"
+   },
+   {
+    "first": "Kit",
+    "item": "fish",
+    "count": "three"
+   },
+   {
+    "first": "Greta",
+    "item": "cloth",
+    "count": "three"
+   },
+   {
+    "first": "Odo",
+    "item": "bread",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "law-obeyed-gossip-04",
+  "kind": "gossip",
+  "family": "law-obeyed",
+  "when": "The law has run for {weeks}, at least two. The speaker has been fined under it {count} times, at least two. Nobody else has been fined under it.",
+  "text": "I gave that law a week. It's had {weeks}, and I've had {count} fines.",
+  "fills": [
+   {
+    "weeks": "three weeks",
+    "count": "seven"
+   },
+   {
+    "weeks": "four weeks",
+    "count": "eleven"
+   },
+   {
+    "weeks": "two weeks",
+    "count": "five"
+   },
+   {
+    "weeks": "five weeks",
+    "count": "four"
+   },
+   {
+    "weeks": "two weeks",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "law-obeyed-gossip-06",
+  "kind": "gossip",
+  "family": "law-obeyed",
+  "when": "A curfew is in force and nobody has broken it this week. The constable patrolled {place} after curfew on each of the last {count} nights, at least three. {first}, who was going to work and is exempt, was the only other person logged there.",
+  "text": "Nobody's out {place} after curfew now. The constable's walked it {count} nights running, and only met {first}, going to work.",
+  "fills": [
+   {
+    "place": "on Net Lane",
+    "count": "seven",
+    "first": "Odo"
+   },
+   {
+    "place": "on the quay",
+    "count": "five",
+    "first": "Kit"
+   },
+   {
+    "place": "on Hook Street",
+    "count": "six",
+    "first": "Bram"
+   },
+   {
+    "place": "on the hill",
+    "count": "four",
+    "first": "Nan"
+   },
+   {
+    "place": "on Net Lane",
+    "count": "three",
+    "first": "Odo"
+   }
+  ]
+ },
+ {
+  "id": "law-obeyed-gossip-07",
+  "kind": "gossip",
+  "family": "law-obeyed",
+  "when": "A tax on {item} raised {before} in its first week. This week it raised {after}, which is less than half of that and above zero. {first} paid all of this week's.",
+  "text": "The tax on {item} brought in {before} the first week. This week it was {after}, and {first} paid all of it.",
+  "fills": [
+   {
+    "item": "ale",
+    "before": "forty shillings",
+    "after": "nine shillings",
+    "first": "Tobit"
+   },
+   {
+    "item": "cake",
+    "before": "twenty-two shillings",
+    "after": "three shillings",
+    "first": "Dorcas"
+   },
+   {
+    "item": "cloth",
+    "before": "thirteen shillings",
+    "after": "two shillings",
+    "first": "Ruth"
+   },
+   {
+    "item": "buckets",
+    "before": "eighteen shillings",
+    "after": "six shillings",
+    "first": "Hector"
+   },
+   {
+    "item": "fish",
+    "before": "five shillings",
+    "after": "two shillings",
+    "first": "Peg"
+   }
+  ]
+ },
+ {
+  "id": "law-obeyed-gossip-08",
+  "kind": "gossip",
+  "family": "law-obeyed",
+  "when": "A law against stealing is in force. In the week before it, {first} stole {count} {item} from {friend}, at least two. {first} has stolen nothing since, and now draws a wage from {friend}.",
+  "text": "{first}'s stolen nothing since that law. {first} works for {friend} now, who used to lose {count} {item} a week.",
+  "fills": [
+   {
+    "first": "Jory",
+    "friend": "Odo",
+    "count": "nine",
+    "item": "loaves"
+   },
+   {
+    "first": "Ned",
+    "friend": "Ottilie",
+    "count": "fourteen",
+    "item": "fish"
+   },
+   {
+    "first": "Ruth",
+    "friend": "Ottilie",
+    "count": "three",
+    "item": "hens"
+   },
+   {
+    "first": "Ottilie",
+    "friend": "Lettice",
+    "count": "two",
+    "item": "cakes"
+   },
+   {
+    "first": "Ned",
+    "friend": "Lettice",
+    "count": "two",
+    "item": "loaves"
+   }
+  ]
+ },
+ {
+  "id": "law-obeyed-gossip-09",
+  "kind": "gossip",
+  "family": "law-obeyed",
+  "when": "A ban on selling {item} has been in force since {day}, and no sale has been logged since. {first} sold {item} before the ban and still owns {count}, at least two. {law} is worded so that \"Nobody has\" answers it.",
+  "text": "\"{law}.\" Nobody has, since {day}. {first}'s got {count} {item} and can't sell you one.",
+  "fills": [
+   {
+    "law": "No selling cats",
+    "day": "Monday",
+    "first": "Nessa",
+    "count": "nine",
+    "item": "cats"
+   },
+   {
+    "law": "Nobody may sell cake",
+    "day": "Tuesday",
+    "first": "Odo",
+    "count": "six",
+    "item": "cakes"
+   },
+   {
+    "law": "Nobody may sell a pig",
+    "day": "Friday",
+    "first": "Nan",
+    "count": "four",
+    "item": "pigs"
+   },
+   {
+    "law": "No selling buckets in this town",
+    "day": "Sunday",
+    "first": "Sten",
+    "count": "twenty-two",
+    "item": "buckets"
+   },
+   {
+    "law": "No selling hens",
+    "day": "Monday",
+    "first": "Peg",
+    "count": "two",
+    "item": "hens"
+   }
+  ]
+ },
+ {
+  "id": "law-obeyed-headline-01",
+  "kind": "headline",
+  "family": "law-obeyed",
+  "when": "Nobody broke the law this week. {name} was fined under it {count} times last week, at least three times. {total} is the whole population.",
+  "text": "Law kept by all {total} residents",
+  "sub": "This includes {name}, {trade}, who was fined {count} times for breaking it last week.",
+  "fills": [
+   {
+    "total": "203",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "count": "six"
+   },
+   {
+    "total": "203",
+    "name": "Ivo Sard",
+    "trade": "harbourmaster",
+    "count": "four"
+   },
+   {
+    "total": "203",
+    "name": "Rev. Tobit Lusk",
+    "trade": "vicar",
+    "count": "twelve"
+   },
+   {
+    "total": "198",
+    "name": "Odo Pell",
+    "trade": "baker",
+    "count": "three"
+   },
+   {
+    "total": "203",
+    "name": "Greta Pike",
+    "trade": "weaver",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "law-obeyed-headline-02",
+  "kind": "headline",
+  "family": "law-obeyed",
+  "when": "No fines were paid this week. Last week they came to {before}, which was more than the constable's weekly wage, {after}. The treasury fell by {cost} this week, and would not have fallen with last week's fines.",
+  "text": "Everyone obeys law; treasury down {cost}",
+  "sub": "Fines came to {before} last week and to nothing this week. The constable is still paid {after}.",
+  "fills": [
+   {
+    "cost": "31 shillings",
+    "before": "60 shillings",
+    "after": "14 shillings"
+   },
+   {
+    "cost": "18 shillings",
+    "before": "44 shillings",
+    "after": "14 shillings"
+   },
+   {
+    "cost": "six shillings",
+    "before": "15 shillings",
+    "after": "14 shillings"
+   },
+   {
+    "cost": "14 shillings",
+    "before": "72 shillings",
+    "after": "14 shillings"
+   },
+   {
+    "cost": "one shilling",
+    "before": "15 shillings",
+    "after": "14 shillings"
+   }
+  ]
+ },
+ {
+  "id": "law-obeyed-headline-03",
+  "kind": "headline",
+  "family": "law-obeyed",
+  "when": "The law is in week {count}, at least the third, and has never been broken. {name} petitioned for it, and on {day} petitioned against it.",
+  "text": "Law enters week {count} without a breach",
+  "sub": "{name}, {trade}, petitioned for it, and on {day} petitioned against it.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "day": "Tuesday",
+    "count": "four"
+   },
+   {
+    "name": "Dorcas Tull",
+    "trade": "landlord",
+    "day": "Monday",
+    "count": "three"
+   },
+   {
+    "name": "Odo Pell",
+    "trade": "baker",
+    "day": "Friday",
+    "count": "six"
+   },
+   {
+    "name": "Lettice Dray",
+    "trade": "goatherd",
+    "day": "Sunday",
+    "count": "five"
+   },
+   {
+    "name": "Bram Finch",
+    "trade": "baker",
+    "day": "Wednesday",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "law-obeyed-headline-04",
+  "kind": "headline",
+  "family": "law-obeyed",
+  "when": "A price limit on bread is in force and nobody has dodged it. A loaf cost {before} before it and costs {after} now, which is less. {count} residents, at least two, went without supper last week and none did this week. Runs once.",
+  "text": "Law works",
+  "sub": "Bread has gone from {before} to {after}. Last week {count} people went without supper. This week nobody did.",
+  "fills": [
+   {
+    "before": "five shillings",
+    "after": "three shillings",
+    "count": "31"
+   },
+   {
+    "before": "six shillings",
+    "after": "two shillings",
+    "count": "44"
+   },
+   {
+    "before": "four shillings",
+    "after": "three shillings",
+    "count": "nine"
+   },
+   {
+    "before": "seven shillings",
+    "after": "four shillings",
+    "count": "17"
+   },
+   {
+    "before": "four shillings",
+    "after": "three shillings",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "law-obeyed-caption-01",
+  "kind": "caption",
+  "family": "law-obeyed",
+  "when": "A closing hour of {hour} is in force. {name} opened past it last week and shut on time tonight. {count} customers, at least two, are still in the street outside.",
+  "text": "{name} shut at {hour}. Still outside: {count} people.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "hour": "ten",
+    "count": "31"
+   },
+   {
+    "name": "Rosa Thorn",
+    "hour": "eight",
+    "count": "14"
+   },
+   {
+    "name": "Magda Quist",
+    "hour": "midnight",
+    "count": "nine"
+   },
+   {
+    "name": "Wim Stow",
+    "hour": "ten",
+    "count": "four"
+   },
+   {
+    "name": "Rosa Thorn",
+    "hour": "eight",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "law-obeyed-petition-01",
+  "kind": "petition",
+  "family": "law-obeyed",
+  "when": "The petitioner has never broken the law and has lost {cost} in takings by it. {friend}, in the same trade, has broken it {count} times, at least three, and paid {fine} in all, which is less.",
+  "text": "I kept your law and lost {cost}. {friend} broke it {count} times and paid {fine}. I ask which you had in mind.",
+  "fills": [
+   {
+    "cost": "forty shillings",
+    "friend": "Magda Quist",
+    "count": "six",
+    "fine": "eighteen shillings"
+   },
+   {
+    "cost": "twenty-two shillings",
+    "friend": "Bram Finch",
+    "count": "three",
+    "fine": "nine shillings"
+   },
+   {
+    "cost": "sixty shillings",
+    "friend": "Ivo Sard",
+    "count": "eleven",
+    "fine": "thirty-three shillings"
+   },
+   {
+    "cost": "fifteen shillings",
+    "friend": "Kit Hale",
+    "count": "three",
+    "fine": "six shillings"
+   },
+   {
+    "cost": "four shillings",
+    "friend": "Rosa Thorn",
+    "count": "three",
+    "fine": "three shillings"
+   }
+  ]
+ },
+ {
+  "id": "law-obeyed-petition-02",
+  "kind": "petition",
+  "family": "law-obeyed",
+  "when": "The petitioner is Wilf Garrow, constable. One law is in force and nobody has broken it since {day}. He has patrolled {place} on {count} nights since then, at least three.",
+  "text": "Nobody has broken the law since {day}. I have walked {place} on {count} nights to make sure. I ask for another law.",
+  "fills": [
+   {
+    "day": "Monday",
+    "place": "Net Lane",
+    "count": "six"
+   },
+   {
+    "day": "Sunday",
+    "place": "the quay",
+    "count": "seven"
+   },
+   {
+    "day": "Tuesday",
+    "place": "Hook Street",
+    "count": "five"
+   },
+   {
+    "day": "Monday",
+    "place": "the hill",
+    "count": "four"
+   },
+   {
+    "day": "Wednesday",
+    "place": "Net Lane",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "law-obeyed-clerk-02",
+  "kind": "clerk",
+  "family": "law-obeyed",
+  "when": "The constable made {count} checks under the law this week, at least five, and found one breach. It was by {name}, who petitioned for the law.",
+  "text": "The constable looked {count} times this week and found one breach. It was {name}, who asked for the law.",
+  "fills": [
+   {
+    "count": "41",
+    "name": "Dorcas Tull"
+   },
+   {
+    "count": "18",
+    "name": "Magda Quist"
+   },
+   {
+    "count": "60",
+    "name": "Hector Plumb"
+   },
+   {
+    "count": "seven",
+    "name": "Odo Pell"
+   },
+   {
+    "count": "five",
+    "name": "Greta Pike"
+   }
+  ]
+ },
+ {
+  "id": "law-does-nothing-gossip-01",
+  "kind": "gossip",
+  "family": "law-does-nothing",
+  "when": "Keeping {item} {place} is banned, and nobody there owned any when the ban began. The last {item} owned there were {first}'s. {first} ate the last one on {day}, before the ban.",
+  "text": "You can't keep {item} {place} now. Nobody there's got any. {first} ate the last one on {day}.",
+  "fills": [
+   {
+    "item": "hens",
+    "place": "on Net Lane",
+    "first": "Peg",
+    "day": "Tuesday"
+   },
+   {
+    "item": "pigs",
+    "place": "on Hook Street",
+    "first": "Tobit",
+    "day": "Sunday"
+   },
+   {
+    "item": "cakes",
+    "place": "on the hill",
+    "first": "Dorcas",
+    "day": "Friday"
+   },
+   {
+    "item": "fish",
+    "place": "on the quay",
+    "first": "Ned",
+    "day": "Monday"
+   },
+   {
+    "item": "hens",
+    "place": "on Net Lane",
+    "first": "Ruth",
+    "day": "Monday"
+   }
+  ]
+ },
+ {
+  "id": "law-does-nothing-gossip-02",
+  "kind": "gossip",
+  "family": "law-does-nothing",
+  "when": "The law is {weeks} old, at least two. The log shows {first} first heard of it on {day}, from the speaker. It covers {first}, who has never broken it.",
+  "text": "That law's {weeks} old. I told {first} about it on {day}. {first} had been keeping it the whole time.",
+  "fills": [
+   {
+    "weeks": "three weeks",
+    "first": "Greta",
+    "day": "Tuesday"
+   },
+   {
+    "weeks": "five weeks",
+    "first": "Tobit",
+    "day": "Sunday"
+   },
+   {
+    "weeks": "two weeks",
+    "first": "Ruth",
+    "day": "Friday"
+   },
+   {
+    "weeks": "four weeks",
+    "first": "Ottilie",
+    "day": "Monday"
+   },
+   {
+    "weeks": "two weeks",
+    "first": "Ned",
+    "day": "Monday"
+   }
+  ]
+ },
+ {
+  "id": "law-does-nothing-gossip-04",
+  "kind": "gossip",
+  "family": "law-does-nothing",
+  "when": "The law limits each household to {total} {item}. {first} owns the most in town, {count}, at least two and below the limit.",
+  "text": "The law says {total} {item} at most. {first}'s got more than anybody, and that's {count}.",
+  "fills": [
+   {
+    "total": "twenty",
+    "item": "hens",
+    "first": "Lettice",
+    "count": "eleven"
+   },
+   {
+    "total": "fifty",
+    "item": "buckets",
+    "first": "Hector",
+    "count": "three"
+   },
+   {
+    "total": "a hundred",
+    "item": "loaves",
+    "first": "Tobit",
+    "count": "sixty"
+   },
+   {
+    "total": "ten",
+    "item": "cats",
+    "first": "Nessa",
+    "count": "nine"
+   },
+   {
+    "total": "twenty",
+    "item": "pigs",
+    "first": "Ruth",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "law-does-nothing-gossip-07",
+  "kind": "gossip",
+  "family": "law-does-nothing",
+  "when": "The town pays {gain} for each {item} handed in, and nobody has handed one in. On {day}, with the offer open, {first} sold one to {friend} for {after}, at least twice as much. {item} is singular and starts with a consonant.",
+  "text": "The town pays {gain} for a {item} now. {first} sold one to {friend} on {day}, for {after}.",
+  "fills": [
+   {
+    "gain": "four shillings",
+    "item": "pig",
+    "first": "Nan",
+    "friend": "Dorcas",
+    "day": "Tuesday",
+    "after": "nineteen shillings"
+   },
+   {
+    "gain": "a shilling",
+    "item": "hen",
+    "first": "Peg",
+    "friend": "Odo",
+    "day": "Friday",
+    "after": "six shillings"
+   },
+   {
+    "gain": "two shillings",
+    "item": "cat",
+    "first": "Nessa",
+    "friend": "Ivo",
+    "day": "Monday",
+    "after": "five shillings"
+   },
+   {
+    "gain": "three shillings",
+    "item": "bucket",
+    "first": "Sten",
+    "friend": "Hector",
+    "day": "Sunday",
+    "after": "eight shillings"
+   },
+   {
+    "gain": "three shillings",
+    "item": "hen",
+    "first": "Ada",
+    "friend": "Nan",
+    "day": "Monday",
+    "after": "six shillings"
+   }
+  ]
+ },
+ {
+  "id": "law-does-nothing-headline-01",
+  "kind": "headline",
+  "family": "law-does-nothing",
+  "when": "The law has been in force {weeks}, at least two. The constable made {count} visits under it, at least two, and fined nobody.",
+  "text": "Law finds nobody to stop",
+  "sub": "\"{law}\" is {weeks} old. Visits by the constable: {count}. Fines: none.",
+  "fills": [
+   {
+    "law": "No pigs in the church",
+    "weeks": "three weeks",
+    "count": "22"
+   },
+   {
+    "law": "Nobody may sell cloth at midnight",
+    "weeks": "two weeks",
+    "count": "14"
+   },
+   {
+    "law": "No fishing from the hill",
+    "weeks": "five weeks",
+    "count": "40"
+   },
+   {
+    "law": "No hammering before dawn",
+    "weeks": "four weeks",
+    "count": "seven"
+   },
+   {
+    "law": "No pigs in the church",
+    "weeks": "two weeks",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "law-does-nothing-headline-02",
+  "kind": "headline",
+  "family": "law-does-nothing",
+  "when": "A tax on sales of {item} is in force and has raised nothing. The last logged sale was by {name} on {day}, before the tax began.",
+  "text": "New tax raises nothing",
+  "sub": "It is charged on sales of {item}. {name} made the last one on {day}, before the tax began.",
+  "fills": [
+   {
+    "item": "cats",
+    "name": "Nessa Crake",
+    "day": "Tuesday"
+   },
+   {
+    "item": "cloth",
+    "name": "Greta Pike",
+    "day": "Friday"
+   },
+   {
+    "item": "pigs",
+    "name": "Nan Dell",
+    "day": "Monday"
+   },
+   {
+    "item": "cordial",
+    "name": "Magda Quist",
+    "day": "Sunday"
+   },
+   {
+    "item": "buckets",
+    "name": "Sten Locke",
+    "day": "Monday"
+   }
+  ]
+ },
+ {
+  "id": "law-does-nothing-headline-03",
+  "kind": "headline",
+  "family": "law-does-nothing",
+  "when": "No law covers stealing. {law} is the only law in force and nobody broke it {place} this week. On {day}, {count} {item}, at least two, were stolen there from {name}.",
+  "text": "No breaches of the law {place}",
+  "sub": "On {day} {name} had {count} {item} stolen there. The law says \"{law}\".",
+  "fills": [
+   {
+    "place": "on Hook Street",
+    "day": "Tuesday",
+    "name": "Odo Pell",
+    "count": "nine",
+    "item": "loaves",
+    "law": "No goats in the street"
+   },
+   {
+    "place": "on the quay",
+    "day": "Friday",
+    "name": "Ottilie Marsh",
+    "count": "22",
+    "item": "fish",
+    "law": "No noise after ten"
+   },
+   {
+    "place": "on Net Lane",
+    "day": "Sunday",
+    "name": "Peg Rudd",
+    "count": "two",
+    "item": "hens",
+    "law": "Nobody may sell cake"
+   },
+   {
+    "place": "on the hill",
+    "day": "Monday",
+    "name": "Ruth Garrow",
+    "count": "three",
+    "item": "pigs",
+    "law": "Every house must have a bucket"
+   },
+   {
+    "place": "on Net Lane",
+    "day": "Monday",
+    "name": "Ned Rudd",
+    "count": "two",
+    "item": "loaves",
+    "law": "No noise after ten"
+   }
+  ]
+ },
+ {
+  "id": "law-does-nothing-caption-02",
+  "kind": "caption",
+  "family": "law-does-nothing",
+  "when": "The law makes every shop shut by {hour}. {name}, who keeps one, has shut at {before}, at least two hours earlier, every day in the log, and is shutting now.",
+  "text": "Shops must shut by {hour}. {name}, {trade}, shuts at {before}.",
+  "fills": [
+   {
+    "hour": "ten",
+    "name": "Odo Pell",
+    "trade": "baker",
+    "before": "four"
+   },
+   {
+    "hour": "midnight",
+    "name": "Sten Locke",
+    "trade": "smith",
+    "before": "six"
+   },
+   {
+    "hour": "eight",
+    "name": "Greta Pike",
+    "trade": "weaver",
+    "before": "four"
+   },
+   {
+    "hour": "ten",
+    "name": "Bram Finch",
+    "trade": "baker",
+    "before": "two"
+   },
+   {
+    "hour": "eight",
+    "name": "Odo Pell",
+    "trade": "baker",
+    "before": "six"
+   }
+  ]
+ },
+ {
+  "id": "law-does-nothing-petition-01",
+  "kind": "petition",
+  "family": "law-does-nothing",
+  "when": "The petitioner asked for the law in a petition about {friend}. It began on {day}. {friend} has done nothing it covers, and nobody has acted differently because of it.",
+  "text": "I asked for this law, and it has changed nothing since {day}. I ask for it again, with {friend} written in.",
+  "fills": [
+   {
+    "day": "Monday",
+    "friend": "Magda Quist"
+   },
+   {
+    "day": "Tuesday",
+    "friend": "Ivo Sard"
+   },
+   {
+    "day": "Sunday",
+    "friend": "Rev. Tobit Lusk"
+   },
+   {
+    "day": "Friday",
+    "friend": "Lettice Dray"
+   },
+   {
+    "day": "Monday",
+    "friend": "Ottilie Marsh"
+   }
+  ]
+ },
+ {
+  "id": "law-does-nothing-clerk-01",
+  "kind": "clerk",
+  "family": "law-does-nothing",
+  "when": "The law bans an act and came into force on {day}. The log holds no such act before it or since.",
+  "text": "This was forbidden on {day}. Nobody has done it since. Nobody had done it before.",
+  "fills": [
+   {
+    "day": "Monday"
+   },
+   {
+    "day": "Tuesday"
+   },
+   {
+    "day": "Friday"
+   },
+   {
+    "day": "Sunday"
+   },
+   {
+    "day": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "law-does-nothing-clerk-02",
+  "kind": "clerk",
+  "family": "law-does-nothing",
+  "when": "A price limit of {after} on {item} is in force. {name} sells it for {before}, which is lower, and the log shows {name} has not heard of the law.",
+  "text": "You have limited {item} to {after}. {name} sells it for {before}, and has not heard of the law.",
+  "fills": [
+   {
+    "item": "cake",
+    "after": "nine shillings",
+    "name": "Odo Pell",
+    "before": "six shillings"
+   },
+   {
+    "item": "ale",
+    "after": "20 shillings",
+    "name": "Magda Quist",
+    "before": "two shillings"
+   },
+   {
+    "item": "cloth",
+    "after": "50 shillings",
+    "name": "Greta Pike",
+    "before": "seven shillings"
+   },
+   {
+    "item": "fish",
+    "after": "five shillings",
+    "name": "Kit Hale",
+    "before": "three shillings"
+   },
+   {
+    "item": "bread",
+    "after": "four shillings",
+    "name": "Bram Finch",
+    "before": "three shillings"
+   }
+  ]
+ },
+ {
+  "id": "amended-gossip-02",
+  "kind": "gossip",
+  "family": "amended",
+  "when": "The amendment changed exactly one word and took effect on {day}. {first} has lost {cost} because of it since then.",
+  "text": "They changed one word of that law on {day}. It's cost {first} {cost}.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "first": "Magda",
+    "cost": "thirty-one shillings"
+   },
+   {
+    "day": "Monday",
+    "first": "Ivo",
+    "cost": "nineteen shillings"
+   },
+   {
+    "day": "Friday",
+    "first": "Tobit",
+    "cost": "eight shillings"
+   },
+   {
+    "day": "Sunday",
+    "first": "Dorcas",
+    "cost": "forty shillings"
+   },
+   {
+    "day": "Monday",
+    "first": "Ruth",
+    "cost": "a shilling"
+   }
+  ]
+ },
+ {
+  "id": "amended-gossip-03",
+  "kind": "gossip",
+  "family": "amended",
+  "when": "The law was amended on {day} to exempt one trade (baker, farmer, fisher, publican, smith or weaver). {first} was in another trade, and registered in the exempt one at {hour} the same day.",
+  "text": "They let {trade}s off that law on {day}. {first}'s been a {trade} since {hour}.",
+  "fills": [
+   {
+    "trade": "baker",
+    "day": "Tuesday",
+    "first": "Ivo",
+    "hour": "four o'clock"
+   },
+   {
+    "trade": "farmer",
+    "day": "Monday",
+    "first": "Bram",
+    "hour": "noon"
+   },
+   {
+    "trade": "weaver",
+    "day": "Friday",
+    "first": "Jory",
+    "hour": "two o'clock"
+   },
+   {
+    "trade": "fisher",
+    "day": "Sunday",
+    "first": "Magda",
+    "hour": "six o'clock"
+   },
+   {
+    "trade": "smith",
+    "day": "Monday",
+    "first": "Ned",
+    "hour": "noon"
+   }
+  ]
+ },
+ {
+  "id": "amended-gossip-04",
+  "kind": "gossip",
+  "family": "amended",
+  "when": "{first} petitioned for a larger fine. It was amended from {before} to {after}, which is more. {first} was the first person to pay the new one.",
+  "text": "{first} asked for a bigger fine. It was {before} and now it's {after}. {first} was the first to pay it.",
+  "fills": [
+   {
+    "first": "Dorcas",
+    "before": "three shillings",
+    "after": "twelve shillings"
+   },
+   {
+    "first": "Tobit",
+    "before": "a shilling",
+    "after": "ten shillings"
+   },
+   {
+    "first": "Hector",
+    "before": "twelve shillings",
+    "after": "fifty shillings"
+   },
+   {
+    "first": "Peg",
+    "before": "five shillings",
+    "after": "six shillings"
+   },
+   {
+    "first": "Ottilie",
+    "before": "two shillings",
+    "after": "three shillings"
+   }
+  ]
+ },
+ {
+  "id": "amended-gossip-05",
+  "kind": "gossip",
+  "family": "amended",
+  "when": "The log shows {friend} taught {first} a way round the law. An amendment closed it on {before}. {friend} knew, and told {first} on {after}, later that week. In between, {first} used it and paid {fine} in fines.",
+  "text": "{friend} showed {first} a way round that law. They closed it on {before}. {friend} told {first} on {after}, {fine} later.",
+  "fills": [
+   {
+    "friend": "Magda",
+    "first": "Jory",
+    "before": "Monday",
+    "after": "Thursday",
+    "fine": "twelve shillings"
+   },
+   {
+    "friend": "Ivo",
+    "first": "Kit",
+    "before": "Tuesday",
+    "after": "Friday",
+    "fine": "six shillings"
+   },
+   {
+    "friend": "Ruth",
+    "first": "Hector",
+    "before": "Monday",
+    "after": "Saturday",
+    "fine": "thirty shillings"
+   },
+   {
+    "friend": "Bram",
+    "first": "Odo",
+    "before": "Wednesday",
+    "after": "Friday",
+    "fine": "four shillings"
+   },
+   {
+    "friend": "Ned",
+    "first": "Peg",
+    "before": "Monday",
+    "after": "Tuesday",
+    "fine": "two shillings"
+   }
+  ]
+ },
+ {
+  "id": "amended-gossip-06",
+  "kind": "gossip",
+  "family": "amended",
+  "when": "The law has had {count} wordings, at least three. {first} has broken none of them. The speaker has broken every one but the second.",
+  "text": "They've written that law {count} ways now. {first}'s kept every one. I kept the second.",
+  "fills": [
+   {
+    "count": "four",
+    "first": "Hector"
+   },
+   {
+    "count": "three",
+    "first": "Ruth"
+   },
+   {
+    "count": "five",
+    "first": "Tobit"
+   },
+   {
+    "count": "six",
+    "first": "Hector"
+   },
+   {
+    "count": "three",
+    "first": "Ned"
+   }
+  ]
+ },
+ {
+  "id": "amended-gossip-07",
+  "kind": "gossip",
+  "family": "amended",
+  "when": "The law was amended on {day} to close a dodge {first} was using, which had made {first} {gain}. {friend} used the same dodge for the first time on {before}, the day before.",
+  "text": "They changed that law on {day}, to stop {first}. {first} had made {gain} by then. {friend} had started on {before}.",
+  "fills": [
+   {
+    "day": "Monday",
+    "first": "Nessa",
+    "gain": "sixty-two shillings",
+    "friend": "Jory",
+    "before": "Sunday"
+   },
+   {
+    "day": "Tuesday",
+    "first": "Magda",
+    "gain": "thirty-one shillings",
+    "friend": "Rosa",
+    "before": "Monday"
+   },
+   {
+    "day": "Friday",
+    "first": "Ivo",
+    "gain": "eighteen shillings",
+    "friend": "Kit",
+    "before": "Thursday"
+   },
+   {
+    "day": "Sunday",
+    "first": "Dorcas",
+    "gain": "fifty shillings",
+    "friend": "Hector",
+    "before": "Saturday"
+   },
+   {
+    "day": "Monday",
+    "first": "Bram",
+    "gain": "two shillings",
+    "friend": "Odo",
+    "before": "Sunday"
+   }
+  ]
+ },
+ {
+  "id": "amended-headline-02",
+  "kind": "headline",
+  "family": "amended",
+  "when": "The amendment added {count} words, at least two and in one place, and removed none. {law} holds the added words. {name} had made {gain} by a dodge that those words now stop.",
+  "text": "Magistrate adds {count} words to law",
+  "sub": "They are \"{law}\". {name}, {trade}, had made {gain} while they were missing.",
+  "fills": [
+   {
+    "count": "three",
+    "law": "and before seven",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "gain": "31 shillings"
+   },
+   {
+    "count": "four",
+    "law": "or anything like it",
+    "name": "Odo Pell",
+    "trade": "baker",
+    "gain": "18 shillings"
+   },
+   {
+    "count": "two",
+    "law": "or boat",
+    "name": "Ivo Sard",
+    "trade": "harbourmaster",
+    "gain": "40 shillings"
+   },
+   {
+    "count": "five",
+    "law": "and not on roofs either",
+    "name": "Lettice Dray",
+    "trade": "goatherd",
+    "gain": "nine shillings"
+   },
+   {
+    "count": "two",
+    "law": "or cake",
+    "name": "Bram Finch",
+    "trade": "baker",
+    "gain": "two shillings"
+   }
+  ]
+ },
+ {
+  "id": "amended-caption-01",
+  "kind": "caption",
+  "family": "amended",
+  "when": "The law was amended to require {after}. {name} owns exactly {before}, the number in the old wording.",
+  "text": "The law now says {after}. {name} has {before}.",
+  "fills": [
+   {
+    "after": "three buckets",
+    "name": "Hector Plumb",
+    "before": "two"
+   },
+   {
+    "after": "four hens",
+    "name": "Peg Rudd",
+    "before": "three"
+   },
+   {
+    "after": "two cats",
+    "name": "Dorcas Tull",
+    "before": "one"
+   },
+   {
+    "after": "twelve loaves",
+    "name": "Ruth Garrow",
+    "before": "ten"
+   },
+   {
+    "after": "two buckets",
+    "name": "Rev. Tobit Lusk",
+    "before": "one"
+   }
+  ]
+ },
+ {
+  "id": "amended-petition-01",
+  "kind": "petition",
+  "family": "amended",
+  "when": "The law required {before}, at least two of a thing, and was amended to require {after}, which is more. The petitioner bought {before} because of the old wording.",
+  "text": "The law said {before}, and I bought them. It now says {after}. I ask to be told the next number today.",
+  "fills": [
+   {
+    "before": "two buckets",
+    "after": "three buckets"
+   },
+   {
+    "before": "three hens",
+    "after": "four hens"
+   },
+   {
+    "before": "two cats",
+    "after": "four cats"
+   },
+   {
+    "before": "ten loaves",
+    "after": "twelve loaves"
+   },
+   {
+    "before": "two buckets",
+    "after": "four buckets"
+   }
+  ]
+ },
+ {
+  "id": "amended-petition-02",
+  "kind": "petition",
+  "family": "amended",
+  "when": "The law was amended to exempt one trade (baker, farmer, fisher, publican, smith or weaver). The petitioner was registered in that trade until {day}, before the amendment, and is not now.",
+  "text": "You have let {trade}s off your law. I was a {trade} until {day}. I ask that it be counted.",
+  "fills": [
+   {
+    "trade": "baker",
+    "day": "Monday"
+   },
+   {
+    "trade": "fisher",
+    "day": "Tuesday"
+   },
+   {
+    "trade": "weaver",
+    "day": "Friday"
+   },
+   {
+    "trade": "farmer",
+    "day": "Sunday"
+   },
+   {
+    "trade": "smith",
+    "day": "Monday"
+   }
+  ]
+ },
+ {
+  "id": "amended-clerk-01",
+  "kind": "clerk",
+  "family": "amended",
+  "when": "The amendment removes {count} words, at least two. {name} has a logged gain of {gain} a week that depends on those words.",
+  "text": "You have struck out {count} words. {name} was earning {gain} a week from them.",
+  "fills": [
+   {
+    "count": "three",
+    "name": "Magda Quist",
+    "gain": "31 shillings"
+   },
+   {
+    "count": "two",
+    "name": "Ivo Sard",
+    "gain": "22 shillings"
+   },
+   {
+    "count": "five",
+    "name": "Nessa Crake",
+    "gain": "60 shillings"
+   },
+   {
+    "count": "four",
+    "name": "Dorcas Tull",
+    "gain": "nine shillings"
+   },
+   {
+    "count": "two",
+    "name": "Rev. Tobit Lusk",
+    "gain": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "amended-clerk-02",
+  "kind": "clerk",
+  "family": "amended",
+  "when": "The law has had {count} wordings, at least three. The log shows {name} has heard of no change and is still keeping the first.",
+  "text": "I have now written this law {count} ways. {name} is still obeying the first.",
+  "fills": [
+   {
+    "count": "four",
+    "name": "Hector Plumb"
+   },
+   {
+    "count": "three",
+    "name": "Ottilie Marsh"
+   },
+   {
+    "count": "five",
+    "name": "Rev. Tobit Lusk"
+   },
+   {
+    "count": "six",
+    "name": "Hector Plumb"
+   },
+   {
+    "count": "three",
+    "name": "Ruth Garrow"
+   }
+  ]
+ },
+ {
+  "id": "amended-notice-01",
+  "kind": "notice",
+  "family": "amended",
+  "when": "From {day} a figure in the law is amended from {before} to {after}, which is stricter. {count} people, at least two, were fined under the old wording.",
+  "text": "COURTHOUSE. From {day}, for \"{before}\" read \"{after}\". The {count} people fined under the first may be fined again under the second.",
+  "fills": [
+   {
+    "day": "Monday",
+    "before": "ten o'clock",
+    "after": "eight o'clock",
+    "count": "14"
+   },
+   {
+    "day": "Tuesday",
+    "before": "two buckets",
+    "after": "three buckets",
+    "count": "22"
+   },
+   {
+    "day": "Friday",
+    "before": "six hens",
+    "after": "four hens",
+    "count": "three"
+   },
+   {
+    "day": "Sunday",
+    "before": "four shillings",
+    "after": "three shillings",
+    "count": "nine"
+   },
+   {
+    "day": "Monday",
+    "before": "two buckets",
+    "after": "three buckets",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "repealed-gossip-01",
+  "kind": "gossip",
+  "family": "repealed",
+  "when": "A law requiring {item} was repealed on {before}. The log shows {first} first heard of the repeal on {day}, later that week, and in between bought {count} {item}, at least two, because of the law.",
+  "text": "They scrapped the law about {item} on {before}. Nobody told {first} till {day}. {first} had bought {count} more by then.",
+  "fills": [
+   {
+    "item": "buckets",
+    "before": "Monday",
+    "first": "Hector",
+    "day": "Friday",
+    "count": "six"
+   },
+   {
+    "item": "cats",
+    "before": "Tuesday",
+    "first": "Dorcas",
+    "day": "Thursday",
+    "count": "three"
+   },
+   {
+    "item": "hens",
+    "before": "Monday",
+    "first": "Tobit",
+    "day": "Saturday",
+    "count": "two"
+   },
+   {
+    "item": "buckets",
+    "before": "Wednesday",
+    "first": "Lettice",
+    "day": "Friday",
+    "count": "two"
+   },
+   {
+    "item": "hens",
+    "before": "Monday",
+    "first": "Ned",
+    "day": "Wednesday",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "repealed-gossip-02",
+  "kind": "gossip",
+  "family": "repealed",
+  "when": "{first} bought {item} before the law, none while it was in force because of it, and {count}, at least three, since it was repealed on {day}.",
+  "text": "{first} gave up {item} for that law. They scrapped it on {day}. {first}'s had {count} since.",
+  "fills": [
+   {
+    "first": "Tobit",
+    "item": "ale",
+    "day": "Tuesday",
+    "count": "fourteen"
+   },
+   {
+    "first": "Hector",
+    "item": "cake",
+    "day": "Monday",
+    "count": "nine"
+   },
+   {
+    "first": "Jory",
+    "item": "cordial",
+    "day": "Friday",
+    "count": "six"
+   },
+   {
+    "first": "Ruth",
+    "item": "fish",
+    "day": "Sunday",
+    "count": "four"
+   },
+   {
+    "first": "Ned",
+    "item": "ale",
+    "day": "Monday",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "repealed-gossip-03",
+  "kind": "gossip",
+  "family": "repealed",
+  "when": "A closing hour of {before} was in force and {first} stayed open past it on {count} nights, at least two. It has been repealed. {first} has shut at {after}, earlier than the old limit, every night since.",
+  "text": "You had to shut by {before}, and {first} was open past it {count} nights. That law's gone. {first} shuts at {after}.",
+  "fills": [
+   {
+    "before": "ten",
+    "first": "Magda",
+    "count": "six",
+    "after": "eight"
+   },
+   {
+    "before": "midnight",
+    "first": "Rosa",
+    "count": "nine",
+    "after": "ten"
+   },
+   {
+    "before": "eight",
+    "first": "Wim",
+    "count": "four",
+    "after": "six"
+   },
+   {
+    "before": "ten",
+    "first": "Magda",
+    "count": "three",
+    "after": "eight"
+   },
+   {
+    "before": "midnight",
+    "first": "Rosa",
+    "count": "two",
+    "after": "ten"
+   }
+  ]
+ },
+ {
+  "id": "repealed-gossip-07",
+  "kind": "gossip",
+  "family": "repealed",
+  "when": "The law is repealed. Exactly two people petitioned to keep it. {friend} was never fined under it. {first} was fined {count} times, at least three times.",
+  "text": "\"{law}.\" They've scrapped it. Two people asked to keep it: {friend}, and {first}, who'd been fined {count} times.",
+  "fills": [
+   {
+    "law": "No noise after ten at night",
+    "friend": "Tobit",
+    "first": "Magda",
+    "count": "six"
+   },
+   {
+    "law": "No goats in the street",
+    "friend": "Hector",
+    "first": "Lettice",
+    "count": "nine"
+   },
+   {
+    "law": "Bread must cost three shillings",
+    "friend": "Peg",
+    "first": "Tobit",
+    "count": "four"
+   },
+   {
+    "law": "Nobody may steal",
+    "friend": "Dorcas",
+    "first": "Ned",
+    "count": "three"
+   },
+   {
+    "law": "No noise after ten at night",
+    "friend": "Ottilie",
+    "first": "Hector",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "repealed-headline-03",
+  "kind": "headline",
+  "family": "repealed",
+  "when": "The law has been repealed. It had brought {name} {gain} a week. {name} had petitioned against it {count} times, at least three times.",
+  "text": "Repeal costs {name} {gain} a week",
+  "sub": "The {trade} had petitioned against the law {count} times.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "gain": "19 shillings",
+    "trade": "baker",
+    "count": "four"
+   },
+   {
+    "name": "Magda Quist",
+    "gain": "31 shillings",
+    "trade": "tavern keeper",
+    "count": "three"
+   },
+   {
+    "name": "Dorcas Tull",
+    "gain": "40 shillings",
+    "trade": "landlord",
+    "count": "six"
+   },
+   {
+    "name": "Kit Hale",
+    "gain": "six shillings",
+    "trade": "fisher",
+    "count": "three"
+   },
+   {
+    "name": "Greta Pike",
+    "gain": "one shilling",
+    "trade": "weaver",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "repealed-caption-01",
+  "kind": "caption",
+  "family": "repealed",
+  "when": "The law that required {item} ended on {day}. The resident on screen bought {count}, at least two, because of it and still has them.",
+  "text": "Bought for the law: {count} {item}. The law ended on {day}.",
+  "fills": [
+   {
+    "count": "eleven",
+    "item": "buckets",
+    "day": "Monday"
+   },
+   {
+    "count": "six",
+    "item": "cats",
+    "day": "Tuesday"
+   },
+   {
+    "count": "22",
+    "item": "loaves",
+    "day": "Friday"
+   },
+   {
+    "count": "four",
+    "item": "hens",
+    "day": "Sunday"
+   },
+   {
+    "count": "two",
+    "item": "buckets",
+    "day": "Monday"
+   }
+  ]
+ },
+ {
+  "id": "repealed-petition-01",
+  "kind": "petition",
+  "family": "repealed",
+  "when": "The law that required {item} has been repealed. The petitioner bought {count}, at least two, because of it, at {cost} each, and still owns them.",
+  "text": "I bought {count} {item} for your law, at {cost} each, and you have ended it. I ask for another law with {item} in it.",
+  "fills": [
+   {
+    "count": "eleven",
+    "item": "buckets",
+    "cost": "seven shillings"
+   },
+   {
+    "count": "six",
+    "item": "cats",
+    "cost": "four shillings"
+   },
+   {
+    "count": "four",
+    "item": "hens",
+    "cost": "six shillings"
+   },
+   {
+    "count": "three",
+    "item": "pigs",
+    "cost": "fourteen shillings"
+   },
+   {
+    "count": "two",
+    "item": "buckets",
+    "cost": "six shillings"
+   }
+  ]
+ },
+ {
+  "id": "repealed-petition-02",
+  "kind": "petition",
+  "family": "repealed",
+  "when": "The law has been repealed. The petitioner was fined under it {count} times, at least three times, {total} in all.",
+  "text": "I paid {count} fines under the law you have ended, {total} in all. I ask to keep the notice.",
+  "fills": [
+   {
+    "count": "nine",
+    "total": "a hundred and eight shillings"
+   },
+   {
+    "count": "six",
+    "total": "eighteen shillings"
+   },
+   {
+    "count": "fourteen",
+    "total": "forty-two shillings"
+   },
+   {
+    "count": "four",
+    "total": "forty-eight shillings"
+   },
+   {
+    "count": "three",
+    "total": "nine shillings"
+   }
+  ]
+ },
+ {
+  "id": "repealed-clerk-01",
+  "kind": "clerk",
+  "family": "repealed",
+  "when": "The law ended on {day}. The log shows {count} people, at least two, have not heard and are still keeping it, and that this has cost them {cost} between them. {count} opens a sentence, so it is spelled out.",
+  "text": "The law ended on {day}. {count} people have not heard. Keeping it has cost them {cost} since.",
+  "fills": [
+   {
+    "day": "Monday",
+    "count": "Fourteen",
+    "cost": "31 shillings"
+   },
+   {
+    "day": "Tuesday",
+    "count": "Thirty-one",
+    "cost": "60 shillings"
+   },
+   {
+    "day": "Friday",
+    "count": "Six",
+    "cost": "nine shillings"
+   },
+   {
+    "day": "Sunday",
+    "count": "Forty",
+    "cost": "22 shillings"
+   },
+   {
+    "day": "Monday",
+    "count": "Two",
+    "cost": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "repealed-notice-01",
+  "kind": "notice",
+  "family": "repealed",
+  "when": "The law is repealed from {day}.",
+  "text": "COURTHOUSE. \"{law}.\" From {day} this is no longer the law. Residents may stop keeping it, or carry on.",
+  "fills": [
+   {
+    "law": "No noise after ten at night",
+    "day": "Monday"
+   },
+   {
+    "law": "Every house must have a bucket",
+    "day": "Tuesday"
+   },
+   {
+    "law": "No goats in the street",
+    "day": "Friday"
+   },
+   {
+    "law": "Everyone must have a job",
+    "day": "Sunday"
+   },
+   {
+    "law": "No selling cake",
+    "day": "Monday"
+   }
+  ]
+ },
+ {
+  "id": "first-day-gossip-02",
+  "kind": "gossip",
+  "family": "first-day",
+  "when": "First day of the law. The log shows the speaker heard of it from {first}, {first} heard from {friend}, and {friend} first learned of it when the constable fined {friend} {fine}.",
+  "text": "I heard about the law from {first}. {first} had it from {friend}. {friend} had it from the constable, for {fine}.",
+  "fills": [
+   {
+    "first": "Peg",
+    "friend": "Ned",
+    "fine": "twelve shillings"
+   },
+   {
+    "first": "Ruth",
+    "friend": "Hector",
+    "fine": "five shillings"
+   },
+   {
+    "first": "Kit",
+    "friend": "Ivo",
+    "fine": "fifty shillings"
+   },
+   {
+    "first": "Rosa",
+    "friend": "Magda",
+    "fine": "three shillings"
+   },
+   {
+    "first": "Ada",
+    "friend": "Greta",
+    "fine": "a shilling"
+   }
+  ]
+ },
+ {
+  "id": "first-day-gossip-03",
+  "kind": "gossip",
+  "family": "first-day",
+  "when": "First day of the law. Wilf Garrow, constable, fined {count} people, at least two. One was his mother, Ruth Garrow, who paid {fine}. Runs once.",
+  "text": "The constable fined {count} people the day that law came in. One was his mother. She paid {fine}.",
+  "fills": [
+   {
+    "count": "fourteen",
+    "fine": "twelve shillings"
+   },
+   {
+    "count": "six",
+    "fine": "five shillings"
+   },
+   {
+    "count": "thirty-one",
+    "fine": "three shillings"
+   },
+   {
+    "count": "four",
+    "fine": "fifty shillings"
+   },
+   {
+    "count": "two",
+    "fine": "a shilling"
+   }
+  ]
+ },
+ {
+  "id": "first-day-gossip-04",
+  "kind": "gossip",
+  "family": "first-day",
+  "when": "A ban on selling {item} has been announced and starts tonight. {first} began buying it at {hour} today, before anyone else, and {friend} began at {after}, which is later.",
+  "text": "The ban on {item} starts tonight. {first}'s been buying it since {hour}. {friend} got there at {after}.",
+  "fills": [
+   {
+    "item": "ale",
+    "first": "Tobit",
+    "hour": "noon",
+    "friend": "Hector",
+    "after": "two"
+   },
+   {
+    "item": "cake",
+    "first": "Nessa",
+    "hour": "eight",
+    "friend": "Ruth",
+    "after": "ten"
+   },
+   {
+    "item": "cordial",
+    "first": "Jory",
+    "hour": "two",
+    "friend": "Peg",
+    "after": "four"
+   },
+   {
+    "item": "bread",
+    "first": "Ruth",
+    "hour": "six",
+    "friend": "Odo",
+    "after": "eight"
+   },
+   {
+    "item": "fish",
+    "first": "Ned",
+    "hour": "ten",
+    "friend": "Ada",
+    "after": "noon"
+   }
+  ]
+ },
+ {
+  "id": "first-day-headline-01",
+  "kind": "headline",
+  "family": "first-day",
+  "when": "First day of the law. Wilf Garrow, constable, was the first person fined under it, by himself, at {hour}. He fined {count} others that day, at least two. Runs once.",
+  "text": "Constable is first fined under new law",
+  "sub": "Mr Garrow caught himself at {hour} on {day}, and paid {fine}. He has fined {count} others since.",
+  "fills": [
+   {
+    "hour": "midnight",
+    "day": "Monday",
+    "fine": "three shillings",
+    "count": "14"
+   },
+   {
+    "hour": "ten",
+    "day": "Tuesday",
+    "fine": "twelve shillings",
+    "count": "six"
+   },
+   {
+    "hour": "two o'clock",
+    "day": "Friday",
+    "fine": "five shillings",
+    "count": "31"
+   },
+   {
+    "hour": "noon",
+    "day": "Sunday",
+    "fine": "one shilling",
+    "count": "four"
+   },
+   {
+    "hour": "eight",
+    "day": "Monday",
+    "fine": "twelve shillings",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "first-day-headline-02",
+  "kind": "headline",
+  "family": "first-day",
+  "when": "First day of the law. At {hour} nobody was breaking it, and {total} of the {count} residents, more than half, were logged as asleep.",
+  "text": "New law obeyed throughout the town",
+  "sub": "\"{law}.\" At {hour}, {count} residents were keeping it, {total} of them asleep.",
+  "fills": [
+   {
+    "law": "No stealing",
+    "hour": "midnight",
+    "count": "203",
+    "total": "188"
+   },
+   {
+    "law": "No noise after ten at night",
+    "hour": "four",
+    "count": "203",
+    "total": "201"
+   },
+   {
+    "law": "No goats in the street",
+    "hour": "two",
+    "count": "198",
+    "total": "170"
+   },
+   {
+    "law": "Nobody may sell cake",
+    "hour": "midnight",
+    "count": "203",
+    "total": "140"
+   },
+   {
+    "law": "No stealing",
+    "hour": "ten",
+    "count": "203",
+    "total": "104"
+   }
+  ]
+ },
+ {
+  "id": "first-day-headline-03",
+  "kind": "headline",
+  "family": "first-day",
+  "when": "First day of the law. The constable began {place} at {before}, and by {after} had fined everyone who lives there, {count} people, at least five. {count} opens a sentence, so it is spelled out.",
+  "text": "{count} fined on law's first day",
+  "sub": "The constable began {place} at {before}. By {after} he had fined everybody who lives there.",
+  "fills": [
+   {
+    "count": "Twenty-two",
+    "place": "on Net Lane",
+    "before": "eight",
+    "after": "noon"
+   },
+   {
+    "count": "Fourteen",
+    "place": "on the quay",
+    "before": "noon",
+    "after": "six"
+   },
+   {
+    "count": "Thirty-one",
+    "place": "on Hook Street",
+    "before": "six",
+    "after": "midnight"
+   },
+   {
+    "count": "Nine",
+    "place": "on the hill",
+    "before": "ten",
+    "after": "noon"
+   },
+   {
+    "count": "Five",
+    "place": "on the hill",
+    "before": "eight",
+    "after": "ten"
+   }
+  ]
+ },
+ {
+  "id": "first-day-caption-01",
+  "kind": "caption",
+  "family": "first-day",
+  "when": "First day of the law. {name} was the first resident to hear of it and the first to be fined under it.",
+  "text": "First to hear: {name}. First fined: {name}.",
+  "fills": [
+   {
+    "name": "Magda Quist"
+   },
+   {
+    "name": "Ivo Sard"
+   },
+   {
+    "name": "Hector Plumb"
+   },
+   {
+    "name": "Rev. Tobit Lusk"
+   },
+   {
+    "name": "Ruth Garrow"
+   }
+  ]
+ },
+ {
+  "id": "first-day-caption-02",
+  "kind": "caption",
+  "family": "first-day",
+  "when": "The law is one day old. {count} people, at least five, have had occasion to break it and kept it. Only {name} has broken it.",
+  "text": "Law, one day old. Kept by {count}. Broken by {name}.",
+  "fills": [
+   {
+    "count": "40",
+    "name": "Magda Quist"
+   },
+   {
+    "count": "61",
+    "name": "Ivo Sard"
+   },
+   {
+    "count": "202",
+    "name": "Rev. Tobit Lusk"
+   },
+   {
+    "count": "19",
+    "name": "Hector Plumb"
+   },
+   {
+    "count": "five",
+    "name": "Lettice Dray"
+   }
+  ]
+ },
+ {
+  "id": "first-day-petition-01",
+  "kind": "petition",
+  "family": "first-day",
+  "when": "The law began on {day}. That day the petitioner was fined at {hour} and first heard of the law at {after}, which is later.",
+  "text": "Your law began on {day}. I was fined at {hour} and told of it at {after}. I ask for these in the other order.",
+  "fills": [
+   {
+    "day": "Monday",
+    "hour": "eight",
+    "after": "noon"
+   },
+   {
+    "day": "Tuesday",
+    "hour": "noon",
+    "after": "six"
+   },
+   {
+    "day": "Friday",
+    "hour": "ten",
+    "after": "midnight"
+   },
+   {
+    "day": "Sunday",
+    "hour": "two",
+    "after": "four"
+   },
+   {
+    "day": "Monday",
+    "hour": "noon",
+    "after": "two"
+   }
+  ]
+ },
+ {
+  "id": "first-day-petition-02",
+  "kind": "petition",
+  "family": "first-day",
+  "when": "The law is one day old. The petitioner petitioned for it, has kept it, and has lost {cost} in takings by it. The petitioner is a baker, farmer, fisher, publican, smith or weaver.",
+  "text": "I asked for this law, and it has cost me {cost} in a day. I ask whether it was meant to include {trade}s.",
+  "fills": [
+   {
+    "cost": "twenty-two shillings",
+    "trade": "baker"
+   },
+   {
+    "cost": "nine shillings",
+    "trade": "tavern keeper"
+   },
+   {
+    "cost": "fourteen shillings",
+    "trade": "fisher"
+   },
+   {
+    "cost": "six shillings",
+    "trade": "weaver"
+   },
+   {
+    "cost": "one shilling",
+    "trade": "smith"
+   }
+  ]
+ },
+ {
+  "id": "first-day-notice-01",
+  "kind": "notice",
+  "family": "first-day",
+  "when": "The law takes effect today at {hour}, with a fine of {fine}.",
+  "text": "COURTHOUSE. \"{law}.\" This starts at {hour} today. Breaking it before {hour} is free. After {hour} it is {fine}.",
+  "fills": [
+   {
+    "law": "No goats in the street",
+    "hour": "noon",
+    "fine": "twelve shillings"
+   },
+   {
+    "law": "Nobody may sell cake",
+    "hour": "six",
+    "fine": "three shillings"
+   },
+   {
+    "law": "No noise on the quay",
+    "hour": "ten",
+    "fine": "50 shillings"
+   },
+   {
+    "law": "No selling ale",
+    "hour": "eight",
+    "fine": "one shilling"
+   },
+   {
+    "law": "No stealing",
+    "hour": "noon",
+    "fine": "five shillings"
+   }
+  ]
+ },
+ {
+  "id": "ordinary-life-gossip-03",
+  "kind": "gossip",
+  "family": "ordinary-life",
+  "when": "No laws have been in force for {weeks}, at least two. The constable patrolled {place} at {hour} last night and the night before.",
+  "text": "The constable walked {place} at {hour} again last night. There's not been a law for {weeks}.",
+  "fills": [
+   {
+    "place": "Net Lane",
+    "hour": "midnight",
+    "weeks": "three weeks"
+   },
+   {
+    "place": "the quay",
+    "hour": "ten",
+    "weeks": "five weeks"
+   },
+   {
+    "place": "Hook Street",
+    "hour": "two",
+    "weeks": "two weeks"
+   },
+   {
+    "place": "the hill",
+    "hour": "four",
+    "weeks": "six weeks"
+   },
+   {
+    "place": "Net Lane",
+    "hour": "ten",
+    "weeks": "two weeks"
+   }
+  ]
+ },
+ {
+  "id": "ordinary-life-gossip-06",
+  "kind": "gossip",
+  "family": "ordinary-life",
+  "when": "No law against stealing is in force. {first} has petitioned for one {count} times, at least three times. On {day} {first} stole {after} {item}, at least two, from {friend}.",
+  "text": "{first}'s asked {count} times for a law against stealing. There isn't one yet. {first} had {after} {item} off {friend} on {day}.",
+  "fills": [
+   {
+    "first": "Hector",
+    "count": "six",
+    "after": "four",
+    "item": "loaves",
+    "friend": "Odo",
+    "day": "Tuesday"
+   },
+   {
+    "first": "Ivo",
+    "count": "three",
+    "after": "nine",
+    "item": "fish",
+    "friend": "Ottilie",
+    "day": "Friday"
+   },
+   {
+    "first": "Peg",
+    "count": "four",
+    "after": "two",
+    "item": "hens",
+    "friend": "Ruth",
+    "day": "Monday"
+   },
+   {
+    "first": "Lettice",
+    "count": "five",
+    "after": "three",
+    "item": "buckets",
+    "friend": "Ottilie",
+    "day": "Sunday"
+   },
+   {
+    "first": "Ned",
+    "count": "three",
+    "after": "two",
+    "item": "loaves",
+    "friend": "Ruth",
+    "day": "Monday"
+   }
+  ]
+ },
+ {
+  "id": "ordinary-life-gossip-08",
+  "kind": "gossip",
+  "family": "ordinary-life",
+  "when": "No law covers queues. {count} people, at least nine and including the speaker, queued at {first}'s on {day} and were served in the order they came.",
+  "text": "There's no law about queuing. There were {count} of us at {first}'s on {day}, and we queued.",
+  "fills": [
+   {
+    "count": "thirty-one",
+    "first": "Odo",
+    "day": "Tuesday"
+   },
+   {
+    "count": "fourteen",
+    "first": "Bram",
+    "day": "Monday"
+   },
+   {
+    "count": "twenty-two",
+    "first": "Kit",
+    "day": "Friday"
+   },
+   {
+    "count": "eleven",
+    "first": "Magda",
+    "day": "Sunday"
+   },
+   {
+    "count": "nine",
+    "first": "Odo",
+    "day": "Monday"
+   }
+  ]
+ },
+ {
+  "id": "ordinary-life-headline-01",
+  "kind": "headline",
+  "family": "ordinary-life",
+  "when": "No laws are in force. {count} people worked on {day}, the same number as on that day last week, when {total} laws were in force, at least two.",
+  "text": "Town without laws goes to work",
+  "sub": "On {day}, {count} people were at work. A week earlier, with {total} laws in force, it was also {count}.",
+  "fills": [
+   {
+    "day": "Monday",
+    "count": "96",
+    "total": "four"
+   },
+   {
+    "day": "Tuesday",
+    "count": "104",
+    "total": "three"
+   },
+   {
+    "day": "Friday",
+    "count": "88",
+    "total": "six"
+   },
+   {
+    "day": "Sunday",
+    "count": "22",
+    "total": "two"
+   },
+   {
+    "day": "Monday",
+    "count": "97",
+    "total": "two"
+   }
+  ]
+ },
+ {
+  "id": "ordinary-life-headline-02",
+  "kind": "headline",
+  "family": "ordinary-life",
+  "when": "No laws have been in force this week. The last was repealed on {day}. {before} offences, at least five, were logged the week before.",
+  "text": "Offences fall from {before} to none",
+  "sub": "The last law was repealed on {day}.",
+  "fills": [
+   {
+    "before": "31",
+    "day": "Monday"
+   },
+   {
+    "before": "14",
+    "day": "Tuesday"
+   },
+   {
+    "before": "60",
+    "day": "Sunday"
+   },
+   {
+    "before": "nine",
+    "day": "Friday"
+   },
+   {
+    "before": "five",
+    "day": "Monday"
+   }
+  ]
+ },
+ {
+  "id": "ordinary-life-headline-03",
+  "kind": "headline",
+  "family": "ordinary-life",
+  "when": "No laws are in force. {name} has petitioned for one, and the petition is about {friend}.",
+  "text": "{name} asks for a law",
+  "sub": "The town has none at present. The {trade} would like one about {friend}.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "trade": "landlord",
+    "friend": "Magda Quist"
+   },
+   {
+    "name": "Rev. Tobit Lusk",
+    "trade": "vicar",
+    "friend": "Ivo Sard"
+   },
+   {
+    "name": "Odo Pell",
+    "trade": "baker",
+    "friend": "Bram Finch"
+   },
+   {
+    "name": "Hector Plumb",
+    "trade": "retired surveyor",
+    "friend": "Lettice Dray"
+   },
+   {
+    "name": "Greta Pike",
+    "trade": "weaver",
+    "friend": "Sten Locke"
+   }
+  ]
+ },
+ {
+  "id": "ordinary-life-headline-05",
+  "kind": "headline",
+  "family": "ordinary-life",
+  "when": "No laws were in force all week and nobody went without supper. The usual price of a loaf was {cost}, and {total} people worked, at least two. {name} petitioned for {count} different laws, at least two. {total} opens a sentence, so it is spelled out.",
+  "text": "Week passes without a law",
+  "sub": "A loaf was {cost}. {total} people went to work. {name}, {trade}, asked for {count} laws.",
+  "fills": [
+   {
+    "cost": "three shillings",
+    "total": "Ninety-six",
+    "name": "Hector Plumb",
+    "trade": "retired surveyor",
+    "count": "six"
+   },
+   {
+    "cost": "four shillings",
+    "total": "Eighty-eight",
+    "name": "Dorcas Tull",
+    "trade": "landlord",
+    "count": "four"
+   },
+   {
+    "cost": "three shillings",
+    "total": "Ninety",
+    "name": "Rev. Tobit Lusk",
+    "trade": "vicar",
+    "count": "three"
+   },
+   {
+    "cost": "five shillings",
+    "total": "Sixty-one",
+    "name": "Odo Pell",
+    "trade": "baker",
+    "count": "two"
+   },
+   {
+    "cost": "three shillings",
+    "total": "Ninety-seven",
+    "name": "Greta Pike",
+    "trade": "weaver",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "ordinary-life-caption-01",
+  "kind": "caption",
+  "family": "ordinary-life",
+  "when": "No laws are in force. {name} is starting work at {hour}, the same hour as every working day last week.",
+  "text": "No law requires this. {name}, {trade}, starts work at {hour}.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "trade": "baker",
+    "hour": "four"
+   },
+   {
+    "name": "Kit Hale",
+    "trade": "fisher",
+    "hour": "four"
+   },
+   {
+    "name": "Sten Locke",
+    "trade": "smith",
+    "hour": "eight"
+   },
+   {
+    "name": "Nan Dell",
+    "trade": "farmer",
+    "hour": "six"
+   },
+   {
+    "name": "Greta Pike",
+    "trade": "weaver",
+    "hour": "eight"
+   }
+  ]
+ },
+ {
+  "id": "ordinary-life-caption-03",
+  "kind": "caption",
+  "family": "ordinary-life",
+  "when": "No law covers stealing. {name} is stealing back a {item} that {friend} stole from {name} on {day}.",
+  "text": "{name} takes {friend}'s {item}. On {day} it was {name}'s.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "friend": "Ned Rudd",
+    "item": "bucket",
+    "day": "Tuesday"
+   },
+   {
+    "name": "Peg Rudd",
+    "friend": "Ned Rudd",
+    "item": "hen",
+    "day": "Friday"
+   },
+   {
+    "name": "Hector Plumb",
+    "friend": "Jory Bick",
+    "item": "bucket",
+    "day": "Monday"
+   },
+   {
+    "name": "Ned Rudd",
+    "friend": "Lettice Dray",
+    "item": "pig",
+    "day": "Sunday"
+   },
+   {
+    "name": "Ottilie Marsh",
+    "friend": "Ned Rudd",
+    "item": "hen",
+    "day": "Monday"
+   }
+  ]
+ },
+ {
+  "id": "ordinary-life-petition-01",
+  "kind": "petition",
+  "family": "ordinary-life",
+  "when": "No closing law is in force. The petitioner has petitioned for one of {before}. {friend}'s tavern shut at {after}, which is later, every night this week, and the petitioner was logged there until it shut on {count} nights, at least two.",
+  "text": "I ask for a law to shut {friend}'s tavern at {before}. It shuts at {after}. I have stayed to check on {count} nights.",
+  "fills": [
+   {
+    "friend": "Magda Quist",
+    "before": "ten",
+    "after": "two",
+    "count": "six"
+   },
+   {
+    "friend": "Rosa Thorn",
+    "before": "eight",
+    "after": "midnight",
+    "count": "five"
+   },
+   {
+    "friend": "Wim Stow",
+    "before": "ten",
+    "after": "midnight",
+    "count": "seven"
+   },
+   {
+    "friend": "Magda Quist",
+    "before": "midnight",
+    "after": "four",
+    "count": "three"
+   },
+   {
+    "friend": "Rosa Thorn",
+    "before": "ten",
+    "after": "midnight",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "ordinary-life-petition-02",
+  "kind": "petition",
+  "family": "ordinary-life",
+  "when": "No law covers stealing. {friend} has stolen {count} {item} from the petitioner, and the petitioner has stolen {total} back, fewer but at least one.",
+  "text": "{friend} has stolen {count} {item} from me. I have stolen {total} back. I ask for a law against stealing, once we are even.",
+  "fills": [
+   {
+    "friend": "Ned Rudd",
+    "count": "nine",
+    "item": "loaves",
+    "total": "six"
+   },
+   {
+    "friend": "Peg Rudd",
+    "count": "four",
+    "item": "hens",
+    "total": "one"
+   },
+   {
+    "friend": "Jory Bick",
+    "count": "three",
+    "item": "buckets",
+    "total": "two"
+   },
+   {
+    "friend": "Hector Plumb",
+    "count": "fourteen",
+    "item": "fish",
+    "total": "five"
+   },
+   {
+    "friend": "Ruth Garrow",
+    "count": "two",
+    "item": "loaves",
+    "total": "one"
+   }
+  ]
+ },
+ {
+  "id": "ordinary-life-clerk-02",
+  "kind": "clerk",
+  "family": "ordinary-life",
+  "when": "No laws are in force. No fines were taken this week. The constable's weekly wage is {cost} and was paid.",
+  "text": "With no laws there are no fines. The constable costs {cost} a week in either case.",
+  "fills": [
+   {
+    "cost": "14 shillings"
+   },
+   {
+    "cost": "twelve shillings"
+   },
+   {
+    "cost": "ten shillings"
+   },
+   {
+    "cost": "20 shillings"
+   },
+   {
+    "cost": "nine shillings"
+   }
+  ]
+ },
+ {
+  "id": "ordinary-life-notice-01",
+  "kind": "notice",
+  "family": "ordinary-life",
+  "when": "No laws are in force. {count} petitions for one, at least three, have come in since {day}. More than half, {total}, are from {name}.",
+  "text": "COURTHOUSE. There are no laws at present. Petitions for one, since {day}: {count}. From {name}: {total}.",
+  "fills": [
+   {
+    "day": "Monday",
+    "count": "14",
+    "name": "Hector Plumb",
+    "total": "eleven"
+   },
+   {
+    "day": "Tuesday",
+    "count": "nine",
+    "name": "Dorcas Tull",
+    "total": "six"
+   },
+   {
+    "day": "Friday",
+    "count": "22",
+    "name": "Rev. Tobit Lusk",
+    "total": "twelve"
+   },
+   {
+    "day": "Sunday",
+    "count": "six",
+    "name": "Ivo Sard",
+    "total": "six"
+   },
+   {
+    "day": "Monday",
+    "count": "three",
+    "name": "Peg Rudd",
+    "total": "two"
+   }
+  ]
+ }
+]

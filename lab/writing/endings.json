@@ -1,0 +1,2890 @@
+[
+ {
+  "id": "win-gossip-02",
+  "kind": "gossip",
+  "family": "win",
+  "when": "The term was won with money in the treasury. This resident's fines over the term come to at least half of what is left, and no more than all of it.",
+  "text": "There's {total} left in the treasury, now the term's done. Take away {first}'s fines and there'd be {after}.",
+  "fills": [
+   {
+    "total": "forty-five shillings",
+    "first": "Magda",
+    "after": "nineteen shillings"
+   },
+   {
+    "total": "twelve shillings",
+    "first": "Hector",
+    "after": "three shillings"
+   },
+   {
+    "total": "ninety-one shillings",
+    "first": "Ivo",
+    "after": "four shillings"
+   },
+   {
+    "total": "eighty shillings",
+    "first": "Tobit",
+    "after": "forty shillings"
+   },
+   {
+    "total": "six shillings",
+    "first": "Lettice",
+    "after": "nothing"
+   }
+  ]
+ },
+ {
+  "id": "win-gossip-04",
+  "kind": "gossip",
+  "family": "win",
+  "when": "The term was won. A law paying for {item} was scrapped {weeks} ago, at least two weeks, and {first} still holds {count} of them, two or more.",
+  "text": "They stopped paying for {item} {weeks} ago. The term's over now, and {first}'s still got {count}.",
+  "fills": [
+   {
+    "item": "rats",
+    "weeks": "four weeks",
+    "first": "Nessa",
+    "count": "three hundred and forty"
+   },
+   {
+    "item": "rats",
+    "weeks": "three weeks",
+    "first": "Jory",
+    "count": "two"
+   },
+   {
+    "item": "geese",
+    "weeks": "two weeks",
+    "first": "Lettice",
+    "count": "sixteen"
+   },
+   {
+    "item": "hens",
+    "weeks": "four weeks",
+    "first": "Tobit",
+    "count": "nine"
+   },
+   {
+    "item": "buckets",
+    "weeks": "two weeks",
+    "first": "Ruth",
+    "count": "twenty-two"
+   }
+  ]
+ },
+ {
+  "id": "win-gossip-06",
+  "kind": "gossip",
+  "family": "win",
+  "when": "The term was won. The speaker ends above 50 trust and was fined two or more times. The other resident ends below 50 and gained from the laws.",
+  "text": "They've kept the magistrate. I was for it, and I've been fined {count}. {first} was against, and has made {gain}.",
+  "fills": [
+   {
+    "count": "four times",
+    "first": "Magda",
+    "gain": "thirty-one shillings"
+   },
+   {
+    "count": "twice",
+    "first": "Ottilie",
+    "gain": "sixty shillings"
+   },
+   {
+    "count": "three times",
+    "first": "Ivo",
+    "gain": "nine shillings"
+   },
+   {
+    "count": "six times",
+    "first": "Nessa",
+    "gain": "a hundred and four shillings"
+   },
+   {
+    "count": "twice",
+    "first": "Tobit",
+    "gain": "a shilling"
+   }
+  ]
+ },
+ {
+  "id": "win-headline-01",
+  "kind": "headline",
+  "family": "win",
+  "when": "The term was won. The named resident gained the most from the laws, and that gain is larger than the sum left in the treasury.",
+  "text": "Magistrate completes {weeks}",
+  "sub": "The treasury holds {total}. {name}, {trade}, holds {gain} more than before the first law.",
+  "fills": [
+   {
+    "weeks": "five weeks",
+    "total": "45 shillings",
+    "name": "Nessa Crake",
+    "trade": "rat catcher",
+    "gain": "122 shillings"
+   },
+   {
+    "weeks": "five weeks",
+    "total": "six shillings",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "gain": "31 shillings"
+   },
+   {
+    "weeks": "ten weeks",
+    "total": "twelve shillings",
+    "name": "Ivo Sard",
+    "trade": "harbourmaster",
+    "gain": "104 shillings"
+   },
+   {
+    "weeks": "five weeks",
+    "total": "two shillings",
+    "name": "Odo Pell",
+    "trade": "baker",
+    "gain": "three shillings"
+   },
+   {
+    "weeks": "five weeks",
+    "total": "90 shillings",
+    "name": "Dorcas Tull",
+    "trade": "landlord",
+    "gain": "211 shillings"
+   }
+  ]
+ },
+ {
+  "id": "win-headline-02",
+  "kind": "headline",
+  "family": "win",
+  "when": "The term was won. Two or more laws are in force and at least one was scrapped. The total counts both. The named resident made money from every one of them.",
+  "text": "Term ends with {count} laws in force",
+  "sub": "There were {total} in all. {name}, {trade}, made money from every one.",
+  "fills": [
+   {
+    "count": "three",
+    "total": "five",
+    "name": "Ruth Garrow",
+    "trade": "retired"
+   },
+   {
+    "count": "two",
+    "total": "four",
+    "name": "Ivo Sard",
+    "trade": "harbourmaster"
+   },
+   {
+    "count": "seven",
+    "total": "ten",
+    "name": "Dorcas Tull",
+    "trade": "landlord"
+   },
+   {
+    "count": "two",
+    "total": "three",
+    "name": "Ottilie Marsh",
+    "trade": "lawyer"
+   },
+   {
+    "count": "four",
+    "total": "six",
+    "name": "Tilda Vane",
+    "trade": "smith"
+   }
+  ]
+ },
+ {
+  "id": "win-headline-05",
+  "kind": "headline",
+  "family": "win",
+  "when": "The term was won. Two or more petitions asked for a law on the price of this item, and none was ever passed. The first figure is the price when the first petition came. The price now is lower.",
+  "text": "Price of {item} falls without a law",
+  "sub": "There were {count} petitions for one. The price then was {before}. It is now {after}.",
+  "fills": [
+   {
+    "item": "bread",
+    "count": "four",
+    "before": "five shillings",
+    "after": "two shillings"
+   },
+   {
+    "item": "fish",
+    "count": "two",
+    "before": "threepence",
+    "after": "twopence"
+   },
+   {
+    "item": "ale",
+    "count": "three",
+    "before": "fourpence",
+    "after": "threepence"
+   },
+   {
+    "item": "lodging",
+    "count": "six",
+    "before": "nine shillings",
+    "after": "seven shillings"
+   },
+   {
+    "item": "cloth",
+    "count": "two",
+    "before": "ninepence",
+    "after": "eightpence"
+   }
+  ]
+ },
+ {
+  "id": "win-lead-01",
+  "kind": "headline",
+  "family": "win",
+  "when": "The term was won. The named resident gained most from any single law, and the friend petitioned for that law and lost money by it. Runs only as the front-page lead story, limit 80 words.",
+  "text": "Town finishes term in credit",
+  "sub": "The magistrate's term has ended after {weeks} and {count} laws. The treasury holds {total}, and there is bread for {after} days. Nobody made more from a single law than {name}, {trade}, who made {gain}. It reads \"{law}\". {friend} asked for it, and has lost {cost} by it.",
+  "fills": [
+   {
+    "weeks": "five weeks",
+    "count": "five",
+    "total": "45 shillings",
+    "after": "four",
+    "name": "Nessa Crake",
+    "trade": "rat catcher",
+    "gain": "122 shillings",
+    "law": "Two shillings for every dead rat",
+    "friend": "Odo Pell",
+    "cost": "eight shillings"
+   },
+   {
+    "weeks": "five weeks",
+    "count": "four",
+    "total": "twelve shillings",
+    "after": "three",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "gain": "31 shillings",
+    "law": "No noise after ten at night",
+    "friend": "Hector Plumb",
+    "cost": "six shillings"
+   },
+   {
+    "weeks": "ten weeks",
+    "count": "nine",
+    "total": "210 shillings",
+    "after": "six",
+    "name": "Dorcas Tull",
+    "trade": "landlord",
+    "gain": "88 shillings",
+    "law": "No rent above 5 shillings",
+    "friend": "Peg Rudd",
+    "cost": "eleven shillings"
+   },
+   {
+    "weeks": "five weeks",
+    "count": "three",
+    "total": "77 shillings",
+    "after": "five",
+    "name": "Tilda Vane",
+    "trade": "smith",
+    "gain": "40 shillings",
+    "law": "Every house must have a bucket",
+    "friend": "Rev. Tobit Lusk",
+    "cost": "two shillings"
+   },
+   {
+    "weeks": "five weeks",
+    "count": "five",
+    "total": "four shillings",
+    "after": "three",
+    "name": "Ivo Sard",
+    "trade": "harbourmaster",
+    "gain": "two shillings",
+    "law": "Everyone must have a job",
+    "friend": "Ned Rudd",
+    "cost": "a shilling"
+   }
+  ]
+ },
+ {
+  "id": "win-caption-02",
+  "kind": "caption",
+  "family": "win",
+  "when": "The term was won. Every law in force is being kept, and at least one resident still keeps a scrapped one. The second figure counts both.",
+  "text": "The statute book. Laws in force, {count}. Laws obeyed, {total}.",
+  "fills": [
+   {
+    "count": "three",
+    "total": "four"
+   },
+   {
+    "count": "two",
+    "total": "five"
+   },
+   {
+    "count": "none",
+    "total": "one"
+   },
+   {
+    "count": "one",
+    "total": "two"
+   },
+   {
+    "count": "seven",
+    "total": "eight"
+   }
+  ]
+ },
+ {
+  "id": "win-petition-01",
+  "kind": "petition",
+  "family": "win",
+  "when": "The term was won. The petitioner gained from this law, which is still in force.",
+  "text": "I ask that you be kept on, and \"{law}\" with you. It has brought me {gain}.",
+  "fills": [
+   {
+    "law": "Two shillings for every dead rat",
+    "gain": "one hundred and twenty-two shillings"
+   },
+   {
+    "law": "No noise after ten at night",
+    "gain": "thirty-one shillings"
+   },
+   {
+    "law": "Everyone must have a job",
+    "gain": "two shillings"
+   },
+   {
+    "law": "No rent above 5 shillings",
+    "gain": "eighty-eight shillings"
+   },
+   {
+    "law": "Every house must have a bucket",
+    "gain": "forty shillings"
+   }
+  ]
+ },
+ {
+  "id": "win-clerk-01",
+  "kind": "clerk",
+  "family": "win",
+  "when": "The term was won. The first figure counts every law passed, amended or scrapped. The second counts the amendments and repeals of laws passed this term, and is at least one.",
+  "text": "The term is complete. You made {count} entries in my book. In {total} of them you were correcting another.",
+  "fills": [
+   {
+    "count": "five",
+    "total": "three"
+   },
+   {
+    "count": "five",
+    "total": "one"
+   },
+   {
+    "count": "ten",
+    "total": "six"
+   },
+   {
+    "count": "four",
+    "total": "two"
+   },
+   {
+    "count": "five",
+    "total": "four"
+   }
+  ]
+ },
+ {
+  "id": "win-notice-01",
+  "kind": "notice",
+  "family": "win",
+  "when": "The term was won, two or more laws remain in force, and the named resident has been fined under at least one of them.",
+  "text": "COURTHOUSE. The magistrate's term ended on {day}. The laws did not. There are {count}, and {name} has been fined under {total}.",
+  "fills": [
+   {
+    "day": "Sunday",
+    "count": "four",
+    "name": "Magda Quist",
+    "total": "three"
+   },
+   {
+    "day": "Sunday",
+    "count": "two",
+    "name": "Rev. Tobit Lusk",
+    "total": "one"
+   },
+   {
+    "day": "Sunday",
+    "count": "seven",
+    "name": "Ivo Sard",
+    "total": "all seven"
+   },
+   {
+    "day": "Sunday",
+    "count": "three",
+    "name": "Wilf Garrow",
+    "total": "two"
+   },
+   {
+    "day": "Sunday",
+    "count": "five",
+    "name": "Ned Rudd",
+    "total": "one"
+   }
+  ]
+ },
+ {
+  "id": "bankrupt-gossip-01",
+  "kind": "gossip",
+  "family": "bankrupt",
+  "when": "The treasury is empty. The speaker received the logged payment from it that day, earlier in the same week.",
+  "text": "The treasury's empty. It wasn't on {day}. I was paid {gain} out of it.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "gain": "forty shillings"
+   },
+   {
+    "day": "Friday",
+    "gain": "two shillings"
+   },
+   {
+    "day": "Monday",
+    "gain": "sixpence"
+   },
+   {
+    "day": "Saturday",
+    "gain": "eleven shillings"
+   },
+   {
+    "day": "Wednesday",
+    "gain": "a hundred and four shillings"
+   }
+  ]
+ },
+ {
+  "id": "bankrupt-gossip-02",
+  "kind": "gossip",
+  "family": "bankrupt",
+  "when": "The treasury is below zero. A bounty was the largest payment out this term, and the town took in and paid for this many of these. The count is two or more.",
+  "text": "The town's {cost} short. It has got {count} {item}, all paid for.",
+  "fills": [
+   {
+    "cost": "eighty shillings",
+    "count": "four hundred and twelve",
+    "item": "dead rats"
+   },
+   {
+    "cost": "six shillings",
+    "count": "thirty-one",
+    "item": "dead rats"
+   },
+   {
+    "cost": "two hundred shillings",
+    "count": "a hundred and forty",
+    "item": "tails"
+   },
+   {
+    "cost": "nineteen shillings",
+    "count": "sixteen",
+    "item": "geese"
+   },
+   {
+    "cost": "a shilling",
+    "count": "fifty-five",
+    "item": "buckets"
+   }
+  ]
+ },
+ {
+  "id": "bankrupt-gossip-04",
+  "kind": "gossip",
+  "family": "bankrupt",
+  "when": "The town accepted a loan, and the lender was excused from this law in return. The lender had already been fined under it.",
+  "text": "{first}'s lent the town {total}, and needn't keep \"{law}\" now. That law had cost {first} {fine}.",
+  "fills": [
+   {
+    "first": "Magda",
+    "total": "two hundred shillings",
+    "law": "No noise after ten at night",
+    "fine": "nineteen shillings"
+   },
+   {
+    "first": "Ivo",
+    "total": "a hundred shillings",
+    "law": "Everyone must have a job",
+    "fine": "three shillings"
+   },
+   {
+    "first": "Dorcas",
+    "total": "three hundred shillings",
+    "law": "No rent above 5 shillings",
+    "fine": "forty shillings"
+   },
+   {
+    "first": "Lettice",
+    "total": "a hundred shillings",
+    "law": "No goats in the street",
+    "fine": "a shilling"
+   },
+   {
+    "first": "Tobit",
+    "total": "a hundred and fifty shillings",
+    "law": "No goats in the street",
+    "fine": "six shillings"
+   }
+  ]
+ },
+ {
+  "id": "bankrupt-gossip-05",
+  "kind": "gossip",
+  "family": "bankrupt",
+  "when": "The treasury ended below zero. On this day the speaker paid a tax and the other resident was paid under a law, and the payment was larger.",
+  "text": "I took {cost} in tax to the courthouse on {day}. {first} was there the same day, and came out with {gain}.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "cost": "three shillings",
+    "first": "Nessa",
+    "gain": "forty shillings"
+   },
+   {
+    "day": "Friday",
+    "cost": "a shilling",
+    "first": "Jory",
+    "gain": "two shillings"
+   },
+   {
+    "day": "Monday",
+    "cost": "two shillings",
+    "first": "Peg",
+    "gain": "ten shillings"
+   },
+   {
+    "day": "Thursday",
+    "cost": "sixpence",
+    "first": "Ivo",
+    "gain": "twenty-six shillings"
+   },
+   {
+    "day": "Saturday",
+    "cost": "four shillings",
+    "first": "Ned",
+    "gain": "five shillings"
+   }
+  ]
+ },
+ {
+  "id": "bankrupt-gossip-06",
+  "kind": "gossip",
+  "family": "bankrupt",
+  "when": "The treasury is empty. This resident took the last of it. The speaker is logged as next in that line from the earlier hour, and was not paid.",
+  "text": "{first} got the last of the treasury, {gain}, at {hour} on {day}. I was next in the line. I'd been there since {before}.",
+  "fills": [
+   {
+    "first": "Nessa",
+    "gain": "two shillings",
+    "hour": "ten",
+    "day": "Thursday",
+    "before": "six"
+   },
+   {
+    "first": "Jory",
+    "gain": "fourpence",
+    "hour": "noon",
+    "day": "Friday",
+    "before": "eight"
+   },
+   {
+    "first": "Peg",
+    "gain": "ten shillings",
+    "hour": "eight",
+    "day": "Monday",
+    "before": "six"
+   },
+   {
+    "first": "Hector",
+    "gain": "a shilling",
+    "hour": "two",
+    "day": "Tuesday",
+    "before": "noon"
+   },
+   {
+    "first": "Ned",
+    "gain": "six shillings",
+    "hour": "four",
+    "day": "Saturday",
+    "before": "noon"
+   }
+  ]
+ },
+ {
+  "id": "bankrupt-headline-02",
+  "kind": "headline",
+  "family": "bankrupt",
+  "when": "The treasury ended below zero. Offences recorded in the last week were half those of the first week or fewer, and fines collected fell too.",
+  "text": "Town goes bankrupt as behaviour improves",
+  "sub": "Offences fell from {count} a week to {total}. Fines fell from {before} to {after}.",
+  "fills": [
+   {
+    "count": "61",
+    "total": "nine",
+    "before": "180 shillings",
+    "after": "27 shillings"
+   },
+   {
+    "count": "14",
+    "total": "seven",
+    "before": "42 shillings",
+    "after": "21 shillings"
+   },
+   {
+    "count": "120",
+    "total": "none",
+    "before": "600 shillings",
+    "after": "nothing"
+   },
+   {
+    "count": "33",
+    "total": "16",
+    "before": "99 shillings",
+    "after": "48 shillings"
+   },
+   {
+    "count": "20",
+    "total": "two",
+    "before": "100 shillings",
+    "after": "ten shillings"
+   }
+  ]
+ },
+ {
+  "id": "bankrupt-headline-03",
+  "kind": "headline",
+  "family": "bankrupt",
+  "when": "The town took a loan and spent it. The treasury is below zero again, and the exemption given to the lender still stands.",
+  "text": "Loan to town lasts until {day}",
+  "sub": "It was {total}. The lender, {name}, is still excused from \"{law}\".",
+  "fills": [
+   {
+    "day": "Thursday",
+    "total": "200 shillings",
+    "name": "Magda Quist",
+    "law": "No noise after ten at night"
+   },
+   {
+    "day": "Sunday",
+    "total": "300 shillings",
+    "name": "Dorcas Tull",
+    "law": "No rent above 5 shillings"
+   },
+   {
+    "day": "Tuesday",
+    "total": "100 shillings",
+    "name": "Ivo Sard",
+    "law": "Everyone must have a job"
+   },
+   {
+    "day": "Friday",
+    "total": "150 shillings",
+    "name": "Peg Rudd",
+    "law": "No loaf may cost more than 2 shillings"
+   },
+   {
+    "day": "Monday",
+    "total": "100 shillings",
+    "name": "Lettice Dray",
+    "law": "No goats in the street"
+   }
+  ]
+ },
+ {
+  "id": "bankrupt-headline-04",
+  "kind": "headline",
+  "family": "bankrupt",
+  "when": "The treasury ended below zero. The named resident had the largest rise in money of anyone this term. The full name is two words, to fit the line.",
+  "text": "Town owes {cost}; {name} has {after}",
+  "sub": "When the term began, the town had {total} and {name}, {trade}, had {before}.",
+  "fills": [
+   {
+    "cost": "80 shillings",
+    "name": "Nessa Crake",
+    "after": "141 shillings",
+    "total": "600 shillings",
+    "trade": "rat catcher",
+    "before": "19 shillings"
+   },
+   {
+    "cost": "six shillings",
+    "name": "Ivo Sard",
+    "after": "290 shillings",
+    "total": "600 shillings",
+    "trade": "harbourmaster",
+    "before": "80 shillings"
+   },
+   {
+    "cost": "45 shillings",
+    "name": "Dorcas Tull",
+    "after": "640 shillings",
+    "total": "600 shillings",
+    "trade": "landlord",
+    "before": "400 shillings"
+   },
+   {
+    "cost": "a shilling",
+    "name": "Peg Rudd",
+    "after": "22 shillings",
+    "total": "600 shillings",
+    "trade": "weaver",
+    "before": "six shillings"
+   },
+   {
+    "cost": "130 shillings",
+    "name": "Ruth Garrow",
+    "after": "96 shillings",
+    "total": "600 shillings",
+    "trade": "retired",
+    "before": "30 shillings"
+   }
+  ]
+ },
+ {
+  "id": "bankrupt-lead-01",
+  "kind": "headline",
+  "family": "bankrupt",
+  "when": "The treasury was below zero at two week-ends running. One law was the largest payment out. The named resident had the most from it and broke no law. The friend was first of those left unpaid, and is owed this sum. Two or more residents were left in the line. Runs only as the front-page lead story, limit 80 words.",
+  "text": "Magistrate departs; town owes {cost}",
+  "sub": "The treasury was empty on Sunday for the second week running. It held {before} when the magistrate arrived. The law \"{law}\" has since paid out {total}, of which {name}, {trade}, received {gain}. {name} broke no law. The money ran out on {day}, with {count} residents still in line. The first of them was {friend}, who is owed {after}.",
+  "fills": [
+   {
+    "cost": "80 shillings",
+    "before": "600 shillings",
+    "law": "Two shillings for every dead rat",
+    "total": "480 shillings",
+    "name": "Nessa Crake",
+    "trade": "rat catcher",
+    "gain": "122 shillings",
+    "day": "Thursday",
+    "count": "31",
+    "friend": "Bram Pike",
+    "after": "14 shillings"
+   },
+   {
+    "cost": "six shillings",
+    "before": "600 shillings",
+    "law": "Ten shillings to every couple who marry",
+    "total": "310 shillings",
+    "name": "Peg Rudd",
+    "trade": "weaver",
+    "gain": "40 shillings",
+    "day": "Monday",
+    "count": "four",
+    "friend": "Jory Bick",
+    "after": "ten shillings"
+   },
+   {
+    "cost": "45 shillings",
+    "before": "600 shillings",
+    "law": "Two shillings for each new worker",
+    "total": "390 shillings",
+    "name": "Ivo Sard",
+    "trade": "harbourmaster",
+    "gain": "210 shillings",
+    "day": "Friday",
+    "count": "17",
+    "friend": "Ned Rudd",
+    "after": "two shillings"
+   },
+   {
+    "cost": "a shilling",
+    "before": "600 shillings",
+    "law": "Twelve shillings for every goose",
+    "total": "204 shillings",
+    "name": "Lettice Dray",
+    "trade": "goatherd",
+    "gain": "60 shillings",
+    "day": "Tuesday",
+    "count": "two",
+    "friend": "Finn Hale",
+    "after": "24 shillings"
+   },
+   {
+    "cost": "140 shillings",
+    "before": "600 shillings",
+    "law": "Five shillings for reporting a thief",
+    "total": "515 shillings",
+    "name": "Tilda Vane",
+    "trade": "smith",
+    "gain": "85 shillings",
+    "day": "Saturday",
+    "count": "22",
+    "friend": "Ada Rook",
+    "after": "five shillings"
+   }
+  ]
+ },
+ {
+  "id": "bankrupt-caption-02",
+  "kind": "caption",
+  "family": "bankrupt",
+  "when": "This payment took the treasury to zero or below.",
+  "text": "{name} is paid {gain}. The treasury is now empty.",
+  "fills": [
+   {
+    "name": "Nessa Crake",
+    "gain": "two shillings"
+   },
+   {
+    "name": "Jory Bick",
+    "gain": "fourpence"
+   },
+   {
+    "name": "Peg Rudd",
+    "gain": "ten shillings"
+   },
+   {
+    "name": "Ivo Sard",
+    "gain": "26 shillings"
+   },
+   {
+    "name": "Ned Rudd",
+    "gain": "a shilling"
+   }
+  ]
+ },
+ {
+  "id": "bankrupt-petition-01",
+  "kind": "petition",
+  "family": "bankrupt",
+  "when": "A bounty claim for two or more was handed in and counted, and the treasury was too low to pay it.",
+  "text": "The town owes me {gain} for {count} {item}, and says there is no money. I ask for the {item} back.",
+  "fills": [
+   {
+    "gain": "sixty-two shillings",
+    "count": "thirty-one",
+    "item": "rats"
+   },
+   {
+    "gain": "four shillings",
+    "count": "two",
+    "item": "rats"
+   },
+   {
+    "gain": "ninety-six shillings",
+    "count": "eight",
+    "item": "geese"
+   },
+   {
+    "gain": "eighteen shillings",
+    "count": "eighteen",
+    "item": "tails"
+   },
+   {
+    "gain": "six shillings",
+    "count": "three",
+    "item": "rats"
+   }
+  ]
+ },
+ {
+  "id": "bankrupt-petition-02",
+  "kind": "petition",
+  "family": "bankrupt",
+  "when": "The petitioner lent the town money and was excused from one law. The treasury is below zero again.",
+  "text": "I lent the town {total} and was excused from one law. I hear the town is {cost} short again. I ask to see the list of laws.",
+  "fills": [
+   {
+    "total": "two hundred shillings",
+    "cost": "eighty shillings"
+   },
+   {
+    "total": "one hundred shillings",
+    "cost": "six shillings"
+   },
+   {
+    "total": "three hundred shillings",
+    "cost": "forty-five shillings"
+   },
+   {
+    "total": "one hundred and fifty shillings",
+    "cost": "a shilling"
+   },
+   {
+    "total": "one hundred shillings",
+    "cost": "one hundred and forty shillings"
+   }
+  ]
+ },
+ {
+  "id": "bankrupt-clerk-01",
+  "kind": "clerk",
+  "family": "bankrupt",
+  "when": "A bounty is in force and the treasury holds less than one payment.",
+  "text": "The law promises {gain} for each {item}. It does not say that we have it. We have {total}.",
+  "fills": [
+   {
+    "gain": "two shillings",
+    "item": "rat",
+    "total": "sixpence"
+   },
+   {
+    "gain": "twelve shillings",
+    "item": "goose",
+    "total": "four shillings"
+   },
+   {
+    "gain": "five shillings",
+    "item": "report",
+    "total": "nothing"
+   },
+   {
+    "gain": "ten shillings",
+    "item": "wedding",
+    "total": "nine shillings"
+   },
+   {
+    "gain": "a shilling",
+    "item": "rat",
+    "total": "nothing"
+   }
+  ]
+ },
+ {
+  "id": "bankrupt-clerk-02",
+  "kind": "clerk",
+  "family": "bankrupt",
+  "when": "The laws pay out at least twice what all taxes and fines bring in each week, and no breach was recorded this week.",
+  "text": "Your laws pay out {cost} a week and bring in {gain}. All of them are being kept.",
+  "fills": [
+   {
+    "cost": "280 shillings",
+    "gain": "40 shillings"
+   },
+   {
+    "cost": "61 shillings",
+    "gain": "30 shillings"
+   },
+   {
+    "cost": "310 shillings",
+    "gain": "nothing"
+   },
+   {
+    "cost": "95 shillings",
+    "gain": "18 shillings"
+   },
+   {
+    "cost": "140 shillings",
+    "gain": "three shillings"
+   }
+  ]
+ },
+ {
+  "id": "bankrupt-notice-01",
+  "kind": "notice",
+  "family": "bankrupt",
+  "when": "Two or more claims under a law are unpaid because the treasury is empty, and the named resident made at least two of them.",
+  "text": "COURTHOUSE. Claims for {item} will be paid when there is money. There are {count} ahead of yours, {total} of them from {name}.",
+  "fills": [
+   {
+    "item": "rats",
+    "count": "31",
+    "total": "19",
+    "name": "Nessa Crake"
+   },
+   {
+    "item": "geese",
+    "count": "four",
+    "total": "two",
+    "name": "Lettice Dray"
+   },
+   {
+    "item": "weddings",
+    "count": "six",
+    "total": "two",
+    "name": "Peg Rudd"
+   },
+   {
+    "item": "new workers",
+    "count": "17",
+    "total": "nine",
+    "name": "Ivo Sard"
+   },
+   {
+    "item": "reports",
+    "count": "22",
+    "total": "14",
+    "name": "Ned Rudd"
+   }
+  ]
+ },
+ {
+  "id": "famine-gossip-01",
+  "kind": "gossip",
+  "family": "famine",
+  "when": "Bread has run out. This resident gave away their last loaves on that day and holds none now. They gave two loaves or more.",
+  "text": "{first} gave the neighbours {count} loaves on {day}. That was all the bread in the house.",
+  "fills": [
+   {
+    "first": "Ruth",
+    "count": "six",
+    "day": "Tuesday"
+   },
+   {
+    "first": "Lettice",
+    "count": "eleven",
+    "day": "Thursday"
+   },
+   {
+    "first": "Ottilie",
+    "count": "two",
+    "day": "Friday"
+   },
+   {
+    "first": "Dorcas",
+    "count": "nine",
+    "day": "Monday"
+   },
+   {
+    "first": "Tobit",
+    "count": "three",
+    "day": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "famine-gossip-03",
+  "kind": "gossip",
+  "family": "famine",
+  "when": "People are going without supper. This resident sold grain to a bakery in town for less than the ship was paying that day.",
+  "text": "{first} sold grain to the bakery on {day}, for {cost}. The ship was paying {gain}.",
+  "fills": [
+   {
+    "first": "Bram",
+    "gain": "thirty shillings",
+    "day": "Tuesday",
+    "cost": "twelve shillings"
+   },
+   {
+    "first": "Dora",
+    "gain": "nine shillings",
+    "day": "Friday",
+    "cost": "eight shillings"
+   },
+   {
+    "first": "Finn",
+    "gain": "twenty shillings",
+    "day": "Monday",
+    "cost": "ten shillings"
+   },
+   {
+    "first": "Milo",
+    "gain": "fourteen shillings",
+    "day": "Thursday",
+    "cost": "six shillings"
+   },
+   {
+    "first": "Nan",
+    "gain": "five shillings",
+    "day": "Saturday",
+    "cost": "four shillings"
+   }
+  ]
+ },
+ {
+  "id": "famine-gossip-05",
+  "kind": "gossip",
+  "family": "famine",
+  "when": "This resident moved out of town after at least two nights running without supper.",
+  "text": "{first}'s left town. There'd been no supper in that house for {count} nights.",
+  "fills": [
+   {
+    "first": "Jory",
+    "count": "three"
+   },
+   {
+    "first": "Ruth",
+    "count": "two"
+   },
+   {
+    "first": "Hector",
+    "count": "four"
+   },
+   {
+    "first": "Lettice",
+    "count": "three"
+   },
+   {
+    "first": "Peg",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "famine-headline-01",
+  "kind": "headline",
+  "family": "famine",
+  "when": "No bakery has sold bread for three days, and residents went without supper last night. The count is two or more.",
+  "text": "Town without bread for third day",
+  "sub": "Last night {count} residents had no supper. The last loaf was sold on {day}, at {hour}.",
+  "fills": [
+   {
+    "count": "31",
+    "day": "Tuesday",
+    "hour": "ten in the morning"
+   },
+   {
+    "count": "48",
+    "day": "Monday",
+    "hour": "noon"
+   },
+   {
+    "count": "22",
+    "day": "Thursday",
+    "hour": "eight in the morning"
+   },
+   {
+    "count": "60",
+    "day": "Friday",
+    "hour": "ten in the morning"
+   },
+   {
+    "count": "20",
+    "day": "Wednesday",
+    "hour": "four in the afternoon"
+   }
+  ]
+ },
+ {
+  "id": "famine-lead-01",
+  "kind": "headline",
+  "family": "famine",
+  "when": "The term was lost to famine. A price cap on bread was in force, it was lower than the cost of making a loaf, and every bakery stopped baking under it. Both counts are two or more. Runs only as the front-page lead story, limit 80 words.",
+  "text": "Term ends as bread runs out",
+  "sub": "Port Verbatim has had no bread since {day}. Last night {count} residents went without supper, {total} of them for the third night. A loaf had come to cost {after} to make. Under \"{law}\", it could be sold for {cost}. The bakeries stopped baking. The magistrate's term is over.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "count": "31",
+    "total": "22",
+    "law": "No loaf may cost more than 2 shillings",
+    "after": "three shillings",
+    "cost": "two shillings"
+   },
+   {
+    "day": "Monday",
+    "count": "48",
+    "total": "40",
+    "law": "Bread must be a penny",
+    "after": "threepence",
+    "cost": "a penny"
+   },
+   {
+    "day": "Thursday",
+    "count": "22",
+    "total": "20",
+    "law": "No loaf may cost more than 2 shillings",
+    "after": "half a crown",
+    "cost": "two shillings"
+   },
+   {
+    "day": "Friday",
+    "count": "60",
+    "total": "35",
+    "law": "Nobody may charge over sixpence for bread",
+    "after": "eightpence",
+    "cost": "sixpence"
+   },
+   {
+    "day": "Wednesday",
+    "count": "24",
+    "total": "21",
+    "law": "No loaf may cost more than 2 shillings",
+    "after": "four shillings",
+    "cost": "two shillings"
+   }
+  ]
+ },
+ {
+  "id": "famine-caption-01",
+  "kind": "caption",
+  "family": "famine",
+  "when": "The bakery had nothing to sell this morning, and has sold no bread since the earlier day.",
+  "text": "The bakery, {day} morning. No bread since {before}.",
+  "fills": [
+   {
+    "day": "Friday",
+    "before": "Tuesday"
+   },
+   {
+    "day": "Thursday",
+    "before": "Monday"
+   },
+   {
+    "day": "Saturday",
+    "before": "Thursday"
+   },
+   {
+    "day": "Monday",
+    "before": "Friday"
+   },
+   {
+    "day": "Friday",
+    "before": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "famine-petition-01",
+  "kind": "petition",
+  "family": "famine",
+  "when": "No bread has been sold since that day, and two or more residents of the street had no supper last night. Place is a street, the quay or the hill.",
+  "text": "There has been no bread since {day}. Last night {count} of us {place} had no supper. I ask that grain be bought before anything else.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "count": "nine",
+    "place": "on Net Lane"
+   },
+   {
+    "day": "Monday",
+    "count": "fourteen",
+    "place": "on Hook Street"
+   },
+   {
+    "day": "Thursday",
+    "count": "two",
+    "place": "on the hill"
+   },
+   {
+    "day": "Friday",
+    "count": "twenty",
+    "place": "on the quay"
+   },
+   {
+    "day": "Wednesday",
+    "count": "six",
+    "place": "on Net Lane"
+   }
+  ]
+ },
+ {
+  "id": "famine-clerk-01",
+  "kind": "clerk",
+  "family": "famine",
+  "when": "The town holds two or three days of bread, and held more a week ago.",
+  "text": "There is bread for {count} days. A week ago there was bread for {total}. Please deal with this first.",
+  "fills": [
+   {
+    "count": "two",
+    "total": "nine"
+   },
+   {
+    "count": "three",
+    "total": "four"
+   },
+   {
+    "count": "two",
+    "total": "five"
+   },
+   {
+    "count": "three",
+    "total": "eleven"
+   },
+   {
+    "count": "two",
+    "total": "three"
+   }
+  ]
+ },
+ {
+  "id": "famine-headline-03",
+  "kind": "headline",
+  "family": "famine",
+  "when": "Bread is on sale again after two or more days with none, because the ship landed grain. The named resident bought the first loaf and had gone without supper on two or more nights.",
+  "text": "Bread on sale again after {count} days",
+  "sub": "The ship landed {total} sacks on {day}. The first loaf went to {name}, who had missed {after} suppers.",
+  "fills": [
+   {
+    "count": "three",
+    "total": "40",
+    "day": "Thursday",
+    "name": "Peg Rudd",
+    "after": "two"
+   },
+   {
+    "count": "two",
+    "total": "twelve",
+    "day": "Monday",
+    "name": "Jory Bick",
+    "after": "two"
+   },
+   {
+    "count": "four",
+    "total": "25",
+    "day": "Friday",
+    "name": "Tilda Vane",
+    "after": "three"
+   },
+   {
+    "count": "three",
+    "total": "60",
+    "day": "Monday",
+    "name": "Ned Rudd",
+    "after": "three"
+   },
+   {
+    "count": "two",
+    "total": "18",
+    "day": "Thursday",
+    "name": "Osk Finch",
+    "after": "two"
+   }
+  ]
+ },
+ {
+  "id": "run-out-of-town-gossip-03",
+  "kind": "gossip",
+  "family": "run-out-of-town",
+  "when": "Trust ended below 15. This resident gained more from the magistrate's laws than they lost, and joined the walk to the boat.",
+  "text": "{first} came to the boat with the rest of us, to see the magistrate off. The laws had made {first} {gain}.",
+  "fills": [
+   {
+    "first": "Nessa",
+    "gain": "a hundred and twenty-two shillings"
+   },
+   {
+    "first": "Ivo",
+    "gain": "a hundred and four shillings"
+   },
+   {
+    "first": "Odo",
+    "gain": "a shilling"
+   },
+   {
+    "first": "Magda",
+    "gain": "thirty-one shillings"
+   },
+   {
+    "first": "Ruth",
+    "gain": "sixty-six shillings"
+   }
+  ]
+ },
+ {
+  "id": "run-out-of-town-gossip-04",
+  "kind": "gossip",
+  "family": "run-out-of-town",
+  "when": "Trust ended below 15. A noise law covers this hour, and the constable fined at least one person in the walk to the boat.",
+  "text": "There were {count} of us seeing the magistrate off, and Wilf fined {total}. There's still a law on noise.",
+  "fills": [
+   {
+    "count": "eighty",
+    "total": "thirty-one"
+   },
+   {
+    "count": "a hundred and sixty",
+    "total": "a hundred and sixty"
+   },
+   {
+    "count": "forty",
+    "total": "one"
+   },
+   {
+    "count": "two hundred",
+    "total": "twelve"
+   },
+   {
+    "count": "ninety",
+    "total": "six"
+   }
+  ]
+ },
+ {
+  "id": "run-out-of-town-headline-01",
+  "kind": "headline",
+  "family": "run-out-of-town",
+  "when": "Trust ended below 15. Arrivals at the quay are logged, and the first to arrive had been fined two or more times.",
+  "text": "Residents see magistrate off",
+  "sub": "First on the quay, at {hour}, was {name}, {trade}, fined {total} this term. Another {count} followed.",
+  "fills": [
+   {
+    "count": "179",
+    "hour": "six",
+    "name": "Rev. Tobit Lusk",
+    "trade": "vicar",
+    "total": "six times"
+   },
+   {
+    "count": "60",
+    "hour": "ten",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "total": "nine times"
+   },
+   {
+    "count": "139",
+    "hour": "eight",
+    "name": "Rev. Tobit Lusk",
+    "trade": "vicar",
+    "total": "twelve times"
+   },
+   {
+    "count": "94",
+    "hour": "ten",
+    "name": "Greta Stow",
+    "trade": "weaver",
+    "total": "twice"
+   },
+   {
+    "count": "202",
+    "hour": "six",
+    "name": "Ivo Sard",
+    "trade": "harbourmaster",
+    "total": "three times"
+   }
+  ]
+ },
+ {
+  "id": "run-out-of-town-headline-02",
+  "kind": "headline",
+  "family": "run-out-of-town",
+  "when": "Trust ended below 15. The count is residents above 50 trust, every other resident joined the walk, and the named resident is above 50 and gained from the laws. The count is two or more.",
+  "text": "Magistrate keeps support of {count}",
+  "sub": "The other {total} came to the boat. The {count} include {name}, {trade}, who has made {gain}.",
+  "fills": [
+   {
+    "count": "nine",
+    "name": "Nessa Crake",
+    "gain": "122 shillings",
+    "total": "194",
+    "trade": "rat catcher"
+   },
+   {
+    "count": "two",
+    "name": "Magda Quist",
+    "gain": "31 shillings",
+    "total": "201",
+    "trade": "tavern keeper"
+   },
+   {
+    "count": "14",
+    "name": "Dorcas Tull",
+    "gain": "88 shillings",
+    "total": "189",
+    "trade": "landlord"
+   },
+   {
+    "count": "six",
+    "name": "Odo Pell",
+    "gain": "a shilling",
+    "total": "197",
+    "trade": "baker"
+   },
+   {
+    "count": "three",
+    "name": "Ivo Sard",
+    "gain": "104 shillings",
+    "total": "200",
+    "trade": "harbourmaster"
+   }
+  ]
+ },
+ {
+  "id": "run-out-of-town-lead-01",
+  "kind": "headline",
+  "family": "run-out-of-town",
+  "when": "Trust ended below 15. The law named is still in force. One resident was fined under it two or more times, the friend gained from it, and both joined the walk. Runs only as the front-page lead story, limit 80 words.",
+  "text": "Town walks magistrate to the boat",
+  "sub": "The magistrate left Port Verbatim on {day}, after {weeks}, in the boat the last one used. We counted {count} residents on the quay. {name}, {trade}, had been fined {total} under one law, and came. {friend} had made {gain} from the same law, and came too. The law reads \"{law}\". It is still in force.",
+  "fills": [
+   {
+    "day": "Sunday",
+    "weeks": "five weeks",
+    "count": "194",
+    "name": "Rev. Tobit Lusk",
+    "trade": "vicar",
+    "total": "six times",
+    "friend": "Magda Quist",
+    "gain": "31 shillings",
+    "law": "No noise after ten at night"
+   },
+   {
+    "day": "Sunday",
+    "weeks": "three weeks",
+    "count": "88",
+    "name": "Lettice Dray",
+    "trade": "goatherd",
+    "total": "nine times",
+    "friend": "Dorcas Tull",
+    "gain": "40 shillings",
+    "law": "No goats in the street"
+   },
+   {
+    "day": "Sunday",
+    "weeks": "four weeks",
+    "count": "150",
+    "name": "Rev. Tobit Lusk",
+    "trade": "vicar",
+    "total": "twelve times",
+    "friend": "Odo Pell",
+    "gain": "two shillings",
+    "law": "No noise after ten at night"
+   },
+   {
+    "day": "Sunday",
+    "weeks": "two weeks",
+    "count": "61",
+    "name": "Peg Rudd",
+    "trade": "weaver",
+    "total": "twice",
+    "friend": "Tilda Vane",
+    "gain": "66 shillings",
+    "law": "Every house must have a bucket"
+   },
+   {
+    "day": "Sunday",
+    "weeks": "nine weeks",
+    "count": "201",
+    "name": "Jory Bick",
+    "trade": "odd-job man",
+    "total": "four times",
+    "friend": "Ivo Sard",
+    "gain": "104 shillings",
+    "law": "Everyone must have a job"
+   }
+  ]
+ },
+ {
+  "id": "run-out-of-town-caption-01",
+  "kind": "caption",
+  "family": "run-out-of-town",
+  "when": "Trust ended below 15. The previous magistrate left in the same boat this many weeks before.",
+  "text": "The rowing boat. Last used {weeks} ago, by a magistrate.",
+  "fills": [
+   {
+    "weeks": "five weeks"
+   },
+   {
+    "weeks": "three weeks"
+   },
+   {
+    "weeks": "two weeks"
+   },
+   {
+    "weeks": "nine weeks"
+   },
+   {
+    "weeks": "four weeks"
+   }
+  ]
+ },
+ {
+  "id": "run-out-of-town-petition-01",
+  "kind": "petition",
+  "family": "run-out-of-town",
+  "when": "Trust is below 15 at the week-end, and a law in force forbids standing about, or being out, from this hour.",
+  "text": "I am told we walk you to the boat on {day}. I ask that it be before {hour}. After that, under your law, we may not be out.",
+  "fills": [
+   {
+    "day": "Sunday",
+    "hour": "ten at night"
+   },
+   {
+    "day": "Sunday",
+    "hour": "eight"
+   },
+   {
+    "day": "Sunday",
+    "hour": "eight at night"
+   },
+   {
+    "day": "Sunday",
+    "hour": "six"
+   },
+   {
+    "day": "Sunday",
+    "hour": "six in the evening"
+   }
+  ]
+ },
+ {
+  "id": "run-out-of-town-clerk-01",
+  "kind": "clerk",
+  "family": "run-out-of-town",
+  "when": "Trust ended below 15. No law in force forbids leaving, boats or travel. Two or more laws are in force.",
+  "text": "There are {count} laws in force. Your departure is not an offence under any of them.",
+  "fills": [
+   {
+    "count": "two"
+   },
+   {
+    "count": "five"
+   },
+   {
+    "count": "seven"
+   },
+   {
+    "count": "three"
+   },
+   {
+    "count": "four"
+   }
+  ]
+ },
+ {
+  "id": "week-opening-gossip-01",
+  "kind": "gossip",
+  "family": "week-opening",
+  "when": "First week. The magistrate has arrived and passed nothing yet. This resident bought two or more of these that morning, and they are not food or drink.",
+  "text": "There's a new magistrate come, and no new law yet. {first} bought {count} {item} this morning.",
+  "fills": [
+   {
+    "first": "Ruth",
+    "count": "nine",
+    "item": "buckets"
+   },
+   {
+    "first": "Nessa",
+    "count": "two",
+    "item": "cats"
+   },
+   {
+    "first": "Dorcas",
+    "count": "four",
+    "item": "cats"
+   },
+   {
+    "first": "Bram",
+    "count": "six",
+    "item": "geese"
+   },
+   {
+    "first": "Hector",
+    "count": "two",
+    "item": "buckets"
+   }
+  ]
+ },
+ {
+  "id": "week-opening-gossip-02",
+  "kind": "gossip",
+  "family": "week-opening",
+  "when": "First week, with a bounty inherited from the last magistrate still in force. This resident claimed it on the morning the new magistrate arrived. They handed in two or more.",
+  "text": "New magistrate's here. The old notice is still up, so {first} was at the courthouse by {hour} with {count} {item}.",
+  "fills": [
+   {
+    "first": "Nessa",
+    "hour": "six",
+    "count": "forty",
+    "item": "rats"
+   },
+   {
+    "first": "Jory",
+    "hour": "ten",
+    "count": "two",
+    "item": "rats"
+   },
+   {
+    "first": "Peg",
+    "hour": "eight",
+    "count": "three",
+    "item": "rats"
+   },
+   {
+    "first": "Lettice",
+    "hour": "six",
+    "count": "eleven",
+    "item": "geese"
+   },
+   {
+    "first": "Ned",
+    "hour": "noon",
+    "count": "sixteen",
+    "item": "tails"
+   }
+  ]
+ },
+ {
+  "id": "week-opening-gossip-03",
+  "kind": "gossip",
+  "family": "week-opening",
+  "when": "A new week. The last two laws cost the speaker and this resident these sums, and no law has yet cost the friend anything.",
+  "text": "Last week's law cost me {cost}. The one before cost {first} {fine}. It's not been {friend}'s turn yet.",
+  "fills": [
+   {
+    "cost": "four shillings",
+    "first": "Hector",
+    "fine": "six shillings",
+    "friend": "Dorcas"
+   },
+   {
+    "cost": "a shilling",
+    "first": "Ottilie",
+    "fine": "two shillings",
+    "friend": "Ruth"
+   },
+   {
+    "cost": "nine shillings",
+    "first": "Lettice",
+    "fine": "a shilling",
+    "friend": "Ivo"
+   },
+   {
+    "cost": "sixpence",
+    "first": "Tobit",
+    "fine": "three shillings",
+    "friend": "Nessa"
+   },
+   {
+    "cost": "three shillings",
+    "first": "Peg",
+    "fine": "three shillings",
+    "friend": "Ned"
+   }
+  ]
+ },
+ {
+  "id": "week-opening-gossip-04",
+  "kind": "gossip",
+  "family": "week-opening",
+  "when": "This week's petition asks for a law about these. All of them on this street, quay or hill belong to one resident, who did not sign.",
+  "text": "There's a petition gone in about the {item} {place}. {first} wrote it. {friend} owns them all.",
+  "fills": [
+   {
+    "item": "goats",
+    "place": "on Net Lane",
+    "first": "Hector",
+    "friend": "Lettice"
+   },
+   {
+    "item": "geese",
+    "place": "on the hill",
+    "first": "Ruth",
+    "friend": "Lettice"
+   },
+   {
+    "item": "empty houses",
+    "place": "on Hook Street",
+    "first": "Peg",
+    "friend": "Dorcas"
+   },
+   {
+    "item": "barrels",
+    "place": "on the quay",
+    "first": "Wilf",
+    "friend": "Ivo"
+   },
+   {
+    "item": "hens",
+    "place": "on Net Lane",
+    "first": "Tobit",
+    "friend": "Ruth"
+   }
+  ]
+ },
+ {
+  "id": "week-opening-gossip-06",
+  "kind": "gossip",
+  "family": "week-opening",
+  "when": "A new week. This resident petitioned for a law last week, it was passed, and this resident has petitioned for its repeal.",
+  "text": "{first} was at the courthouse on {day}, asking them to scrap \"{law}\". Last week {first} was there asking for it.",
+  "fills": [
+   {
+    "first": "Odo",
+    "day": "Monday",
+    "law": "No bread over 2 shillings"
+   },
+   {
+    "first": "Hector",
+    "day": "Monday",
+    "law": "No noise after ten at night"
+   },
+   {
+    "first": "Peg",
+    "day": "Sunday",
+    "law": "Everyone must have a job"
+   },
+   {
+    "first": "Tobit",
+    "day": "Monday",
+    "law": "Every house must have a bucket"
+   },
+   {
+    "first": "Lettice",
+    "day": "Sunday",
+    "law": "Nobody may keep a goose"
+   }
+  ]
+ },
+ {
+  "id": "week-opening-headline-01",
+  "kind": "headline",
+  "family": "week-opening",
+  "when": "First week. One petition was received before the new magistrate arrived. Two or more are waiting.",
+  "text": "New magistrate arrives to {count} petitions",
+  "sub": "The oldest, from {name}, {trade}, is about {item}. It came on {day}, when there was no magistrate.",
+  "fills": [
+   {
+    "count": "three",
+    "name": "Nessa Crake",
+    "trade": "rat catcher",
+    "item": "rats",
+    "day": "Friday"
+   },
+   {
+    "count": "two",
+    "name": "Odo Pell",
+    "trade": "baker",
+    "item": "bread",
+    "day": "Saturday"
+   },
+   {
+    "count": "eleven",
+    "name": "Dorcas Tull",
+    "trade": "landlord",
+    "item": "rent",
+    "day": "Tuesday"
+   },
+   {
+    "count": "six",
+    "name": "Rev. Tobit Lusk",
+    "trade": "vicar",
+    "item": "bells",
+    "day": "Thursday"
+   },
+   {
+    "count": "four",
+    "name": "Peg Rudd",
+    "trade": "weaver",
+    "item": "work",
+    "day": "Sunday"
+   }
+  ]
+ },
+ {
+  "id": "week-opening-headline-02",
+  "kind": "headline",
+  "family": "week-opening",
+  "when": "A new week. Three or more laws are in force. Last week the named resident was fined under at least one of them, and gained from at least one other.",
+  "text": "Week opens with {count} laws in force",
+  "sub": "Last week {name}, {trade}, was fined under {total} of them and made {gain} from the rest.",
+  "fills": [
+   {
+    "count": "five",
+    "name": "Ivo Sard",
+    "trade": "harbourmaster",
+    "total": "two",
+    "gain": "26 shillings"
+   },
+   {
+    "count": "three",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "total": "one",
+    "gain": "31 shillings"
+   },
+   {
+    "count": "four",
+    "name": "Peg Rudd",
+    "trade": "weaver",
+    "total": "three",
+    "gain": "a shilling"
+   },
+   {
+    "count": "six",
+    "name": "Nessa Crake",
+    "trade": "rat catcher",
+    "total": "two",
+    "gain": "60 shillings"
+   },
+   {
+    "count": "three",
+    "name": "Odo Pell",
+    "trade": "baker",
+    "total": "two",
+    "gain": "two shillings"
+   }
+  ]
+ },
+ {
+  "id": "week-opening-headline-03",
+  "kind": "headline",
+  "family": "week-opening",
+  "when": "A new week. The petition asks that every house be made to have one of these, and the petitioner already holds more than two, bought before the petition.",
+  "text": "Petitioner asks for {item} in every house",
+  "sub": "The petition came on {before} from {name}, {trade}, who had bought {count} on {day}.",
+  "fills": [
+   {
+    "item": "a bucket",
+    "name": "Ruth Garrow",
+    "trade": "retired",
+    "count": "61",
+    "day": "Friday",
+    "before": "Saturday"
+   },
+   {
+    "item": "a cat",
+    "name": "Nessa Crake",
+    "trade": "rat catcher",
+    "count": "14",
+    "day": "Tuesday",
+    "before": "Friday"
+   },
+   {
+    "item": "a goose",
+    "name": "Tilda Vane",
+    "trade": "smith",
+    "count": "nine",
+    "day": "Thursday",
+    "before": "Sunday"
+   },
+   {
+    "item": "a hen",
+    "name": "Bram Pike",
+    "trade": "farmer",
+    "count": "three",
+    "day": "Saturday",
+    "before": "Sunday"
+   },
+   {
+    "item": "a pig",
+    "name": "Greta Stow",
+    "trade": "weaver",
+    "count": "four",
+    "day": "Thursday",
+    "before": "Friday"
+   }
+  ]
+ },
+ {
+  "id": "week-opening-lead-01",
+  "kind": "headline",
+  "family": "week-opening",
+  "when": "First week. One inherited law is in force, the named resident has gained most from it, and has petitioned for it to be kept. Runs only as the front-page lead story, limit 80 words.",
+  "text": "New magistrate takes office",
+  "sub": "A new magistrate has taken office in Port Verbatim, for {weeks}. The last one left by boat. The treasury holds {total}, and there is bread for {count} days. One law was already in force. It reads \"{law}\", and has so far brought {name}, {trade}, {gain}. The first petition of the term asks that this law be left as it is. It is from {name}.",
+  "fills": [
+   {
+    "weeks": "five weeks",
+    "total": "600 shillings",
+    "count": "nine",
+    "law": "Two shillings for every dead rat",
+    "name": "Nessa Crake",
+    "trade": "rat catcher",
+    "gain": "122 shillings"
+   },
+   {
+    "weeks": "five weeks",
+    "total": "600 shillings",
+    "count": "nine",
+    "law": "No noise after ten at night",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "gain": "31 shillings"
+   },
+   {
+    "weeks": "ten weeks",
+    "total": "600 shillings",
+    "count": "nine",
+    "law": "Every house must have a bucket",
+    "name": "Tilda Vane",
+    "trade": "smith",
+    "gain": "40 shillings"
+   },
+   {
+    "weeks": "five weeks",
+    "total": "600 shillings",
+    "count": "nine",
+    "law": "Everyone must have a job",
+    "name": "Ivo Sard",
+    "trade": "harbourmaster",
+    "gain": "two shillings"
+   },
+   {
+    "weeks": "ten weeks",
+    "total": "600 shillings",
+    "count": "nine",
+    "law": "No rent above 5 shillings",
+    "name": "Dorcas Tull",
+    "trade": "landlord",
+    "gain": "88 shillings"
+   }
+  ]
+ },
+ {
+  "id": "week-opening-petition-01",
+  "kind": "petition",
+  "family": "week-opening",
+  "when": "A new week. The petitioner gained from each of the last two or more laws.",
+  "text": "I ask for a law this week. I do not mind which. The last {count} have brought me {gain} between them.",
+  "fills": [
+   {
+    "count": "three",
+    "gain": "forty-four shillings"
+   },
+   {
+    "count": "two",
+    "gain": "three shillings"
+   },
+   {
+    "count": "four",
+    "gain": "one hundred and twenty-two shillings"
+   },
+   {
+    "count": "six",
+    "gain": "two hundred and eight shillings"
+   },
+   {
+    "count": "two",
+    "gain": "a shilling"
+   }
+  ]
+ },
+ {
+  "id": "week-opening-petition-02",
+  "kind": "petition",
+  "family": "week-opening",
+  "when": "A new week. The petitioner sold the last of these within the past seven days, and other residents still own some.",
+  "text": "I ask for a law against {item}. I would have asked before, but I only sold mine on {day}.",
+  "fills": [
+   {
+    "item": "rats",
+    "day": "Saturday"
+   },
+   {
+    "item": "geese",
+    "day": "Friday"
+   },
+   {
+    "item": "pigs",
+    "day": "Sunday"
+   },
+   {
+    "item": "hens",
+    "day": "Tuesday"
+   },
+   {
+    "item": "gin",
+    "day": "Saturday"
+   }
+  ]
+ },
+ {
+  "id": "week-opening-petition-03",
+  "kind": "petition",
+  "family": "week-opening",
+  "when": "First week. A law inherited from the last magistrate pays this petitioner.",
+  "text": "You are new, and will want to look round first. I ask you to begin with something other than \"{law}\". It brings me {gain} a week.",
+  "fills": [
+   {
+    "law": "Two shillings for every dead rat",
+    "gain": "forty shillings"
+   },
+   {
+    "law": "No noise after ten at night",
+    "gain": "thirty-one shillings"
+   },
+   {
+    "law": "Every house must have a bucket",
+    "gain": "six shillings"
+   },
+   {
+    "law": "Everyone must have a job",
+    "gain": "two shillings"
+   },
+   {
+    "law": "No rent above 5 shillings",
+    "gain": "eighteen shillings"
+   }
+  ]
+ },
+ {
+  "id": "week-opening-clerk-01",
+  "kind": "clerk",
+  "family": "week-opening",
+  "when": "First week, with one inherited law in force. The named resident receives the most from it.",
+  "text": "You inherit \"{law}\". It costs us {cost} a day. {name} collects {gain}.",
+  "fills": [
+   {
+    "law": "Two shillings for every dead rat",
+    "cost": "40 shillings",
+    "name": "Nessa Crake",
+    "gain": "26 shillings"
+   },
+   {
+    "law": "Twelve shillings for every goose",
+    "cost": "24 shillings",
+    "name": "Lettice Dray",
+    "gain": "twelve shillings"
+   },
+   {
+    "law": "Two shillings for each new worker",
+    "cost": "18 shillings",
+    "name": "Ivo Sard",
+    "gain": "18 shillings"
+   },
+   {
+    "law": "Two shillings for every dead rat",
+    "cost": "six shillings",
+    "name": "Jory Bick",
+    "gain": "two shillings"
+   },
+   {
+    "law": "Five shillings for reporting a thief",
+    "cost": "15 shillings",
+    "name": "Rev. Tobit Lusk",
+    "gain": "ten shillings"
+   }
+  ]
+ },
+ {
+  "id": "week-opening-clerk-02",
+  "kind": "clerk",
+  "family": "week-opening",
+  "when": "Three or more laws are in force, and the one with the fewest words has the most logged events.",
+  "text": "Your shortest law is \"{law}\". It takes up {count} of the {total} entries in my book.",
+  "fills": [
+   {
+    "law": "No noise",
+    "count": "140",
+    "total": "212"
+   },
+   {
+    "law": "Two shillings for every dead rat",
+    "count": "96",
+    "total": "180"
+   },
+   {
+    "law": "No goats",
+    "count": "31",
+    "total": "44"
+   },
+   {
+    "law": "Everyone must have a job",
+    "count": "22",
+    "total": "60"
+   },
+   {
+    "law": "Keep a bucket",
+    "count": "19",
+    "total": "35"
+   }
+  ]
+ },
+ {
+  "id": "week-opening-notice-01",
+  "kind": "notice",
+  "family": "week-opening",
+  "when": "A new week. Two or more petitions about the same thing are waiting, and the named resident sent at least two.",
+  "text": "COURTHOUSE. Petitions about {item} will be heard on {day}. We have {count}. {name} need not send any more.",
+  "fills": [
+   {
+    "item": "rats",
+    "day": "Monday",
+    "count": "nine",
+    "name": "Nessa Crake"
+   },
+   {
+    "item": "rent",
+    "day": "Monday",
+    "count": "31",
+    "name": "Peg Rudd"
+   },
+   {
+    "item": "noise",
+    "day": "Monday",
+    "count": "three",
+    "name": "Rev. Tobit Lusk"
+   },
+   {
+    "item": "bread",
+    "day": "Monday",
+    "count": "two",
+    "name": "Hector Plumb"
+   },
+   {
+    "item": "goats",
+    "day": "Monday",
+    "count": "six",
+    "name": "Lettice Dray"
+   }
+  ]
+ },
+ {
+  "id": "trust-rising-gossip-01",
+  "kind": "gossip",
+  "family": "trust-rising",
+  "when": "Trust rose this week. The speaker's own opinion rose too, though the speaker was fined. The other resident was fined more.",
+  "text": "I've no complaints about the magistrate this week. I was fined {fine}. {first} was fined {cost}.",
+  "fills": [
+   {
+    "fine": "two shillings",
+    "first": "Magda",
+    "cost": "nineteen shillings"
+   },
+   {
+    "fine": "a shilling",
+    "first": "Ivo",
+    "cost": "four shillings"
+   },
+   {
+    "fine": "six shillings",
+    "first": "Ivo",
+    "cost": "seven shillings"
+   },
+   {
+    "fine": "sixpence",
+    "first": "Nessa",
+    "cost": "ten shillings"
+   },
+   {
+    "fine": "three shillings",
+    "first": "Peg",
+    "cost": "six shillings"
+   }
+  ]
+ },
+ {
+  "id": "trust-rising-gossip-03",
+  "kind": "gossip",
+  "family": "trust-rising",
+  "when": "Trust rose this week. The speaker was woken by noise in every earlier week of the term and not on this night, and began work after the hour due next morning.",
+  "text": "I slept right through on {day}, first time in {weeks}. I was due at {place} at {hour}. I went in at {after}.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "weeks": "three weeks",
+    "hour": "six",
+    "after": "ten",
+    "place": "the bakery"
+   },
+   {
+    "day": "Friday",
+    "weeks": "two weeks",
+    "hour": "eight",
+    "after": "ten",
+    "place": "the smithy"
+   },
+   {
+    "day": "Monday",
+    "weeks": "five weeks",
+    "hour": "six",
+    "after": "noon",
+    "place": "the farm"
+   },
+   {
+    "day": "Thursday",
+    "weeks": "four weeks",
+    "hour": "eight",
+    "after": "noon",
+    "place": "the woodyard"
+   },
+   {
+    "day": "Saturday",
+    "weeks": "two weeks",
+    "hour": "six",
+    "after": "eight",
+    "place": "the bakery"
+   }
+  ]
+ },
+ {
+  "id": "trust-rising-gossip-04",
+  "kind": "gossip",
+  "family": "trust-rising",
+  "when": "Trust rose this week. The law is in force, no breach has been recorded since that day, and every earlier breach was by this one resident.",
+  "text": "Nobody's broken \"{law}\" since {day}. It was only ever {first}.",
+  "fills": [
+   {
+    "law": "No noise after ten at night",
+    "day": "Tuesday",
+    "first": "Magda"
+   },
+   {
+    "law": "No goats in the street",
+    "day": "Friday",
+    "first": "Lettice"
+   },
+   {
+    "law": "No rent above 5 shillings",
+    "day": "Monday",
+    "first": "Ned"
+   },
+   {
+    "law": "No loaf may cost more than 2 shillings",
+    "day": "Thursday",
+    "first": "Odo"
+   },
+   {
+    "law": "Every house must have a bucket",
+    "day": "Saturday",
+    "first": "Jory"
+   }
+  ]
+ },
+ {
+  "id": "trust-rising-gossip-06",
+  "kind": "gossip",
+  "family": "trust-rising",
+  "when": "Trust rose this week. The price fell under a law or after a repeal. This resident bought one loaf last week and two or more this week.",
+  "text": "A loaf was {before} last week and it's {after} now. {first} bought one last week. This week it was {count}.",
+  "fills": [
+   {
+    "before": "fourpence",
+    "after": "twopence",
+    "first": "Peg",
+    "count": "three"
+   },
+   {
+    "before": "three shillings",
+    "after": "two shillings",
+    "first": "Jory",
+    "count": "two"
+   },
+   {
+    "before": "sixpence",
+    "after": "fivepence",
+    "first": "Hector",
+    "count": "two"
+   },
+   {
+    "before": "half a crown",
+    "after": "two shillings",
+    "first": "Ned",
+    "count": "four"
+   },
+   {
+    "before": "fivepence",
+    "after": "threepence",
+    "first": "Wilf",
+    "count": "five"
+   }
+  ]
+ },
+ {
+  "id": "trust-rising-headline-02",
+  "kind": "headline",
+  "family": "trust-rising",
+  "when": "Trust rose in a week when no law was passed, amended or scrapped. A law was passed the week before.",
+  "text": "Magistrate passes no law; trust reaches {after}",
+  "sub": "Nothing was amended or scrapped either. Last week there was a new law, and trust was {before}.",
+  "fills": [
+   {
+    "before": "48",
+    "after": "51"
+   },
+   {
+    "before": "31",
+    "after": "40"
+   },
+   {
+    "before": "55",
+    "after": "56"
+   },
+   {
+    "before": "19",
+    "after": "24"
+   },
+   {
+    "before": "62",
+    "after": "63"
+   }
+  ]
+ },
+ {
+  "id": "trust-rising-headline-03",
+  "kind": "headline",
+  "family": "trust-rising",
+  "when": "Trust rose this week. A law was scrapped, and at least two residents who had been fined under it now think better of the magistrate.",
+  "text": "Magistrate wins over {count} residents",
+  "sub": "Each of them had been fined under \"{law}\". It was scrapped on {day}.",
+  "fills": [
+   {
+    "count": "31",
+    "law": "No noise after ten at night",
+    "day": "Tuesday"
+   },
+   {
+    "count": "two",
+    "law": "No goats in the street",
+    "day": "Friday"
+   },
+   {
+    "count": "88",
+    "law": "Every house must have a bucket",
+    "day": "Monday"
+   },
+   {
+    "count": "14",
+    "law": "Everyone must have a job",
+    "day": "Thursday"
+   },
+   {
+    "count": "six",
+    "law": "No loaf may cost more than 2 shillings",
+    "day": "Sunday"
+   }
+  ]
+ },
+ {
+  "id": "trust-rising-headline-04",
+  "kind": "headline",
+  "family": "trust-rising",
+  "when": "Trust rose this week. The law has had no breach for at least two weeks. The named resident tried two or more legal ways round it and lost money on them.",
+  "text": "Law on {item} has held for {weeks}",
+  "sub": "{name}, {trade}, has tried {count} lawful ways round it. They have cost {cost}.",
+  "fills": [
+   {
+    "item": "rats",
+    "weeks": "two weeks",
+    "name": "Nessa Crake",
+    "trade": "rat catcher",
+    "count": "four",
+    "cost": "31 shillings"
+   },
+   {
+    "item": "noise",
+    "weeks": "three weeks",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "count": "two",
+    "cost": "a shilling"
+   },
+   {
+    "item": "rent",
+    "weeks": "two weeks",
+    "name": "Dorcas Tull",
+    "trade": "landlord",
+    "count": "three",
+    "cost": "nine shillings"
+   },
+   {
+    "item": "bread",
+    "weeks": "four weeks",
+    "name": "Odo Pell",
+    "trade": "baker",
+    "count": "two",
+    "cost": "six shillings"
+   },
+   {
+    "item": "gin",
+    "weeks": "two weeks",
+    "name": "Ivo Sard",
+    "trade": "harbourmaster",
+    "count": "five",
+    "cost": "40 shillings"
+   }
+  ]
+ },
+ {
+  "id": "trust-rising-petition-01",
+  "kind": "petition",
+  "family": "trust-rising",
+  "when": "Trust rose this week. The petitioner's opinion rose on the day a rival was fined.",
+  "text": "I have thought better of you since {friend} was fined {fine} on {day}. I ask that it be done every {day}.",
+  "fills": [
+   {
+    "friend": "Ivo Sard",
+    "fine": "four shillings",
+    "day": "Tuesday"
+   },
+   {
+    "friend": "Peg Rudd",
+    "fine": "a shilling",
+    "day": "Friday"
+   },
+   {
+    "friend": "Hector Plumb",
+    "fine": "six shillings",
+    "day": "Monday"
+   },
+   {
+    "friend": "Dorcas Tull",
+    "fine": "two shillings",
+    "day": "Thursday"
+   },
+   {
+    "friend": "Ottilie Marsh",
+    "fine": "ten shillings",
+    "day": "Saturday"
+   }
+  ]
+ },
+ {
+  "id": "trust-rising-clerk-01",
+  "kind": "clerk",
+  "family": "trust-rising",
+  "when": "Trust rose this week, and the largest logged reason for the rise was the repeal of this law.",
+  "text": "Trust rose from {before} to {after}. The chief reason is that you scrapped \"{law}\".",
+  "fills": [
+   {
+    "before": "31",
+    "after": "44",
+    "law": "No noise after ten at night"
+   },
+   {
+    "before": "48",
+    "after": "49",
+    "law": "Every house must have a bucket"
+   },
+   {
+    "before": "19",
+    "after": "30",
+    "law": "Everyone must have a job"
+   },
+   {
+    "before": "52",
+    "after": "58",
+    "law": "No goats in the street"
+   },
+   {
+    "before": "40",
+    "after": "47",
+    "law": "No loaf may cost more than 2 shillings"
+   }
+  ]
+ },
+ {
+  "id": "trust-falling-gossip-01",
+  "kind": "gossip",
+  "family": "trust-falling",
+  "when": "Trust fell this week. The speaker's opinion was above 50 until this law cost the speaker money on that day, and is now below.",
+  "text": "I'd nothing against the magistrate until {day}. That was when \"{law}\" cost me {cost}.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "cost": "three shillings",
+    "law": "No noise after ten at night"
+   },
+   {
+    "day": "Friday",
+    "cost": "a shilling",
+    "law": "Every house must have a bucket"
+   },
+   {
+    "day": "Monday",
+    "cost": "nineteen shillings",
+    "law": "No goats in the street"
+   },
+   {
+    "day": "Thursday",
+    "cost": "sixpence",
+    "law": "No noise in the street"
+   },
+   {
+    "day": "Saturday",
+    "cost": "four shillings",
+    "law": "Everyone must have a job"
+   }
+  ]
+ },
+ {
+  "id": "trust-falling-gossip-05",
+  "kind": "gossip",
+  "family": "trust-falling",
+  "when": "Trust fell this week. The speaker has never broken a law and is worse off by this sum. The other resident has broken two or more and is better off.",
+  "text": "I've kept every law they've put up, and I'm {cost} down. {first}'s broken {count} of them, and is {gain} up.",
+  "fills": [
+   {
+    "cost": "eleven shillings",
+    "first": "Magda",
+    "count": "three",
+    "gain": "thirty-one shillings"
+   },
+   {
+    "cost": "two shillings",
+    "first": "Ivo",
+    "count": "two",
+    "gain": "a hundred and four shillings"
+   },
+   {
+    "cost": "a shilling",
+    "first": "Peg",
+    "count": "two",
+    "gain": "sixpence"
+   },
+   {
+    "cost": "nineteen shillings",
+    "first": "Nessa",
+    "count": "four",
+    "gain": "sixty shillings"
+   },
+   {
+    "cost": "six shillings",
+    "first": "Tobit",
+    "count": "two",
+    "gain": "three shillings"
+   }
+  ]
+ },
+ {
+  "id": "trust-falling-headline-01",
+  "kind": "headline",
+  "family": "trust-falling",
+  "when": "Trust fell this week, and the largest logged reason was neighbours doing well from a law. The named resident did best, and broke none.",
+  "text": "Trust in magistrate falls from {before} to {after}",
+  "sub": "The reason most often given was {name}, {trade}, who has made {gain} without breaking a law.",
+  "fills": [
+   {
+    "after": "41",
+    "before": "55",
+    "name": "Nessa Crake",
+    "trade": "rat catcher",
+    "gain": "40 shillings"
+   },
+   {
+    "after": "33",
+    "before": "34",
+    "name": "Odo Pell",
+    "trade": "baker",
+    "gain": "a shilling"
+   },
+   {
+    "after": "22",
+    "before": "37",
+    "name": "Dorcas Tull",
+    "trade": "landlord",
+    "gain": "88 shillings"
+   },
+   {
+    "after": "50",
+    "before": "58",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "gain": "31 shillings"
+   },
+   {
+    "after": "18",
+    "before": "29",
+    "name": "Ivo Sard",
+    "trade": "harbourmaster",
+    "gain": "104 shillings"
+   }
+  ]
+ },
+ {
+  "id": "trust-falling-headline-03",
+  "kind": "headline",
+  "family": "trust-falling",
+  "when": "Trust fell this week. Every household on this street has been fined under this law, including that of the resident who petitioned for it. There are three or more households.",
+  "text": "Magistrate loses confidence of {place}",
+  "sub": "All {count} households were fined under one law. {name}, who asked for it, was fined on {day}.",
+  "fills": [
+   {
+    "place": "Net Lane",
+    "count": "22",
+    "name": "Rev. Tobit Lusk",
+    "day": "Tuesday"
+   },
+   {
+    "place": "Hook Street",
+    "count": "14",
+    "name": "Hector Plumb",
+    "day": "Friday"
+   },
+   {
+    "place": "the quay",
+    "count": "40",
+    "name": "Peg Rudd",
+    "day": "Monday"
+   },
+   {
+    "place": "the hill",
+    "count": "nine",
+    "name": "Dorcas Tull",
+    "day": "Thursday"
+   },
+   {
+    "place": "Hook Street",
+    "count": "three",
+    "name": "Ruth Garrow",
+    "day": "Saturday"
+   }
+  ]
+ },
+ {
+  "id": "trust-falling-lead-01",
+  "kind": "headline",
+  "family": "trust-falling",
+  "when": "Trust fell this week. The named resident found a lawful profit in this law and two or more others copied it. The friend kept the law without doing so and lost money. Runs only as the front-page lead story, limit 80 words.",
+  "text": "Trust in magistrate falls to {after}",
+  "sub": "Trust in the magistrate fell this week from {before} to {after}. The law \"{law}\" took effect on {day}. {name}, {trade}, found a way to keep it and be {gain} better off. By Sunday {count} other residents were keeping it in the same way. {friend} has also kept it, and is {cost} worse off.",
+  "fills": [
+   {
+    "before": "55",
+    "after": "41",
+    "law": "Every house must own a cat",
+    "day": "Monday",
+    "name": "Nessa Crake",
+    "trade": "rat catcher",
+    "gain": "40 shillings",
+    "count": "31",
+    "friend": "Hector Plumb",
+    "cost": "three shillings"
+   },
+   {
+    "before": "34",
+    "after": "33",
+    "law": "No loaf may cost more than 2 shillings",
+    "day": "Tuesday",
+    "name": "Odo Pell",
+    "trade": "baker",
+    "gain": "a shilling",
+    "count": "two",
+    "friend": "Peg Rudd",
+    "cost": "sixpence"
+   },
+   {
+    "before": "37",
+    "after": "22",
+    "law": "No rent above 5 shillings",
+    "day": "Monday",
+    "name": "Dorcas Tull",
+    "trade": "landlord",
+    "gain": "88 shillings",
+    "count": "five",
+    "friend": "Ned Rudd",
+    "cost": "eleven shillings"
+   },
+   {
+    "before": "58",
+    "after": "50",
+    "law": "No noise after ten at night",
+    "day": "Friday",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "gain": "31 shillings",
+    "count": "two",
+    "friend": "Rev. Tobit Lusk",
+    "cost": "six shillings"
+   },
+   {
+    "before": "29",
+    "after": "18",
+    "law": "Everyone must have a job",
+    "day": "Monday",
+    "name": "Ivo Sard",
+    "trade": "harbourmaster",
+    "gain": "104 shillings",
+    "count": "23",
+    "friend": "Jory Bick",
+    "cost": "two shillings"
+   }
+  ]
+ },
+ {
+  "id": "trust-falling-caption-01",
+  "kind": "caption",
+  "family": "trust-falling",
+  "when": "Trust fell this week. For one named law, the average cost of keeping it is more than the fine for breaking it.",
+  "text": "To keep the law, {cost}. To break it, {fine}.",
+  "fills": [
+   {
+    "cost": "seven shillings",
+    "fine": "a shilling"
+   },
+   {
+    "cost": "four shillings",
+    "fine": "three shillings"
+   },
+   {
+    "cost": "40 shillings",
+    "fine": "six shillings"
+   },
+   {
+    "cost": "two shillings",
+    "fine": "sixpence"
+   },
+   {
+    "cost": "19 shillings",
+    "fine": "ten shillings"
+   }
+  ]
+ },
+ {
+  "id": "trust-falling-caption-02",
+  "kind": "caption",
+  "family": "trust-falling",
+  "when": "Trust fell this week. This resident was fined for a scheme learned from the friend, who has not been fined.",
+  "text": "{name}, fined. {friend}, who showed {first} how, was not.",
+  "fills": [
+   {
+    "name": "Jory Bick",
+    "friend": "Ivo Sard",
+    "first": "Jory"
+   },
+   {
+    "name": "Peg Rudd",
+    "friend": "Nessa Crake",
+    "first": "Peg"
+   },
+   {
+    "name": "Ned Rudd",
+    "friend": "Peg Rudd",
+    "first": "Ned"
+   },
+   {
+    "name": "Hector Plumb",
+    "friend": "Lettice Dray",
+    "first": "Hector"
+   },
+   {
+    "name": "Rev. Tobit Lusk",
+    "friend": "Ottilie Marsh",
+    "first": "Tobit"
+   }
+  ]
+ },
+ {
+  "id": "trust-falling-petition-02",
+  "kind": "petition",
+  "family": "trust-falling",
+  "when": "Trust fell this week. Two or more neighbours use a legal way round this law, and the petitioner has not learned it.",
+  "text": "I have {count} neighbours with a way round \"{law}\", and none will show me. I ask you to ban it or have it taught.",
+  "fills": [
+   {
+    "count": "nine",
+    "law": "No loaf may cost more than 2 shillings"
+   },
+   {
+    "count": "two",
+    "law": "No noise after ten at night"
+   },
+   {
+    "count": "thirty-one",
+    "law": "Every house must have a bucket"
+   },
+   {
+    "count": "four",
+    "law": "No rent above 5 shillings"
+   },
+   {
+    "count": "seventeen",
+    "law": "Everyone must have a job"
+   }
+  ]
+ },
+ {
+  "id": "trust-falling-clerk-01",
+  "kind": "clerk",
+  "family": "trust-falling",
+  "when": "Trust is within ten of the losing mark at the start of a week. The second figure is that mark.",
+  "text": "Trust stands at {after}. Below {total}, the residents walk you to the boat. The boat is at the quay.",
+  "fills": [
+   {
+    "after": "16",
+    "total": "15"
+   },
+   {
+    "after": "24",
+    "total": "15"
+   },
+   {
+    "after": "19",
+    "total": "15"
+   },
+   {
+    "after": "22",
+    "total": "15"
+   },
+   {
+    "after": "17",
+    "total": "15"
+   }
+  ]
+ }
+]

@@ -1,0 +1,3504 @@
+[
+ {
+  "id": "crowding-gossip-01",
+  "kind": "gossip",
+  "family": "crowding",
+  "when": "A tax is charged per house. The speaker lives in the house of {name}, which has {total} beds and {count} residents, more than its beds. {gain} is what each resident saves a week by sharing.",
+  "text": "There are {count} of us at {name}'s now, and {total} beds. It saves us {gain} a week each.",
+  "fills": [
+   {
+    "name": "Nessa Crake",
+    "count": "six",
+    "total": "four",
+    "gain": "two shillings"
+   },
+   {
+    "name": "Edda Finch",
+    "count": "five",
+    "total": "three",
+    "gain": "two shillings"
+   },
+   {
+    "name": "Ruth Garrow",
+    "count": "four",
+    "total": "two",
+    "gain": "one shilling"
+   },
+   {
+    "name": "Jory Bick",
+    "count": "six",
+    "total": "four",
+    "gain": "three shillings"
+   },
+   {
+    "name": "Bram Stow",
+    "count": "three",
+    "total": "two",
+    "gain": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "crowding-gossip-02",
+  "kind": "gossip",
+  "family": "crowding",
+  "when": "Because of a law, {name} moved into the house where {friend} lives. {friend} had also moved into that house, on {day} of the same week.",
+  "text": "{name} the {trade} has moved in with {friend}, for the tax. {friend} only moved in there on {day}.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "friend": "Magda",
+    "day": "Monday",
+    "trade": "baker"
+   },
+   {
+    "name": "Peg Rudd",
+    "friend": "Edda",
+    "day": "Wednesday",
+    "trade": "weaver"
+   },
+   {
+    "name": "Milo Thorn",
+    "friend": "Jory",
+    "day": "Tuesday",
+    "trade": "smith"
+   },
+   {
+    "name": "Tilda Bunn",
+    "friend": "Bram",
+    "day": "Thursday",
+    "trade": "woodcutter"
+   },
+   {
+    "name": "Cato Dell",
+    "friend": "Pia",
+    "day": "Monday",
+    "trade": "labourer"
+   }
+  ]
+ },
+ {
+  "id": "crowding-gossip-03",
+  "kind": "gossip",
+  "family": "crowding",
+  "when": "{name} is a landlord, owns {total} houses (two or more), and because of {law} now lives in the house of {friend}, which {name} does not own.",
+  "text": "\"{law}.\" {name} owns {total} houses, and is sleeping at {friend}'s.",
+  "fills": [
+   {
+    "law": "every house pays 3 shillings a week",
+    "name": "Dorcas Tull",
+    "total": "nine",
+    "friend": "Ivo"
+   },
+   {
+    "law": "Tax every house that has someone in it",
+    "name": "Greta Hale",
+    "total": "twelve",
+    "friend": "Peg"
+   },
+   {
+    "law": "2 shillings a week from each home",
+    "name": "Osk Tuttle",
+    "total": "eleven",
+    "friend": "Bram"
+   },
+   {
+    "law": "All houses must pay the town 4 shillings",
+    "name": "Lena Rook",
+    "total": "ten",
+    "friend": "Edda"
+   },
+   {
+    "law": "A tax of one shilling per house",
+    "name": "Hob Vane",
+    "total": "two",
+    "friend": "Cato"
+   }
+  ]
+ },
+ {
+  "id": "crowding-gossip-04",
+  "kind": "gossip",
+  "family": "crowding",
+  "when": "{name} petitioned for {law}, which charges per house. {count} people now live in the house of {name}, more than on the day the law began.",
+  "text": "It was {name} who asked for \"{law}\". There are {count} people living at {first}'s this week.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "law": "every house pays 3 shillings a week",
+    "count": "five",
+    "first": "Dorcas"
+   },
+   {
+    "name": "Hector Plumb",
+    "law": "Tax each house, not each person",
+    "count": "four",
+    "first": "Hector"
+   },
+   {
+    "name": "Ivo Sard",
+    "law": "2 shillings a week from each home",
+    "count": "six",
+    "first": "Ivo"
+   },
+   {
+    "name": "Ottilie Marsh",
+    "law": "All houses must pay the town 4 shillings",
+    "count": "five",
+    "first": "Ottilie"
+   },
+   {
+    "name": "Pia Locke",
+    "law": "A tax of one shilling per house",
+    "count": "three",
+    "first": "Pia"
+   }
+  ]
+ },
+ {
+  "id": "crowding-gossip-05",
+  "kind": "gossip",
+  "family": "crowding",
+  "when": "A tax is charged per occupied house. {count} people live in the speaker's house. The adjoining house is empty, open and not burnt. {cost} is the weekly tax and rent on it.",
+  "text": "There are {count} of us in here and nobody at all next door. Next door comes to {cost} a week.",
+  "fills": [
+   {
+    "count": "six",
+    "cost": "eleven shillings"
+   },
+   {
+    "count": "five",
+    "cost": "nine shillings"
+   },
+   {
+    "count": "four",
+    "cost": "eight shillings"
+   },
+   {
+    "count": "five",
+    "cost": "fourteen shillings"
+   },
+   {
+    "count": "three",
+    "cost": "six shillings"
+   }
+  ]
+ },
+ {
+  "id": "crowding-gossip-06",
+  "kind": "gossip",
+  "family": "crowding",
+  "when": "{name} has reported {friend} to the constable {count} times (two or more). Because of a law they have lived in the same house since {day}. {gain} is the weekly saving to {name}.",
+  "text": "{name} has made {count} reports against {friend}. They've shared a house since {day}, to save {gain} a week.",
+  "fills": [
+   {
+    "name": "Peg Rudd",
+    "count": "four",
+    "friend": "Ned",
+    "day": "Tuesday",
+    "gain": "two shillings"
+   },
+   {
+    "name": "Nessa Crake",
+    "count": "three",
+    "friend": "Magda",
+    "day": "Friday",
+    "gain": "three shillings"
+   },
+   {
+    "name": "Lettice Dray",
+    "count": "five",
+    "friend": "Odo",
+    "day": "Monday",
+    "gain": "two shillings"
+   },
+   {
+    "name": "Milo Thorn",
+    "count": "two",
+    "friend": "Vera",
+    "day": "Wednesday",
+    "gain": "fourpence"
+   },
+   {
+    "name": "Cato Dell",
+    "count": "two",
+    "friend": "Edda",
+    "day": "Thursday",
+    "gain": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "crowding-gossip-07",
+  "kind": "gossip",
+  "family": "crowding",
+  "when": "A tax falls on people who share a house. {name} and {friend} shared until the law. Because of it {name} moved out, and the two houses adjoin.",
+  "text": "{name} the {trade} doesn't live with {friend} any more, because of the tax on sharing. {first}'s next door.",
+  "fills": [
+   {
+    "name": "Peg Rudd",
+    "friend": "Ned",
+    "first": "Peg",
+    "trade": "weaver"
+   },
+   {
+    "name": "Jory Bick",
+    "friend": "Lettice",
+    "first": "Jory",
+    "trade": "odd-job man"
+   },
+   {
+    "name": "Odo Pell",
+    "friend": "Magda",
+    "first": "Odo",
+    "trade": "baker"
+   },
+   {
+    "name": "Bram Stow",
+    "friend": "Pia",
+    "first": "Bram",
+    "trade": "fisher"
+   },
+   {
+    "name": "Cato Dell",
+    "friend": "Milo",
+    "first": "Cato",
+    "trade": "labourer"
+   }
+  ]
+ },
+ {
+  "id": "crowding-gossip-08",
+  "kind": "gossip",
+  "family": "crowding",
+  "when": "{law} was repealed on {day}. {count} people moved together because of it, and all of them still live in the house of {name}. The house has fewer beds than that.",
+  "text": "They scrapped \"{law}\" on {day}. There are still {count} people at {name}'s.",
+  "fills": [
+   {
+    "law": "every house pays 3 shillings a week",
+    "day": "Monday",
+    "count": "six",
+    "name": "Jory Bick"
+   },
+   {
+    "law": "Tax every house that has someone in it",
+    "day": "Tuesday",
+    "count": "five",
+    "name": "Nessa Crake"
+   },
+   {
+    "law": "2 shillings a week from each home",
+    "day": "Monday",
+    "count": "four",
+    "name": "Hector Plumb"
+   },
+   {
+    "law": "All houses must pay the town 4 shillings",
+    "day": "Wednesday",
+    "count": "five",
+    "name": "Ruth Garrow"
+   },
+   {
+    "law": "A tax of one shilling per house",
+    "day": "Monday",
+    "count": "three",
+    "name": "Edda Finch"
+   }
+  ]
+ },
+ {
+  "id": "crowding-gossip-09",
+  "kind": "gossip",
+  "family": "crowding",
+  "when": "{name} owned a house and lived there with {friend}. {name} moved out because of a law, saving {gain} a week, and ownership passed to {friend}.",
+  "text": "{name} had {friend} in as a lodger. Then {first} moved out, to save {gain} a week, and now it's {friend}'s house.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "friend": "Jory",
+    "gain": "three shillings",
+    "first": "Odo"
+   },
+   {
+    "name": "Hector Plumb",
+    "friend": "Nessa",
+    "gain": "two shillings",
+    "first": "Hector"
+   },
+   {
+    "name": "Ivo Sard",
+    "friend": "Magda",
+    "gain": "four shillings",
+    "first": "Ivo"
+   },
+   {
+    "name": "Pia Locke",
+    "friend": "Cato",
+    "gain": "one shilling",
+    "first": "Pia"
+   },
+   {
+    "name": "Tilda Bunn",
+    "friend": "Bram",
+    "gain": "fourpence",
+    "first": "Tilda"
+   }
+  ]
+ },
+ {
+  "id": "crowding-gossip-10",
+  "kind": "gossip",
+  "family": "crowding",
+  "when": "A law limits how many may live in a house. The constable lives in the house of {name}, and on {day} inspected it and counted {count} residents, himself among them.",
+  "text": "The constable counted {count} people at {name}'s on {day}. One of them was the constable.",
+  "fills": [
+   {
+    "count": "six",
+    "name": "Ruth Garrow",
+    "day": "Tuesday"
+   },
+   {
+    "count": "five",
+    "name": "Ruth Garrow",
+    "day": "Friday"
+   },
+   {
+    "count": "four",
+    "name": "Hector Plumb",
+    "day": "Monday"
+   },
+   {
+    "count": "five",
+    "name": "Peg Rudd",
+    "day": "Thursday"
+   },
+   {
+    "count": "two",
+    "name": "Ruth Garrow",
+    "day": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "crowding-gossip-11",
+  "kind": "gossip",
+  "family": "crowding",
+  "when": "A tax is charged per house. {name} moved into the speaker's house on {day} because of it. {item} is livestock {name} owned that day, which moves with its owner.",
+  "text": "We took {name} in on {day}, to split the tax. {first} came with {item}.",
+  "fills": [
+   {
+    "name": "Nessa Crake",
+    "day": "Monday",
+    "item": "thirty-one rats",
+    "first": "Nessa"
+   },
+   {
+    "name": "Lettice Dray",
+    "day": "Tuesday",
+    "item": "six pigs",
+    "first": "Lettice"
+   },
+   {
+    "name": "Magda Quist",
+    "day": "Friday",
+    "item": "nine hens",
+    "first": "Magda"
+   },
+   {
+    "name": "Pia Locke",
+    "day": "Wednesday",
+    "item": "four geese",
+    "first": "Pia"
+   },
+   {
+    "name": "Cato Dell",
+    "day": "Thursday",
+    "item": "one cat",
+    "first": "Cato"
+   }
+  ]
+ },
+ {
+  "id": "crowding-gossip-12",
+  "kind": "gossip",
+  "family": "crowding",
+  "when": "A law allows at most {after} people in a house. The house of {name} held {before}, fewer than that, on the day the law began. It now holds exactly {after}.",
+  "text": "The law allows {after} to a house. {name}'s had {before} in it until they said so.",
+  "fills": [
+   {
+    "after": "six",
+    "name": "Jory Bick",
+    "before": "two"
+   },
+   {
+    "after": "five",
+    "name": "Magda Quist",
+    "before": "one"
+   },
+   {
+    "after": "four",
+    "name": "Hector Plumb",
+    "before": "one"
+   },
+   {
+    "after": "five",
+    "name": "Ottilie Marsh",
+    "before": "three"
+   },
+   {
+    "after": "three",
+    "name": "Tilda Bunn",
+    "before": "two"
+   }
+  ]
+ },
+ {
+  "id": "crowding-gossip-13",
+  "kind": "gossip",
+  "family": "crowding",
+  "when": "{name} was the first resident to move in with a friend because of a law. {count} others have done so since, and {total} of those (two or more, but fewer than {count}) moved into the same house as {name}.",
+  "text": "{name} was the first to share, over the tax. {count} have done it since, and {total} of them are in with {first}.",
+  "fills": [
+   {
+    "name": "Nessa Crake",
+    "count": "Thirty-one",
+    "total": "four",
+    "first": "Nessa"
+   },
+   {
+    "name": "Ruth Garrow",
+    "count": "Nineteen",
+    "total": "three",
+    "first": "Ruth"
+   },
+   {
+    "name": "Jory Bick",
+    "count": "Twenty-four",
+    "total": "four",
+    "first": "Jory"
+   },
+   {
+    "name": "Vera Pike",
+    "count": "Eight",
+    "total": "two",
+    "first": "Vera"
+   },
+   {
+    "name": "Cato Dell",
+    "count": "Three",
+    "total": "two",
+    "first": "Cato"
+   }
+  ]
+ },
+ {
+  "id": "crowding-gossip-14",
+  "kind": "gossip",
+  "family": "crowding",
+  "when": "Because of a law, {name} and {friend} both moved into the speaker's house. The houses they left are both empty. {gain} is what each saves a week.",
+  "text": "There's nobody in {name}'s old house, or {friend}'s. They're both at mine, saving {gain} a week each.",
+  "fills": [
+   {
+    "name": "Ivo Sard",
+    "friend": "Lettice",
+    "gain": "three shillings"
+   },
+   {
+    "name": "Odo Pell",
+    "friend": "Hector",
+    "gain": "two shillings"
+   },
+   {
+    "name": "Peg Rudd",
+    "friend": "Ned",
+    "gain": "four shillings"
+   },
+   {
+    "name": "Milo Thorn",
+    "friend": "Vera",
+    "gain": "two shillings"
+   },
+   {
+    "name": "Bram Stow",
+    "friend": "Cato",
+    "gain": "fourpence"
+   }
+  ]
+ },
+ {
+  "id": "crowding-gossip-15",
+  "kind": "gossip",
+  "family": "crowding",
+  "when": "A law fines a house {fine} for holding too many people. The house of {name} was fined with {count} people in it, all of whom stayed. Each paid {after}.",
+  "text": "It's a {fine} fine for too many in a house. There are {count} at {name}'s, so it's {after} each.",
+  "fills": [
+   {
+    "fine": "six-shilling",
+    "count": "six",
+    "name": "Magda Quist",
+    "after": "one shilling"
+   },
+   {
+    "fine": "five-shilling",
+    "count": "five",
+    "name": "Jory Bick",
+    "after": "one shilling"
+   },
+   {
+    "fine": "three-shilling",
+    "count": "six",
+    "name": "Nessa Crake",
+    "after": "sixpence"
+   },
+   {
+    "fine": "ten-shilling",
+    "count": "five",
+    "name": "Ivo Sard",
+    "after": "two shillings"
+   },
+   {
+    "fine": "two-shilling",
+    "count": "four",
+    "name": "Edda Finch",
+    "after": "sixpence"
+   }
+  ]
+ },
+ {
+  "id": "crowding-gossip-16",
+  "kind": "gossip",
+  "family": "crowding",
+  "when": "{name} lived alone for {weeks} weeks (two or more). A law then set a fine of {fine} for living alone. {count} people now live in the house of {name}.",
+  "text": "{name} the {trade} lived alone for {weeks} weeks. Then they brought in a fine, {fine}. There are {count} in the house now.",
+  "fills": [
+   {
+    "name": "Hector Plumb",
+    "weeks": "seven",
+    "fine": "five shillings",
+    "count": "four",
+    "trade": "retired surveyor"
+   },
+   {
+    "name": "Ottilie Marsh",
+    "weeks": "five",
+    "fine": "three shillings",
+    "count": "six",
+    "trade": "lawyer"
+   },
+   {
+    "name": "Tobit Lusk",
+    "weeks": "four",
+    "fine": "ten shillings",
+    "count": "three",
+    "trade": "vicar"
+   },
+   {
+    "name": "Tilda Bunn",
+    "weeks": "six",
+    "fine": "two shillings",
+    "count": "five",
+    "trade": "woodcutter"
+   },
+   {
+    "name": "Milo Thorn",
+    "weeks": "two",
+    "fine": "one shilling",
+    "count": "two",
+    "trade": "smith"
+   }
+  ]
+ },
+ {
+  "id": "crowding-gossip-17",
+  "kind": "gossip",
+  "family": "crowding",
+  "when": "{friend} moved into the house of {name} because of a law. Because of the same law {name} moved out to a different house on {day}, later that week.",
+  "text": "{friend} moved in with {name}, to share the tax. {name} moved in with somebody else on {day}, to share the tax.",
+  "fills": [
+   {
+    "friend": "Jory",
+    "name": "Odo Pell",
+    "day": "Thursday"
+   },
+   {
+    "friend": "Magda",
+    "name": "Ivo Sard",
+    "day": "Saturday"
+   },
+   {
+    "friend": "Peg",
+    "name": "Hector Plumb",
+    "day": "Friday"
+   },
+   {
+    "friend": "Bram",
+    "name": "Lettice Dray",
+    "day": "Wednesday"
+   },
+   {
+    "friend": "Cato",
+    "name": "Edda Finch",
+    "day": "Tuesday"
+   }
+  ]
+ },
+ {
+  "id": "crowding-gossip-18",
+  "kind": "gossip",
+  "family": "crowding",
+  "when": "{name} is a landlord and owns the speaker's house. Because of a tax per house {name} moved into it, saving {gain} a week. No rent has been charged there since.",
+  "text": "Our landlord's moved in with us. {name} saves {gain} a week on the tax. We've not been charged rent since.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "gain": "three shillings"
+   },
+   {
+    "name": "Greta Hale",
+    "gain": "two shillings"
+   },
+   {
+    "name": "Osk Tuttle",
+    "gain": "four shillings"
+   },
+   {
+    "name": "Lena Rook",
+    "gain": "one shilling"
+   },
+   {
+    "name": "Hob Vane",
+    "gain": "fourpence"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-gossip-01",
+  "kind": "gossip",
+  "family": "moving-house",
+  "when": "Because of a law, {name} moved to the adjoining house. {gain} is the weekly saving.",
+  "text": "{name} the {trade} has moved house, to save {gain} a week. It's the house next door.",
+  "fills": [
+   {
+    "name": "Hector Plumb",
+    "gain": "two shillings",
+    "trade": "retired surveyor"
+   },
+   {
+    "name": "Odo Pell",
+    "gain": "three shillings",
+    "trade": "baker"
+   },
+   {
+    "name": "Magda Quist",
+    "gain": "four shillings",
+    "trade": "tavern keeper"
+   },
+   {
+    "name": "Tobit Lusk",
+    "gain": "one shilling",
+    "trade": "vicar"
+   },
+   {
+    "name": "Pia Locke",
+    "gain": "fourpence",
+    "trade": "farmer"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-gossip-02",
+  "kind": "gossip",
+  "family": "moving-house",
+  "when": "{name} petitioned for {law}, which charges people living at {place}. {name} lived there then, and because of the law moved elsewhere on {day}.",
+  "text": "It was {name} who asked for \"{law}\". {first} moved away from {place} on {day}.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "law": "everyone on the hill pays 2 shillings",
+    "place": "the hill",
+    "day": "Tuesday",
+    "first": "Dorcas"
+   },
+   {
+    "name": "Ivo Sard",
+    "law": "People on the quay must pay a tax",
+    "place": "the quay",
+    "day": "Friday",
+    "first": "Ivo"
+   },
+   {
+    "name": "Ottilie Marsh",
+    "law": "Charge the market houses 3 shillings a week",
+    "place": "the market",
+    "day": "Monday",
+    "first": "Ottilie"
+   },
+   {
+    "name": "Hector Plumb",
+    "law": "Tax the hill",
+    "place": "the hill",
+    "day": "Wednesday",
+    "first": "Hector"
+   },
+   {
+    "name": "Bram Stow",
+    "law": "one shilling from anyone at the quay",
+    "place": "the quay",
+    "day": "Thursday",
+    "first": "Bram"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-gossip-03",
+  "kind": "gossip",
+  "family": "moving-house",
+  "when": "{name} moved from {place} because of a law and saved {gain} in all. After repeal {name} moved back. The two moves cost {cost} in total, more than was saved.",
+  "text": "{name} left {place} and saved {gain}. The law's gone now, so {first}'s moved back. That's {cost} for the moving.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "place": "the hill",
+    "gain": "two shillings",
+    "cost": "six shillings",
+    "first": "Odo"
+   },
+   {
+    "name": "Tobit Lusk",
+    "place": "the market",
+    "gain": "four shillings",
+    "cost": "six shillings",
+    "first": "Tobit"
+   },
+   {
+    "name": "Lettice Dray",
+    "place": "the hill",
+    "gain": "one shilling",
+    "cost": "six shillings",
+    "first": "Lettice"
+   },
+   {
+    "name": "Magda Quist",
+    "place": "the quay",
+    "gain": "threepence",
+    "cost": "six shillings",
+    "first": "Magda"
+   },
+   {
+    "name": "Milo Thorn",
+    "place": "the market",
+    "gain": "five shillings",
+    "cost": "six shillings",
+    "first": "Milo"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-gossip-04",
+  "kind": "gossip",
+  "family": "moving-house",
+  "when": "Because of a tax on people living at {place}, {name} moved from there into the former house of {friend}. In the same week {friend} moved into the house {name} had left, and has paid the tax there.",
+  "text": "{name}'s left {place} for {friend}'s old house, to avoid the tax. {friend}'s in {first}'s old house, paying it.",
+  "fills": [
+   {
+    "name": "Nessa Crake",
+    "place": "the hill",
+    "friend": "Odo",
+    "first": "Nessa"
+   },
+   {
+    "name": "Hector Plumb",
+    "place": "the market",
+    "friend": "Ruth",
+    "first": "Hector"
+   },
+   {
+    "name": "Ivo Sard",
+    "place": "the quay",
+    "friend": "Lettice",
+    "first": "Ivo"
+   },
+   {
+    "name": "Peg Rudd",
+    "place": "the hill",
+    "friend": "Edda",
+    "first": "Peg"
+   },
+   {
+    "name": "Bram Stow",
+    "place": "the quay",
+    "friend": "Cato",
+    "first": "Bram"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-gossip-05",
+  "kind": "gossip",
+  "family": "moving-house",
+  "when": "{name} has lived in {count} different houses (three or more) since a law began, each move caused by that law. {friend} lives in the present one.",
+  "text": "{name} the {trade} has lived in {count} houses since the new law. This week it's {friend}'s.",
+  "fills": [
+   {
+    "name": "Jory Bick",
+    "count": "seven",
+    "friend": "Magda",
+    "trade": "odd-job man"
+   },
+   {
+    "name": "Nessa Crake",
+    "count": "five",
+    "friend": "Hector",
+    "trade": "rat catcher"
+   },
+   {
+    "name": "Ned Rudd",
+    "count": "four",
+    "friend": "Peg",
+    "trade": "labourer"
+   },
+   {
+    "name": "Hector Plumb",
+    "count": "six",
+    "friend": "Ruth",
+    "trade": "retired surveyor"
+   },
+   {
+    "name": "Cato Dell",
+    "count": "three",
+    "friend": "Bram",
+    "trade": "labourer"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-gossip-06",
+  "kind": "gossip",
+  "family": "moving-house",
+  "when": "{friend} moved away from {place} on {day} because of a law. {count} others (two or more) have since done the same, and the log shows {friend} telling each of them.",
+  "text": "{friend} moved away from {place} on {day}, over the tax. There've been {count} more since. {friend} told every one of them.",
+  "fills": [
+   {
+    "friend": "Nessa",
+    "place": "the hill",
+    "day": "Monday",
+    "count": "thirty-one"
+   },
+   {
+    "friend": "Ottilie",
+    "place": "the market",
+    "day": "Tuesday",
+    "count": "fourteen"
+   },
+   {
+    "friend": "Magda",
+    "place": "the quay",
+    "day": "Monday",
+    "count": "nine"
+   },
+   {
+    "friend": "Peg",
+    "place": "the hill",
+    "day": "Wednesday",
+    "count": "six"
+   },
+   {
+    "friend": "Bram",
+    "place": "the market",
+    "day": "Thursday",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-gossip-07",
+  "kind": "gossip",
+  "family": "moving-house",
+  "when": "Because of a law, {name} moved to {place}, saving {gain} a week. The log shows {name} woken by noise there on {count} nights of the last seven (two or more).",
+  "text": "{name} moved to {place} and saves {gain} a week. {first}'s been woken {count} nights out of seven.",
+  "fills": [
+   {
+    "name": "Hector Plumb",
+    "place": "the quay",
+    "gain": "two shillings",
+    "count": "six",
+    "first": "Hector"
+   },
+   {
+    "name": "Tobit Lusk",
+    "place": "the quay",
+    "gain": "three shillings",
+    "count": "seven",
+    "first": "Tobit"
+   },
+   {
+    "name": "Ottilie Marsh",
+    "place": "the market",
+    "gain": "four shillings",
+    "count": "five",
+    "first": "Ottilie"
+   },
+   {
+    "name": "Pia Locke",
+    "place": "the quay",
+    "gain": "one shilling",
+    "count": "three",
+    "first": "Pia"
+   },
+   {
+    "name": "Tilda Bunn",
+    "place": "the market",
+    "gain": "fourpence",
+    "count": "two",
+    "first": "Tilda"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-gossip-08",
+  "kind": "gossip",
+  "family": "moving-house",
+  "when": "A law taxes people living at {place}. After others left, the rent of one house there fell from {before} to {after}, by more than the tax. {name} then moved into it.",
+  "text": "{name}'s moved to {place}, now it's taxed. The rent there was {before} before people left. It's {after} now.",
+  "fills": [
+   {
+    "name": "Nessa Crake",
+    "place": "the hill",
+    "before": "fourteen shillings",
+    "after": "eight shillings"
+   },
+   {
+    "name": "Ruth Garrow",
+    "place": "the market",
+    "before": "twelve shillings",
+    "after": "seven shillings"
+   },
+   {
+    "name": "Jory Bick",
+    "place": "the quay",
+    "before": "nine shillings",
+    "after": "five shillings"
+   },
+   {
+    "name": "Ned Rudd",
+    "place": "the hill",
+    "before": "sixteen shillings",
+    "after": "ten shillings"
+   },
+   {
+    "name": "Edda Finch",
+    "place": "the market",
+    "before": "eight shillings",
+    "after": "six shillings"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-gossip-09",
+  "kind": "gossip",
+  "family": "moving-house",
+  "when": "Because of a tax on people living at {place}, {name} moved elsewhere. {name} still works at {place}, starting at {hour}.",
+  "text": "{name} the {trade} won't live by {place} now it's taxed. {first}'s there from {hour} every day, for work.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "place": "the market",
+    "hour": "six in the morning",
+    "first": "Odo",
+    "trade": "baker"
+   },
+   {
+    "name": "Magda Quist",
+    "place": "the quay",
+    "hour": "four in the afternoon",
+    "first": "Magda",
+    "trade": "tavern keeper"
+   },
+   {
+    "name": "Bram Stow",
+    "place": "the quay",
+    "hour": "four in the morning",
+    "first": "Bram",
+    "trade": "fisher"
+   },
+   {
+    "name": "Milo Thorn",
+    "place": "the market",
+    "hour": "eight in the morning",
+    "first": "Milo",
+    "trade": "smith"
+   },
+   {
+    "name": "Pia Locke",
+    "place": "the hill",
+    "hour": "six in the morning",
+    "first": "Pia",
+    "trade": "farmer"
+   }
+  ]
+ },
+ {
+  "id": "rent-gossip-01",
+  "kind": "gossip",
+  "family": "rent",
+  "when": "A law limits rent. {name}, landlord, now lets the speaker's room under the name of board because of it. The speaker paid {before} a week and now pays {after}, which is more.",
+  "text": "{name}'s written me down as board, so I'm not rent. I was {before} a week and I'm {after} now.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "before": "five shillings",
+    "after": "eleven shillings"
+   },
+   {
+    "name": "Greta Hale",
+    "before": "six shillings",
+    "after": "nine shillings"
+   },
+   {
+    "name": "Osk Tuttle",
+    "before": "four shillings",
+    "after": "eight shillings"
+   },
+   {
+    "name": "Lena Rook",
+    "before": "seven shillings",
+    "after": "twelve shillings"
+   },
+   {
+    "name": "Hob Vane",
+    "before": "five shillings",
+    "after": "six shillings"
+   }
+  ]
+ },
+ {
+  "id": "rent-gossip-02",
+  "kind": "gossip",
+  "family": "rent",
+  "when": "A law limits rent paid in money. {name}, landlord, now takes payment in goods because of it. The speaker paid {before} a week in money. The goods are worth {after}, which is more.",
+  "text": "I used to pay {name} {before} a week in money. Now it's {after} a week in anything but.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "before": "five shillings",
+    "after": "ten shillings"
+   },
+   {
+    "name": "Lena Rook",
+    "before": "six shillings",
+    "after": "eight shillings"
+   },
+   {
+    "name": "Greta Hale",
+    "before": "four shillings",
+    "after": "nine shillings"
+   },
+   {
+    "name": "Hob Vane",
+    "before": "seven shillings",
+    "after": "eleven shillings"
+   },
+   {
+    "name": "Osk Tuttle",
+    "before": "five shillings",
+    "after": "six shillings"
+   }
+  ]
+ },
+ {
+  "id": "rent-gossip-03",
+  "kind": "gossip",
+  "family": "rent",
+  "when": "A law limits rent to {before}. {name}, landlord, is letting the speaker's house covertly for {after}, which is more.",
+  "text": "My rent's {before} if the constable asks. It's {after} if {name} does.",
+  "fills": [
+   {
+    "before": "five shillings",
+    "after": "fourteen shillings",
+    "name": "Dorcas Tull"
+   },
+   {
+    "before": "four shillings",
+    "after": "nine shillings",
+    "name": "Osk Tuttle"
+   },
+   {
+    "before": "six shillings",
+    "after": "ten shillings",
+    "name": "Greta Hale"
+   },
+   {
+    "before": "three shillings",
+    "after": "eight shillings",
+    "name": "Hob Vane"
+   },
+   {
+    "before": "five shillings",
+    "after": "seven shillings",
+    "name": "Lena Rook"
+   }
+  ]
+ },
+ {
+  "id": "rent-gossip-04",
+  "kind": "gossip",
+  "family": "rent",
+  "when": "A law sets a highest rent of {after}. {name} is the speaker's landlord and is a tenant of {friend}. Both rents reached {after} in the same week, the second on {day}.",
+  "text": "{name}'s put my rent up to {after}, which is the most allowed. {friend} put {first}'s up to {after} on {day}.",
+  "fills": [
+   {
+    "name": "Greta Hale",
+    "after": "five shillings",
+    "friend": "Dorcas",
+    "day": "Thursday",
+    "first": "Greta"
+   },
+   {
+    "name": "Osk Tuttle",
+    "after": "eight shillings",
+    "friend": "Lena",
+    "day": "Friday",
+    "first": "Osk"
+   },
+   {
+    "name": "Hob Vane",
+    "after": "six shillings",
+    "friend": "Greta",
+    "day": "Wednesday",
+    "first": "Hob"
+   },
+   {
+    "name": "Lena Rook",
+    "after": "ten shillings",
+    "friend": "Dorcas",
+    "day": "Saturday",
+    "first": "Lena"
+   },
+   {
+    "name": "Dorcas Tull",
+    "after": "seven shillings",
+    "friend": "Hob",
+    "day": "Tuesday",
+    "first": "Dorcas"
+   }
+  ]
+ },
+ {
+  "id": "rent-gossip-05",
+  "kind": "gossip",
+  "family": "rent",
+  "when": "A law limits rent to {cost}. Because of it {name}, landlord, stopped letting the house adjoining the speaker's on {day}, and it has been empty since. Nobody who lived there is without a roof.",
+  "text": "The most {name} can ask for the house next door is {cost} a week. There's been nobody in it since {day}.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "cost": "two shillings",
+    "day": "Monday"
+   },
+   {
+    "name": "Lena Rook",
+    "cost": "one shilling",
+    "day": "Tuesday"
+   },
+   {
+    "name": "Osk Tuttle",
+    "cost": "three shillings",
+    "day": "Friday"
+   },
+   {
+    "name": "Greta Hale",
+    "cost": "sixpence",
+    "day": "Wednesday"
+   },
+   {
+    "name": "Hob Vane",
+    "cost": "two shillings",
+    "day": "Thursday"
+   }
+  ]
+ },
+ {
+  "id": "rent-gossip-06",
+  "kind": "gossip",
+  "family": "rent",
+  "when": "{law} sets a highest rent of {after}. The speaker paid {name} {before} a week, less than that, until it began. {name} has since raised it to exactly {after}.",
+  "text": "\"{law}.\" I was paying {name} {before} before that. I'm paying {after} now.",
+  "fills": [
+   {
+    "law": "No rent above 5 shillings",
+    "name": "Dorcas Tull",
+    "before": "three shillings",
+    "after": "five shillings"
+   },
+   {
+    "law": "rent can't be more than 8 shillings",
+    "name": "Greta Hale",
+    "before": "five shillings",
+    "after": "eight shillings"
+   },
+   {
+    "law": "Landlords may charge 6 shillings at most",
+    "name": "Lena Rook",
+    "before": "four shillings",
+    "after": "six shillings"
+   },
+   {
+    "law": "nobody pays more than 10 shillings rent",
+    "name": "Osk Tuttle",
+    "before": "six shillings",
+    "after": "ten shillings"
+   },
+   {
+    "law": "The highest rent is 5 shillings a week",
+    "name": "Hob Vane",
+    "before": "four shillings",
+    "after": "five shillings"
+   }
+  ]
+ },
+ {
+  "id": "rent-gossip-07",
+  "kind": "gossip",
+  "family": "rent",
+  "when": "Because of a rent law a landlord closed the home of {friend} on {day}. {name} took {friend} in the same day. The house of {name} already held {count} people and has {total} beds, no more than that.",
+  "text": "{friend}'s house was closed on {day}, over the rent law. {name} had {count} people and {total} beds already, and took {friend} in.",
+  "fills": [
+   {
+    "friend": "Jory",
+    "day": "Tuesday",
+    "name": "Ruth Garrow",
+    "count": "four",
+    "total": "three"
+   },
+   {
+    "friend": "Edda",
+    "day": "Friday",
+    "name": "Magda Quist",
+    "count": "five",
+    "total": "four"
+   },
+   {
+    "friend": "Bram",
+    "day": "Monday",
+    "name": "Lettice Dray",
+    "count": "three",
+    "total": "two"
+   },
+   {
+    "friend": "Ned",
+    "day": "Thursday",
+    "name": "Odo Pell",
+    "count": "four",
+    "total": "four"
+   },
+   {
+    "friend": "Cato",
+    "day": "Wednesday",
+    "name": "Pia Locke",
+    "count": "two",
+    "total": "two"
+   }
+  ]
+ },
+ {
+  "id": "rent-gossip-08",
+  "kind": "gossip",
+  "family": "rent",
+  "when": "A law limits rent. At the speaker's house {name}, landlord, collects at {hour} on {day}, and the constable inspects at the same hour on the same day.",
+  "text": "{name} calls at {hour} on {day} for the rent. The constable calls at {hour} about the rent.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "hour": "noon",
+    "day": "Tuesday"
+   },
+   {
+    "name": "Greta Hale",
+    "hour": "eight in the morning",
+    "day": "Friday"
+   },
+   {
+    "name": "Osk Tuttle",
+    "hour": "two in the afternoon",
+    "day": "Monday"
+   },
+   {
+    "name": "Lena Rook",
+    "hour": "ten in the morning",
+    "day": "Thursday"
+   },
+   {
+    "name": "Hob Vane",
+    "hour": "four in the afternoon",
+    "day": "Sunday"
+   }
+  ]
+ },
+ {
+  "id": "rent-gossip-09",
+  "kind": "gossip",
+  "family": "rent",
+  "when": "{law} forbids evictions. The speaker's house owes {name}, landlord, {cost}, more than one week's rent. {name} collects there every {day}.",
+  "text": "\"{law}.\" We owe {name} {cost}. {first} still comes round every {day}.",
+  "fills": [
+   {
+    "law": "No tenant may be put out",
+    "name": "Dorcas Tull",
+    "cost": "thirty-one shillings",
+    "day": "Tuesday",
+    "first": "Dorcas"
+   },
+   {
+    "law": "nobody can be evicted for any reason",
+    "name": "Greta Hale",
+    "cost": "nineteen shillings",
+    "day": "Friday",
+    "first": "Greta"
+   },
+   {
+    "law": "Landlords must not throw people out",
+    "name": "Osk Tuttle",
+    "cost": "forty shillings",
+    "day": "Monday",
+    "first": "Osk"
+   },
+   {
+    "law": "evictions are banned",
+    "name": "Lena Rook",
+    "cost": "sixteen shillings",
+    "day": "Wednesday",
+    "first": "Lena"
+   },
+   {
+    "law": "No landlord may evict anyone this winter",
+    "name": "Hob Vane",
+    "cost": "nine shillings",
+    "day": "Thursday",
+    "first": "Hob"
+   }
+  ]
+ },
+ {
+  "id": "rent-gossip-10",
+  "kind": "gossip",
+  "family": "rent",
+  "when": "A law limits rent to {cost}. {name}, landlord, owns two or more houses. Total takings from them were {before} the week before the law and {after} this week, which is more.",
+  "text": "{name} can't charge more than {cost} a house now. {first} took {before} the week before that law, and {after} this week.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "cost": "five shillings",
+    "before": "fifty-four shillings",
+    "after": "ninety shillings",
+    "first": "Dorcas"
+   },
+   {
+    "name": "Greta Hale",
+    "cost": "six shillings",
+    "before": "sixty shillings",
+    "after": "eighty-eight shillings",
+    "first": "Greta"
+   },
+   {
+    "name": "Osk Tuttle",
+    "cost": "four shillings",
+    "before": "forty-one shillings",
+    "after": "fifty-five shillings",
+    "first": "Osk"
+   },
+   {
+    "name": "Lena Rook",
+    "cost": "eight shillings",
+    "before": "seventy shillings",
+    "after": "seventy-nine shillings",
+    "first": "Lena"
+   },
+   {
+    "name": "Hob Vane",
+    "cost": "five shillings",
+    "before": "thirty-eight shillings",
+    "after": "forty shillings",
+    "first": "Hob"
+   }
+  ]
+ },
+ {
+  "id": "rent-gossip-11",
+  "kind": "gossip",
+  "family": "rent",
+  "when": "{name}, landlord, was fined {fine} under a law limiting rent, for the speaker's house. The rent was {before} a week at the time and has since gone up to {after}.",
+  "text": "{name} was fined {fine} for charging me {before} a week. I'm paying {after} now.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "fine": "five shillings",
+    "before": "eight shillings",
+    "after": "thirteen shillings"
+   },
+   {
+    "name": "Osk Tuttle",
+    "fine": "three shillings",
+    "before": "nine shillings",
+    "after": "twelve shillings"
+   },
+   {
+    "name": "Greta Hale",
+    "fine": "ten shillings",
+    "before": "seven shillings",
+    "after": "fourteen shillings"
+   },
+   {
+    "name": "Hob Vane",
+    "fine": "two shillings",
+    "before": "six shillings",
+    "after": "eight shillings"
+   },
+   {
+    "name": "Lena Rook",
+    "fine": "one shilling",
+    "before": "six shillings",
+    "after": "seven shillings"
+   }
+  ]
+ },
+ {
+  "id": "rent-gossip-12",
+  "kind": "gossip",
+  "family": "rent",
+  "when": "A law allows rent of up to {cost}. {name}, landlord, has charged the speaker {before}, which is less, for {weeks} weeks (two or more), including every week since the law began. The latest rent day was {day}.",
+  "text": "The law lets {name} charge me {cost}. It's been {before} for {weeks} weeks, and it was {before} on {day}.",
+  "fills": [
+   {
+    "name": "Lena Rook",
+    "cost": "ten shillings",
+    "before": "four shillings",
+    "weeks": "seven",
+    "day": "Friday"
+   },
+   {
+    "name": "Hob Vane",
+    "cost": "eight shillings",
+    "before": "five shillings",
+    "weeks": "six",
+    "day": "Monday"
+   },
+   {
+    "name": "Greta Hale",
+    "cost": "twelve shillings",
+    "before": "six shillings",
+    "weeks": "nine",
+    "day": "Tuesday"
+   },
+   {
+    "name": "Osk Tuttle",
+    "cost": "six shillings",
+    "before": "four shillings",
+    "weeks": "five",
+    "day": "Thursday"
+   },
+   {
+    "name": "Dorcas Tull",
+    "cost": "five shillings",
+    "before": "four shillings",
+    "weeks": "three",
+    "day": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "crowding-headline-01",
+  "kind": "headline",
+  "family": "crowding",
+  "when": "A tax is charged per occupied house. {before} houses were occupied when it was announced and {after} are now, fewer than before. The population has not fallen.",
+  "text": "House tax falls on {after} houses",
+  "sub": "There were {before} occupied when it was announced. Nobody has left town.",
+  "fills": [
+   {
+    "after": "41",
+    "before": "78"
+   },
+   {
+    "after": "57",
+    "before": "80"
+   },
+   {
+    "after": "63",
+    "before": "79"
+   },
+   {
+    "after": "nine",
+    "before": "74"
+   },
+   {
+    "after": "76",
+    "before": "78"
+   }
+  ]
+ },
+ {
+  "id": "crowding-headline-02",
+  "kind": "headline",
+  "family": "crowding",
+  "when": "A tax is charged per house. The house of {name} holds {count} people and has {total} beds, fewer than that. The adjoining house is empty, open and not burnt.",
+  "text": "House of {name} found to hold {count}",
+  "sub": "The {trade} has {total} beds. The house next door has nobody in it.",
+  "fills": [
+   {
+    "name": "Nessa Crake",
+    "count": "six",
+    "total": "four",
+    "trade": "rat catcher"
+   },
+   {
+    "name": "Hector Plumb",
+    "count": "five",
+    "total": "three",
+    "trade": "retired surveyor"
+   },
+   {
+    "name": "Magda Quist",
+    "count": "six",
+    "total": "four",
+    "trade": "tavern keeper"
+   },
+   {
+    "name": "Tobit Lusk",
+    "count": "four",
+    "total": "two",
+    "trade": "vicar"
+   },
+   {
+    "name": "Edda Finch",
+    "count": "three",
+    "total": "two",
+    "trade": "weaver"
+   }
+  ]
+ },
+ {
+  "id": "crowding-headline-03",
+  "kind": "headline",
+  "family": "crowding",
+  "when": "A law limits how many may live in a house. Only one house exceeds it: the home of the constable, {name}, with {count} people. The constable has fined it {fine}.",
+  "text": "Limit on lodgers obeyed at all houses but one",
+  "sub": "It holds {count} people. One is {name}, constable, who has fined it {fine}.",
+  "fills": [
+   {
+    "name": "Wilf Garrow",
+    "count": "six",
+    "fine": "five shillings"
+   },
+   {
+    "name": "Wilf Garrow",
+    "count": "five",
+    "fine": "three shillings"
+   },
+   {
+    "name": "Wilf Garrow",
+    "count": "four",
+    "fine": "ten shillings"
+   },
+   {
+    "name": "Wilf Garrow",
+    "count": "six",
+    "fine": "two shillings"
+   },
+   {
+    "name": "Wilf Garrow",
+    "count": "three",
+    "fine": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "crowding-headline-04",
+  "kind": "headline",
+  "family": "crowding",
+  "when": "{name} petitioned for {law}, which charges per house, and because of it now lives with {friend}. {gain} is the weekly saving.",
+  "text": "Author of house tax moves in with friend",
+  "sub": "{name} asked for \"{law}\". Sharing with {friend} saves {gain}.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "law": "every house pays 3 shillings a week",
+    "friend": "Ivo Sard",
+    "gain": "two shillings"
+   },
+   {
+    "name": "Hector Plumb",
+    "law": "Tax each house, not each person",
+    "friend": "Ruth Garrow",
+    "gain": "three shillings"
+   },
+   {
+    "name": "Ottilie Marsh",
+    "law": "2 shillings a week from each home",
+    "friend": "Odo Pell",
+    "gain": "one shilling"
+   },
+   {
+    "name": "Ivo Sard",
+    "law": "All houses must pay the town 4 shillings",
+    "friend": "Magda Quist",
+    "gain": "three shillings"
+   },
+   {
+    "name": "Pia Locke",
+    "law": "A tax of one shilling per house",
+    "friend": "Cato Dell",
+    "gain": "sixpence"
+   }
+  ]
+ },
+ {
+  "id": "crowding-headline-05",
+  "kind": "headline",
+  "family": "crowding",
+  "when": "{law} was repealed on {day}. {count} people who moved together because of it still live in the house of {name}, which has {total} beds, fewer than that.",
+  "text": "Law repealed; {count} still at home of {name}",
+  "sub": "\"{law}\" came down on {day}. The {trade} has {total} beds.",
+  "fills": [
+   {
+    "count": "six",
+    "name": "Jory Bick",
+    "law": "every house pays 3 shillings a week",
+    "day": "Monday",
+    "total": "four",
+    "trade": "odd-job man"
+   },
+   {
+    "count": "five",
+    "name": "Nessa Crake",
+    "law": "Tax every house that has someone in it",
+    "day": "Tuesday",
+    "total": "three",
+    "trade": "rat catcher"
+   },
+   {
+    "count": "four",
+    "name": "Lettice Dray",
+    "law": "2 shillings a week from each home",
+    "day": "Monday",
+    "total": "two",
+    "trade": "goatherd"
+   },
+   {
+    "count": "six",
+    "name": "Magda Quist",
+    "law": "All houses must pay the town 4 shillings",
+    "day": "Wednesday",
+    "total": "four",
+    "trade": "tavern keeper"
+   },
+   {
+    "count": "three",
+    "name": "Edda Finch",
+    "law": "A tax of one shilling per house",
+    "day": "Monday",
+    "total": "two",
+    "trade": "weaver"
+   }
+  ]
+ },
+ {
+  "id": "crowding-headline-06",
+  "kind": "headline",
+  "family": "crowding",
+  "when": "{name} owned a house and lived there with {friend}. {name} moved out because of a tax per house, and ownership passed to {friend}.",
+  "text": "House changes owner without being sold",
+  "sub": "{name}, {trade}, moved out to avoid the house tax. {friend}, the lodger, now owns it.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "friend": "Jory Bick",
+    "trade": "baker"
+   },
+   {
+    "name": "Hector Plumb",
+    "friend": "Nessa Crake",
+    "trade": "retired surveyor"
+   },
+   {
+    "name": "Ivo Sard",
+    "friend": "Magda Quist",
+    "trade": "harbourmaster"
+   },
+   {
+    "name": "Lettice Dray",
+    "friend": "Ned Rudd",
+    "trade": "goatherd"
+   },
+   {
+    "name": "Pia Locke",
+    "friend": "Cato Dell",
+    "trade": "farmer"
+   }
+  ]
+ },
+ {
+  "id": "crowding-headline-07",
+  "kind": "headline",
+  "family": "crowding",
+  "when": "A law taxes people who share a house. {count} people now live alone, up from {before} (both two or more). {name} is one of them, in a house with {total} beds, the most of any.",
+  "text": "Tax on sharing leaves {count} living alone",
+  "sub": "Before the law there were {before}. {name}, {trade}, now has {total} beds.",
+  "fills": [
+   {
+    "count": "71",
+    "before": "18",
+    "name": "Ottilie Marsh",
+    "total": "four",
+    "trade": "lawyer"
+   },
+   {
+    "count": "48",
+    "before": "16",
+    "name": "Tobit Lusk",
+    "total": "four",
+    "trade": "vicar"
+   },
+   {
+    "count": "33",
+    "before": "21",
+    "name": "Hector Plumb",
+    "total": "four",
+    "trade": "retired surveyor"
+   },
+   {
+    "count": "27",
+    "before": "19",
+    "name": "Magda Quist",
+    "total": "four",
+    "trade": "tavern keeper"
+   },
+   {
+    "count": "14",
+    "before": "twelve",
+    "name": "Milo Thorn",
+    "total": "three",
+    "trade": "smith"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-headline-01",
+  "kind": "headline",
+  "family": "moving-house",
+  "when": "A law taxes people living at {place}. {before} people lived there on {day}, when it was announced. {after} live there now, fewer than before and at least two.",
+  "text": "Residents of {place} to pay weekly tax",
+  "sub": "There were {before} of them on {day}. There are now {after}.",
+  "fills": [
+   {
+    "place": "the hill",
+    "before": "68",
+    "day": "Monday",
+    "after": "two"
+   },
+   {
+    "place": "the quay",
+    "before": "71",
+    "day": "Tuesday",
+    "after": "19"
+   },
+   {
+    "place": "the market",
+    "before": "64",
+    "day": "Monday",
+    "after": "nine"
+   },
+   {
+    "place": "the hill",
+    "before": "59",
+    "day": "Wednesday",
+    "after": "31"
+   },
+   {
+    "place": "the quay",
+    "before": "66",
+    "day": "Monday",
+    "after": "61"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-headline-02",
+  "kind": "headline",
+  "family": "moving-house",
+  "when": "Because of a tax on people living at {place}, {name} moved from there into the former house of {friend}. In the same week {friend} moved into the house {name} had left, and has paid the tax there.",
+  "text": "Two residents exchange houses",
+  "sub": "{name}, {trade}, left {place} to avoid the tax. {friend} moved in, and pays it.",
+  "fills": [
+   {
+    "name": "Nessa Crake",
+    "place": "the hill",
+    "friend": "Odo Pell",
+    "trade": "rat catcher"
+   },
+   {
+    "name": "Hector Plumb",
+    "place": "the market",
+    "friend": "Ruth Garrow",
+    "trade": "retired surveyor"
+   },
+   {
+    "name": "Ivo Sard",
+    "place": "the quay",
+    "friend": "Lettice Dray",
+    "trade": "harbourmaster"
+   },
+   {
+    "name": "Peg Rudd",
+    "place": "the hill",
+    "friend": "Edda Finch",
+    "trade": "weaver"
+   },
+   {
+    "name": "Bram Stow",
+    "place": "the quay",
+    "friend": "Cato Dell",
+    "trade": "fisher"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-headline-03",
+  "kind": "headline",
+  "family": "moving-house",
+  "when": "{name} has had {count} addresses (three or more) since {law} began, each move caused by that law.",
+  "text": "{name}, {trade}, has moved again",
+  "sub": "This is address number {count} since \"{law}\".",
+  "fills": [
+   {
+    "name": "Jory Bick",
+    "count": "seven",
+    "law": "everyone on the quay pays 2 shillings",
+    "trade": "odd-job man"
+   },
+   {
+    "name": "Nessa Crake",
+    "count": "five",
+    "law": "every house pays 3 shillings a week",
+    "trade": "rat catcher"
+   },
+   {
+    "name": "Ned Rudd",
+    "count": "four",
+    "law": "everyone on the hill pays 2 shillings",
+    "trade": "labourer"
+   },
+   {
+    "name": "Hector Plumb",
+    "count": "six",
+    "law": "No more than 3 people to a house",
+    "trade": "retired surveyor"
+   },
+   {
+    "name": "Cato Dell",
+    "count": "three",
+    "law": "People on the quay must pay a tax",
+    "trade": "labourer"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-headline-04",
+  "kind": "headline",
+  "family": "moving-house",
+  "when": "{name} petitioned for a law taxing people living at {place}, lived there at the time, and moved elsewhere because of it on {day}. {gain} is the weekly saving.",
+  "text": "Tax on {place} saves its author {gain}",
+  "sub": "{name}, {trade}, asked for it while living there, and moved on {day}.",
+  "fills": [
+   {
+    "place": "the hill",
+    "gain": "two shillings",
+    "name": "Dorcas Tull",
+    "day": "Tuesday",
+    "trade": "landlord"
+   },
+   {
+    "place": "the quay",
+    "gain": "three shillings",
+    "name": "Ivo Sard",
+    "day": "Friday",
+    "trade": "harbourmaster"
+   },
+   {
+    "place": "the market",
+    "gain": "four shillings",
+    "name": "Ottilie Marsh",
+    "day": "Monday",
+    "trade": "lawyer"
+   },
+   {
+    "place": "the hill",
+    "gain": "one shilling",
+    "name": "Hector Plumb",
+    "day": "Wednesday",
+    "trade": "retired surveyor"
+   },
+   {
+    "place": "the quay",
+    "gain": "sixpence",
+    "name": "Bram Stow",
+    "day": "Thursday",
+    "trade": "fisher"
+   }
+  ]
+ },
+ {
+  "id": "rent-headline-01",
+  "kind": "headline",
+  "family": "rent",
+  "when": "A law limits rent. All {count} tenants of {name} (three or more) are now let to under the name of board because of it. They pay {after} a week each. Rent was {before}, which is less.",
+  "text": "No rent paid to {name}",
+  "sub": "All {count} tenants now pay board, at {after} a week. The rent was {before}.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "count": "31",
+    "after": "eleven shillings",
+    "before": "five shillings"
+   },
+   {
+    "name": "Greta Hale",
+    "count": "22",
+    "after": "nine shillings",
+    "before": "six shillings"
+   },
+   {
+    "name": "Osk Tuttle",
+    "count": "17",
+    "after": "eight shillings",
+    "before": "four shillings"
+   },
+   {
+    "name": "Lena Rook",
+    "count": "26",
+    "after": "twelve shillings",
+    "before": "seven shillings"
+   },
+   {
+    "name": "Hob Vane",
+    "count": "three",
+    "after": "six shillings",
+    "before": "five shillings"
+   }
+  ]
+ },
+ {
+  "id": "rent-headline-02",
+  "kind": "headline",
+  "family": "rent",
+  "when": "A law sets a highest rent of {cost}. All {count} landlords now charge exactly that. {total} of them (two or more) charged less before it.",
+  "text": "Rent law kept by every landlord in town",
+  "sub": "All {count} charge the legal limit of {cost}. Before the law, {total} of them charged less.",
+  "fills": [
+   {
+    "count": "six",
+    "cost": "five shillings",
+    "total": "four"
+   },
+   {
+    "count": "six",
+    "cost": "eight shillings",
+    "total": "three"
+   },
+   {
+    "count": "five",
+    "cost": "six shillings",
+    "total": "two"
+   },
+   {
+    "count": "six",
+    "cost": "ten shillings",
+    "total": "five"
+   },
+   {
+    "count": "four",
+    "cost": "four shillings",
+    "total": "two"
+   }
+  ]
+ },
+ {
+  "id": "rent-headline-03",
+  "kind": "headline",
+  "family": "rent",
+  "when": "A law limits rent. {name} is a landlord with {total} houses (two or more) and is a tenant of {friend}. The limit cut the rent {name} pays by {gain} a week.",
+  "text": "Rent limit brings relief to landlord",
+  "sub": "{name}, who owns {total} houses, rents from {friend} and is saving {gain} a week.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "total": "nine",
+    "friend": "Greta Hale",
+    "gain": "six shillings"
+   },
+   {
+    "name": "Osk Tuttle",
+    "total": "eleven",
+    "friend": "Lena Rook",
+    "gain": "four shillings"
+   },
+   {
+    "name": "Lena Rook",
+    "total": "14",
+    "friend": "Dorcas Tull",
+    "gain": "nine shillings"
+   },
+   {
+    "name": "Greta Hale",
+    "total": "eight",
+    "friend": "Hob Vane",
+    "gain": "three shillings"
+   },
+   {
+    "name": "Hob Vane",
+    "total": "two",
+    "friend": "Osk Tuttle",
+    "gain": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "rent-headline-04",
+  "kind": "headline",
+  "family": "rent",
+  "when": "A law limits rent to {cost}. A house of {name}, landlord, was let at {before} and has been closed and empty since because of the law. Nobody who lived there is without a roof.",
+  "text": "Empty house complies with rent limit",
+  "sub": "{name}, landlord, used to let it for {before} a week. The limit is {cost}.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "before": "14 shillings",
+    "cost": "two shillings"
+   },
+   {
+    "name": "Lena Rook",
+    "before": "eleven shillings",
+    "cost": "one shilling"
+   },
+   {
+    "name": "Osk Tuttle",
+    "before": "16 shillings",
+    "cost": "three shillings"
+   },
+   {
+    "name": "Greta Hale",
+    "before": "nine shillings",
+    "cost": "sixpence"
+   },
+   {
+    "name": "Hob Vane",
+    "before": "eight shillings",
+    "cost": "two shillings"
+   }
+  ]
+ },
+ {
+  "id": "rent-headline-05",
+  "kind": "headline",
+  "family": "rent",
+  "when": "A law limits rent to {cost}. Because of it {name}, landlord, closed houses with tenants in them. {count} of those tenants (two or more) have no roof tonight.",
+  "text": "{count} residents are without a roof",
+  "sub": "{name}, landlord, closed their houses after rent was limited to {cost} a week.",
+  "fills": [
+   {
+    "count": "Nine",
+    "name": "Dorcas Tull",
+    "cost": "two shillings"
+   },
+   {
+    "count": "Fourteen",
+    "name": "Lena Rook",
+    "cost": "one shilling"
+   },
+   {
+    "count": "Six",
+    "name": "Osk Tuttle",
+    "cost": "three shillings"
+   },
+   {
+    "count": "Four",
+    "name": "Greta Hale",
+    "cost": "two shillings"
+   },
+   {
+    "count": "Two",
+    "name": "Hob Vane",
+    "cost": "sixpence"
+   }
+  ]
+ },
+ {
+  "id": "rent-headline-06",
+  "kind": "headline",
+  "family": "rent",
+  "when": "{name}, landlord, was fined {fine} under a law limiting rent. The tenants paid {before} a week before the fine and pay {after} now, which is more.",
+  "text": "Landlord fined {fine} over rent",
+  "sub": "Tenants of {name} paid {before} a week before the fine. They now pay {after}.",
+  "fills": [
+   {
+    "fine": "five shillings",
+    "name": "Dorcas Tull",
+    "before": "eight shillings",
+    "after": "13 shillings"
+   },
+   {
+    "fine": "three shillings",
+    "name": "Osk Tuttle",
+    "before": "nine shillings",
+    "after": "twelve shillings"
+   },
+   {
+    "fine": "ten shillings",
+    "name": "Greta Hale",
+    "before": "seven shillings",
+    "after": "14 shillings"
+   },
+   {
+    "fine": "two shillings",
+    "name": "Hob Vane",
+    "before": "six shillings",
+    "after": "eight shillings"
+   },
+   {
+    "fine": "one shilling",
+    "name": "Lena Rook",
+    "before": "six shillings",
+    "after": "seven shillings"
+   }
+  ]
+ },
+ {
+  "id": "rent-headline-07",
+  "kind": "headline",
+  "family": "rent",
+  "when": "A law forbids evictions and nobody has been evicted for {weeks} weeks (two or more). {name}, landlord, is owed {cost} in unpaid rent.",
+  "text": "No tenant put out for {weeks} weeks",
+  "sub": "The law forbids it. {name}, landlord, is owed {cost}.",
+  "fills": [
+   {
+    "weeks": "six",
+    "name": "Dorcas Tull",
+    "cost": "212 shillings"
+   },
+   {
+    "weeks": "four",
+    "name": "Greta Hale",
+    "cost": "96 shillings"
+   },
+   {
+    "weeks": "three",
+    "name": "Osk Tuttle",
+    "cost": "64 shillings"
+   },
+   {
+    "weeks": "five",
+    "name": "Lena Rook",
+    "cost": "131 shillings"
+   },
+   {
+    "weeks": "two",
+    "name": "Hob Vane",
+    "cost": "nine shillings"
+   }
+  ]
+ },
+ {
+  "id": "rent-headline-08",
+  "kind": "headline",
+  "family": "rent",
+  "when": "A law limits rent paid in money to {cost}. {name}, landlord, was paid for one house this week in goods worth {after}, which is more, and took no money for it.",
+  "text": "{name} takes no money for house",
+  "sub": "The tenants paid in goods worth {after}. The legal limit on rent is {cost}.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "after": "14 shillings",
+    "cost": "five shillings"
+   },
+   {
+    "name": "Lena Rook",
+    "after": "eleven shillings",
+    "cost": "six shillings"
+   },
+   {
+    "name": "Greta Hale",
+    "after": "nine shillings",
+    "cost": "four shillings"
+   },
+   {
+    "name": "Hob Vane",
+    "after": "16 shillings",
+    "cost": "seven shillings"
+   },
+   {
+    "name": "Osk Tuttle",
+    "after": "six shillings",
+    "cost": "five shillings"
+   }
+  ]
+ },
+ {
+  "id": "rent-headline-09",
+  "kind": "headline",
+  "family": "rent",
+  "when": "A tax is charged per house. Because of it {name}, landlord, moved into one that has tenants, saving {gain} a week. Its rent, {before} a week, is no longer charged.",
+  "text": "Landlord moves in with own tenants",
+  "sub": "{name} saves {gain} a week in tax. The rent there, {before}, is no longer charged.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "gain": "three shillings",
+    "before": "14 shillings"
+   },
+   {
+    "name": "Greta Hale",
+    "gain": "two shillings",
+    "before": "nine shillings"
+   },
+   {
+    "name": "Osk Tuttle",
+    "gain": "four shillings",
+    "before": "16 shillings"
+   },
+   {
+    "name": "Lena Rook",
+    "gain": "one shilling",
+    "before": "eleven shillings"
+   },
+   {
+    "name": "Hob Vane",
+    "gain": "sixpence",
+    "before": "eight shillings"
+   }
+  ]
+ },
+ {
+  "id": "crowding-caption-01",
+  "kind": "caption",
+  "family": "crowding",
+  "when": "A tax is charged per house. The house of {name} is on screen, with {count} residents and {total} beds, fewer than that.",
+  "text": "House of {name}: {count} people, {total} beds, one tax.",
+  "fills": [
+   {
+    "name": "Nessa Crake",
+    "count": "six",
+    "total": "four"
+   },
+   {
+    "name": "Hector Plumb",
+    "count": "five",
+    "total": "three"
+   },
+   {
+    "name": "Magda Quist",
+    "count": "six",
+    "total": "four"
+   },
+   {
+    "name": "Ruth Garrow",
+    "count": "four",
+    "total": "two"
+   },
+   {
+    "name": "Edda Finch",
+    "count": "three",
+    "total": "two"
+   }
+  ]
+ },
+ {
+  "id": "crowding-caption-02",
+  "kind": "caption",
+  "family": "crowding",
+  "when": "{name}, landlord, owns {total} houses (two or more) and because of a law has moved into the house of {friend}. That house is on screen.",
+  "text": "{name} owns {total} houses. This one is {friend}'s.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "total": "nine",
+    "friend": "Ivo Sard"
+   },
+   {
+    "name": "Greta Hale",
+    "total": "twelve",
+    "friend": "Peg Rudd"
+   },
+   {
+    "name": "Osk Tuttle",
+    "total": "14",
+    "friend": "Bram Stow"
+   },
+   {
+    "name": "Lena Rook",
+    "total": "ten",
+    "friend": "Edda Finch"
+   },
+   {
+    "name": "Hob Vane",
+    "total": "two",
+    "friend": "Cato Dell"
+   }
+  ]
+ },
+ {
+  "id": "crowding-caption-03",
+  "kind": "caption",
+  "family": "crowding",
+  "when": "A law allows at most {after} people in a house. The house on screen held {before}, fewer than that, on {day}, before the law. It now holds exactly {after}.",
+  "text": "The limit is {after}. On {day} this house held {before}.",
+  "fills": [
+   {
+    "after": "six",
+    "day": "Monday",
+    "before": "two"
+   },
+   {
+    "after": "five",
+    "day": "Tuesday",
+    "before": "one"
+   },
+   {
+    "after": "four",
+    "day": "Monday",
+    "before": "one"
+   },
+   {
+    "after": "five",
+    "day": "Wednesday",
+    "before": "three"
+   },
+   {
+    "after": "three",
+    "day": "Monday",
+    "before": "two"
+   }
+  ]
+ },
+ {
+  "id": "crowding-caption-04",
+  "kind": "caption",
+  "family": "crowding",
+  "when": "A law allows at most {total} people in a house. The home of the constable is on screen with {count} residents, more than that.",
+  "text": "The constable's house. Legal limit: {total}. Constable's count: {count}.",
+  "fills": [
+   {
+    "total": "two",
+    "count": "six"
+   },
+   {
+    "total": "three",
+    "count": "five"
+   },
+   {
+    "total": "one",
+    "count": "four"
+   },
+   {
+    "total": "four",
+    "count": "six"
+   },
+   {
+    "total": "two",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "crowding-caption-05",
+  "kind": "caption",
+  "family": "crowding",
+  "when": "{friend} lodged with the owner of the house on screen. On {day} the owner moved out because of a law and ownership passed to {friend}.",
+  "text": "The lodger, {friend}. Since {day}, the owner.",
+  "fills": [
+   {
+    "friend": "Jory Bick",
+    "day": "Tuesday"
+   },
+   {
+    "friend": "Nessa Crake",
+    "day": "Friday"
+   },
+   {
+    "friend": "Ned Rudd",
+    "day": "Monday"
+   },
+   {
+    "friend": "Magda Quist",
+    "day": "Thursday"
+   },
+   {
+    "friend": "Cato Dell",
+    "day": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "crowding-caption-06",
+  "kind": "caption",
+  "family": "crowding",
+  "when": "A law that made people share was repealed on {day}. All {count} people who moved together because of it still live in the house on screen.",
+  "text": "The law ended on {day}. Still living here: {count}.",
+  "fills": [
+   {
+    "day": "Monday",
+    "count": "six"
+   },
+   {
+    "day": "Tuesday",
+    "count": "five"
+   },
+   {
+    "day": "Wednesday",
+    "count": "four"
+   },
+   {
+    "day": "Monday",
+    "count": "five"
+   },
+   {
+    "day": "Thursday",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-caption-01",
+  "kind": "caption",
+  "family": "moving-house",
+  "when": "Because of a law, {name} is moving to the adjoining house, taking {item}, which {name} owns. {gain} is the weekly saving.",
+  "text": "{name} moves next door with {item}, saving {gain}.",
+  "fills": [
+   {
+    "name": "Nessa Crake",
+    "item": "31 rats",
+    "gain": "two shillings"
+   },
+   {
+    "name": "Lettice Dray",
+    "item": "six pigs",
+    "gain": "three shillings"
+   },
+   {
+    "name": "Magda Quist",
+    "item": "nine hens",
+    "gain": "four shillings"
+   },
+   {
+    "name": "Pia Locke",
+    "item": "four geese",
+    "gain": "one shilling"
+   },
+   {
+    "name": "Cato Dell",
+    "item": "one bucket",
+    "gain": "sixpence"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-caption-02",
+  "kind": "caption",
+  "family": "moving-house",
+  "when": "A law taxes people living at {place}. {before} people lived there last week and {after} do now, fewer than before. {place} is on screen.",
+  "text": "Taxpayers living by {place}: {after}. Last week: {before}.",
+  "fills": [
+   {
+    "place": "the hill",
+    "after": "two",
+    "before": "68"
+   },
+   {
+    "place": "the quay",
+    "after": "19",
+    "before": "71"
+   },
+   {
+    "place": "the market",
+    "after": "nine",
+    "before": "64"
+   },
+   {
+    "place": "the hill",
+    "after": "31",
+    "before": "59"
+   },
+   {
+    "place": "the quay",
+    "after": "61",
+    "before": "66"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-caption-03",
+  "kind": "caption",
+  "family": "moving-house",
+  "when": "Because of a tax on people living in one part of town, {name} moved from there into the former house of {friend}. In the same week {friend} moved into the house {name} had left, and has paid the tax there.",
+  "text": "{name} and {friend} exchange houses. {friend} gets the tax.",
+  "fills": [
+   {
+    "name": "Nessa Crake",
+    "friend": "Odo Pell"
+   },
+   {
+    "name": "Hector Plumb",
+    "friend": "Ruth Garrow"
+   },
+   {
+    "name": "Ivo Sard",
+    "friend": "Lettice Dray"
+   },
+   {
+    "name": "Peg Rudd",
+    "friend": "Edda Finch"
+   },
+   {
+    "name": "Bram Stow",
+    "friend": "Cato Dell"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-caption-04",
+  "kind": "caption",
+  "family": "moving-house",
+  "when": "{name} petitioned for a tax on people living at {place}, lived there at the time, and is now moving away because of it.",
+  "text": "{name} leaves {place}. The petition to tax it was {first}'s.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "place": "the hill",
+    "first": "Dorcas"
+   },
+   {
+    "name": "Ivo Sard",
+    "place": "the quay",
+    "first": "Ivo"
+   },
+   {
+    "name": "Ottilie Marsh",
+    "place": "the market",
+    "first": "Ottilie"
+   },
+   {
+    "name": "Hector Plumb",
+    "place": "the hill",
+    "first": "Hector"
+   },
+   {
+    "name": "Bram Stow",
+    "place": "the quay",
+    "first": "Bram"
+   }
+  ]
+ },
+ {
+  "id": "rent-caption-01",
+  "kind": "caption",
+  "family": "rent",
+  "when": "A law limits rent. {name}, landlord, now lets every house under the name of board because of it, at {after} a week.",
+  "text": "New terms from {name}. Rent: nothing. Board: {after}.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "after": "eleven shillings"
+   },
+   {
+    "name": "Greta Hale",
+    "after": "nine shillings"
+   },
+   {
+    "name": "Osk Tuttle",
+    "after": "eight shillings"
+   },
+   {
+    "name": "Lena Rook",
+    "after": "14 shillings"
+   },
+   {
+    "name": "Hob Vane",
+    "after": "six shillings"
+   }
+  ]
+ },
+ {
+  "id": "rent-caption-02",
+  "kind": "caption",
+  "family": "rent",
+  "when": "A law limits rent to {cost}. The house on screen was closed on {day} because of it and is empty. Nobody who lived there is without a roof.",
+  "text": "Empty since {day}. The most it may fetch is {cost}.",
+  "fills": [
+   {
+    "day": "Monday",
+    "cost": "two shillings"
+   },
+   {
+    "day": "Tuesday",
+    "cost": "one shilling"
+   },
+   {
+    "day": "Friday",
+    "cost": "three shillings"
+   },
+   {
+    "day": "Wednesday",
+    "cost": "sixpence"
+   },
+   {
+    "day": "Thursday",
+    "cost": "two shillings"
+   }
+  ]
+ },
+ {
+  "id": "rent-caption-03",
+  "kind": "caption",
+  "family": "rent",
+  "when": "Because of a tax per house, {name}, landlord, moved into a house with tenants that {name} owns. It is on screen, and no rent was charged this week.",
+  "text": "{name}, landlord, at home with tenants. Rent this week: none.",
+  "fills": [
+   {
+    "name": "Dorcas Tull"
+   },
+   {
+    "name": "Greta Hale"
+   },
+   {
+    "name": "Osk Tuttle"
+   },
+   {
+    "name": "Lena Rook"
+   },
+   {
+    "name": "Hob Vane"
+   }
+  ]
+ },
+ {
+  "id": "crowding-petition-01",
+  "kind": "petition",
+  "family": "crowding",
+  "when": "A tax is charged per house and shared by its residents. The petitioner lives alone. The house of {friend} has {count} residents (two or more).",
+  "text": "At {friend}'s, {count} people share the house tax. I live alone, and pay all of mine. I ask the town for {count} people.",
+  "fills": [
+   {
+    "friend": "Magda Quist",
+    "count": "six"
+   },
+   {
+    "friend": "Jory Bick",
+    "count": "five"
+   },
+   {
+    "friend": "Ned Rudd",
+    "count": "four"
+   },
+   {
+    "friend": "Nessa Crake",
+    "count": "three"
+   },
+   {
+    "friend": "Edda Finch",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "crowding-petition-02",
+  "kind": "petition",
+  "family": "crowding",
+  "when": "A law allows at most {total} people in a house. The petitioner's house holds {count}, more than that. The constable inspects it on {day}.",
+  "text": "The law allows {total} to a house. We are {count}. I ask you to change it to {count} before {day}, when the constable comes.",
+  "fills": [
+   {
+    "total": "two",
+    "count": "six",
+    "day": "Tuesday"
+   },
+   {
+    "total": "three",
+    "count": "five",
+    "day": "Friday"
+   },
+   {
+    "total": "four",
+    "count": "six",
+    "day": "Monday"
+   },
+   {
+    "total": "one",
+    "count": "four",
+    "day": "Thursday"
+   },
+   {
+    "total": "two",
+    "count": "three",
+    "day": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "crowding-petition-03",
+  "kind": "petition",
+  "family": "crowding",
+  "when": "The petitioner owned a house and lived there with {friend}. The petitioner moved out on {day} because of a tax per house, and ownership passed to {friend}.",
+  "text": "I left my house on {day}, to avoid the tax. It now belongs to {friend}, my lodger. I ask for it back, untaxed.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "friend": "Jory Bick"
+   },
+   {
+    "day": "Friday",
+    "friend": "Nessa Crake"
+   },
+   {
+    "day": "Monday",
+    "friend": "Magda Quist"
+   },
+   {
+    "day": "Thursday",
+    "friend": "Ned Rudd"
+   },
+   {
+    "day": "Wednesday",
+    "friend": "Cato Dell"
+   }
+  ]
+ },
+ {
+  "id": "crowding-petition-04",
+  "kind": "petition",
+  "family": "crowding",
+  "when": "A tax is charged per house and shared by its residents. {friend} moved into the petitioner's house because of it. {item} is livestock {friend} owned at the time, two or more animals.",
+  "text": "I let {friend} move in, to share the tax. {friend} brought {item}. I ask that they each pay a share.",
+  "fills": [
+   {
+    "friend": "Nessa Crake",
+    "item": "thirty-one rats"
+   },
+   {
+    "friend": "Lettice Dray",
+    "item": "six pigs"
+   },
+   {
+    "friend": "Magda Quist",
+    "item": "nine hens"
+   },
+   {
+    "friend": "Pia Locke",
+    "item": "four geese"
+   },
+   {
+    "friend": "Cato Dell",
+    "item": "two cats"
+   }
+  ]
+ },
+ {
+  "id": "crowding-petition-05",
+  "kind": "petition",
+  "family": "crowding",
+  "when": "A law taxes people who share a house. The petitioner shared with {friend} for {weeks} weeks (two or more), and moved out because of it. Their houses adjoin.",
+  "text": "I shared with {friend} for {weeks} weeks, until the tax on sharing. I live next door now. I ask permission for a door.",
+  "fills": [
+   {
+    "friend": "Ned Rudd",
+    "weeks": "seven"
+   },
+   {
+    "friend": "Lettice Dray",
+    "weeks": "five"
+   },
+   {
+    "friend": "Magda Quist",
+    "weeks": "four"
+   },
+   {
+    "friend": "Pia Locke",
+    "weeks": "six"
+   },
+   {
+    "friend": "Milo Thorn",
+    "weeks": "two"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-petition-01",
+  "kind": "petition",
+  "family": "moving-house",
+  "when": "The petitioner moved away from {place} on {day} because of a tax on living there. {count} others (two or more) have since moved from {place} to the same place as the petitioner.",
+  "text": "I left {place} on {day} to avoid the tax, and {count} others have followed. I ask for a tax on anyone arriving after {day}.",
+  "fills": [
+   {
+    "place": "the hill",
+    "day": "Monday",
+    "count": "thirty-one"
+   },
+   {
+    "place": "the quay",
+    "day": "Tuesday",
+    "count": "nineteen"
+   },
+   {
+    "place": "the market",
+    "day": "Monday",
+    "count": "eight"
+   },
+   {
+    "place": "the hill",
+    "day": "Wednesday",
+    "count": "five"
+   },
+   {
+    "place": "the quay",
+    "day": "Thursday",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "rent-petition-01",
+  "kind": "petition",
+  "family": "rent",
+  "when": "A law limits rent. The petitioner is a landlord whose {count} tenants (two or more) are all let to under the name of board because of it, at {after} a week.",
+  "text": "I charge no rent. My {count} tenants pay board, at {after}. I ask that the rent law be left exactly as it is.",
+  "fills": [
+   {
+    "count": "thirty-one",
+    "after": "eleven shillings"
+   },
+   {
+    "count": "twenty-two",
+    "after": "nine shillings"
+   },
+   {
+    "count": "seventeen",
+    "after": "eight shillings"
+   },
+   {
+    "count": "twenty-six",
+    "after": "twelve shillings"
+   },
+   {
+    "count": "two",
+    "after": "six shillings"
+   }
+  ]
+ },
+ {
+  "id": "rent-petition-02",
+  "kind": "petition",
+  "family": "rent",
+  "when": "A law limits rent. The petitioner is a landlord with {total} houses (two or more) and is a tenant of {friend}. The limit applies to all of them.",
+  "text": "I own {total} houses and rent one from {friend}. The rent limit is too low. I ask that it apply only to {friend}.",
+  "fills": [
+   {
+    "total": "nine",
+    "friend": "Greta Hale"
+   },
+   {
+    "total": "eleven",
+    "friend": "Lena Rook"
+   },
+   {
+    "total": "fourteen",
+    "friend": "Dorcas Tull"
+   },
+   {
+    "total": "eight",
+    "friend": "Hob Vane"
+   },
+   {
+    "total": "two",
+    "friend": "Osk Tuttle"
+   }
+  ]
+ },
+ {
+  "id": "rent-petition-03",
+  "kind": "petition",
+  "family": "rent",
+  "when": "A law sets a highest rent of {after}. The petitioner is a tenant who paid {before}, less than that, until it began, and now pays exactly {after}.",
+  "text": "I paid {before} until your law said no more than {after}. I now pay {after}. I ask for no further help.",
+  "fills": [
+   {
+    "before": "three shillings",
+    "after": "five shillings"
+   },
+   {
+    "before": "five shillings",
+    "after": "eight shillings"
+   },
+   {
+    "before": "four shillings",
+    "after": "six shillings"
+   },
+   {
+    "before": "six shillings",
+    "after": "ten shillings"
+   },
+   {
+    "before": "four shillings",
+    "after": "five shillings"
+   }
+  ]
+ },
+ {
+  "id": "rent-petition-04",
+  "kind": "petition",
+  "family": "rent",
+  "when": "A law forbids evictions. The petitioner is a landlord owed {cost} by one house with {count} tenants (two or more).",
+  "text": "I am owed {cost} by {count} tenants, and may not put them out. I would settle for one of them.",
+  "fills": [
+   {
+    "cost": "thirty-one shillings",
+    "count": "six"
+   },
+   {
+    "cost": "nineteen shillings",
+    "count": "four"
+   },
+   {
+    "cost": "forty shillings",
+    "count": "five"
+   },
+   {
+    "cost": "sixteen shillings",
+    "count": "three"
+   },
+   {
+    "cost": "nine shillings",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "rent-petition-05",
+  "kind": "petition",
+  "family": "rent",
+  "when": "A landlord, {friend}, closed the petitioner's home on {day} because of a law limiting rent. The petitioner has been without a roof for {count} nights since (two or more).",
+  "text": "{friend} closed my house on {day}, because of the rent limit. I have slept outside for {count} nights. I ask for a room.",
+  "fills": [
+   {
+    "friend": "Dorcas Tull",
+    "day": "Monday",
+    "count": "six"
+   },
+   {
+    "friend": "Lena Rook",
+    "day": "Tuesday",
+    "count": "four"
+   },
+   {
+    "friend": "Osk Tuttle",
+    "day": "Friday",
+    "count": "three"
+   },
+   {
+    "friend": "Greta Hale",
+    "day": "Wednesday",
+    "count": "five"
+   },
+   {
+    "friend": "Hob Vane",
+    "day": "Thursday",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "crowding-clerk-01",
+  "kind": "clerk",
+  "family": "crowding",
+  "when": "The player is writing a tax charged per occupied house. {count} houses are occupied today and {total} people live in the town.",
+  "text": "This is charged by the house. Today {count} houses have someone in them. The town has {total} people.",
+  "fills": [
+   {
+    "count": "78",
+    "total": "203"
+   },
+   {
+    "count": "74",
+    "total": "201"
+   },
+   {
+    "count": "80",
+    "total": "203"
+   },
+   {
+    "count": "41",
+    "total": "198"
+   },
+   {
+    "count": "66",
+    "total": "200"
+   }
+  ]
+ },
+ {
+  "id": "crowding-clerk-02",
+  "kind": "clerk",
+  "family": "crowding",
+  "when": "The player is writing a limit of {total} people to a house (two or more). {count} houses (two or more) hold fewer than that today.",
+  "text": "You allow {total} to a house. I have counted, and {count} houses are at present below what you allow.",
+  "fills": [
+   {
+    "total": "six",
+    "count": "76"
+   },
+   {
+    "total": "five",
+    "count": "71"
+   },
+   {
+    "total": "four",
+    "count": "58"
+   },
+   {
+    "total": "three",
+    "count": "37"
+   },
+   {
+    "total": "two",
+    "count": "19"
+   }
+  ]
+ },
+ {
+  "id": "crowding-clerk-03",
+  "kind": "clerk",
+  "family": "crowding",
+  "when": "The player is writing a limit of {total} people to a house. The constable's own house holds {count}, more than that.",
+  "text": "This covers every house, including the constable's. There are {count} people in it. You allow {total}.",
+  "fills": [
+   {
+    "count": "six",
+    "total": "two"
+   },
+   {
+    "count": "five",
+    "total": "three"
+   },
+   {
+    "count": "four",
+    "total": "one"
+   },
+   {
+    "count": "six",
+    "total": "four"
+   },
+   {
+    "count": "three",
+    "total": "two"
+   }
+  ]
+ },
+ {
+  "id": "crowding-clerk-04",
+  "kind": "clerk",
+  "family": "crowding",
+  "when": "The player is writing a law against living alone. {count} people live alone today (two or more), in houses with {total} beds in all.",
+  "text": "At present {count} residents live alone. Between them they have {total} beds.",
+  "fills": [
+   {
+    "count": "21",
+    "total": "49"
+   },
+   {
+    "count": "18",
+    "total": "40"
+   },
+   {
+    "count": "16",
+    "total": "35"
+   },
+   {
+    "count": "33",
+    "total": "81"
+   },
+   {
+    "count": "two",
+    "total": "four"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-clerk-01",
+  "kind": "clerk",
+  "family": "moving-house",
+  "when": "The player is about to repeal a law. {count} residents (two or more) moved house because of it and have not moved back.",
+  "text": "This law has moved {count} residents to other houses. Repeal removes the law. It does not move the residents.",
+  "fills": [
+   {
+    "count": "52"
+   },
+   {
+    "count": "31"
+   },
+   {
+    "count": "19"
+   },
+   {
+    "count": "eight"
+   },
+   {
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-clerk-02",
+  "kind": "clerk",
+  "family": "moving-house",
+  "when": "A law taxes people living at {place} and is being amended. {name} lived there when it began and moved away because of it on {day}.",
+  "text": "The tax falls on whoever lives by {place}. {name} did so until {day}.",
+  "fills": [
+   {
+    "place": "the hill",
+    "name": "Dorcas Tull",
+    "day": "Tuesday"
+   },
+   {
+    "place": "the quay",
+    "name": "Ivo Sard",
+    "day": "Friday"
+   },
+   {
+    "place": "the market",
+    "name": "Ottilie Marsh",
+    "day": "Monday"
+   },
+   {
+    "place": "the hill",
+    "name": "Hector Plumb",
+    "day": "Wednesday"
+   },
+   {
+    "place": "the quay",
+    "name": "Bram Stow",
+    "day": "Thursday"
+   }
+  ]
+ },
+ {
+  "id": "rent-clerk-01",
+  "kind": "clerk",
+  "family": "rent",
+  "when": "A law limits rent and is being amended. Because of it {name}, landlord, lets {count} houses (two or more) under the name of board. The law does not mention board.",
+  "text": "Your law limits rent. {name} charges board at {count} houses. I have searched the law for that word.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "count": "nine"
+   },
+   {
+    "name": "Greta Hale",
+    "count": "twelve"
+   },
+   {
+    "name": "Osk Tuttle",
+    "count": "14"
+   },
+   {
+    "name": "Lena Rook",
+    "count": "ten"
+   },
+   {
+    "name": "Hob Vane",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "rent-clerk-02",
+  "kind": "clerk",
+  "family": "rent",
+  "when": "A law forbids evictions and is being amended. It does not mention empty houses. {count} houses (two or more) stand empty today.",
+  "text": "You have forbidden putting a tenant out. You have not required letting one in. There are {count} empty houses.",
+  "fills": [
+   {
+    "count": "23"
+   },
+   {
+    "count": "14"
+   },
+   {
+    "count": "nine"
+   },
+   {
+    "count": "six"
+   },
+   {
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "rent-clerk-03",
+  "kind": "clerk",
+  "family": "rent",
+  "when": "A law limits rent paid in money to {cost} and is being amended. This week {name}, landlord, was paid for one house in goods worth {after}, which is more.",
+  "text": "Your limit is {cost} in money. This week {name} was paid in goods worth {after}.",
+  "fills": [
+   {
+    "cost": "five shillings",
+    "name": "Dorcas Tull",
+    "after": "14 shillings"
+   },
+   {
+    "cost": "six shillings",
+    "name": "Lena Rook",
+    "after": "eleven shillings"
+   },
+   {
+    "cost": "four shillings",
+    "name": "Greta Hale",
+    "after": "nine shillings"
+   },
+   {
+    "cost": "seven shillings",
+    "name": "Hob Vane",
+    "after": "16 shillings"
+   },
+   {
+    "cost": "five shillings",
+    "name": "Osk Tuttle",
+    "after": "six shillings"
+   }
+  ]
+ },
+ {
+  "id": "rent-notice-01",
+  "kind": "notice",
+  "family": "rent",
+  "when": "A law limits rent to {cost}. {name}, landlord, has an empty house at {place} with {total} beds, and because of the law lets under the name of board at {after}, which is more.",
+  "text": "TO LET, by {place}. {total} beds. Rent {cost}, by law. Board {after}, by arrangement. Apply to {name}.",
+  "fills": [
+   {
+    "place": "the hill",
+    "total": "Four",
+    "cost": "five shillings",
+    "after": "eleven shillings",
+    "name": "Dorcas Tull"
+   },
+   {
+    "place": "the quay",
+    "total": "Three",
+    "cost": "six shillings",
+    "after": "nine shillings",
+    "name": "Greta Hale"
+   },
+   {
+    "place": "the market",
+    "total": "Two",
+    "cost": "four shillings",
+    "after": "eight shillings",
+    "name": "Osk Tuttle"
+   },
+   {
+    "place": "the hill",
+    "total": "Four",
+    "cost": "seven shillings",
+    "after": "14 shillings",
+    "name": "Lena Rook"
+   },
+   {
+    "place": "the quay",
+    "total": "Two",
+    "cost": "five shillings",
+    "after": "six shillings",
+    "name": "Hob Vane"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-notice-01",
+  "kind": "notice",
+  "family": "moving-house",
+  "when": "Because of a law, {name} moved from {place} to the house of {friend}, which now has {count} residents (three or more).",
+  "text": "{name}, {trade}, has left {place}. Callers should try the house of {friend}, and say which of the {count} residents they want.",
+  "fills": [
+   {
+    "name": "Nessa Crake",
+    "place": "the hill",
+    "friend": "Magda Quist",
+    "count": "six",
+    "trade": "rat catcher"
+   },
+   {
+    "name": "Tobit Lusk",
+    "place": "the market",
+    "friend": "Ruth Garrow",
+    "count": "five",
+    "trade": "vicar"
+   },
+   {
+    "name": "Ottilie Marsh",
+    "place": "the hill",
+    "friend": "Odo Pell",
+    "count": "six",
+    "trade": "lawyer"
+   },
+   {
+    "name": "Milo Thorn",
+    "place": "the market",
+    "friend": "Bram Stow",
+    "count": "four",
+    "trade": "smith"
+   },
+   {
+    "name": "Edda Finch",
+    "place": "the quay",
+    "friend": "Vera Pike",
+    "count": "three",
+    "trade": "weaver"
+   }
+  ]
+ },
+ {
+  "id": "crowding-notice-01",
+  "kind": "notice",
+  "family": "crowding",
+  "when": "A law allows at most {total} people in a house. The constable next inspects the house this is nailed to at {hour} on {day}. It holds more than {total}.",
+  "text": "The constable will count this house at {hour} on {day}. The law allows {total}. Anyone who is extra should say so.",
+  "fills": [
+   {
+    "hour": "noon",
+    "day": "Tuesday",
+    "total": "four"
+   },
+   {
+    "hour": "eight in the morning",
+    "day": "Friday",
+    "total": "three"
+   },
+   {
+    "hour": "two in the afternoon",
+    "day": "Monday",
+    "total": "two"
+   },
+   {
+    "hour": "ten in the morning",
+    "day": "Thursday",
+    "total": "five"
+   },
+   {
+    "hour": "four in the afternoon",
+    "day": "Sunday",
+    "total": "two"
+   }
+  ]
+ },
+ {
+  "id": "crowding-notice-02",
+  "kind": "notice",
+  "family": "crowding",
+  "when": "A tax of {cost} is charged per house. The house of {name} holds {count} people, has {total} beds, no more than that, and has room under the law for another.",
+  "text": "LODGER WANTED, to share a tax of {cost}. There are {count} of us and {total} beds. Apply to {name}.",
+  "fills": [
+   {
+    "cost": "three shillings",
+    "count": "five",
+    "total": "four",
+    "name": "Magda Quist"
+   },
+   {
+    "cost": "five shillings",
+    "count": "four",
+    "total": "three",
+    "name": "Jory Bick"
+   },
+   {
+    "cost": "four shillings",
+    "count": "three",
+    "total": "two",
+    "name": "Peg Rudd"
+   },
+   {
+    "cost": "six shillings",
+    "count": "five",
+    "total": "four",
+    "name": "Hector Plumb"
+   },
+   {
+    "cost": "two shillings",
+    "count": "two",
+    "total": "two",
+    "name": "Edda Finch"
+   }
+  ]
+ },
+ {
+  "id": "moving-house-notice-02",
+  "kind": "notice",
+  "family": "moving-house",
+  "when": "{law} has been repealed. {count} residents (two or more) moved because of it. {total} other people (two or more) now live in the houses they left.",
+  "text": "Withdrawn: \"{law}\". It moved {count} residents. Their old houses now hold {total} other people.",
+  "fills": [
+   {
+    "law": "everyone on the hill pays 2 shillings",
+    "count": "52",
+    "total": "38"
+   },
+   {
+    "law": "every house pays 3 shillings a week",
+    "count": "31",
+    "total": "14"
+   },
+   {
+    "law": "People on the quay must pay a tax",
+    "count": "19",
+    "total": "22"
+   },
+   {
+    "law": "Charge the market houses 3 shillings a week",
+    "count": "eight",
+    "total": "five"
+   },
+   {
+    "law": "Tax the hill",
+    "count": "two",
+    "total": "two"
+   }
+  ]
+ },
+ {
+  "id": "rent-notice-02",
+  "kind": "notice",
+  "family": "rent",
+  "when": "A law limits rent to {cost}. {name}, landlord, was asking {before}, which is more, for the house this is nailed to, and closed it because of the law. Nobody who lived there is without a roof.",
+  "text": "This house is closed. The law allows me {cost} a week for it. I was asking {before}. {name}, landlord.",
+  "fills": [
+   {
+    "cost": "two shillings",
+    "before": "14 shillings",
+    "name": "Dorcas Tull"
+   },
+   {
+    "cost": "one shilling",
+    "before": "eleven shillings",
+    "name": "Lena Rook"
+   },
+   {
+    "cost": "three shillings",
+    "before": "16 shillings",
+    "name": "Osk Tuttle"
+   },
+   {
+    "cost": "sixpence",
+    "before": "nine shillings",
+    "name": "Greta Hale"
+   },
+   {
+    "cost": "two shillings",
+    "before": "eight shillings",
+    "name": "Hob Vane"
+   }
+  ]
+ }
+]

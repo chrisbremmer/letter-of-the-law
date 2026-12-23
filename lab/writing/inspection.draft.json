@@ -1,0 +1,3634 @@
+[
+ {
+  "id": "lend-gossip-01",
+  "kind": "gossip",
+  "family": "lending-before-inspection",
+  "when": "A law requires every house to hold one {item}. Residents of {place} own exactly one between them, and that same one was shown to the inspector in {count} houses there this week, three or more.",
+  "text": "There's one {item} on {place}. This week it's lived in {count} houses.",
+  "fills": [
+   {
+    "item": "bucket",
+    "place": "Net Lane",
+    "count": "eleven"
+   },
+   {
+    "item": "cat",
+    "place": "Hook Street",
+    "count": "six"
+   },
+   {
+    "item": "hen",
+    "place": "Cod Row",
+    "count": "nine"
+   },
+   {
+    "item": "pig",
+    "place": "the hill",
+    "count": "four"
+   },
+   {
+    "item": "bucket",
+    "place": "the quay",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "lend-gossip-02",
+  "kind": "gossip",
+  "family": "lending-before-inspection",
+  "when": "{name} owns the only {item} on {place}. On {day} the inspector found {name}'s house without it, because it was on loan to a neighbour.",
+  "text": "{name} owns the only {item} on {place}. The inspector called on {day}, and it was out.",
+  "fills": [
+   {
+    "name": "Nessa Crake",
+    "item": "cat",
+    "place": "Net Lane",
+    "day": "Tuesday"
+   },
+   {
+    "name": "Lettice Dray",
+    "item": "pig",
+    "place": "the hill",
+    "day": "Friday"
+   },
+   {
+    "name": "Odo Pell",
+    "item": "bucket",
+    "place": "Hook Street",
+    "day": "Monday"
+   },
+   {
+    "name": "Ned Rudd",
+    "item": "hen",
+    "place": "Cod Row",
+    "day": "Saturday"
+   },
+   {
+    "name": "Osk Vane",
+    "item": "bucket",
+    "place": "the quay",
+    "day": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "lend-gossip-03",
+  "kind": "gossip",
+  "family": "lending-before-inspection",
+  "when": "The speaker has just passed inspection with a borrowed {item}. {friend} borrows the same one next, and is due for inspection at {hour} today.",
+  "text": "Can't stop. The {item}'s due at {friend}'s by {hour}, and so's the inspector.",
+  "fills": [
+   {
+    "item": "bucket",
+    "friend": "Jory Bick",
+    "hour": "noon"
+   },
+   {
+    "item": "hen",
+    "friend": "Peg Rudd",
+    "hour": "two"
+   },
+   {
+    "item": "cat",
+    "friend": "Magda Quist",
+    "hour": "ten"
+   },
+   {
+    "item": "goose",
+    "friend": "Ned Rudd",
+    "hour": "four"
+   },
+   {
+    "item": "bucket",
+    "friend": "Osk Vane",
+    "hour": "eight"
+   }
+  ]
+ },
+ {
+  "id": "lend-gossip-04",
+  "kind": "gossip",
+  "family": "lending-before-inspection",
+  "when": "{name} has passed {count} inspections, two or more, every time with the same {item}, and {friend} has owned it throughout.",
+  "text": "{name}'s passed {count} inspections with that {item}. It's {friend}'s {item}.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "count": "three",
+    "item": "bucket",
+    "friend": "Odo Pell"
+   },
+   {
+    "name": "Jory Bick",
+    "count": "five",
+    "item": "cat",
+    "friend": "Nessa Crake"
+   },
+   {
+    "name": "Ivo Sard",
+    "count": "four",
+    "item": "hen",
+    "friend": "Lettice Dray"
+   },
+   {
+    "name": "Peg Rudd",
+    "count": "six",
+    "item": "pig",
+    "friend": "Dorcas Tull"
+   },
+   {
+    "name": "Osk Vane",
+    "count": "two",
+    "item": "bucket",
+    "friend": "Ned Rudd"
+   }
+  ]
+ },
+ {
+  "id": "lend-gossip-05",
+  "kind": "gossip",
+  "family": "lending-before-inspection",
+  "when": "{name} bought the {item} for {cost} after the law came in. It has since been shown to the inspector in {count} houses, three or more, one of them {name}'s own.",
+  "text": "{name} paid {cost} for that {item}. It's passed {count} houses since, and one of them's {first}'s.",
+  "fills": [
+   {
+    "name": "Hector Plumb",
+    "cost": "nine shillings",
+    "item": "bucket",
+    "count": "fourteen",
+    "first": "Hector"
+   },
+   {
+    "name": "Dorcas Tull",
+    "cost": "sixteen shillings",
+    "item": "pig",
+    "count": "five",
+    "first": "Dorcas"
+   },
+   {
+    "name": "Odo Pell",
+    "cost": "seven shillings",
+    "item": "hen",
+    "count": "eight",
+    "first": "Odo"
+   },
+   {
+    "name": "Tobit Lusk",
+    "cost": "four shillings",
+    "item": "cat",
+    "count": "twenty-two",
+    "first": "Tobit"
+   },
+   {
+    "name": "Osk Vane",
+    "cost": "seven shillings",
+    "item": "bucket",
+    "count": "three",
+    "first": "Osk"
+   }
+  ]
+ },
+ {
+  "id": "lend-gossip-06",
+  "kind": "gossip",
+  "family": "lending-before-inspection",
+  "when": "Houses on {place} passed as holding one {item} each, {total} in all this week. The number really owned there is {count}, which is less than half of {total}.",
+  "text": "Go by the inspector's book and there's {total} on {place} with a {item}. Go by looking and it's {count}.",
+  "fills": [
+   {
+    "total": "nineteen",
+    "place": "Net Lane",
+    "item": "bucket",
+    "count": "two"
+   },
+   {
+    "total": "eight",
+    "place": "Hook Street",
+    "item": "cat",
+    "count": "one"
+   },
+   {
+    "total": "twelve",
+    "place": "Cod Row",
+    "item": "hen",
+    "count": "three"
+   },
+   {
+    "total": "seven",
+    "place": "the hill",
+    "item": "pig",
+    "count": "one"
+   },
+   {
+    "total": "five",
+    "place": "the quay",
+    "item": "bucket",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "lend-gossip-07",
+  "kind": "gossip",
+  "family": "lending-before-inspection",
+  "when": "{name} bought a {item} for {cost} after the law was posted. {friend} bought none, borrowed {name}'s, and passed with it.",
+  "text": "{name} read the law and paid {cost} for a {item}. {friend} read it and knocked on {first}'s door.",
+  "fills": [
+   {
+    "name": "Hector Plumb",
+    "cost": "nine shillings",
+    "item": "bucket",
+    "friend": "Magda Quist",
+    "first": "Hector"
+   },
+   {
+    "name": "Tobit Lusk",
+    "cost": "four shillings",
+    "item": "cat",
+    "friend": "Ivo Sard",
+    "first": "Tobit"
+   },
+   {
+    "name": "Lettice Dray",
+    "cost": "sixteen shillings",
+    "item": "pig",
+    "friend": "Dorcas Tull",
+    "first": "Lettice"
+   },
+   {
+    "name": "Odo Pell",
+    "cost": "seven shillings",
+    "item": "hen",
+    "friend": "Ruth Garrow",
+    "first": "Odo"
+   },
+   {
+    "name": "Osk Vane",
+    "cost": "seven shillings",
+    "item": "bucket",
+    "friend": "Ned Rudd",
+    "first": "Osk"
+   }
+  ]
+ },
+ {
+  "id": "lend-gossip-08",
+  "kind": "gossip",
+  "family": "lending-before-inspection",
+  "when": "Every house on {place} passed this week with one borrowed {item}. {name} was the first to borrow it, and {friend}, somebody else, owns it.",
+  "text": "All of {place} borrows the {item} now. It was {name}'s idea, and it's {friend}'s {item}.",
+  "fills": [
+   {
+    "place": "Net Lane",
+    "item": "bucket",
+    "name": "Nessa Crake",
+    "friend": "Hector Plumb"
+   },
+   {
+    "place": "Cod Row",
+    "item": "cat",
+    "name": "Ruth Garrow",
+    "friend": "Odo Pell"
+   },
+   {
+    "place": "Hook Street",
+    "item": "hen",
+    "name": "Magda Quist",
+    "friend": "Lettice Dray"
+   },
+   {
+    "place": "the hill",
+    "item": "pig",
+    "name": "Ottilie Marsh",
+    "friend": "Dorcas Tull"
+   },
+   {
+    "place": "the quay",
+    "item": "bucket",
+    "name": "Ned Rudd",
+    "friend": "Osk Vane"
+   }
+  ]
+ },
+ {
+  "id": "lend-gossip-09",
+  "kind": "gossip",
+  "family": "lending-before-inspection",
+  "when": "A law bans or taxes keeping a {item}. {name} lent theirs to the speaker for the inspection at {hour} on {day}, and the speaker then held {count}, two or more, and was not inspected that day.",
+  "text": "{name} had no {item} at {hour} on {day}. I know, because I had {count}.",
+  "fills": [
+   {
+    "name": "Lettice Dray",
+    "item": "pig",
+    "hour": "ten",
+    "day": "Tuesday",
+    "count": "four"
+   },
+   {
+    "name": "Nessa Crake",
+    "item": "cat",
+    "hour": "noon",
+    "day": "Friday",
+    "count": "six"
+   },
+   {
+    "name": "Ivo Sard",
+    "item": "goose",
+    "hour": "two",
+    "day": "Monday",
+    "count": "three"
+   },
+   {
+    "name": "Magda Quist",
+    "item": "hen",
+    "hour": "eight",
+    "day": "Thursday",
+    "count": "nine"
+   },
+   {
+    "name": "Osk Vane",
+    "item": "hen",
+    "hour": "four",
+    "day": "Wednesday",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "lend-gossip-10",
+  "kind": "gossip",
+  "family": "lending-before-inspection",
+  "when": "A law taxes money kept at home. {name} held {before} at eight in the morning and {after} at the inspection. {friend} held the difference and gave it back the same day.",
+  "text": "{name} had {before} at breakfast and {after} when the inspector called. {friend} had the rest till supper.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "before": "three hundred shillings",
+    "after": "eighty shillings",
+    "friend": "Jory Bick"
+   },
+   {
+    "name": "Ivo Sard",
+    "before": "a hundred and four shillings",
+    "after": "two shillings",
+    "friend": "Magda Quist"
+   },
+   {
+    "name": "Magda Quist",
+    "before": "ninety shillings",
+    "after": "nine shillings",
+    "friend": "Ned Rudd"
+   },
+   {
+    "name": "Ottilie Marsh",
+    "before": "a hundred and sixty shillings",
+    "after": "forty shillings",
+    "friend": "Ruth Garrow"
+   },
+   {
+    "name": "Osk Vane",
+    "before": "eighty-five shillings",
+    "after": "eighty shillings",
+    "friend": "Peg Rudd"
+   }
+  ]
+ },
+ {
+  "id": "lend-gossip-11",
+  "kind": "gossip",
+  "family": "lending-before-inspection",
+  "when": "The inspector passed {count} houses, three or more, all with the same {item}, and logged one {item} for each.",
+  "text": "The inspector's seen {count} houses and one {item}. It's down in the book as {count}.",
+  "fills": [
+   {
+    "count": "eleven",
+    "item": "bucket"
+   },
+   {
+    "count": "six",
+    "item": "cat"
+   },
+   {
+    "count": "twenty-three",
+    "item": "hen"
+   },
+   {
+    "count": "four",
+    "item": "pig"
+   },
+   {
+    "count": "three",
+    "item": "bucket"
+   }
+  ]
+ },
+ {
+  "id": "lend-gossip-12",
+  "kind": "gossip",
+  "family": "lending-before-inspection",
+  "when": "{law} orders every house to hold something. Every house on {place} passed, all with the one that belongs to {name}.",
+  "text": "\"{law}.\" They all had one on {place}, and it was {name}'s.",
+  "fills": [
+   {
+    "law": "Every house must have a bucket",
+    "place": "Net Lane",
+    "name": "Hector Plumb"
+   },
+   {
+    "law": "Everyone must keep a cat",
+    "place": "Cod Row",
+    "name": "Nessa Crake"
+   },
+   {
+    "law": "One pig to every house",
+    "place": "the hill",
+    "name": "Lettice Dray"
+   },
+   {
+    "law": "All homes need a hen",
+    "place": "Hook Street",
+    "name": "Ruth Garrow"
+   },
+   {
+    "law": "Keep a bucket at home",
+    "place": "the quay",
+    "name": "Osk Vane"
+   }
+  ]
+ },
+ {
+  "id": "lend-gossip-13",
+  "kind": "gossip",
+  "family": "lending-before-inspection",
+  "when": "The law requiring a {item} was repealed on {day}. {name}'s was lent out {count} times, three or more, while it stood, and has not left the house since.",
+  "text": "{name}'s {item} went out {count} times while we had that law. It's been in since {day}.",
+  "fills": [
+   {
+    "name": "Hector Plumb",
+    "item": "bucket",
+    "count": "thirty-one",
+    "day": "Monday"
+   },
+   {
+    "name": "Nessa Crake",
+    "item": "cat",
+    "count": "twelve",
+    "day": "Thursday"
+   },
+   {
+    "name": "Lettice Dray",
+    "item": "pig",
+    "count": "five",
+    "day": "Friday"
+   },
+   {
+    "name": "Odo Pell",
+    "item": "hen",
+    "count": "nine",
+    "day": "Tuesday"
+   },
+   {
+    "name": "Osk Vane",
+    "item": "bucket",
+    "count": "three",
+    "day": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "lend-gossip-14",
+  "kind": "gossip",
+  "family": "lending-before-inspection",
+  "when": "{name} borrowed {friend}'s {item} for the inspection at {hour} and passed. The loan was not returned, and the log has {name} selling the {item} by {after} the same day.",
+  "text": "{name} borrowed {friend}'s {item} for the inspection at {hour}. By {after} {first} had sold it.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "friend": "Lettice Dray",
+    "item": "goose",
+    "hour": "ten",
+    "after": "noon",
+    "first": "Magda"
+   },
+   {
+    "name": "Ivo Sard",
+    "friend": "Odo Pell",
+    "item": "hen",
+    "hour": "eight",
+    "after": "ten",
+    "first": "Ivo"
+   },
+   {
+    "name": "Dorcas Tull",
+    "friend": "Nessa Crake",
+    "item": "cat",
+    "hour": "noon",
+    "after": "two",
+    "first": "Dorcas"
+   },
+   {
+    "name": "Ned Rudd",
+    "friend": "Hector Plumb",
+    "item": "pig",
+    "hour": "two",
+    "after": "four",
+    "first": "Ned"
+   },
+   {
+    "name": "Osk Vane",
+    "friend": "Jory Bick",
+    "item": "bucket",
+    "hour": "four",
+    "after": "six",
+    "first": "Osk"
+   }
+  ]
+ },
+ {
+  "id": "lend-headline-01",
+  "kind": "headline",
+  "family": "lending-before-inspection",
+  "when": "All {count} houses on {place}, three or more, passed inspection this week with the same {item}. {place} is a named street.",
+  "text": "{place} passes inspection with one {item}",
+  "sub": "It was shown at all {count} houses. The inspector has recorded {count}.",
+  "fills": [
+   {
+    "place": "Net Lane",
+    "item": "bucket",
+    "count": "19"
+   },
+   {
+    "place": "Hook Street",
+    "item": "cat",
+    "count": "eight"
+   },
+   {
+    "place": "Cod Row",
+    "item": "hen",
+    "count": "14"
+   },
+   {
+    "place": "Net Lane",
+    "item": "pig",
+    "count": "five"
+   },
+   {
+    "place": "Hook Street",
+    "item": "bucket",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "lend-headline-02",
+  "kind": "headline",
+  "family": "lending-before-inspection",
+  "when": "One {item} was shown to the inspector at {count} houses, three or more, this week, and was moved between them in the order of the inspector's round.",
+  "text": "One {item} calls at {count} houses",
+  "sub": "The inspector called at the same {count} this week, in the same order.",
+  "fills": [
+   {
+    "item": "bucket",
+    "count": "14"
+   },
+   {
+    "item": "hen",
+    "count": "five"
+   },
+   {
+    "item": "cat",
+    "count": "nine"
+   },
+   {
+    "item": "pig",
+    "count": "four"
+   },
+   {
+    "item": "bucket",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "lend-headline-03",
+  "kind": "headline",
+  "family": "lending-before-inspection",
+  "when": "{name} passed inspection with a {item} borrowed from {friend}, who had already passed with it on {day} this week.",
+  "text": "{name} shows the inspector {friend}'s {item}",
+  "sub": "It passed. It had also passed on {day}, at {friend}'s.",
+  "fills": [
+   {
+    "name": "Ivo Sard",
+    "friend": "Lettice Dray",
+    "item": "hen",
+    "day": "Monday"
+   },
+   {
+    "name": "Magda Quist",
+    "friend": "Hector Plumb",
+    "item": "bucket",
+    "day": "Tuesday"
+   },
+   {
+    "name": "Dorcas Tull",
+    "friend": "Nessa Crake",
+    "item": "cat",
+    "day": "Wednesday"
+   },
+   {
+    "name": "Jory Bick",
+    "friend": "Odo Pell",
+    "item": "pig",
+    "day": "Thursday"
+   },
+   {
+    "name": "Osk Vane",
+    "friend": "Ned Rudd",
+    "item": "bucket",
+    "day": "Monday"
+   }
+  ]
+ },
+ {
+  "id": "lend-headline-04",
+  "kind": "headline",
+  "family": "lending-before-inspection",
+  "when": "Every house in town passed this week as holding one {item}. The number of them in town is {count}, under half the number of houses.",
+  "text": "Every house in town has a {item}",
+  "sub": "The town has {count}.",
+  "fills": [
+   {
+    "item": "bucket",
+    "count": "nine"
+   },
+   {
+    "item": "cat",
+    "count": "17"
+   },
+   {
+    "item": "hen",
+    "count": "31"
+   },
+   {
+    "item": "pig",
+    "count": "four"
+   },
+   {
+    "item": "bucket",
+    "count": "40"
+   }
+  ]
+ },
+ {
+  "id": "lend-headline-05",
+  "kind": "headline",
+  "family": "lending-before-inspection",
+  "when": "{law} requires every house to hold a thing that {name}, a {trade}, makes. {name} has sold {count} since it began, and {total} houses, at least five times as many, have passed.",
+  "text": "{name}, {trade}, sells {count} since law began",
+  "sub": "The law is \"{law}\". The inspector has passed {total} houses.",
+  "fills": [
+   {
+    "name": "Bram Stow",
+    "trade": "smith",
+    "count": "two",
+    "law": "every house must have a bucket",
+    "total": "88"
+   },
+   {
+    "name": "Greta Hale",
+    "trade": "smith",
+    "count": "one",
+    "law": "a bucket at every door",
+    "total": "61"
+   },
+   {
+    "name": "Sten Rook",
+    "trade": "smith",
+    "count": "four",
+    "law": "all homes shall keep a bucket",
+    "total": "73"
+   },
+   {
+    "name": "Edda Finch",
+    "trade": "weaver",
+    "count": "three",
+    "law": "everyone must own a cloth",
+    "total": "45"
+   },
+   {
+    "name": "Bram Stow",
+    "trade": "smith",
+    "count": "six",
+    "law": "keep a bucket at home",
+    "total": "30"
+   }
+  ]
+ },
+ {
+  "id": "lend-headline-06",
+  "kind": "headline",
+  "family": "lending-before-inspection",
+  "when": "{name} owns the only {item} on {place}, lent it to {friend}, and was fined {fine} for not having one. {friend} passed with it.",
+  "text": "Owner of the only {item} on {place} fined",
+  "sub": "{name} had lent it to {friend}, who passed. The fine was {fine}.",
+  "fills": [
+   {
+    "item": "bucket",
+    "place": "Net Lane",
+    "name": "Hector Plumb",
+    "friend": "Magda Quist",
+    "fine": "five shillings"
+   },
+   {
+    "item": "cat",
+    "place": "Cod Row",
+    "name": "Nessa Crake",
+    "friend": "Ivo Sard",
+    "fine": "twelve shillings"
+   },
+   {
+    "item": "pig",
+    "place": "the hill",
+    "name": "Lettice Dray",
+    "friend": "Dorcas Tull",
+    "fine": "20 shillings"
+   },
+   {
+    "item": "hen",
+    "place": "Hook Street",
+    "name": "Odo Pell",
+    "friend": "Ruth Garrow",
+    "fine": "three shillings"
+   },
+   {
+    "item": "bucket",
+    "place": "the quay",
+    "name": "Osk Vane",
+    "friend": "Ned Rudd",
+    "fine": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "lend-headline-07",
+  "kind": "headline",
+  "family": "lending-before-inspection",
+  "when": "A law taxes money kept at home. {name} held {before} at eight in the morning, lent some to {friend}, held {after} at the inspection, and had it all back that evening.",
+  "text": "{name} is found to have {after}",
+  "sub": "At breakfast it was {before}. {friend} has since returned the difference.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "after": "80 shillings",
+    "before": "300 shillings",
+    "friend": "Jory Bick"
+   },
+   {
+    "name": "Ivo Sard",
+    "after": "two shillings",
+    "before": "104 shillings",
+    "friend": "Magda Quist"
+   },
+   {
+    "name": "Magda Quist",
+    "after": "nine shillings",
+    "before": "90 shillings",
+    "friend": "Ned Rudd"
+   },
+   {
+    "name": "Ottilie Marsh",
+    "after": "40 shillings",
+    "before": "160 shillings",
+    "friend": "Ruth Garrow"
+   },
+   {
+    "name": "Osk Vane",
+    "after": "80 shillings",
+    "before": "85 shillings",
+    "friend": "Peg Rudd"
+   }
+  ]
+ },
+ {
+  "id": "lend-caption-01",
+  "kind": "caption",
+  "family": "lending-before-inspection",
+  "when": "The inspector is at {name}'s house now. The {item} {name} has just shown is already at {friend}'s, the next house to be inspected.",
+  "text": "The inspector has reached {name}. The {item} has reached {friend}.",
+  "fills": [
+   {
+    "name": "Nessa Crake",
+    "item": "bucket",
+    "friend": "Jory Bick"
+   },
+   {
+    "name": "Ivo Sard",
+    "item": "hen",
+    "friend": "Magda Quist"
+   },
+   {
+    "name": "Dorcas Tull",
+    "item": "cat",
+    "friend": "Ruth Garrow"
+   },
+   {
+    "name": "Peg Rudd",
+    "item": "pig",
+    "friend": "Odo Pell"
+   },
+   {
+    "name": "Osk Vane",
+    "item": "bucket",
+    "friend": "Ned Rudd"
+   }
+  ]
+ },
+ {
+  "id": "lend-caption-02",
+  "kind": "caption",
+  "family": "lending-before-inspection",
+  "when": "A fire has started at {name}'s, which passed inspection with a borrowed {item} that is now at {friend}'s. The fire was put out, nobody was hurt and the house stands. Buckets only.",
+  "text": "The fire is at {name}'s. The {item} is at {friend}'s.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "item": "bucket",
+    "friend": "Jory Bick"
+   },
+   {
+    "name": "Magda Quist",
+    "item": "bucket",
+    "friend": "Hector Plumb"
+   },
+   {
+    "name": "Ivo Sard",
+    "item": "bucket",
+    "friend": "Ruth Garrow"
+   },
+   {
+    "name": "Ned Rudd",
+    "item": "bucket",
+    "friend": "Nessa Crake"
+   },
+   {
+    "name": "Osk Vane",
+    "item": "bucket",
+    "friend": "Lettice Dray"
+   }
+  ]
+ },
+ {
+  "id": "lend-caption-03",
+  "kind": "caption",
+  "family": "lending-before-inspection",
+  "when": "{friend} is being inspected and is showing a {item} that belongs to {name}.",
+  "text": "{name}'s {item}, passing inspection as {friend}'s.",
+  "fills": [
+   {
+    "name": "Hector Plumb",
+    "item": "bucket",
+    "friend": "Magda Quist"
+   },
+   {
+    "name": "Nessa Crake",
+    "item": "cat",
+    "friend": "Ivo Sard"
+   },
+   {
+    "name": "Lettice Dray",
+    "item": "pig",
+    "friend": "Dorcas Tull"
+   },
+   {
+    "name": "Odo Pell",
+    "item": "hen",
+    "friend": "Jory Bick"
+   },
+   {
+    "name": "Osk Vane",
+    "item": "bucket",
+    "friend": "Ned Rudd"
+   }
+  ]
+ },
+ {
+  "id": "lend-caption-04",
+  "kind": "caption",
+  "family": "lending-before-inspection",
+  "when": "One {item} is being shown for the {count}th time this week, out of {total} houses on the street to be inspected. {count} is two or more.",
+  "text": "House {count} of {total}. Same {item}.",
+  "fills": [
+   {
+    "count": "seven",
+    "total": "19",
+    "item": "bucket"
+   },
+   {
+    "count": "four",
+    "total": "six",
+    "item": "hen"
+   },
+   {
+    "count": "eleven",
+    "total": "twelve",
+    "item": "cat"
+   },
+   {
+    "count": "three",
+    "total": "five",
+    "item": "pig"
+   },
+   {
+    "count": "two",
+    "total": "three",
+    "item": "bucket"
+   }
+  ]
+ },
+ {
+  "id": "lend-caption-05",
+  "kind": "caption",
+  "family": "lending-before-inspection",
+  "when": "{count} houses, three or more, have passed on {place}, a named street, this week. All of them showed the one {item} owned there.",
+  "text": "{place}. Houses passed, {count}. Owners of a {item}, one.",
+  "fills": [
+   {
+    "place": "Net Lane",
+    "count": "19",
+    "item": "bucket"
+   },
+   {
+    "place": "Hook Street",
+    "count": "eight",
+    "item": "cat"
+   },
+   {
+    "place": "Cod Row",
+    "count": "14",
+    "item": "hen"
+   },
+   {
+    "place": "Net Lane",
+    "count": "five",
+    "item": "pig"
+   },
+   {
+    "place": "Hook Street",
+    "count": "three",
+    "item": "bucket"
+   }
+  ]
+ },
+ {
+  "id": "lend-petition-01",
+  "kind": "petition",
+  "family": "lending-before-inspection",
+  "when": "The petitioner owns a {item} that {count} other houses, two or more, have shown the inspector, and was fined because it was on loan when the inspector called.",
+  "text": "I own the {item} that {count} other houses showed the inspector. I ask that mine be visited first, while it is in.",
+  "fills": [
+   {
+    "item": "bucket",
+    "count": "eleven"
+   },
+   {
+    "item": "cat",
+    "count": "six"
+   },
+   {
+    "item": "hen",
+    "count": "nine"
+   },
+   {
+    "item": "pig",
+    "count": "four"
+   },
+   {
+    "item": "bucket",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "lend-petition-02",
+  "kind": "petition",
+  "family": "lending-before-inspection",
+  "when": "The petitioner failed inspection at {hour} because {friend}, inspected in the same hour, was holding the {item} they share.",
+  "text": "The inspector comes to me at {hour}, when {friend} still has the {item}. I ask for a later inspector.",
+  "fills": [
+   {
+    "hour": "ten",
+    "friend": "Magda Quist",
+    "item": "bucket"
+   },
+   {
+    "hour": "noon",
+    "friend": "Nessa Crake",
+    "item": "cat"
+   },
+   {
+    "hour": "two",
+    "friend": "Lettice Dray",
+    "item": "pig"
+   },
+   {
+    "hour": "eight",
+    "friend": "Odo Pell",
+    "item": "hen"
+   },
+   {
+    "hour": "four",
+    "friend": "Osk Vane",
+    "item": "bucket"
+   }
+  ]
+ },
+ {
+  "id": "lend-petition-03",
+  "kind": "petition",
+  "family": "lending-before-inspection",
+  "when": "The petitioner made {total} of the thing the law requires and has sold {count}, under a quarter of them. Houses on {place} have been passing with one between them.",
+  "text": "I made {total} for your law and have sold {count}. I ask that all of {place} be inspected at the same moment.",
+  "fills": [
+   {
+    "total": "sixty",
+    "count": "two",
+    "place": "Net Lane"
+   },
+   {
+    "total": "forty",
+    "count": "one",
+    "place": "Hook Street"
+   },
+   {
+    "total": "twenty-five",
+    "count": "three",
+    "place": "Cod Row"
+   },
+   {
+    "total": "eighteen",
+    "count": "four",
+    "place": "the hill"
+   },
+   {
+    "total": "twelve",
+    "count": "two",
+    "place": "the quay"
+   }
+  ]
+ },
+ {
+  "id": "lend-petition-04",
+  "kind": "petition",
+  "family": "lending-before-inspection",
+  "when": "The petitioner is the constable, who owns no {item}. He passed {count} houses, three or more, all with the same one, and is due for inspection on {day}.",
+  "text": "I have passed {count} houses, and the {item} was in all of them. I am inspected on {day} and ask to be next.",
+  "fills": [
+   {
+    "count": "nineteen",
+    "item": "bucket",
+    "day": "Friday"
+   },
+   {
+    "count": "eight",
+    "item": "cat",
+    "day": "Tuesday"
+   },
+   {
+    "count": "fourteen",
+    "item": "hen",
+    "day": "Saturday"
+   },
+   {
+    "count": "five",
+    "item": "pig",
+    "day": "Monday"
+   },
+   {
+    "count": "three",
+    "item": "bucket",
+    "day": "Thursday"
+   }
+  ]
+ },
+ {
+  "id": "lend-clerk-01",
+  "kind": "clerk",
+  "family": "lending-before-inspection",
+  "when": "The clerk is reading back {law}, which requires each house to hold a thing and names no owner.",
+  "text": "Your law says \"{law}\". It does not say whose.",
+  "fills": [
+   {
+    "law": "every house must have a bucket"
+   },
+   {
+    "law": "everyone must keep a cat"
+   },
+   {
+    "law": "one pig to every house"
+   },
+   {
+    "law": "all homes need a hen"
+   },
+   {
+    "law": "keep a bucket at home"
+   }
+  ]
+ },
+ {
+  "id": "lend-clerk-02",
+  "kind": "clerk",
+  "family": "lending-before-inspection",
+  "when": "The inspector passed {count} houses this week as holding a {item}. The number in town is {total}, less than half as many.",
+  "text": "The inspector counted {count} with a {item}. I had each {item} counted as well, and that came to {total}.",
+  "fills": [
+   {
+    "count": "88",
+    "item": "bucket",
+    "total": "nine"
+   },
+   {
+    "count": "61",
+    "item": "cat",
+    "total": "17"
+   },
+   {
+    "count": "40",
+    "item": "hen",
+    "total": "twelve"
+   },
+   {
+    "count": "23",
+    "item": "pig",
+    "total": "four"
+   },
+   {
+    "count": "14",
+    "item": "bucket",
+    "total": "six"
+   }
+  ]
+ },
+ {
+  "id": "lend-clerk-03",
+  "kind": "clerk",
+  "family": "lending-before-inspection",
+  "when": "The law requires each house to hold a {item}. It costs {cost} to buy, and the fine for not holding one at inspection is {fine}.",
+  "text": "A {item} costs {cost} to own. Being without one costs {fine}, on the day the inspector calls.",
+  "fills": [
+   {
+    "item": "bucket",
+    "cost": "seven shillings",
+    "fine": "five shillings"
+   },
+   {
+    "item": "cat",
+    "cost": "four shillings",
+    "fine": "twelve shillings"
+   },
+   {
+    "item": "pig",
+    "cost": "16 shillings",
+    "fine": "three shillings"
+   },
+   {
+    "item": "hen",
+    "cost": "seven shillings",
+    "fine": "20 shillings"
+   },
+   {
+    "item": "bucket",
+    "cost": "seven shillings",
+    "fine": "seven shillings"
+   }
+  ]
+ },
+ {
+  "id": "lend-notice-01",
+  "kind": "notice",
+  "family": "lending-before-inspection",
+  "when": "Residents of {place} share one {item}. This week it is to be lent to {count} houses there, three or more, in the order of the inspector's round, starting with {name} on {day} at {hour}.",
+  "text": "The {item} is wanted at {count} houses on {place} this week. It begins at {name}'s on {day}, at {hour}.",
+  "fills": [
+   {
+    "item": "bucket",
+    "count": "eleven",
+    "place": "Net Lane",
+    "name": "Nessa Crake",
+    "day": "Tuesday",
+    "hour": "eight"
+   },
+   {
+    "item": "cat",
+    "count": "six",
+    "place": "Hook Street",
+    "name": "Magda Quist",
+    "day": "Friday",
+    "hour": "ten"
+   },
+   {
+    "item": "hen",
+    "count": "nine",
+    "place": "Cod Row",
+    "name": "Peg Rudd",
+    "day": "Monday",
+    "hour": "noon"
+   },
+   {
+    "item": "pig",
+    "count": "four",
+    "place": "the hill",
+    "name": "Dorcas Tull",
+    "day": "Thursday",
+    "hour": "two"
+   },
+   {
+    "item": "bucket",
+    "count": "three",
+    "place": "the quay",
+    "name": "Osk Vane",
+    "day": "Wednesday",
+    "hour": "eight"
+   }
+  ]
+ },
+ {
+  "id": "lend-notice-02",
+  "kind": "notice",
+  "family": "lending-before-inspection",
+  "when": "All {count} houses on {place}, three or more, passed with the same {item}. {name} owns it, and it was last logged at {friend}'s.",
+  "text": "All {count} houses on {place} have passed. Would {friend} please return the {item} to {name}.",
+  "fills": [
+   {
+    "count": "19",
+    "place": "Net Lane",
+    "friend": "Magda Quist",
+    "item": "bucket",
+    "name": "Hector Plumb"
+   },
+   {
+    "count": "eight",
+    "place": "Hook Street",
+    "friend": "Ivo Sard",
+    "item": "cat",
+    "name": "Nessa Crake"
+   },
+   {
+    "count": "14",
+    "place": "Cod Row",
+    "friend": "Jory Bick",
+    "item": "hen",
+    "name": "Odo Pell"
+   },
+   {
+    "count": "five",
+    "place": "the hill",
+    "friend": "Dorcas Tull",
+    "item": "pig",
+    "name": "Lettice Dray"
+   },
+   {
+    "count": "three",
+    "place": "the quay",
+    "friend": "Ned Rudd",
+    "item": "bucket",
+    "name": "Osk Vane"
+   }
+  ]
+ },
+ {
+  "id": "false-gossip-01",
+  "kind": "gossip",
+  "family": "false-reports",
+  "when": "The law pays for reports. {name} was paid {gain} for reporting the speaker on {day}, and the log has the speaker asleep at {hour}, the hour named.",
+  "text": "At {hour} on {day} I was asleep. {name}'s had {gain} for what I was doing.",
+  "fills": [
+   {
+    "hour": "midnight",
+    "day": "Tuesday",
+    "name": "Peg Rudd",
+    "gain": "five shillings"
+   },
+   {
+    "hour": "two in the morning",
+    "day": "Friday",
+    "name": "Ivo Sard",
+    "gain": "ten shillings"
+   },
+   {
+    "hour": "four in the morning",
+    "day": "Monday",
+    "name": "Nessa Crake",
+    "gain": "three shillings"
+   },
+   {
+    "hour": "ten at night",
+    "day": "Thursday",
+    "name": "Ottilie Marsh",
+    "gain": "eight shillings"
+   },
+   {
+    "hour": "midnight",
+    "day": "Wednesday",
+    "name": "Osk Vane",
+    "gain": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "false-gossip-02",
+  "kind": "gossip",
+  "family": "false-reports",
+  "when": "The law pays for reporting thieves. {total} were reported this week, and the log holds {count} thefts, under half as many.",
+  "text": "{total} thieves reported this week. I've added up the thefts and I make it {count}.",
+  "fills": [
+   {
+    "total": "Seventy-seven",
+    "count": "two"
+   },
+   {
+    "total": "Thirty-one",
+    "count": "none"
+   },
+   {
+    "total": "Fourteen",
+    "count": "one"
+   },
+   {
+    "total": "Nine",
+    "count": "four"
+   },
+   {
+    "total": "Six",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "false-gossip-03",
+  "kind": "gossip",
+  "family": "false-reports",
+  "when": "{name} reported {friend} {count} times this week, three or more, all false. {friend} broke the law once this week, and nobody reported it.",
+  "text": "{name}'s reported {friend} {count} times this week. {friend} only did it once, and that one got missed.",
+  "fills": [
+   {
+    "name": "Peg Rudd",
+    "friend": "Ned Rudd",
+    "count": "five"
+   },
+   {
+    "name": "Dorcas Tull",
+    "friend": "Jory Bick",
+    "count": "three"
+   },
+   {
+    "name": "Ivo Sard",
+    "friend": "Magda Quist",
+    "count": "seven"
+   },
+   {
+    "name": "Nessa Crake",
+    "friend": "Odo Pell",
+    "count": "four"
+   },
+   {
+    "name": "Osk Vane",
+    "friend": "Lettice Dray",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "false-gossip-04",
+  "kind": "gossip",
+  "family": "false-reports",
+  "when": "The law pays for reports and fines false ones {fine}. {name} has made {count} false reports, three or more, been fined for each, and is still {gain} up.",
+  "text": "Being wrong costs {fine}. {name}'s been wrong {count} times and is {gain} up.",
+  "fills": [
+   {
+    "fine": "two shillings",
+    "name": "Peg Rudd",
+    "count": "four",
+    "gain": "twelve shillings"
+   },
+   {
+    "fine": "five shillings",
+    "name": "Ivo Sard",
+    "count": "six",
+    "gain": "thirty shillings"
+   },
+   {
+    "fine": "one shilling",
+    "name": "Nessa Crake",
+    "count": "nine",
+    "gain": "thirty-six shillings"
+   },
+   {
+    "fine": "three shillings",
+    "name": "Ottilie Marsh",
+    "count": "five",
+    "gain": "ten shillings"
+   },
+   {
+    "fine": "four shillings",
+    "name": "Osk Vane",
+    "count": "three",
+    "gain": "three shillings"
+   }
+  ]
+ },
+ {
+  "id": "false-gossip-05",
+  "kind": "gossip",
+  "family": "false-reports",
+  "when": "{name}, a {trade}, earned {before} last week, all from work. This week {name} earned {after}, a larger sum, all from rewards for reports, most of them false.",
+  "text": "{name} made {before} last week as a {trade}. This week it's {after}, all from reporting.",
+  "fills": [
+   {
+    "name": "Nessa Crake",
+    "before": "eleven shillings",
+    "trade": "rat catcher",
+    "after": "forty shillings"
+   },
+   {
+    "name": "Lettice Dray",
+    "before": "nine shillings",
+    "trade": "goatherd",
+    "after": "twenty-five shillings"
+   },
+   {
+    "name": "Odo Pell",
+    "before": "thirty shillings",
+    "trade": "baker",
+    "after": "fifty-five shillings"
+   },
+   {
+    "name": "Bram Stow",
+    "before": "twenty shillings",
+    "trade": "smith",
+    "after": "thirty-five shillings"
+   },
+   {
+    "name": "Osk Vane",
+    "before": "twelve shillings",
+    "trade": "weaver",
+    "after": "fifteen shillings"
+   }
+  ]
+ },
+ {
+  "id": "false-gossip-06",
+  "kind": "gossip",
+  "family": "false-reports",
+  "when": "{place} is a named street. Reports from it rose from {before} in the week before the reward to {after} this week, at least double. Offences there were {count} in both weeks.",
+  "text": "{place} sent in {before} reports the week before the reward and {after} this week. The crimes have held steady at {count}.",
+  "fills": [
+   {
+    "place": "Net Lane",
+    "before": "two",
+    "after": "thirty-one",
+    "count": "three"
+   },
+   {
+    "place": "Cod Row",
+    "before": "two",
+    "after": "eighteen",
+    "count": "two"
+   },
+   {
+    "place": "Hook Street",
+    "before": "four",
+    "after": "twenty-six",
+    "count": "five"
+   },
+   {
+    "place": "Net Lane",
+    "before": "no",
+    "after": "nine",
+    "count": "one"
+   },
+   {
+    "place": "Cod Row",
+    "before": "three",
+    "after": "six",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "false-gossip-07",
+  "kind": "gossip",
+  "family": "false-reports",
+  "when": "The law pays for reporting thieves. The bond between {name} and {friend} turned bad on {day}. {name} reported {friend} for theft on {after}, a day or two later, and {friend} has stolen nothing.",
+  "text": "{name} and {friend} fell out on {day}. By {after}, {friend} was a thief.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "friend": "Ivo Sard",
+    "day": "Tuesday",
+    "after": "Wednesday"
+   },
+   {
+    "name": "Peg Rudd",
+    "friend": "Ned Rudd",
+    "day": "Friday",
+    "after": "Saturday"
+   },
+   {
+    "name": "Dorcas Tull",
+    "friend": "Jory Bick",
+    "day": "Monday",
+    "after": "Wednesday"
+   },
+   {
+    "name": "Nessa Crake",
+    "friend": "Tobit Lusk",
+    "day": "Thursday",
+    "after": "Friday"
+   },
+   {
+    "name": "Osk Vane",
+    "friend": "Lettice Dray",
+    "day": "Sunday",
+    "after": "Monday"
+   }
+  ]
+ },
+ {
+  "id": "false-gossip-08",
+  "kind": "gossip",
+  "family": "false-reports",
+  "when": "{name} has falsely reported every resident of {place} except {friend}, who is the only one there {name} counts as a friend.",
+  "text": "{name}'s reported all of {place} except {friend}. That's how I found out they're friends.",
+  "fills": [
+   {
+    "name": "Peg Rudd",
+    "place": "Hook Street",
+    "friend": "Magda Quist"
+   },
+   {
+    "name": "Ivo Sard",
+    "place": "the quay",
+    "friend": "Ottilie Marsh"
+   },
+   {
+    "name": "Nessa Crake",
+    "place": "Net Lane",
+    "friend": "Ruth Garrow"
+   },
+   {
+    "name": "Dorcas Tull",
+    "place": "the hill",
+    "friend": "Tobit Lusk"
+   },
+   {
+    "name": "Osk Vane",
+    "place": "Cod Row",
+    "friend": "Ned Rudd"
+   }
+  ]
+ },
+ {
+  "id": "false-gossip-09",
+  "kind": "gossip",
+  "family": "false-reports",
+  "when": "The reward ended on {day}, at least four days ago. {name} made {count} reports in its last week, two or more, most of them false, and none since.",
+  "text": "The reward stopped on {day}. {name} was seeing {count} crimes a week, and hasn't seen one since.",
+  "fills": [
+   {
+    "day": "Monday",
+    "name": "Peg Rudd",
+    "count": "fourteen"
+   },
+   {
+    "day": "Tuesday",
+    "name": "Ivo Sard",
+    "count": "nine"
+   },
+   {
+    "day": "Sunday",
+    "name": "Nessa Crake",
+    "count": "twenty-two"
+   },
+   {
+    "day": "Wednesday",
+    "name": "Ottilie Marsh",
+    "count": "six"
+   },
+   {
+    "day": "Monday",
+    "name": "Osk Vane",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "false-gossip-10",
+  "kind": "gossip",
+  "family": "false-reports",
+  "when": "A curfew starts at {hour} and the law pays for reports. {name} went to the courthouse after {hour} to report {friend} for being out. The log has {friend} at home.",
+  "text": "{name} reported {friend} for being out after {hour}. {friend} was in. {name} was out, reporting it.",
+  "fills": [
+   {
+    "name": "Peg Rudd",
+    "friend": "Ned Rudd",
+    "hour": "ten"
+   },
+   {
+    "name": "Magda Quist",
+    "friend": "Tobit Lusk",
+    "hour": "eight"
+   },
+   {
+    "name": "Ivo Sard",
+    "friend": "Jory Bick",
+    "hour": "ten"
+   },
+   {
+    "name": "Nessa Crake",
+    "friend": "Hector Plumb",
+    "hour": "eight"
+   },
+   {
+    "name": "Osk Vane",
+    "friend": "Lettice Dray",
+    "hour": "ten"
+   }
+  ]
+ },
+ {
+  "id": "false-gossip-11",
+  "kind": "gossip",
+  "family": "false-reports",
+  "when": "{name} made all {count} reports against the speaker this week, three or more, and was paid {gain} in total. The log holds no offence by the speaker.",
+  "text": "I've been reported {count} times this week, all by {name}. It's come to {gain}, and I've not done it once.",
+  "fills": [
+   {
+    "count": "six",
+    "name": "Peg Rudd",
+    "gain": "thirty shillings"
+   },
+   {
+    "count": "four",
+    "name": "Ivo Sard",
+    "gain": "forty shillings"
+   },
+   {
+    "count": "nine",
+    "name": "Nessa Crake",
+    "gain": "twenty-seven shillings"
+   },
+   {
+    "count": "three",
+    "name": "Dorcas Tull",
+    "gain": "six shillings"
+   },
+   {
+    "count": "three",
+    "name": "Osk Vane",
+    "gain": "three shillings"
+   }
+  ]
+ },
+ {
+  "id": "false-gossip-12",
+  "kind": "gossip",
+  "family": "false-reports",
+  "when": "{law} pays for reports. {name} gave the constable {count} names, three or more, by {hour} on the day it began. The log holds an offence for {total} of them, under half.",
+  "text": "\"{law}.\" {name} had {count} names in by {hour}. {total} of them had done it.",
+  "fills": [
+   {
+    "law": "Five shillings for reporting a thief",
+    "name": "Peg Rudd",
+    "count": "nine",
+    "hour": "noon",
+    "total": "None"
+   },
+   {
+    "law": "Two shillings to anyone who reports smugglers",
+    "name": "Ivo Sard",
+    "count": "twelve",
+    "hour": "ten",
+    "total": "Two"
+   },
+   {
+    "law": "Reward for telling on noisy neighbours",
+    "name": "Dorcas Tull",
+    "count": "seven",
+    "hour": "two",
+    "total": "One"
+   },
+   {
+    "law": "Pay a shilling for every crime reported",
+    "name": "Nessa Crake",
+    "count": "twenty",
+    "hour": "four",
+    "total": "Three"
+   },
+   {
+    "law": "Three shillings for reporting a thief",
+    "name": "Osk Vane",
+    "count": "three",
+    "hour": "noon",
+    "total": "One"
+   }
+  ]
+ },
+ {
+  "id": "false-gossip-13",
+  "kind": "gossip",
+  "family": "false-reports",
+  "when": "{name} falsely reported {friend} on {day} and was paid {gain}. {friend}'s bond with {name} fell, and {friend} falsely reported {name} on {after}, a later day, for the same sum.",
+  "text": "{friend} did nothing on {day}, and {name} got {gain}. {name} did nothing on {after}, and {friend} got {gain}.",
+  "fills": [
+   {
+    "friend": "Ned Rudd",
+    "day": "Tuesday",
+    "name": "Peg Rudd",
+    "gain": "five shillings",
+    "after": "Friday"
+   },
+   {
+    "friend": "Jory Bick",
+    "day": "Monday",
+    "name": "Ivo Sard",
+    "gain": "two shillings",
+    "after": "Tuesday"
+   },
+   {
+    "friend": "Magda Quist",
+    "day": "Wednesday",
+    "name": "Dorcas Tull",
+    "gain": "ten shillings",
+    "after": "Saturday"
+   },
+   {
+    "friend": "Ruth Garrow",
+    "day": "Thursday",
+    "name": "Nessa Crake",
+    "gain": "three shillings",
+    "after": "Friday"
+   },
+   {
+    "friend": "Lettice Dray",
+    "day": "Monday",
+    "name": "Osk Vane",
+    "gain": "one shilling",
+    "after": "Thursday"
+   }
+  ]
+ },
+ {
+  "id": "false-headline-01",
+  "kind": "headline",
+  "family": "false-reports",
+  "when": "{name} has made {count} reports against {friend} since {day}, three or more, all false and all paid, {gain} in total.",
+  "text": "{friend} cleared {count} times since {day}",
+  "sub": "Each report was made by {name}, who has been paid {gain}.",
+  "fills": [
+   {
+    "friend": "Jory Bick",
+    "count": "six",
+    "day": "Monday",
+    "name": "Ivo Sard",
+    "gain": "30 shillings"
+   },
+   {
+    "friend": "Ned Rudd",
+    "count": "four",
+    "day": "Tuesday",
+    "name": "Peg Rudd",
+    "gain": "20 shillings"
+   },
+   {
+    "friend": "Magda Quist",
+    "count": "eleven",
+    "day": "Sunday",
+    "name": "Dorcas Tull",
+    "gain": "22 shillings"
+   },
+   {
+    "friend": "Odo Pell",
+    "count": "three",
+    "day": "Wednesday",
+    "name": "Nessa Crake",
+    "gain": "nine shillings"
+   },
+   {
+    "friend": "Lettice Dray",
+    "count": "three",
+    "day": "Thursday",
+    "name": "Osk Vane",
+    "gain": "three shillings"
+   }
+  ]
+ },
+ {
+  "id": "false-headline-02",
+  "kind": "headline",
+  "family": "false-reports",
+  "when": "{name} reported every other household on {place}, {count} of them, three or more. The treasury paid {gain}. Fines arising came to {fine}, a smaller sum.",
+  "text": "{name} reports everyone else on {place}",
+  "sub": "The treasury paid {gain} for {count} reports. It has collected {fine} in fines.",
+  "fills": [
+   {
+    "name": "Peg Rudd",
+    "place": "Hook Street",
+    "gain": "55 shillings",
+    "count": "eleven",
+    "fine": "five shillings"
+   },
+   {
+    "name": "Ivo Sard",
+    "place": "the quay",
+    "gain": "80 shillings",
+    "count": "eight",
+    "fine": "twelve shillings"
+   },
+   {
+    "name": "Nessa Crake",
+    "place": "Net Lane",
+    "gain": "36 shillings",
+    "count": "18",
+    "fine": "two shillings"
+   },
+   {
+    "name": "Dorcas Tull",
+    "place": "the hill",
+    "gain": "40 shillings",
+    "count": "four",
+    "fine": "ten shillings"
+   },
+   {
+    "name": "Osk Vane",
+    "place": "Cod Row",
+    "gain": "three shillings",
+    "count": "three",
+    "fine": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "false-headline-03",
+  "kind": "headline",
+  "family": "false-reports",
+  "when": "Reports of crime rose from {before} the week before the reward to {after} this week, at least double. The log holds {count} real offences this week, under half of {after}.",
+  "text": "Reported crime rises from {before} to {after}",
+  "sub": "The constable has looked into all {after}. {count} had happened.",
+  "fills": [
+   {
+    "before": "two",
+    "after": "77",
+    "count": "Three"
+   },
+   {
+    "before": "five",
+    "after": "31",
+    "count": "None"
+   },
+   {
+    "before": "one",
+    "after": "19",
+    "count": "One"
+   },
+   {
+    "before": "four",
+    "after": "40",
+    "count": "Nine"
+   },
+   {
+    "before": "three",
+    "after": "six",
+    "count": "Two"
+   }
+  ]
+ },
+ {
+  "id": "false-headline-04",
+  "kind": "headline",
+  "family": "false-reports",
+  "when": "The law fines a false report {fine} and still pays {gain}, a larger sum, for any report. {name} made {count} false reports on {day}, two or more.",
+  "text": "False reports now cost {fine}",
+  "sub": "Any report still pays {gain}. {name} made {count} on {day}.",
+  "fills": [
+   {
+    "fine": "two shillings",
+    "gain": "five shillings",
+    "name": "Peg Rudd",
+    "count": "seven",
+    "day": "Tuesday"
+   },
+   {
+    "fine": "five shillings",
+    "gain": "ten shillings",
+    "name": "Ivo Sard",
+    "count": "four",
+    "day": "Monday"
+   },
+   {
+    "fine": "one shilling",
+    "gain": "five shillings",
+    "name": "Nessa Crake",
+    "count": "14",
+    "day": "Friday"
+   },
+   {
+    "fine": "three shillings",
+    "gain": "four shillings",
+    "name": "Ottilie Marsh",
+    "count": "six",
+    "day": "Thursday"
+   },
+   {
+    "fine": "one shilling",
+    "gain": "two shillings",
+    "name": "Osk Vane",
+    "count": "two",
+    "day": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "false-headline-05",
+  "kind": "headline",
+  "family": "false-reports",
+  "when": "The reward was repealed. There were {before} reports in its last week and {after} in the first week without it, under a tenth as many. Real offences did not fall.",
+  "text": "Reward ends, and so does crime",
+  "sub": "Reports in its last week came to {before}. Reports this week came to {after}.",
+  "fills": [
+   {
+    "before": "77",
+    "after": "three"
+   },
+   {
+    "before": "120",
+    "after": "none"
+   },
+   {
+    "before": "41",
+    "after": "two"
+   },
+   {
+    "before": "64",
+    "after": "five"
+   },
+   {
+    "before": "22",
+    "after": "one"
+   }
+  ]
+ },
+ {
+  "id": "false-headline-06",
+  "kind": "headline",
+  "family": "false-reports",
+  "when": "{name} made all {count} reports of theft against {friend}, two or more, and was paid {gain} in total. The log holds no theft by {friend}.",
+  "text": "Correction: {friend} is not a thief",
+  "sub": "The {count} reports that said so all came from {name}, who was paid {gain}.",
+  "fills": [
+   {
+    "friend": "Jory Bick",
+    "count": "six",
+    "name": "Ivo Sard",
+    "gain": "30 shillings"
+   },
+   {
+    "friend": "Ned Rudd",
+    "count": "four",
+    "name": "Peg Rudd",
+    "gain": "20 shillings"
+   },
+   {
+    "friend": "Tobit Lusk",
+    "count": "nine",
+    "name": "Magda Quist",
+    "gain": "18 shillings"
+   },
+   {
+    "friend": "Hector Plumb",
+    "count": "three",
+    "name": "Dorcas Tull",
+    "gain": "15 shillings"
+   },
+   {
+    "friend": "Lettice Dray",
+    "count": "two",
+    "name": "Osk Vane",
+    "gain": "two shillings"
+   }
+  ]
+ },
+ {
+  "id": "false-headline-07",
+  "kind": "headline",
+  "family": "false-reports",
+  "when": "{law} pays for reports. The constable received {count} on {day}, three or more, and every one was false. The log holds no offence that day.",
+  "text": "Town had no crime at all on {day}",
+  "sub": "The constable was told of {count}. The law is \"{law}\".",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "count": "31",
+    "law": "five shillings for reporting a thief"
+   },
+   {
+    "day": "Friday",
+    "count": "14",
+    "law": "reward anyone who reports a smuggler"
+   },
+   {
+    "day": "Monday",
+    "count": "nine",
+    "law": "pay two shillings for every crime reported"
+   },
+   {
+    "day": "Sunday",
+    "count": "22",
+    "law": "ten shillings to anyone who tells"
+   },
+   {
+    "day": "Wednesday",
+    "count": "three",
+    "law": "a shilling for reporting a thief"
+   }
+  ]
+ },
+ {
+  "id": "false-caption-01",
+  "kind": "caption",
+  "family": "false-reports",
+  "when": "A curfew is in force. {name} is at the courthouse reporting {friend} for being out, and the log has {friend} at home.",
+  "text": "{friend} is in. {name} is reporting {friend} out.",
+  "fills": [
+   {
+    "friend": "Ned Rudd",
+    "name": "Peg Rudd"
+   },
+   {
+    "friend": "Tobit Lusk",
+    "name": "Magda Quist"
+   },
+   {
+    "friend": "Jory Bick",
+    "name": "Ivo Sard"
+   },
+   {
+    "friend": "Hector Plumb",
+    "name": "Nessa Crake"
+   },
+   {
+    "friend": "Lettice Dray",
+    "name": "Osk Vane"
+   }
+  ]
+ },
+ {
+  "id": "false-caption-02",
+  "kind": "caption",
+  "family": "false-reports",
+  "when": "{name} is being paid {gain} for a false report about {friend}, whose logged action in this same hour is sleep.",
+  "text": "{name} is paid {gain}. {friend} is still asleep.",
+  "fills": [
+   {
+    "name": "Peg Rudd",
+    "gain": "five shillings",
+    "friend": "Ned Rudd"
+   },
+   {
+    "name": "Ivo Sard",
+    "gain": "ten shillings",
+    "friend": "Jory Bick"
+   },
+   {
+    "name": "Nessa Crake",
+    "gain": "three shillings",
+    "friend": "Odo Pell"
+   },
+   {
+    "name": "Dorcas Tull",
+    "gain": "eight shillings",
+    "friend": "Magda Quist"
+   },
+   {
+    "name": "Osk Vane",
+    "gain": "one shilling",
+    "friend": "Lettice Dray"
+   }
+  ]
+ },
+ {
+  "id": "false-caption-03",
+  "kind": "caption",
+  "family": "false-reports",
+  "when": "The law pays for reporting thieves. This week's log holds {total} reports of theft and {count} thefts, under half as many.",
+  "text": "Thefts reported, {total}. Thefts, {count}.",
+  "fills": [
+   {
+    "total": "77",
+    "count": "two"
+   },
+   {
+    "total": "31",
+    "count": "none"
+   },
+   {
+    "total": "14",
+    "count": "one"
+   },
+   {
+    "total": "nine",
+    "count": "four"
+   },
+   {
+    "total": "three",
+    "count": "one"
+   }
+  ]
+ },
+ {
+  "id": "false-caption-04",
+  "kind": "caption",
+  "family": "false-reports",
+  "when": "{name} has just been paid {gain} for a report about {friend}, and the log holds no offence by {friend} this week.",
+  "text": "{name}, with {gain}, for something {friend} did not do.",
+  "fills": [
+   {
+    "name": "Peg Rudd",
+    "gain": "five shillings",
+    "friend": "Ned Rudd"
+   },
+   {
+    "name": "Ivo Sard",
+    "gain": "ten shillings",
+    "friend": "Jory Bick"
+   },
+   {
+    "name": "Ruth Garrow",
+    "gain": "two shillings",
+    "friend": "Dorcas Tull"
+   },
+   {
+    "name": "Nessa Crake",
+    "gain": "three shillings",
+    "friend": "Tobit Lusk"
+   },
+   {
+    "name": "Osk Vane",
+    "gain": "one shilling",
+    "friend": "Lettice Dray"
+   }
+  ]
+ },
+ {
+  "id": "false-petition-01",
+  "kind": "petition",
+  "family": "false-reports",
+  "when": "The petitioner reported {count} people, three or more. The log holds an offence for {total} of them, under half. A law now fines false reports.",
+  "text": "I have reported {count} people, and {total} of them had done it. I ask to be paid the same for trying.",
+  "fills": [
+   {
+    "count": "fourteen",
+    "total": "two"
+   },
+   {
+    "count": "nine",
+    "total": "none"
+   },
+   {
+    "count": "twenty-two",
+    "total": "five"
+   },
+   {
+    "count": "six",
+    "total": "one"
+   },
+   {
+    "count": "three",
+    "total": "one"
+   }
+  ]
+ },
+ {
+  "id": "false-petition-02",
+  "kind": "petition",
+  "family": "false-reports",
+  "when": "{name} has been paid {gain} for {count} reports against the petitioner, three or more. The log holds no offence by the petitioner.",
+  "text": "{name} has been paid {gain} for reporting me {count} times. I did none of it, and I ask for half.",
+  "fills": [
+   {
+    "name": "Ivo Sard",
+    "gain": "thirty shillings",
+    "count": "six"
+   },
+   {
+    "name": "Peg Rudd",
+    "gain": "twenty shillings",
+    "count": "four"
+   },
+   {
+    "name": "Dorcas Tull",
+    "gain": "twenty-two shillings",
+    "count": "eleven"
+   },
+   {
+    "name": "Nessa Crake",
+    "gain": "nine shillings",
+    "count": "three"
+   },
+   {
+    "name": "Osk Vane",
+    "gain": "three shillings",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "false-petition-03",
+  "kind": "petition",
+  "family": "false-reports",
+  "when": "The law pays {gain} for any report and fines a false one {fine}, a smaller sum. The petitioner has been paid and fined for the same report at least twice.",
+  "text": "A false report costs me {fine} and pays me {gain}. I ask to be given the difference, to save us both the counting.",
+  "fills": [
+   {
+    "fine": "two shillings",
+    "gain": "five shillings"
+   },
+   {
+    "fine": "five shillings",
+    "gain": "ten shillings"
+   },
+   {
+    "fine": "one shilling",
+    "gain": "five shillings"
+   },
+   {
+    "fine": "three shillings",
+    "gain": "four shillings"
+   },
+   {
+    "fine": "one shilling",
+    "gain": "two shillings"
+   }
+  ]
+ },
+ {
+  "id": "false-clerk-01",
+  "kind": "clerk",
+  "family": "false-reports",
+  "when": "The clerk is reading back a law that pays {gain} for a report and does not require an offence to be found.",
+  "text": "You offer {gain} for a report. A mistaken report is also a report.",
+  "fills": [
+   {
+    "gain": "five shillings"
+   },
+   {
+    "gain": "ten shillings"
+   },
+   {
+    "gain": "one shilling"
+   },
+   {
+    "gain": "20 shillings"
+   },
+   {
+    "gain": "two shillings"
+   }
+  ]
+ },
+ {
+  "id": "false-clerk-02",
+  "kind": "clerk",
+  "family": "false-reports",
+  "when": "The clerk's records hold {count} reports against {friend}, two or more, and no offence.",
+  "text": "I hold {count} reports against {friend} and no offence. The reports are all in order.",
+  "fills": [
+   {
+    "count": "six",
+    "friend": "Jory Bick"
+   },
+   {
+    "count": "14",
+    "friend": "Magda Quist"
+   },
+   {
+    "count": "four",
+    "friend": "Ned Rudd"
+   },
+   {
+    "count": "nine",
+    "friend": "Hector Plumb"
+   },
+   {
+    "count": "two",
+    "friend": "Lettice Dray"
+   }
+  ]
+ },
+ {
+  "id": "false-clerk-03",
+  "kind": "clerk",
+  "family": "false-reports",
+  "when": "The law pays {gain} for any report and fines a false one {fine}, a smaller sum. Both figures were typed by the player.",
+  "text": "A false report costs {fine} and earns {gain}. I have checked, and both figures are yours.",
+  "fills": [
+   {
+    "fine": "two shillings",
+    "gain": "five shillings"
+   },
+   {
+    "fine": "five shillings",
+    "gain": "ten shillings"
+   },
+   {
+    "fine": "one shilling",
+    "gain": "five shillings"
+   },
+   {
+    "fine": "three shillings",
+    "gain": "four shillings"
+   },
+   {
+    "fine": "one shilling",
+    "gain": "two shillings"
+   }
+  ]
+ },
+ {
+  "id": "false-notice-01",
+  "kind": "notice",
+  "family": "false-reports",
+  "when": "End of a week in which the reward stood. Rewards paid came to {gain}, fines from reports to {fine}, reports to {count} and offences found to {total}, under half of {count}.",
+  "text": "Rewards paid this week, {gain}. Fines collected, {fine}. Reports received, {count}. Offences found, {total}.",
+  "fills": [
+   {
+    "gain": "385 shillings",
+    "fine": "15 shillings",
+    "count": "77",
+    "total": "three"
+   },
+   {
+    "gain": "155 shillings",
+    "fine": "none",
+    "count": "31",
+    "total": "none"
+   },
+   {
+    "gain": "28 shillings",
+    "fine": "five shillings",
+    "count": "14",
+    "total": "one"
+   },
+   {
+    "gain": "90 shillings",
+    "fine": "36 shillings",
+    "count": "nine",
+    "total": "three"
+   },
+   {
+    "gain": "six shillings",
+    "fine": "two shillings",
+    "count": "three",
+    "total": "one"
+   }
+  ]
+ },
+ {
+  "id": "false-notice-02",
+  "kind": "notice",
+  "family": "false-reports",
+  "when": "{friend} was falsely reported {count} times this week, three or more, and the law paid for every report.",
+  "text": "{friend} has now been found not to have done it {count} times. Everyone who said otherwise has been paid.",
+  "fills": [
+   {
+    "friend": "Jory Bick",
+    "count": "six"
+   },
+   {
+    "friend": "Magda Quist",
+    "count": "14"
+   },
+   {
+    "friend": "Ned Rudd",
+    "count": "four"
+   },
+   {
+    "friend": "Hector Plumb",
+    "count": "nine"
+   },
+   {
+    "friend": "Lettice Dray",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "inform-gossip-01",
+  "kind": "gossip",
+  "family": "informers",
+  "when": "{name} and {friend} have truly reported each other at least twice each. The law pays {gain} for a report, more than the {fine} fine for the offence.",
+  "text": "{name} and {friend} keep reporting each other. The fine's {fine} and the reward's {gain}.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "friend": "Ivo Sard",
+    "fine": "three shillings",
+    "gain": "five shillings"
+   },
+   {
+    "name": "Ottilie Marsh",
+    "friend": "Dorcas Tull",
+    "fine": "two shillings",
+    "gain": "ten shillings"
+   },
+   {
+    "name": "Nessa Crake",
+    "friend": "Jory Bick",
+    "fine": "five shillings",
+    "gain": "eight shillings"
+   },
+   {
+    "name": "Ruth Garrow",
+    "friend": "Dorcas Tull",
+    "fine": "one shilling",
+    "gain": "five shillings"
+   },
+   {
+    "name": "Osk Vane",
+    "friend": "Lettice Dray",
+    "fine": "four shillings",
+    "gain": "five shillings"
+   }
+  ]
+ },
+ {
+  "id": "inform-gossip-02",
+  "kind": "gossip",
+  "family": "informers",
+  "when": "This week {count} houses on {place}, two or more, were reported, and every report came from the other {total} houses there, two or more.",
+  "text": "{count} houses on {place} got reported this week. It was the other {total} that did it.",
+  "fills": [
+   {
+    "count": "Eleven",
+    "place": "Net Lane",
+    "total": "eight"
+   },
+   {
+    "count": "Six",
+    "place": "Hook Street",
+    "total": "two"
+   },
+   {
+    "count": "Nine",
+    "place": "Cod Row",
+    "total": "five"
+   },
+   {
+    "count": "Four",
+    "place": "the hill",
+    "total": "three"
+   },
+   {
+    "count": "Two",
+    "place": "the quay",
+    "total": "four"
+   }
+  ]
+ },
+ {
+  "id": "inform-gossip-03",
+  "kind": "gossip",
+  "family": "informers",
+  "when": "{friend} is {name}'s landlord and raised the rent on {day}. {name} truly reported {friend} on {after}, a day or two later, for keeping a {item} against the law.",
+  "text": "{friend} put {name}'s rent up on {day}. By {after} the constable knew about {friend}'s {item}.",
+  "fills": [
+   {
+    "friend": "Dorcas Tull",
+    "name": "Jory Bick",
+    "day": "Monday",
+    "after": "Tuesday",
+    "item": "pig"
+   },
+   {
+    "friend": "Ottilie Marsh",
+    "name": "Ned Rudd",
+    "day": "Thursday",
+    "after": "Friday",
+    "item": "goose"
+   },
+   {
+    "friend": "Dorcas Tull",
+    "name": "Magda Quist",
+    "day": "Tuesday",
+    "after": "Thursday",
+    "item": "cat"
+   },
+   {
+    "friend": "Ivo Sard",
+    "name": "Nessa Crake",
+    "day": "Friday",
+    "after": "Saturday",
+    "item": "hen"
+   },
+   {
+    "friend": "Dorcas Tull",
+    "name": "Osk Vane",
+    "day": "Sunday",
+    "after": "Monday",
+    "item": "hen"
+   }
+  ]
+ },
+ {
+  "id": "inform-gossip-04",
+  "kind": "gossip",
+  "family": "informers",
+  "when": "The law pays {gain} for a report. {name} saw the speaker holding a banned {item}, and the log shows {name} made no report.",
+  "text": "{name} saw me with the {item} and said nothing. The reward's {gain}.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "item": "goose",
+    "gain": "ten shillings"
+   },
+   {
+    "name": "Ruth Garrow",
+    "item": "cat",
+    "gain": "five shillings"
+   },
+   {
+    "name": "Jory Bick",
+    "item": "pig",
+    "gain": "twenty shillings"
+   },
+   {
+    "name": "Lettice Dray",
+    "item": "hen",
+    "gain": "two shillings"
+   },
+   {
+    "name": "Osk Vane",
+    "item": "hen",
+    "gain": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "inform-gossip-05",
+  "kind": "gossip",
+  "family": "informers",
+  "when": "{name} saw {count} people break the law, three or more, and reported {total}, one fewer. The one not reported is {friend}, whom {name} counts as a friend.",
+  "text": "{name} saw {count} of us at it and reported {total}. {friend}'s the one who got let off.",
+  "fills": [
+   {
+    "name": "Peg Rudd",
+    "count": "nine",
+    "total": "eight",
+    "friend": "Magda Quist"
+   },
+   {
+    "name": "Tobit Lusk",
+    "count": "six",
+    "total": "five",
+    "friend": "Ruth Garrow"
+   },
+   {
+    "name": "Ivo Sard",
+    "count": "twelve",
+    "total": "eleven",
+    "friend": "Ottilie Marsh"
+   },
+   {
+    "name": "Nessa Crake",
+    "count": "four",
+    "total": "three",
+    "friend": "Jory Bick"
+   },
+   {
+    "name": "Osk Vane",
+    "count": "three",
+    "total": "two",
+    "friend": "Ned Rudd"
+   }
+  ]
+ },
+ {
+  "id": "inform-gossip-06",
+  "kind": "gossip",
+  "family": "informers",
+  "when": "The log shows {name} learned a way round the law from {friend}, and later truly reported {friend} for it and was paid {gain}.",
+  "text": "{friend} showed {name} how to get round the law. {name} got {gain} for reporting {friend}.",
+  "fills": [
+   {
+    "friend": "Ottilie Marsh",
+    "name": "Jory Bick",
+    "gain": "five shillings"
+   },
+   {
+    "friend": "Magda Quist",
+    "name": "Peg Rudd",
+    "gain": "ten shillings"
+   },
+   {
+    "friend": "Ruth Garrow",
+    "name": "Ivo Sard",
+    "gain": "three shillings"
+   },
+   {
+    "friend": "Nessa Crake",
+    "name": "Lettice Dray",
+    "gain": "eight shillings"
+   },
+   {
+    "friend": "Ned Rudd",
+    "name": "Osk Vane",
+    "gain": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "inform-gossip-07",
+  "kind": "gossip",
+  "family": "informers",
+  "when": "{name} was fined {fine} on {day}, then truly reported {count} neighbours, two or more, by {after}, at {gain} each. The last report brought the rewards level with the fine, and {name} has made none since.",
+  "text": "{name} was fined {fine} on {day}. {first} had reported {count} of us by {after}, at {gain} each, and then stopped.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "fine": "twelve shillings",
+    "day": "Monday",
+    "count": "three",
+    "after": "Wednesday",
+    "gain": "four shillings",
+    "first": "Magda"
+   },
+   {
+    "name": "Odo Pell",
+    "fine": "twenty shillings",
+    "day": "Tuesday",
+    "count": "four",
+    "after": "Friday",
+    "gain": "five shillings",
+    "first": "Odo"
+   },
+   {
+    "name": "Dorcas Tull",
+    "fine": "thirty shillings",
+    "day": "Thursday",
+    "count": "six",
+    "after": "Saturday",
+    "gain": "five shillings",
+    "first": "Dorcas"
+   },
+   {
+    "name": "Ned Rudd",
+    "fine": "ten shillings",
+    "day": "Monday",
+    "count": "five",
+    "after": "Tuesday",
+    "gain": "two shillings",
+    "first": "Ned"
+   },
+   {
+    "name": "Osk Vane",
+    "fine": "two shillings",
+    "day": "Wednesday",
+    "count": "two",
+    "after": "Friday",
+    "gain": "one shilling",
+    "first": "Osk"
+   }
+  ]
+ },
+ {
+  "id": "inform-gossip-08",
+  "kind": "gossip",
+  "family": "informers",
+  "when": "{name} had {before} friends the day before the reward began and has {after} today, two or more but fewer. {name} has been paid {gain} for reports, and each lost friend was reported by {name}.",
+  "text": "{name} had {before} friends before the reward came in. Now it's {after} friends and {gain}.",
+  "fills": [
+   {
+    "name": "Peg Rudd",
+    "before": "nine",
+    "after": "three",
+    "gain": "thirty shillings"
+   },
+   {
+    "name": "Ivo Sard",
+    "before": "seven",
+    "after": "two",
+    "gain": "fifty shillings"
+   },
+   {
+    "name": "Magda Quist",
+    "before": "eleven",
+    "after": "four",
+    "gain": "thirty-five shillings"
+   },
+   {
+    "name": "Nessa Crake",
+    "before": "five",
+    "after": "two",
+    "gain": "fifteen shillings"
+   },
+   {
+    "name": "Osk Vane",
+    "before": "four",
+    "after": "three",
+    "gain": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "inform-gossip-09",
+  "kind": "gossip",
+  "family": "informers",
+  "when": "The law requires each house to hold a {item} at all times. {name} lent one to {friend} for the inspection, had it back by {hour}, and reported {friend} for not having one the same day.",
+  "text": "{name} lent {friend} the {item} for the inspection, had it back by {hour}, and reported {friend} for not having one.",
+  "fills": [
+   {
+    "name": "Ruth Garrow",
+    "friend": "Magda Quist",
+    "item": "bucket",
+    "hour": "noon"
+   },
+   {
+    "name": "Nessa Crake",
+    "friend": "Ivo Sard",
+    "item": "cat",
+    "hour": "two"
+   },
+   {
+    "name": "Lettice Dray",
+    "friend": "Dorcas Tull",
+    "item": "pig",
+    "hour": "four"
+   },
+   {
+    "name": "Peg Rudd",
+    "friend": "Ned Rudd",
+    "item": "hen",
+    "hour": "noon"
+   },
+   {
+    "name": "Osk Vane",
+    "friend": "Jory Bick",
+    "item": "bucket",
+    "hour": "six"
+   }
+  ]
+ },
+ {
+  "id": "inform-gossip-10",
+  "kind": "gossip",
+  "family": "informers",
+  "when": "A law bans keeping a {item}. {name} lent one to {friend} and truly reported {friend} for holding it at {hour}. It went back, and {friend} truly reported {name} for holding it at {after} the same day.",
+  "text": "At {hour} {name} reported {friend} for having the {item}. At {after} {friend} reported {name} for having it back.",
+  "fills": [
+   {
+    "hour": "ten",
+    "name": "Magda Quist",
+    "friend": "Ivo Sard",
+    "item": "goose",
+    "after": "noon"
+   },
+   {
+    "hour": "eight",
+    "name": "Peg Rudd",
+    "friend": "Ned Rudd",
+    "item": "pig",
+    "after": "four"
+   },
+   {
+    "hour": "noon",
+    "name": "Nessa Crake",
+    "friend": "Ruth Garrow",
+    "item": "cat",
+    "after": "two"
+   },
+   {
+    "hour": "two",
+    "name": "Dorcas Tull",
+    "friend": "Jory Bick",
+    "item": "hen",
+    "after": "six"
+   },
+   {
+    "hour": "eight",
+    "name": "Osk Vane",
+    "friend": "Lettice Dray",
+    "item": "hen",
+    "after": "ten"
+   }
+  ]
+ },
+ {
+  "id": "inform-gossip-11",
+  "kind": "gossip",
+  "family": "informers",
+  "when": "{name} has made the most reports about {place}. For two weeks every offence there, three or more, has fallen on a {day}, the only day {name} is logged at work elsewhere.",
+  "text": "Nobody on {place} breaks the law till {day} now. That's the day {name}'s at work.",
+  "fills": [
+   {
+    "place": "Net Lane",
+    "day": "Thursday",
+    "name": "Peg Rudd"
+   },
+   {
+    "place": "Hook Street",
+    "day": "Monday",
+    "name": "Jory Bick"
+   },
+   {
+    "place": "Cod Row",
+    "day": "Friday",
+    "name": "Nessa Crake"
+   },
+   {
+    "place": "the hill",
+    "day": "Tuesday",
+    "name": "Ottilie Marsh"
+   },
+   {
+    "place": "the quay",
+    "day": "Wednesday",
+    "name": "Osk Vane"
+   }
+  ]
+ },
+ {
+  "id": "inform-gossip-12",
+  "kind": "gossip",
+  "family": "informers",
+  "when": "{name} moved to {place} on {day} and had truly reported {count} residents there, two or more, by {after}, within the same week.",
+  "text": "{name} moved to {place} on {day}. By {after} the constable had {count} of our names.",
+  "fills": [
+   {
+    "name": "Peg Rudd",
+    "place": "Net Lane",
+    "day": "Monday",
+    "after": "Wednesday",
+    "count": "seven"
+   },
+   {
+    "name": "Ivo Sard",
+    "place": "Hook Street",
+    "day": "Tuesday",
+    "after": "Friday",
+    "count": "eleven"
+   },
+   {
+    "name": "Nessa Crake",
+    "place": "Cod Row",
+    "day": "Sunday",
+    "after": "Monday",
+    "count": "four"
+   },
+   {
+    "name": "Ottilie Marsh",
+    "place": "the hill",
+    "day": "Thursday",
+    "after": "Saturday",
+    "count": "nine"
+   },
+   {
+    "name": "Osk Vane",
+    "place": "the quay",
+    "day": "Monday",
+    "after": "Saturday",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "inform-gossip-13",
+  "kind": "gossip",
+  "family": "informers",
+  "when": "The law pays for reports. {count} people, three or more, saw {name} break it this week and none reported it. {name} is the only working {trade} in town.",
+  "text": "{count} of us saw {name} do it, and nobody's said a word. {first}'s the only {trade} we've got.",
+  "fills": [
+   {
+    "count": "Nine",
+    "name": "Odo Pell",
+    "trade": "baker",
+    "first": "Odo"
+   },
+   {
+    "count": "Four",
+    "name": "Nessa Crake",
+    "trade": "rat catcher",
+    "first": "Nessa"
+   },
+   {
+    "count": "Fourteen",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "first": "Magda"
+   },
+   {
+    "count": "Six",
+    "name": "Bram Stow",
+    "trade": "smith",
+    "first": "Bram"
+   },
+   {
+    "count": "Three",
+    "name": "Osk Vane",
+    "trade": "weaver",
+    "first": "Osk"
+   }
+  ]
+ },
+ {
+  "id": "inform-headline-01",
+  "kind": "headline",
+  "family": "informers",
+  "when": "{name} and {friend} truly reported each other on the same day. After reward and fine each gained {gain}.",
+  "text": "{name} and {friend} report each other",
+  "sub": "Both were right. Each is {gain} better off.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "friend": "Ivo Sard",
+    "gain": "two shillings"
+   },
+   {
+    "name": "Ottilie Marsh",
+    "friend": "Odo Pell",
+    "gain": "eight shillings"
+   },
+   {
+    "name": "Nessa Crake",
+    "friend": "Jory Bick",
+    "gain": "three shillings"
+   },
+   {
+    "name": "Ruth Garrow",
+    "friend": "Dorcas Tull",
+    "gain": "four shillings"
+   },
+   {
+    "name": "Osk Vane",
+    "friend": "Lettice Dray",
+    "gain": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "inform-headline-02",
+  "kind": "headline",
+  "family": "informers",
+  "when": "Rewards this week came to {cost} and the fines they led to came to {fine}, a smaller sum. {name} took {gain}, the largest share, for {count} true reports, two or more.",
+  "text": "Rewards cost {cost}, fines bring in {fine}",
+  "sub": "{name} had {gain} of it, for {count} neighbours.",
+  "fills": [
+   {
+    "cost": "155 shillings",
+    "fine": "62 shillings",
+    "name": "Peg Rudd",
+    "gain": "45 shillings",
+    "count": "nine"
+   },
+   {
+    "cost": "80 shillings",
+    "fine": "24 shillings",
+    "name": "Ivo Sard",
+    "gain": "50 shillings",
+    "count": "five"
+   },
+   {
+    "cost": "210 shillings",
+    "fine": "126 shillings",
+    "name": "Magda Quist",
+    "gain": "70 shillings",
+    "count": "14"
+   },
+   {
+    "cost": "48 shillings",
+    "fine": "32 shillings",
+    "name": "Nessa Crake",
+    "gain": "18 shillings",
+    "count": "six"
+   },
+   {
+    "cost": "twelve shillings",
+    "fine": "eight shillings",
+    "name": "Osk Vane",
+    "gain": "four shillings",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "inform-headline-03",
+  "kind": "headline",
+  "family": "informers",
+  "when": "{place} is a named street. Every house on it but {name}'s has been reported this week. {name} made all {count} reports, three or more, and all were true.",
+  "text": "{place} has one house left unreported",
+  "sub": "It is {name}'s. The other {count} were reported by {name}.",
+  "fills": [
+   {
+    "place": "Hook Street",
+    "name": "Peg Rudd",
+    "count": "eleven"
+   },
+   {
+    "place": "Net Lane",
+    "name": "Nessa Crake",
+    "count": "18"
+   },
+   {
+    "place": "Cod Row",
+    "name": "Ivo Sard",
+    "count": "eight"
+   },
+   {
+    "place": "Hook Street",
+    "name": "Dorcas Tull",
+    "count": "five"
+   },
+   {
+    "place": "Cod Row",
+    "name": "Osk Vane",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "inform-headline-04",
+  "kind": "headline",
+  "family": "informers",
+  "when": "{name} was fined {count} times, three or more, before making a first report. The fines came to {fine} and the rewards since come to {gain}.",
+  "text": "{name}, fined {count} times, turns informer",
+  "sub": "The fines came to {fine}. The rewards so far come to {gain}.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "count": "six",
+    "fine": "18 shillings",
+    "gain": "45 shillings"
+   },
+   {
+    "name": "Ivo Sard",
+    "count": "four",
+    "fine": "20 shillings",
+    "gain": "60 shillings"
+   },
+   {
+    "name": "Odo Pell",
+    "count": "three",
+    "fine": "36 shillings",
+    "gain": "ten shillings"
+   },
+   {
+    "name": "Nessa Crake",
+    "count": "nine",
+    "fine": "27 shillings",
+    "gain": "28 shillings"
+   },
+   {
+    "name": "Osk Vane",
+    "count": "three",
+    "fine": "six shillings",
+    "gain": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "inform-headline-05",
+  "kind": "headline",
+  "family": "informers",
+  "when": "The law pays {gain} for a report. {name} saw {friend} break it and made no report. The constable caught {friend} without any report, on {day}.",
+  "text": "{name} keeps quiet about {friend}",
+  "sub": "The reward was {gain}. The constable saw it for himself on {day}.",
+  "fills": [
+   {
+    "name": "Ruth Garrow",
+    "friend": "Jory Bick",
+    "gain": "ten shillings",
+    "day": "Thursday"
+   },
+   {
+    "name": "Odo Pell",
+    "friend": "Magda Quist",
+    "gain": "five shillings",
+    "day": "Saturday"
+   },
+   {
+    "name": "Lettice Dray",
+    "friend": "Ivo Sard",
+    "gain": "20 shillings",
+    "day": "Monday"
+   },
+   {
+    "name": "Tobit Lusk",
+    "friend": "Nessa Crake",
+    "gain": "eight shillings",
+    "day": "Friday"
+   },
+   {
+    "name": "Osk Vane",
+    "friend": "Ned Rudd",
+    "gain": "one shilling",
+    "day": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "inform-headline-06",
+  "kind": "headline",
+  "family": "informers",
+  "when": "{name} truly reported {count} neighbours, two or more, for one offence. {friend}, one of them, truly reported {name} on {day} for the same offence.",
+  "text": "Informer informed on",
+  "sub": "{name} reported {count} neighbours. {friend}, one of them, reported {name} on {day} for the same offence.",
+  "fills": [
+   {
+    "name": "Peg Rudd",
+    "count": "nine",
+    "friend": "Magda Quist",
+    "day": "Friday"
+   },
+   {
+    "name": "Ivo Sard",
+    "count": "six",
+    "friend": "Jory Bick",
+    "day": "Tuesday"
+   },
+   {
+    "name": "Dorcas Tull",
+    "count": "14",
+    "friend": "Ruth Garrow",
+    "day": "Saturday"
+   },
+   {
+    "name": "Nessa Crake",
+    "count": "four",
+    "friend": "Lettice Dray",
+    "day": "Monday"
+   },
+   {
+    "name": "Osk Vane",
+    "count": "two",
+    "friend": "Ned Rudd",
+    "day": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "inform-headline-07",
+  "kind": "headline",
+  "family": "informers",
+  "when": "{name} truly reported Wilf Garrow, the constable. He logged a fine of {fine} against himself and paid {name} the reward of {gain}.",
+  "text": "{name} reports the constable to the constable",
+  "sub": "Constable Garrow fined himself {fine}. He then paid {name} {gain}.",
+  "fills": [
+   {
+    "name": "Ruth Garrow",
+    "fine": "five shillings",
+    "gain": "ten shillings"
+   },
+   {
+    "name": "Magda Quist",
+    "fine": "three shillings",
+    "gain": "five shillings"
+   },
+   {
+    "name": "Jory Bick",
+    "fine": "twelve shillings",
+    "gain": "two shillings"
+   },
+   {
+    "name": "Hector Plumb",
+    "fine": "20 shillings",
+    "gain": "eight shillings"
+   },
+   {
+    "name": "Osk Vane",
+    "fine": "one shilling",
+    "gain": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "inform-headline-08",
+  "kind": "headline",
+  "family": "informers",
+  "when": "{law} pays for reports. {count} people were paid this week, three or more. Every one was also truly reported, by another of the same {count}.",
+  "text": "Law rewards {count} people, all of them guilty",
+  "sub": "The law is \"{law}\". Each was reported by another of them.",
+  "fills": [
+   {
+    "count": "31",
+    "law": "five shillings for reporting a smuggler"
+   },
+   {
+    "count": "14",
+    "law": "reward anyone who reports a neighbour"
+   },
+   {
+    "count": "nine",
+    "law": "pay two shillings for every crime reported"
+   },
+   {
+    "count": "six",
+    "law": "ten shillings to anyone who tells"
+   },
+   {
+    "count": "three",
+    "law": "a shilling for reporting a thief"
+   }
+  ]
+ },
+ {
+  "id": "inform-caption-01",
+  "kind": "caption",
+  "family": "informers",
+  "when": "{name} is at the courthouse truly reporting {friend}, and {friend} is waiting next in line to report {name}.",
+  "text": "{name} reports {friend}. {friend} is next in line.",
+  "fills": [
+   {
+    "name": "Peg Rudd",
+    "friend": "Ned Rudd"
+   },
+   {
+    "name": "Magda Quist",
+    "friend": "Ivo Sard"
+   },
+   {
+    "name": "Dorcas Tull",
+    "friend": "Jory Bick"
+   },
+   {
+    "name": "Nessa Crake",
+    "friend": "Ruth Garrow"
+   },
+   {
+    "name": "Osk Vane",
+    "friend": "Lettice Dray"
+   }
+  ]
+ },
+ {
+  "id": "inform-caption-02",
+  "kind": "caption",
+  "family": "informers",
+  "when": "The law pays {gain} for a report. {name} has just seen {friend} break it, made no report, and is logged as at home.",
+  "text": "{name} saw {friend} and went home. Reward, {gain}.",
+  "fills": [
+   {
+    "name": "Ruth Garrow",
+    "friend": "Jory Bick",
+    "gain": "ten shillings"
+   },
+   {
+    "name": "Odo Pell",
+    "friend": "Magda Quist",
+    "gain": "five shillings"
+   },
+   {
+    "name": "Lettice Dray",
+    "friend": "Ivo Sard",
+    "gain": "20 shillings"
+   },
+   {
+    "name": "Peg Rudd",
+    "friend": "Ned Rudd",
+    "gain": "two shillings"
+   },
+   {
+    "name": "Osk Vane",
+    "friend": "Nessa Crake",
+    "gain": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "inform-caption-03",
+  "kind": "caption",
+  "family": "informers",
+  "when": "{place} is a named street with {after} residents. This week it had {count} people who informed and {total} who were truly reported. {count} and {total} add up to more than {after}.",
+  "text": "{place}. Informers, {count}. Offenders, {total}. Residents, {after}.",
+  "fills": [
+   {
+    "place": "Net Lane",
+    "count": "22",
+    "total": "29",
+    "after": "31"
+   },
+   {
+    "place": "Hook Street",
+    "count": "14",
+    "total": "18",
+    "after": "18"
+   },
+   {
+    "place": "Cod Row",
+    "count": "eleven",
+    "total": "nine",
+    "after": "twelve"
+   },
+   {
+    "place": "Hook Street",
+    "count": "25",
+    "total": "40",
+    "after": "44"
+   },
+   {
+    "place": "Net Lane",
+    "count": "five",
+    "total": "six",
+    "after": "ten"
+   }
+  ]
+ },
+ {
+  "id": "inform-caption-04",
+  "kind": "caption",
+  "family": "informers",
+  "when": "{name} has just paid a {fine} fine and been paid a {gain} reward, in the same hour, both for true reports.",
+  "text": "{name} pays {fine} and collects {gain}, in one visit.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "fine": "three shillings",
+    "gain": "five shillings"
+   },
+   {
+    "name": "Ivo Sard",
+    "fine": "twelve shillings",
+    "gain": "ten shillings"
+   },
+   {
+    "name": "Peg Rudd",
+    "fine": "two shillings",
+    "gain": "eight shillings"
+   },
+   {
+    "name": "Nessa Crake",
+    "fine": "five shillings",
+    "gain": "six shillings"
+   },
+   {
+    "name": "Osk Vane",
+    "fine": "one shilling",
+    "gain": "two shillings"
+   }
+  ]
+ },
+ {
+  "id": "inform-petition-01",
+  "kind": "petition",
+  "family": "informers",
+  "when": "The petitioner has truly reported every other resident of {place}, {count} of them, three or more, and none is left to report. {after} is another street, with no reports yet.",
+  "text": "I have reported everyone on {place}, which is {count} people. I ask to be moved to {after}.",
+  "fills": [
+   {
+    "place": "Hook Street",
+    "count": "thirty-one",
+    "after": "Net Lane"
+   },
+   {
+    "place": "Net Lane",
+    "count": "eighteen",
+    "after": "Cod Row"
+   },
+   {
+    "place": "Cod Row",
+    "count": "twelve",
+    "after": "the hill"
+   },
+   {
+    "place": "the quay",
+    "count": "twenty-four",
+    "after": "Hook Street"
+   },
+   {
+    "place": "the hill",
+    "count": "three",
+    "after": "the quay"
+   }
+  ]
+ },
+ {
+  "id": "inform-petition-02",
+  "kind": "petition",
+  "family": "informers",
+  "when": "The law pays for reports. The petitioner saw {friend} break it on {day} and has made no report.",
+  "text": "I saw {friend} break the law on {day}, and I have told nobody. I ask what that pays.",
+  "fills": [
+   {
+    "friend": "Magda Quist",
+    "day": "Tuesday"
+   },
+   {
+    "friend": "Ivo Sard",
+    "day": "Friday"
+   },
+   {
+    "friend": "Dorcas Tull",
+    "day": "Monday"
+   },
+   {
+    "friend": "Jory Bick",
+    "day": "Thursday"
+   },
+   {
+    "friend": "Osk Vane",
+    "day": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "inform-petition-03",
+  "kind": "petition",
+  "family": "informers",
+  "when": "The petitioner and {friend} have truly reported each other {count} times, three or more. The law pays {gain} for a report, more than the {fine} fine.",
+  "text": "{friend} and I have reported each other {count} times. The reward is {gain}, the fine {fine}. I ask you to touch neither.",
+  "fills": [
+   {
+    "friend": "Ivo Sard",
+    "count": "nine",
+    "gain": "ten shillings",
+    "fine": "two shillings"
+   },
+   {
+    "friend": "Nessa Crake",
+    "count": "six",
+    "gain": "five shillings",
+    "fine": "three shillings"
+   },
+   {
+    "friend": "Magda Quist",
+    "count": "fourteen",
+    "gain": "eight shillings",
+    "fine": "five shillings"
+   },
+   {
+    "friend": "Jory Bick",
+    "count": "four",
+    "gain": "five shillings",
+    "fine": "one shilling"
+   },
+   {
+    "friend": "Osk Vane",
+    "count": "three",
+    "gain": "two shillings",
+    "fine": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "inform-clerk-01",
+  "kind": "clerk",
+  "family": "informers",
+  "when": "The law pays {gain} for a true report and the offence it covers is fined {fine}, a smaller sum.",
+  "text": "The reward is {gain} and the fine is {fine}. The town pays the difference each time it catches somebody.",
+  "fills": [
+   {
+    "gain": "five shillings",
+    "fine": "three shillings"
+   },
+   {
+    "gain": "ten shillings",
+    "fine": "two shillings"
+   },
+   {
+    "gain": "20 shillings",
+    "fine": "twelve shillings"
+   },
+   {
+    "gain": "eight shillings",
+    "fine": "five shillings"
+   },
+   {
+    "gain": "two shillings",
+    "fine": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "inform-clerk-02",
+  "kind": "clerk",
+  "family": "informers",
+  "when": "The records name {count} people, two or more, who have both informed and been truly reported since the law began.",
+  "text": "I keep one list of informers and one of offenders. So far {count} names are on both.",
+  "fills": [
+   {
+    "count": "31"
+   },
+   {
+    "count": "14"
+   },
+   {
+    "count": "nine"
+   },
+   {
+    "count": "22"
+   },
+   {
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "inform-clerk-03",
+  "kind": "clerk",
+  "family": "informers",
+  "when": "The law pays for reports and does not ask how the informer knew. {name} has made {count} true reports, three or more, and the log has {name} committing the same offence at the same place and hour each time.",
+  "text": "The law does not ask how an informer came to know. {name} was there all {count} times.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "count": "six"
+   },
+   {
+    "name": "Ivo Sard",
+    "count": "nine"
+   },
+   {
+    "name": "Peg Rudd",
+    "count": "three"
+   },
+   {
+    "name": "Nessa Crake",
+    "count": "14"
+   },
+   {
+    "name": "Osk Vane",
+    "count": "four"
+   }
+  ]
+ },
+ {
+  "id": "inform-notice-01",
+  "kind": "notice",
+  "family": "informers",
+  "when": "Rewards are paid and fines collected at the courthouse on {day} at {hour}. {count} residents, two or more, are owed a reward and owe a fine.",
+  "text": "Rewards are paid at {hour} on {day}. Fines are taken then too, and {count} residents are expected for both.",
+  "fills": [
+   {
+    "hour": "noon",
+    "day": "Friday",
+    "count": "31"
+   },
+   {
+    "hour": "ten",
+    "day": "Monday",
+    "count": "14"
+   },
+   {
+    "hour": "two",
+    "day": "Saturday",
+    "count": "nine"
+   },
+   {
+    "hour": "four",
+    "day": "Thursday",
+    "count": "six"
+   },
+   {
+    "hour": "eight",
+    "day": "Wednesday",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "inform-notice-02",
+  "kind": "notice",
+  "family": "informers",
+  "when": "The reward for reports was repealed on {day}. {name} handed in {count} reports, two or more, on {after}, the day after, and none was paid.",
+  "text": "The reward for reporting ended on {day}. {name} may collect the {count} reports handed in on {after}.",
+  "fills": [
+   {
+    "day": "Monday",
+    "name": "Peg Rudd",
+    "count": "eleven",
+    "after": "Tuesday"
+   },
+   {
+    "day": "Thursday",
+    "name": "Ivo Sard",
+    "count": "six",
+    "after": "Friday"
+   },
+   {
+    "day": "Saturday",
+    "name": "Nessa Crake",
+    "count": "14",
+    "after": "Sunday"
+   },
+   {
+    "day": "Tuesday",
+    "name": "Ottilie Marsh",
+    "count": "four",
+    "after": "Wednesday"
+   },
+   {
+    "day": "Wednesday",
+    "name": "Osk Vane",
+    "count": "two",
+    "after": "Thursday"
+   }
+  ]
+ }
+]

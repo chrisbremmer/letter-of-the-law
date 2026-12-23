@@ -6,7 +6,7 @@
   - `wf_57f8f708-f9f`: economy and loophole hunt. Output in `lab/economy`.
   - Voice contest: done, see `docs/writing/VOICE.md`. Every writer must follow it.
   - Sound contest: PAUSED to respect the CPU limit. Resume `wf_179c9c57-ce3` with its edited script once the law readers and the economy build finish. Output in `lab/audio/final`. No agent can hear it, so a person must listen before release.
-  - Script writers: running. Output in `lab/writing/*.json` and `FACTS.md`, which the event log must satisfy.
+  - Script: done, 600 lines. `lab/writing/check.mjs` passes. `lab/writing/FACTS.md` lists the 49 record types the event log must provide.
 - **Law reading without Claude is weak** (best reader so far: 74% on unseen writers). The design must offer nearest readings and the sentence-builder, not just trust the parser.
 - **Next:** reconcile CONTRACTS.md with `lab/`, then the playable week, with the specialist art teams starting beside it.
 - **Reserved:** `lab/laws/held-final` is the last exam. No builder may read it.

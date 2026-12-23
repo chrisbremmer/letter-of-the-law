@@ -1,0 +1,3487 @@
+[
+ {
+  "id": "hoarding-01",
+  "kind": "gossip",
+  "family": "hoarding",
+  "when": "A law limits what one home may keep. On inspection day {first} lent {friend} {after} of {item} (a plural), at least 2, and had them back that night. {before} is what the constable counted, within the limit. Nobody in town missed a supper that day.",
+  "text": "{first} had {before} {item} when Wilf counted on {day}. {friend} brought the other {after} back that night.",
+  "fills": [
+   {
+    "first": "Magda",
+    "before": "two",
+    "item": "loaves",
+    "day": "Friday",
+    "after": "six",
+    "friend": "Ivo"
+   },
+   {
+    "first": "Kit",
+    "before": "four",
+    "item": "loaves",
+    "day": "Friday",
+    "after": "three",
+    "friend": "Vera"
+   },
+   {
+    "first": "Lettice",
+    "before": "six",
+    "item": "hens",
+    "day": "Friday",
+    "after": "eight",
+    "friend": "Jory"
+   },
+   {
+    "first": "Lena",
+    "before": "five",
+    "item": "cakes",
+    "day": "Friday",
+    "after": "six",
+    "friend": "Cato"
+   },
+   {
+    "first": "Osk",
+    "before": "two",
+    "item": "buckets",
+    "day": "Friday",
+    "after": "three",
+    "friend": "Greta"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-02",
+  "kind": "gossip",
+  "family": "hoarding",
+  "when": "{first} lives alone and bought {count} loaves in one day, at least 5. Bread keeps three days in the simulation. A bread law was enacted that week. Nobody in town missed a supper that day.",
+  "text": "Bread keeps three days. {first} lives alone, and bought {count} loaves the day the notice went up.",
+  "fills": [
+   {
+    "first": "Hector",
+    "count": "eight"
+   },
+   {
+    "first": "Kit",
+    "count": "five"
+   },
+   {
+    "first": "Nessa",
+    "count": "seven"
+   },
+   {
+    "first": "Vera",
+    "count": "six"
+   },
+   {
+    "first": "Ottilie",
+    "count": "eight"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-03",
+  "kind": "gossip",
+  "family": "hoarding",
+  "when": "{first} bought at least 4 loaves in one purchase, that purchase emptied the last open bakery, and it happened before a limit on bread began. Nobody in town missed a supper that day.",
+  "text": "{first} bought {count} loaves on {day}, before the ration came in. The bakery ran out at {hour}, straight after {first}.",
+  "fills": [
+   {
+    "first": "Dorcas",
+    "count": "eight",
+    "day": "Monday",
+    "hour": "ten"
+   },
+   {
+    "first": "Kit",
+    "count": "four",
+    "day": "Monday",
+    "hour": "two"
+   },
+   {
+    "first": "Magda",
+    "count": "seven",
+    "day": "Tuesday",
+    "hour": "eight"
+   },
+   {
+    "first": "Wim",
+    "count": "five",
+    "day": "Monday",
+    "hour": "noon"
+   },
+   {
+    "first": "Ruth",
+    "count": "six",
+    "day": "Monday",
+    "hour": "eight"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-04",
+  "kind": "gossip",
+  "family": "hoarding",
+  "when": "Bakeries had no bread left that day. {first} sold the speaker bread from home at {after} a loaf. The bakery price on {day}, earlier that week, was {before}, lower. A bread law is in force. Nobody in town missed a supper that day.",
+  "text": "The bakery was out, so I went to {first}'s. Bread was {before} on {day}, and it's {after} in that kitchen.",
+  "fills": [
+   {
+    "first": "Ivo",
+    "before": "fourpence",
+    "day": "Monday",
+    "after": "ninepence"
+   },
+   {
+    "first": "Kit",
+    "before": "fourpence",
+    "day": "Tuesday",
+    "after": "fivepence"
+   },
+   {
+    "first": "Magda",
+    "before": "threepence",
+    "day": "Monday",
+    "after": "a shilling"
+   },
+   {
+    "first": "Pia",
+    "before": "fivepence",
+    "day": "Thursday",
+    "after": "sevenpence"
+   },
+   {
+    "first": "Dorcas",
+    "before": "fourpence",
+    "day": "Wednesday",
+    "after": "eightpence"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-05",
+  "kind": "gossip",
+  "family": "hoarding",
+  "when": "{first} gave {friend} {after} of {item} (a plural) for nothing, at least 2, on a day when the shops had none. {before} is what {first} held just before. Nobody in town missed a supper that day.",
+  "text": "{first} had {before} {item} put by when the shops ran out. {friend} came round on {day} and went home with {after}, for nothing.",
+  "fills": [
+   {
+    "first": "Dorcas",
+    "before": "eight",
+    "item": "loaves",
+    "friend": "Jory",
+    "day": "Thursday",
+    "after": "three"
+   },
+   {
+    "first": "Kit",
+    "before": "five",
+    "item": "loaves",
+    "friend": "Vera",
+    "day": "Tuesday",
+    "after": "two"
+   },
+   {
+    "first": "Nessa",
+    "before": "fourteen",
+    "item": "hens",
+    "friend": "Lena",
+    "day": "Friday",
+    "after": "two"
+   },
+   {
+    "first": "Hector",
+    "before": "seven",
+    "item": "cakes",
+    "friend": "Ruth",
+    "day": "Sunday",
+    "after": "four"
+   },
+   {
+    "first": "Ivo",
+    "before": "six",
+    "item": "fish",
+    "friend": "Osk",
+    "day": "Wednesday",
+    "after": "two"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-06",
+  "kind": "gossip",
+  "family": "hoarding",
+  "when": "A law that limited buying or keeping {item} (a plural) was repealed this week. {first} still holds {count}, at least 5, bought while it was in force. Nobody in town missed a supper that day.",
+  "text": "They've taken the ration down. {first} bought {count} {item} under it, a few at a time, and has them all yet.",
+  "fills": [
+   {
+    "first": "Nessa",
+    "count": "twelve",
+    "item": "buckets"
+   },
+   {
+    "first": "Kit",
+    "count": "five",
+    "item": "loaves"
+   },
+   {
+    "first": "Magda",
+    "count": "eight",
+    "item": "cakes"
+   },
+   {
+    "first": "Lettice",
+    "count": "nine",
+    "item": "hens"
+   },
+   {
+    "first": "Edda",
+    "count": "six",
+    "item": "buckets"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-07",
+  "kind": "gossip",
+  "family": "hoarding",
+  "when": "The law in force limits bread only. {first} bought no bread that day and {count} of {item} (another food, a plural), at least 4. Nobody in town missed a supper that day.",
+  "text": "The ration only says bread. {first} bought none on {day}, and {count} {item}.",
+  "fills": [
+   {
+    "first": "Magda",
+    "day": "Monday",
+    "count": "eight",
+    "item": "cakes"
+   },
+   {
+    "first": "Kit",
+    "day": "Tuesday",
+    "count": "four",
+    "item": "cakes"
+   },
+   {
+    "first": "Ivo",
+    "day": "Monday",
+    "count": "seven",
+    "item": "fish"
+   },
+   {
+    "first": "Dorcas",
+    "day": "Monday",
+    "count": "six",
+    "item": "cakes"
+   },
+   {
+    "first": "Greta",
+    "day": "Wednesday",
+    "count": "five",
+    "item": "fish"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-08",
+  "kind": "gossip",
+  "family": "hoarding",
+  "when": "{first} bought {count} loaves, at least 4, at {before} each the day before a bread law began, 3 or more days ago, and still has some. The price today is {after}, lower. Nobody in town missed a supper that day.",
+  "text": "{first} got {count} loaves in at {before}, the day before the law. They're {after} now, and fresh.",
+  "fills": [
+   {
+    "first": "Dorcas",
+    "count": "eight",
+    "before": "ninepence",
+    "after": "fourpence"
+   },
+   {
+    "first": "Kit",
+    "count": "four",
+    "before": "fivepence",
+    "after": "fourpence"
+   },
+   {
+    "first": "Ivo",
+    "count": "seven",
+    "before": "a shilling",
+    "after": "threepence"
+   },
+   {
+    "first": "Vera",
+    "count": "six",
+    "before": "eightpence",
+    "after": "sixpence"
+   },
+   {
+    "first": "Hector",
+    "count": "five",
+    "before": "sevenpence",
+    "after": "fourpence"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-09",
+  "kind": "gossip",
+  "family": "hoarding",
+  "when": "{first} sold {friend} {count} loaves on {day}, at least 2, for more than {first} paid. Later that week {friend} sold {after} back to {first} for more than {friend} paid. A ration is in force. Nobody in town missed a supper that day.",
+  "text": "{first} sold {friend} {count} loaves on {day}, at a profit. {friend}'s sold {after} back, at another.",
+  "fills": [
+   {
+    "first": "Ivo",
+    "friend": "Magda",
+    "count": "six",
+    "day": "Monday",
+    "after": "four"
+   },
+   {
+    "first": "Kit",
+    "friend": "Vera",
+    "count": "two",
+    "day": "Monday",
+    "after": "one"
+   },
+   {
+    "first": "Dorcas",
+    "friend": "Ruth",
+    "count": "eight",
+    "day": "Tuesday",
+    "after": "five"
+   },
+   {
+    "first": "Cato",
+    "friend": "Lena",
+    "count": "three",
+    "day": "Monday",
+    "after": "two"
+   },
+   {
+    "first": "Nessa",
+    "friend": "Odo",
+    "count": "four",
+    "day": "Wednesday",
+    "after": "three"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-10",
+  "kind": "gossip",
+  "family": "hoarding",
+  "when": "A law allows each person a fixed number of {item} (a plural) a day. Hector Plumb has bought exactly that number every day for {count} days, at least 3, and holds {total}. Nobody in town missed a supper that day.",
+  "text": "\"{law}.\" Hector's bought exactly that for {count} days, and there are {total} {item} in the front room.",
+  "fills": [
+   {
+    "law": "Two loaves each a day",
+    "count": "five",
+    "total": "six",
+    "item": "loaves"
+   },
+   {
+    "law": "Everyone may buy two loaves a day",
+    "count": "three",
+    "total": "four",
+    "item": "loaves"
+   },
+   {
+    "law": "Three fish each a day",
+    "count": "four",
+    "total": "seven",
+    "item": "fish"
+   },
+   {
+    "law": "One bucket per person a day",
+    "count": "nine",
+    "total": "nine",
+    "item": "buckets"
+   },
+   {
+    "law": "Each person gets two loaves daily",
+    "count": "six",
+    "total": "eight",
+    "item": "loaves"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-11",
+  "kind": "gossip",
+  "family": "hoarding",
+  "when": "The law limits how much bread a person may buy. {first}'s home has {count} people, at least 2, and holds {total} loaves, more than 3 for each of them. Nobody in town missed a supper that day.",
+  "text": "\"{law}.\" There's {count} of them in {first}'s house, and {total} loaves.",
+  "fills": [
+   {
+    "count": "two",
+    "first": "Kit",
+    "total": "seven",
+    "law": "Two loaves each a day"
+   },
+   {
+    "count": "five",
+    "first": "Vera",
+    "total": "thirty-one",
+    "law": "No more than two loaves a day each"
+   },
+   {
+    "count": "three",
+    "first": "Jory",
+    "total": "fourteen",
+    "law": "Everyone gets three loaves a day"
+   },
+   {
+    "count": "four",
+    "first": "Lena",
+    "total": "twenty-two",
+    "law": "One loaf per person per day"
+   },
+   {
+    "count": "six",
+    "first": "Dorcas",
+    "total": "twenty",
+    "law": "Two loaves a day and no more"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-12",
+  "kind": "gossip",
+  "family": "hoarding",
+  "when": "{first} bought at least 4 {item} (a plural) from the ship because the law covers goods sold in town. {day} is the day it docked. Nobody in town missed a supper that day.",
+  "text": "The limit's for shops. {first} met the ship on {day} and walked home with {count} {item}.",
+  "fills": [
+   {
+    "first": "Ivo",
+    "day": "Tuesday",
+    "count": "eight",
+    "item": "loaves"
+   },
+   {
+    "first": "Kit",
+    "day": "Friday",
+    "count": "four",
+    "item": "loaves"
+   },
+   {
+    "first": "Magda",
+    "day": "Tuesday",
+    "count": "seven",
+    "item": "cakes"
+   },
+   {
+    "first": "Dorcas",
+    "day": "Friday",
+    "count": "six",
+    "item": "loaves"
+   },
+   {
+    "first": "Osk",
+    "day": "Tuesday",
+    "count": "five",
+    "item": "fish"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-13",
+  "kind": "gossip",
+  "family": "hoarding",
+  "when": "A ration on bread has been signed and has not begun. {first} holds {count} loaves and the speaker holds {total}, both at least 5. Nobody in town missed a supper that day.",
+  "text": "{first}'s got {count} loaves in, which is greedy, with a ration coming. I've got {total}.",
+  "fills": [
+   {
+    "first": "Dorcas",
+    "count": "eight",
+    "total": "seven"
+   },
+   {
+    "first": "Kit",
+    "count": "six",
+    "total": "six"
+   },
+   {
+    "first": "Ivo",
+    "count": "seven",
+    "total": "eight"
+   },
+   {
+    "first": "Nan",
+    "count": "eight",
+    "total": "five"
+   },
+   {
+    "first": "Magda",
+    "count": "six",
+    "total": "seven"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-14",
+  "kind": "gossip",
+  "family": "hoarding",
+  "when": "{first} was fined for holding over the limit, paid {fine}, and later sold the extra {item} (a plural) for {gain}, which is more than the fine. Nobody in town missed a supper that day.",
+  "text": "{first} was fined {fine} for {count} {item} over the limit, and then sold them for {gain}.",
+  "fills": [
+   {
+    "first": "Ivo",
+    "count": "eight",
+    "item": "loaves",
+    "fine": "two shillings",
+    "gain": "six shillings"
+   },
+   {
+    "first": "Kit",
+    "count": "four",
+    "item": "loaves",
+    "fine": "two shillings",
+    "gain": "two shillings and fourpence"
+   },
+   {
+    "first": "Magda",
+    "count": "seven",
+    "item": "cakes",
+    "fine": "three shillings",
+    "gain": "seven shillings"
+   },
+   {
+    "first": "Dorcas",
+    "count": "six",
+    "item": "buckets",
+    "fine": "four shillings",
+    "gain": "nine shillings"
+   },
+   {
+    "first": "Cato",
+    "count": "five",
+    "item": "hens",
+    "fine": "two shillings",
+    "gain": "five shillings"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-15",
+  "kind": "gossip",
+  "family": "hoarding",
+  "when": "{first} has baked at home since the ration began and has bought no bread since. {friend} has bought {count} loaves from {first}, at least 2. Nobody in town missed a supper that day.",
+  "text": "{first} hasn't bought a loaf since the ration. {friend}'s had {count}, all from {first}'s oven.",
+  "fills": [
+   {
+    "first": "Ruth",
+    "friend": "Wilf",
+    "count": "six"
+   },
+   {
+    "first": "Kit",
+    "friend": "Vera",
+    "count": "two"
+   },
+   {
+    "first": "Nessa",
+    "friend": "Magda",
+    "count": "five"
+   },
+   {
+    "first": "Edda",
+    "friend": "Hector",
+    "count": "four"
+   },
+   {
+    "first": "Lena",
+    "friend": "Jory",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-16",
+  "kind": "headline",
+  "family": "hoarding",
+  "when": "A limit on {item} (a plural) began at sunset on {day}. {total} were sold in town that day before sunset. {count} is the usual figure for that weekday, and less than half of {total}. Nobody in town missed a supper that day.",
+  "text": "LIMIT ON {item} BEGINS AT SUNSET",
+  "sub": "By sunset on {day}, {total} had been sold. The usual figure is {count}.",
+  "fills": [
+   {
+    "item": "loaves",
+    "total": "412",
+    "day": "Monday",
+    "count": "96"
+   },
+   {
+    "item": "fish",
+    "total": "180",
+    "day": "Monday",
+    "count": "74"
+   },
+   {
+    "item": "loaves",
+    "total": "203",
+    "day": "Monday",
+    "count": "99"
+   },
+   {
+    "item": "buckets",
+    "total": "61",
+    "day": "Monday",
+    "count": "two"
+   },
+   {
+    "item": "cakes",
+    "total": "88",
+    "day": "Monday",
+    "count": "17"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-17",
+  "kind": "headline",
+  "family": "hoarding",
+  "when": "One resident bought at least 4 loaves and that purchase emptied the bakery. {friend} was next to be served there and bought no bread. Nobody in town missed a supper that day.",
+  "text": "LAST {count} LOAVES GO TO ONE CUSTOMER",
+  "sub": "{name}, {trade}, was served at {hour} on {day}. Next in line was {friend}.",
+  "fills": [
+   {
+    "count": "eight",
+    "name": "Dorcas Tull",
+    "trade": "landlady",
+    "hour": "ten",
+    "day": "Monday",
+    "friend": "Hector Plumb"
+   },
+   {
+    "count": "four",
+    "name": "Kit Thorn",
+    "trade": "weaver",
+    "hour": "two",
+    "day": "Tuesday",
+    "friend": "Vera Dell"
+   },
+   {
+    "count": "seven",
+    "name": "Ivo Sard",
+    "trade": "harbourmaster",
+    "hour": "eight",
+    "day": "Monday",
+    "friend": "Odo Pell"
+   },
+   {
+    "count": "five",
+    "name": "Lena Finch",
+    "trade": "smith",
+    "hour": "noon",
+    "day": "Friday",
+    "friend": "Osk Hale"
+   },
+   {
+    "count": "six",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "hour": "ten",
+    "day": "Wednesday",
+    "friend": "Wilf Garrow"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-18",
+  "kind": "headline",
+  "family": "hoarding",
+  "when": "Shops held {before} loaves at closing and homes held {after}, at least five times as many. A law on selling bread is in force. Nobody in town missed a supper that day.",
+  "text": "BREAD PLENTIFUL, MOSTLY INDOORS",
+  "sub": "The bakeries closed on {day} with {before} loaves. The town's kitchens held {after}.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "before": "no",
+    "after": "611"
+   },
+   {
+    "day": "Thursday",
+    "before": "twelve",
+    "after": "640"
+   },
+   {
+    "day": "Monday",
+    "before": "three",
+    "after": "388"
+   },
+   {
+    "day": "Friday",
+    "before": "41",
+    "after": "230"
+   },
+   {
+    "day": "Saturday",
+    "before": "six",
+    "after": "97"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-19",
+  "kind": "headline",
+  "family": "hoarding",
+  "when": "A limit on keeping {item} (a plural) was inspected on {day} and nobody was over it. At least 2 residents lent some to a friend that morning and had them back by the next day. Nobody in town missed a supper that day.",
+  "text": "NOBODY FOUND OVER THE LIMIT",
+  "sub": "The constable inspected {total} residents on {day}. That morning, {count} of them had lent {item} to a friend.",
+  "fills": [
+   {
+    "total": "200",
+    "day": "Friday",
+    "count": "41",
+    "item": "loaves"
+   },
+   {
+    "total": "88",
+    "day": "Friday",
+    "count": "two",
+    "item": "hens"
+   },
+   {
+    "total": "203",
+    "day": "Friday",
+    "count": "17",
+    "item": "buckets"
+   },
+   {
+    "total": "140",
+    "day": "Friday",
+    "count": "nine",
+    "item": "cakes"
+   },
+   {
+    "total": "61",
+    "day": "Friday",
+    "count": "three",
+    "item": "loaves"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-20",
+  "kind": "headline",
+  "family": "hoarding",
+  "when": "{name} bought at least 4 of {item} (a plural) at {before} on {day}. A law then changed the price and they now sell at {after}, lower. Nobody in town missed a supper that day.",
+  "text": "PRICE OF {item} FALLS TO {after}",
+  "sub": "It was {before} on {day}, when {name}, {trade}, bought {count}.",
+  "fills": [
+   {
+    "item": "loaves",
+    "after": "fourpence",
+    "before": "ninepence",
+    "day": "Monday",
+    "name": "Dorcas Tull",
+    "trade": "landlady",
+    "count": "eight"
+   },
+   {
+    "item": "loaves",
+    "after": "threepence",
+    "before": "fourpence",
+    "day": "Thursday",
+    "name": "Kit Thorn",
+    "trade": "weaver",
+    "count": "four"
+   },
+   {
+    "item": "cakes",
+    "after": "fivepence",
+    "before": "one shilling",
+    "day": "Tuesday",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "count": "seven"
+   },
+   {
+    "item": "fish",
+    "after": "twopence",
+    "before": "sixpence",
+    "day": "Monday",
+    "name": "Ivo Sard",
+    "trade": "harbourmaster",
+    "count": "six"
+   },
+   {
+    "item": "buckets",
+    "after": "sixpence",
+    "before": "two shillings",
+    "day": "Wednesday",
+    "name": "Nessa Crake",
+    "trade": "rat catcher",
+    "count": "twelve"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-21",
+  "kind": "headline",
+  "family": "hoarding",
+  "when": "{name} gave away {count} loaves, at least 3, to {total} people, at least 2, on a day the bakeries sold out. {name} had bought them the day before a ration began. Nobody in town missed a supper that day.",
+  "text": "{name} OPENS CUPBOARD",
+  "sub": "The bakeries were empty on {day}. {name}, {trade}, gave {total} neighbours {count} loaves.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "trade": "landlady",
+    "count": "seven",
+    "total": "five",
+    "day": "Thursday"
+   },
+   {
+    "name": "Kit Thorn",
+    "trade": "weaver",
+    "count": "three",
+    "total": "two",
+    "day": "Tuesday"
+   },
+   {
+    "name": "Hector Plumb",
+    "trade": "retired surveyor",
+    "count": "eight",
+    "total": "eight",
+    "day": "Friday"
+   },
+   {
+    "name": "Nessa Crake",
+    "trade": "rat catcher",
+    "count": "six",
+    "total": "four",
+    "day": "Monday"
+   },
+   {
+    "name": "Pia Vane",
+    "trade": "farmer",
+    "count": "five",
+    "total": "three",
+    "day": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-22",
+  "kind": "headline",
+  "family": "hoarding",
+  "when": "The law limits bread and nothing else baked. Nobody has broken it. Sales of {item} (a plural) at least doubled, from {before} last week to {after} this week. Nobody in town missed a supper that day.",
+  "text": "BREAD RATION KEPT TO THE LETTER",
+  "sub": "No resident has gone over it. Sales of {item} went from {before} last week to {after} in this one.",
+  "fills": [
+   {
+    "item": "cakes",
+    "before": "14",
+    "after": "231"
+   },
+   {
+    "item": "fish",
+    "before": "90",
+    "after": "204"
+   },
+   {
+    "item": "cakes",
+    "before": "30",
+    "after": "61"
+   },
+   {
+    "item": "hens",
+    "before": "five",
+    "after": "44"
+   },
+   {
+    "item": "cakes",
+    "before": "22",
+    "after": "118"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-23",
+  "kind": "caption",
+  "family": "hoarding",
+  "when": "{name} lives alone and holds at least 5 of {item} (a plural) under a law that limits buying them. Nobody in town missed a supper that day.",
+  "text": "{name}, who lives alone, and {count} {item}.",
+  "fills": [
+   {
+    "name": "Hector Plumb",
+    "count": "eight",
+    "item": "loaves"
+   },
+   {
+    "name": "Kit Thorn",
+    "count": "five",
+    "item": "loaves"
+   },
+   {
+    "name": "Nessa Crake",
+    "count": "14",
+    "item": "hens"
+   },
+   {
+    "name": "Ottilie Marsh",
+    "count": "six",
+    "item": "cakes"
+   },
+   {
+    "name": "Vera Dell",
+    "count": "nine",
+    "item": "buckets"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-24",
+  "kind": "caption",
+  "family": "hoarding",
+  "when": "Same day. {name} holds {count} loaves, at least 5, and the nearest bakery has {before}, fewer than 5. Nobody in town missed a supper that day.",
+  "text": "{name}'s kitchen: {count} loaves. The bakery, same evening: {before}.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "count": "eight",
+    "before": "none"
+   },
+   {
+    "name": "Kit Thorn",
+    "count": "five",
+    "before": "four"
+   },
+   {
+    "name": "Magda Quist",
+    "count": "eight",
+    "before": "one"
+   },
+   {
+    "name": "Cato Stow",
+    "count": "six",
+    "before": "none"
+   },
+   {
+    "name": "Ivo Sard",
+    "count": "seven",
+    "before": "two"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-25",
+  "kind": "caption",
+  "family": "hoarding",
+  "when": "A limit on keeping {item} (a plural) is in force. {name} lent some to {friend} that morning and the picture is taken on inspection day. Nobody in town missed a supper that day.",
+  "text": "Inspection day. {name} has {before} {item}. {friend} has {after}.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "before": "two",
+    "item": "loaves",
+    "friend": "Jory Bick",
+    "after": "nine"
+   },
+   {
+    "name": "Kit Thorn",
+    "before": "four",
+    "item": "loaves",
+    "friend": "Vera Dell",
+    "after": "five"
+   },
+   {
+    "name": "Lettice Dray",
+    "before": "six",
+    "item": "hens",
+    "friend": "Ruth Garrow",
+    "after": "14"
+   },
+   {
+    "name": "Lena Finch",
+    "before": "no",
+    "item": "cakes",
+    "friend": "Cato Stow",
+    "after": "eight"
+   },
+   {
+    "name": "Osk Hale",
+    "before": "two",
+    "item": "buckets",
+    "friend": "Greta Pike",
+    "after": "three"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-26",
+  "kind": "caption",
+  "family": "hoarding",
+  "when": "{name} gave {friend} {after} loaves, at least 2, out of a store of {count} bought before the ration. Nobody in town missed a supper that day.",
+  "text": "{name}, with {count} loaves. {friend}, going home with {after}.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "count": "eight",
+    "friend": "Jory Bick",
+    "after": "three"
+   },
+   {
+    "name": "Kit Thorn",
+    "count": "five",
+    "friend": "Vera Dell",
+    "after": "two"
+   },
+   {
+    "name": "Hector Plumb",
+    "count": "seven",
+    "friend": "Ruth Garrow",
+    "after": "four"
+   },
+   {
+    "name": "Nessa Crake",
+    "count": "six",
+    "friend": "Osk Hale",
+    "after": "two"
+   },
+   {
+    "name": "Ivo Sard",
+    "count": "eight",
+    "friend": "Lena Finch",
+    "after": "five"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-27",
+  "kind": "caption",
+  "family": "hoarding",
+  "when": "A limit begins at sunset on this day. {name} was served at least twice before then and bought {count} of {item} (a plural) in all, at least 5. Nobody in town missed a supper that day.",
+  "text": "{name}, {hour}, with {count} {item}. The limit starts at sunset.",
+  "fills": [
+   {
+    "name": "Ruth Garrow",
+    "hour": "four o'clock",
+    "count": "eight",
+    "item": "loaves"
+   },
+   {
+    "name": "Kit Thorn",
+    "hour": "noon",
+    "count": "five",
+    "item": "loaves"
+   },
+   {
+    "name": "Ivo Sard",
+    "hour": "two o'clock",
+    "count": "seven",
+    "item": "fish"
+   },
+   {
+    "name": "Dorcas Tull",
+    "hour": "ten o'clock",
+    "count": "six",
+    "item": "cakes"
+   },
+   {
+    "name": "Nessa Crake",
+    "hour": "four o'clock",
+    "count": "twelve",
+    "item": "buckets"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-28",
+  "kind": "petition",
+  "family": "hoarding",
+  "when": "The petitioner bought {count} of {item} (a plural), at least 4, at {before} each. A law has since brought the price down to {after}. Nobody in town missed a supper that day.",
+  "text": "I bought {count} {item} at {before} each, and your law has made them {after}. I ask for one that puts mine back.",
+  "fills": [
+   {
+    "count": "eight",
+    "item": "loaves",
+    "before": "ninepence",
+    "after": "fourpence"
+   },
+   {
+    "count": "four",
+    "item": "loaves",
+    "before": "fivepence",
+    "after": "fourpence"
+   },
+   {
+    "count": "seven",
+    "item": "cakes",
+    "before": "a shilling",
+    "after": "fivepence"
+   },
+   {
+    "count": "twelve",
+    "item": "buckets",
+    "before": "two shillings",
+    "after": "sixpence"
+   },
+   {
+    "count": "six",
+    "item": "fish",
+    "before": "sixpence",
+    "after": "twopence"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-29",
+  "kind": "petition",
+  "family": "hoarding",
+  "when": "The petitioner bought {count} of {item} (a plural), at least 4, today. No limit on them is in force yet. Nobody in town missed a supper that day.",
+  "text": "I ask that {item} be limited to {before} for each customer, starting tomorrow. Today I bought {count}.",
+  "fills": [
+   {
+    "item": "loaves",
+    "before": "two",
+    "count": "eight"
+   },
+   {
+    "item": "loaves",
+    "before": "three",
+    "count": "four"
+   },
+   {
+    "item": "buckets",
+    "before": "one",
+    "count": "twelve"
+   },
+   {
+    "item": "cakes",
+    "before": "two",
+    "count": "seven"
+   },
+   {
+    "item": "fish",
+    "before": "four",
+    "count": "six"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-30",
+  "kind": "petition",
+  "family": "hoarding",
+  "when": "The petitioner was fined {fine} for keeping {count} of {item} (a plural), at least 4, under a holding limit, and still has some. Nobody in town missed a supper that day.",
+  "text": "I was fined {fine} for keeping {count} {item}. I ask to pay it in {item}.",
+  "fills": [
+   {
+    "fine": "two shillings",
+    "count": "eight",
+    "item": "loaves"
+   },
+   {
+    "fine": "two shillings",
+    "count": "five",
+    "item": "loaves"
+   },
+   {
+    "fine": "five shillings",
+    "count": "fourteen",
+    "item": "hens"
+   },
+   {
+    "fine": "three shillings",
+    "count": "nine",
+    "item": "buckets"
+   },
+   {
+    "fine": "four shillings",
+    "count": "seven",
+    "item": "cakes"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-31",
+  "kind": "petition",
+  "family": "hoarding",
+  "when": "A price cap on bread covers shops only. The petitioner sold {count} loaves, at least 3, from home at {after}, above the cap. Nobody in town missed a supper that day.",
+  "text": "The cap on bread is for shops. I sold {count} loaves at {after} in my kitchen, and ask you to confirm it is one.",
+  "fills": [
+   {
+    "count": "eight",
+    "after": "ninepence"
+   },
+   {
+    "count": "three",
+    "after": "fivepence"
+   },
+   {
+    "count": "six",
+    "after": "a shilling"
+   },
+   {
+    "count": "seven",
+    "after": "eightpence"
+   },
+   {
+    "count": "five",
+    "after": "sevenpence"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-32",
+  "kind": "clerk",
+  "family": "hoarding",
+  "when": "The law limits buying {item} (a plural) but not keeping them. {name} holds {count}, at least 5. Nobody in town missed a supper that day.",
+  "text": "The limit is on buying, and not on keeping. {name} is keeping {count} {item}.",
+  "fills": [
+   {
+    "name": "Dorcas Tull",
+    "count": "eight",
+    "item": "loaves"
+   },
+   {
+    "name": "Kit Thorn",
+    "count": "five",
+    "item": "loaves"
+   },
+   {
+    "name": "Nessa Crake",
+    "count": "14",
+    "item": "buckets"
+   },
+   {
+    "name": "Magda Quist",
+    "count": "seven",
+    "item": "cakes"
+   },
+   {
+    "name": "Ivo Sard",
+    "count": "six",
+    "item": "fish"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-33",
+  "kind": "clerk",
+  "family": "hoarding",
+  "when": "The law allows {before} loaves, at least 2, to each person. {name}'s home has {count} people, at least 4. Nobody in town missed a supper that day.",
+  "text": "You have allowed {before} loaves to a person. There are {count} persons living at {name}'s address.",
+  "fills": [
+   {
+    "before": "two",
+    "count": "seven",
+    "name": "Dorcas Tull"
+   },
+   {
+    "before": "two",
+    "count": "four",
+    "name": "Kit Thorn"
+   },
+   {
+    "before": "three",
+    "count": "eleven",
+    "name": "Magda Quist"
+   },
+   {
+    "before": "three",
+    "count": "six",
+    "name": "Jory Bick"
+   },
+   {
+    "before": "two",
+    "count": "five",
+    "name": "Vera Dell"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-34",
+  "kind": "clerk",
+  "family": "hoarding",
+  "when": "A limit on {item} (a plural) was signed on {day} and began at sunset. {count} were sold in the hours between. Nobody in town missed a supper that day.",
+  "text": "The law was signed on {day} and began at sunset. In between, the town bought {count} {item}.",
+  "fills": [
+   {
+    "day": "Monday",
+    "count": "412",
+    "item": "loaves"
+   },
+   {
+    "day": "Monday",
+    "count": "74",
+    "item": "loaves"
+   },
+   {
+    "day": "Monday",
+    "count": "61",
+    "item": "buckets"
+   },
+   {
+    "day": "Monday",
+    "count": "180",
+    "item": "fish"
+   },
+   {
+    "day": "Monday",
+    "count": "33",
+    "item": "cakes"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-35",
+  "kind": "notice",
+  "family": "hoarding",
+  "when": "{name} is reselling {count} of {item} (a plural), at least 3, bought on {day} at {before}. The asking price {after} is higher. Nobody in town missed a supper that day.",
+  "text": "FOR SALE. {count} {item}, bought on {day} at {before} each. Now {after}. Apply to {name}.",
+  "fills": [
+   {
+    "count": "Eight",
+    "item": "loaves",
+    "day": "Monday",
+    "before": "fourpence",
+    "after": "ninepence",
+    "name": "I. Sard"
+   },
+   {
+    "count": "Three",
+    "item": "loaves",
+    "day": "Tuesday",
+    "before": "fourpence",
+    "after": "fivepence",
+    "name": "K. Thorn"
+   },
+   {
+    "count": "Twelve",
+    "item": "buckets",
+    "day": "Monday",
+    "before": "sixpence",
+    "after": "two shillings",
+    "name": "N. Crake"
+   },
+   {
+    "count": "Seven",
+    "item": "cakes",
+    "day": "Friday",
+    "before": "fivepence",
+    "after": "one shilling",
+    "name": "M. Quist"
+   },
+   {
+    "count": "Six",
+    "item": "fish",
+    "day": "Thursday",
+    "before": "threepence",
+    "after": "fourpence",
+    "name": "O. Hale"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-36",
+  "kind": "notice",
+  "family": "hoarding",
+  "when": "A daily limit of {before} {item} (at least 2, a plural) is in force and {name} has bought the whole of today's allowance. Nobody in town missed a supper that day.",
+  "text": "BAKERY. By law, {before} {item} a day to each customer. {name} has had today's.",
+  "fills": [
+   {
+    "before": "two",
+    "item": "loaves",
+    "name": "Dorcas Tull"
+   },
+   {
+    "before": "two",
+    "item": "loaves",
+    "name": "Kit Thorn"
+   },
+   {
+    "before": "three",
+    "item": "cakes",
+    "name": "Magda Quist"
+   },
+   {
+    "before": "five",
+    "item": "loaves",
+    "name": "Hector Plumb"
+   },
+   {
+    "before": "four",
+    "item": "loaves",
+    "name": "Ruth Garrow"
+   }
+  ]
+ },
+ {
+  "id": "hoarding-37",
+  "kind": "notice",
+  "family": "hoarding",
+  "when": "A limit on keeping {item} (a plural) is inspected each {day}. At the last inspection nobody was over it, and at least 2 residents had lent some out that morning. Nobody in town missed a supper that day.",
+  "text": "COURTHOUSE. Homes will be inspected for {item} on {day}, as announced. Last time, {count} residents had lent theirs out.",
+  "fills": [
+   {
+    "item": "loaves",
+    "day": "Friday",
+    "count": "41"
+   },
+   {
+    "item": "hens",
+    "day": "Friday",
+    "count": "two"
+   },
+   {
+    "item": "buckets",
+    "day": "Friday",
+    "count": "17"
+   },
+   {
+    "item": "cakes",
+    "day": "Friday",
+    "count": "nine"
+   },
+   {
+    "item": "loaves",
+    "day": "Friday",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "queues-01",
+  "kind": "gossip",
+  "family": "queues",
+  "when": "{first} waited outside a bakery before it opened on {day}. The bakery closed that evening with {count} loaves unsold, at least 3. A bread law is in force. Nobody in town missed a supper that day.",
+  "text": "{first} was outside the bakery two hours early on {day}, what with the ration. They shut that night with {count} loaves over.",
+  "fills": [
+   {
+    "first": "Hector",
+    "day": "Tuesday",
+    "count": "thirty-one"
+   },
+   {
+    "first": "Kit",
+    "day": "Thursday",
+    "count": "three"
+   },
+   {
+    "first": "Dorcas",
+    "day": "Monday",
+    "count": "twelve"
+   },
+   {
+    "first": "Vera",
+    "day": "Friday",
+    "count": "nine"
+   },
+   {
+    "first": "Wilf",
+    "day": "Wednesday",
+    "count": "fourteen"
+   }
+  ]
+ },
+ {
+  "id": "queues-02",
+  "kind": "gossip",
+  "family": "queues",
+  "when": "A law forbids shops to open before a set hour. The first person waiting outside the bakery that day came at {before}, earlier than that. Nobody in town missed a supper that day.",
+  "text": "\"{law}.\" The queue opened at {before}.",
+  "fills": [
+   {
+    "law": "No shop may open before eight",
+    "before": "six"
+   },
+   {
+    "law": "Bakers can't open until ten",
+    "before": "eight"
+   },
+   {
+    "law": "No selling anything before noon",
+    "before": "ten"
+   },
+   {
+    "law": "Shops must stay shut till eight",
+    "before": "six"
+   },
+   {
+    "law": "Nobody opens a shop before ten",
+    "before": "six"
+   }
+  ]
+ },
+ {
+  "id": "queues-03",
+  "kind": "gossip",
+  "family": "queues",
+  "when": "A price cap on bread is in force. The speaker went to buy it {count} times, at least 3, found it sold out each time, and ate something else each night. Nobody in town missed a supper that day.",
+  "text": "Bread's {cost} now, by law. I've been for it {count} times and haven't had to pay it yet.",
+  "fills": [
+   {
+    "cost": "fourpence",
+    "count": "five"
+   },
+   {
+    "cost": "threepence",
+    "count": "three"
+   },
+   {
+    "cost": "twopence",
+    "count": "six"
+   },
+   {
+    "cost": "sixpence",
+    "count": "three"
+   },
+   {
+    "cost": "a shilling",
+    "count": "four"
+   }
+  ]
+ },
+ {
+  "id": "queues-04",
+  "kind": "gossip",
+  "family": "queues",
+  "when": "Bakery price {before} under a cap, with at least 3 people waiting. {first} sold bread from home the same day at {after}, higher. Nobody in town missed a supper that day.",
+  "text": "It's {before} at the bakery and there's a queue. It's {after} at {first}'s back door and there isn't.",
+  "fills": [
+   {
+    "before": "fourpence",
+    "after": "ninepence",
+    "first": "Ivo"
+   },
+   {
+    "before": "fourpence",
+    "after": "fivepence",
+    "first": "Kit"
+   },
+   {
+    "before": "threepence",
+    "after": "a shilling",
+    "first": "Magda"
+   },
+   {
+    "before": "twopence",
+    "after": "sixpence",
+    "first": "Dorcas"
+   },
+   {
+    "before": "fivepence",
+    "after": "eightpence",
+    "first": "Nessa"
+   }
+  ]
+ },
+ {
+  "id": "queues-05",
+  "kind": "gossip",
+  "family": "queues",
+  "when": "Queuing outside shops is forbidden. The constable fined {count} people, at least 2, in one queue, in the order they stood. Nobody in town missed a supper that day.",
+  "text": "You're not to queue before {hour} now. Wilf fined {count} of them for it on {day}, starting at the front.",
+  "fills": [
+   {
+    "hour": "eight",
+    "count": "eleven",
+    "day": "Tuesday"
+   },
+   {
+    "hour": "eight",
+    "count": "two",
+    "day": "Friday"
+   },
+   {
+    "hour": "ten",
+    "count": "nineteen",
+    "day": "Monday"
+   },
+   {
+    "hour": "six",
+    "count": "four",
+    "day": "Thursday"
+   },
+   {
+    "hour": "noon",
+    "count": "seven",
+    "day": "Wednesday"
+   }
+  ]
+ },
+ {
+  "id": "queues-06",
+  "kind": "gossip",
+  "family": "queues",
+  "when": "A limit for each person is in force and the player's own words include 'a head' or 'per head'. {count} people from {first}'s home, at least 3, were served together, {first} among them. Nobody in town missed a supper that day.",
+  "text": "\"{law}.\" {first} brought {count} heads.",
+  "fills": [
+   {
+    "law": "Two loaves a head",
+    "first": "Dorcas",
+    "count": "seven"
+   },
+   {
+    "law": "One loaf per head per day",
+    "first": "Kit",
+    "count": "three"
+   },
+   {
+    "law": "Three loaves a head and no more",
+    "first": "Vera",
+    "count": "five"
+   },
+   {
+    "law": "Bread is two loaves a head",
+    "first": "Jory",
+    "count": "four"
+   },
+   {
+    "law": "No more than one cake a head",
+    "first": "Magda",
+    "count": "six"
+   }
+  ]
+ },
+ {
+  "id": "queues-07",
+  "kind": "gossip",
+  "family": "queues",
+  "when": "A law brought a loaf from {before} down to {cost}. {count} people, at least 3, were waiting outside the bakery by {hour}, the speaker among them. The week before, nobody waited. Nobody in town missed a supper that day.",
+  "text": "Nobody queued when a loaf was {before}. The law made it {cost}, and there were {count} of us out there by {hour}.",
+  "fills": [
+   {
+    "before": "ninepence",
+    "cost": "fourpence",
+    "count": "thirty-one",
+    "hour": "six"
+   },
+   {
+    "before": "fivepence",
+    "cost": "fourpence",
+    "count": "four",
+    "hour": "eight"
+   },
+   {
+    "before": "a shilling",
+    "cost": "threepence",
+    "count": "fifty-two",
+    "hour": "six"
+   },
+   {
+    "before": "sevenpence",
+    "cost": "fivepence",
+    "count": "nine",
+    "hour": "eight"
+   },
+   {
+    "before": "eightpence",
+    "cost": "twopence",
+    "count": "forty",
+    "hour": "six"
+   }
+  ]
+ },
+ {
+  "id": "queues-08",
+  "kind": "gossip",
+  "family": "queues",
+  "when": "{first} bought the last loaf in the bakery and {friend}, next to be served, got none. {friend} had {count} loaves at home, at least 3. A bread law is in force. Nobody in town missed a supper that day.",
+  "text": "{first} got the last loaf on {day}, and {friend} was next. I'd be sorrier if {friend} hadn't {count} at home.",
+  "fills": [
+   {
+    "first": "Hector",
+    "day": "Tuesday",
+    "friend": "Dorcas",
+    "count": "seven"
+   },
+   {
+    "first": "Kit",
+    "day": "Friday",
+    "friend": "Vera",
+    "count": "three"
+   },
+   {
+    "first": "Jory",
+    "day": "Monday",
+    "friend": "Ivo",
+    "count": "six"
+   },
+   {
+    "first": "Osk",
+    "day": "Thursday",
+    "friend": "Magda",
+    "count": "five"
+   },
+   {
+    "first": "Lena",
+    "day": "Wednesday",
+    "friend": "Nessa",
+    "count": "four"
+   }
+  ]
+ },
+ {
+  "id": "queues-09",
+  "kind": "gossip",
+  "family": "queues",
+  "when": "{first} waited from {hour}, bought {before} loaves, the whole ration and at least 2, and gave {friend} {after} of them before six that evening. Nobody in town missed a supper that day.",
+  "text": "{first} stood out there from {hour} for the {before} loaves the law allows. {friend} had {after} of them by dinner.",
+  "fills": [
+   {
+    "first": "Hector",
+    "hour": "six",
+    "before": "two",
+    "friend": "Ruth",
+    "after": "one"
+   },
+   {
+    "first": "Kit",
+    "hour": "eight",
+    "before": "two",
+    "friend": "Vera",
+    "after": "one"
+   },
+   {
+    "first": "Wilf",
+    "hour": "six",
+    "before": "three",
+    "friend": "Jory",
+    "after": "two"
+   },
+   {
+    "first": "Greta",
+    "hour": "eight",
+    "before": "four",
+    "friend": "Osk",
+    "after": "three"
+   },
+   {
+    "first": "Odo",
+    "hour": "six",
+    "before": "two",
+    "friend": "Lena",
+    "after": "two"
+   }
+  ]
+ },
+ {
+  "id": "queues-10",
+  "kind": "gossip",
+  "family": "queues",
+  "when": "{first} waited outside the bakery on {day} and the bread sold out first. In the same two hours {first} bought {count} of {item} (a plural), at least 2. Bread has a price cap. Nobody in town missed a supper that day.",
+  "text": "{first} queued for the cheap bread on {day}. It ran out, so {first} came home with {count} {item}.",
+  "fills": [
+   {
+    "first": "Hector",
+    "day": "Tuesday",
+    "count": "four",
+    "item": "buckets"
+   },
+   {
+    "first": "Kit",
+    "day": "Thursday",
+    "count": "two",
+    "item": "cakes"
+   },
+   {
+    "first": "Magda",
+    "day": "Monday",
+    "count": "six",
+    "item": "fish"
+   },
+   {
+    "first": "Nessa",
+    "day": "Friday",
+    "count": "three",
+    "item": "hens"
+   },
+   {
+    "first": "Vera",
+    "day": "Wednesday",
+    "count": "five",
+    "item": "cakes"
+   }
+  ]
+ },
+ {
+  "id": "queues-11",
+  "kind": "gossip",
+  "family": "queues",
+  "when": "{first} waited outside the market bakery at least 3 mornings in one week and moved home to the market on {day}. A bread law is in force. Nobody in town missed a supper that day.",
+  "text": "{first} queued at the market {count} mornings this week, for the ration. On {day}, {first} moved to the market.",
+  "fills": [
+   {
+    "first": "Hector",
+    "count": "six",
+    "day": "Sunday"
+   },
+   {
+    "first": "Kit",
+    "count": "three",
+    "day": "Friday"
+   },
+   {
+    "first": "Vera",
+    "count": "five",
+    "day": "Saturday"
+   },
+   {
+    "first": "Osk",
+    "count": "four",
+    "day": "Thursday"
+   },
+   {
+    "first": "Lena",
+    "count": "six",
+    "day": "Friday"
+   }
+  ]
+ },
+ {
+  "id": "queues-12",
+  "kind": "gossip",
+  "family": "queues",
+  "when": "{first} is a baker under a price cap. More people waited at {first}'s opening than on any day before the cap. The bread sold out by {hour}, and the day's takings were {cost} lower than on the same weekday before it. Nobody in town missed a supper that day.",
+  "text": "{first}'s never had such a queue as since the cap. Sold out by {hour}, and {cost} down on the day.",
+  "fills": [
+   {
+    "first": "Odo",
+    "hour": "eight",
+    "cost": "three shillings"
+   },
+   {
+    "first": "Odo",
+    "hour": "noon",
+    "cost": "fourpence"
+   },
+   {
+    "first": "Tilda",
+    "hour": "ten",
+    "cost": "two shillings"
+   },
+   {
+    "first": "Edda",
+    "hour": "eight",
+    "cost": "five shillings"
+   },
+   {
+    "first": "Wim",
+    "hour": "ten",
+    "cost": "a shilling"
+   }
+  ]
+ },
+ {
+  "id": "queues-13",
+  "kind": "headline",
+  "family": "queues",
+  "when": "A law sets the hour the bakery opens. At least 3 people were waiting before it. {name} came first. Nobody in town missed a supper that day.",
+  "text": "BAKERY OPENS AT {hour}, AS ORDERED",
+  "sub": "By {before} there were {count} people outside. First was {name}, {trade}.",
+  "fills": [
+   {
+    "hour": "eight",
+    "before": "six",
+    "count": "31",
+    "name": "Hector Plumb",
+    "trade": "retired surveyor"
+   },
+   {
+    "hour": "ten",
+    "before": "eight",
+    "count": "three",
+    "name": "Kit Thorn",
+    "trade": "weaver"
+   },
+   {
+    "hour": "noon",
+    "before": "ten",
+    "count": "19",
+    "name": "Nan Tuttle",
+    "trade": "labourer"
+   },
+   {
+    "hour": "six",
+    "before": "four",
+    "count": "twelve",
+    "name": "Wilf Garrow",
+    "trade": "constable"
+   },
+   {
+    "hour": "eight",
+    "before": "six",
+    "count": "52",
+    "name": "Dorcas Tull",
+    "trade": "landlady"
+   }
+  ]
+ },
+ {
+  "id": "queues-14",
+  "kind": "headline",
+  "family": "queues",
+  "when": "A price cap was in force and no baker broke it that day. {count} people came for bread and {total} loaves were on sale, fewer than {count}. Nobody in town missed a supper that day.",
+  "text": "EVERY LOAF SOLD AT THE LAWFUL PRICE",
+  "sub": "On {day} the bakeries had {total}. They had {count} customers.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "total": "twelve",
+    "count": "94"
+   },
+   {
+    "day": "Friday",
+    "total": "40",
+    "count": "41"
+   },
+   {
+    "day": "Monday",
+    "total": "two",
+    "count": "60"
+   },
+   {
+    "day": "Thursday",
+    "total": "31",
+    "count": "77"
+   },
+   {
+    "day": "Saturday",
+    "total": "18",
+    "count": "25"
+   }
+  ]
+ },
+ {
+  "id": "queues-15",
+  "kind": "headline",
+  "family": "queues",
+  "when": "{name} bought the last loaf in town on {day}, at {hour}, under a price cap or ration. {friend} was next to be served and bought {item} (a number, at least 2, and another food) instead. Nobody in town missed a supper that day.",
+  "text": "LAST LOAF OF {day} GOES TO {name}",
+  "sub": "It was sold at {hour}. {friend} was next in line, and bought {item}.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "name": "Hector Plumb",
+    "hour": "ten",
+    "friend": "Dorcas Tull",
+    "item": "six cakes"
+   },
+   {
+    "day": "Friday",
+    "name": "Kit Thorn",
+    "hour": "two",
+    "friend": "Vera Dell",
+    "item": "two fish"
+   },
+   {
+    "day": "Monday",
+    "name": "Jory Bick",
+    "hour": "eight",
+    "friend": "Ivo Sard",
+    "item": "eight fish"
+   },
+   {
+    "day": "Thursday",
+    "name": "Ruth Garrow",
+    "hour": "noon",
+    "friend": "Wilf Garrow",
+    "item": "three cakes"
+   },
+   {
+    "day": "Wednesday",
+    "name": "Osk Hale",
+    "hour": "ten",
+    "friend": "Nessa Crake",
+    "item": "two hens"
+   }
+  ]
+ },
+ {
+  "id": "queues-16",
+  "kind": "headline",
+  "family": "queues",
+  "when": "Queuing outside shops at certain hours is forbidden. {count} people, at least 2, were fined {fine} each in one bread queue on {day}, and {total} of them, at least 2, bought bread there the same morning. Nobody in town missed a supper that day.",
+  "text": "BREAD QUEUE FINED",
+  "sub": "The constable fined {count} people {fine} each on {day}. Bread was then sold to {total} of them.",
+  "fills": [
+   {
+    "count": "eleven",
+    "fine": "two shillings",
+    "day": "Tuesday",
+    "total": "eleven"
+   },
+   {
+    "count": "two",
+    "fine": "two shillings",
+    "day": "Friday",
+    "total": "two"
+   },
+   {
+    "count": "19",
+    "fine": "one shilling",
+    "day": "Monday",
+    "total": "17"
+   },
+   {
+    "count": "four",
+    "fine": "five shillings",
+    "day": "Thursday",
+    "total": "three"
+   },
+   {
+    "count": "seven",
+    "fine": "three shillings",
+    "day": "Wednesday",
+    "total": "seven"
+   }
+  ]
+ },
+ {
+  "id": "queues-17",
+  "kind": "headline",
+  "family": "queues",
+  "when": "A price cap was repealed. In its last week at least 3 people waited each morning. This week nobody did. {after} is higher than {before}. Nobody in town missed a supper that day.",
+  "text": "NO QUEUE AT BAKERY SINCE {day}",
+  "sub": "Under the cap a loaf was {before}, with {count} people waiting. It is now {after}.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "before": "fourpence",
+    "count": "31",
+    "after": "ninepence"
+   },
+   {
+    "day": "Monday",
+    "before": "fourpence",
+    "count": "three",
+    "after": "fivepence"
+   },
+   {
+    "day": "Friday",
+    "before": "threepence",
+    "count": "52",
+    "after": "one shilling"
+   },
+   {
+    "day": "Thursday",
+    "before": "fivepence",
+    "count": "14",
+    "after": "eightpence"
+   },
+   {
+    "day": "Wednesday",
+    "before": "twopence",
+    "count": "40",
+    "after": "sixpence"
+   }
+  ]
+ },
+ {
+  "id": "queues-18",
+  "kind": "headline",
+  "family": "queues",
+  "when": "The ration is {before} loaves for each person. At least 3 people from {name}'s home were served together and bought {total} loaves between them. Nobody in town missed a supper that day.",
+  "text": "HOUSEHOLD OF {count} COLLECTS RATION IN PERSON",
+  "sub": "The limit is {before} loaves each. {name}, {trade}, and household carried home {total}.",
+  "fills": [
+   {
+    "count": "seven",
+    "before": "two",
+    "name": "Dorcas Tull",
+    "trade": "landlady",
+    "total": "14"
+   },
+   {
+    "count": "three",
+    "before": "two",
+    "name": "Kit Thorn",
+    "trade": "weaver",
+    "total": "six"
+   },
+   {
+    "count": "five",
+    "before": "three",
+    "name": "Vera Dell",
+    "trade": "farmer",
+    "total": "15"
+   },
+   {
+    "count": "four",
+    "before": "two",
+    "name": "Jory Bick",
+    "trade": "odd-job man",
+    "total": "eight"
+   },
+   {
+    "count": "six",
+    "before": "two",
+    "name": "Magda Quist",
+    "trade": "tavern keeper",
+    "total": "twelve"
+   }
+  ]
+ },
+ {
+  "id": "queues-19",
+  "kind": "headline",
+  "family": "queues",
+  "when": "{name} waited outside the bakery at least 3 mornings under a bread law, then baked at home on {day} and has not queued since. Nobody in town missed a supper that day.",
+  "text": "{name} LEAVES BREAD QUEUE",
+  "sub": "After {count} mornings outside the bakery, {name}, {trade}, baked at home on {day}.",
+  "fills": [
+   {
+    "name": "Nan Tuttle",
+    "count": "six",
+    "trade": "labourer",
+    "day": "Friday"
+   },
+   {
+    "name": "Kit Thorn",
+    "count": "three",
+    "trade": "weaver",
+    "day": "Thursday"
+   },
+   {
+    "name": "Hector Plumb",
+    "count": "eleven",
+    "trade": "retired surveyor",
+    "day": "Monday"
+   },
+   {
+    "name": "Lena Finch",
+    "count": "four",
+    "trade": "smith",
+    "day": "Saturday"
+   },
+   {
+    "name": "Osk Hale",
+    "count": "five",
+    "trade": "fisher",
+    "day": "Tuesday"
+   }
+  ]
+ },
+ {
+  "id": "queues-20",
+  "kind": "caption",
+  "family": "queues",
+  "when": "The picture is taken before the bakery opened under a ration, at an {hour} other than noon. {name} and {friend} head the queue and {count} more stand behind, at least 2. Nobody in town missed a supper that day.",
+  "text": "Waiting for {hour} o'clock: {name}, {friend} and {count} others.",
+  "fills": [
+   {
+    "hour": "eight",
+    "name": "Hector Plumb",
+    "friend": "Ruth Garrow",
+    "count": "29"
+   },
+   {
+    "hour": "ten",
+    "name": "Kit Thorn",
+    "friend": "Vera Dell",
+    "count": "two"
+   },
+   {
+    "hour": "six",
+    "name": "Dorcas Tull",
+    "friend": "Jory Bick",
+    "count": "17"
+   },
+   {
+    "hour": "eight",
+    "name": "Wilf Garrow",
+    "friend": "Nessa Crake",
+    "count": "nine"
+   },
+   {
+    "hour": "ten",
+    "name": "Ivo Sard",
+    "friend": "Magda Quist",
+    "count": "50"
+   }
+  ]
+ },
+ {
+  "id": "queues-21",
+  "kind": "caption",
+  "family": "queues",
+  "when": "The moment a bakery opened under a price cap. {total} loaves on sale and {count} people waiting, more than {total}. Nobody in town missed a supper that day.",
+  "text": "On sale at the lawful price: {total} loaves. In line: {count} people.",
+  "fills": [
+   {
+    "total": "twelve",
+    "count": "94"
+   },
+   {
+    "total": "nine",
+    "count": "ten"
+   },
+   {
+    "total": "two",
+    "count": "41"
+   },
+   {
+    "total": "31",
+    "count": "60"
+   },
+   {
+    "total": "18",
+    "count": "25"
+   }
+  ]
+ },
+ {
+  "id": "queues-22",
+  "kind": "caption",
+  "family": "queues",
+  "when": "{name} bought the last loaf and {friend}, served next, bought {count} of {item} (a plural), at least 2. A bread law is in force. Nobody in town missed a supper that day.",
+  "text": "{name}, with the last loaf. {friend}, with {count} {item}.",
+  "fills": [
+   {
+    "name": "Hector Plumb",
+    "friend": "Dorcas Tull",
+    "count": "six",
+    "item": "cakes"
+   },
+   {
+    "name": "Kit Thorn",
+    "friend": "Vera Dell",
+    "count": "two",
+    "item": "fish"
+   },
+   {
+    "name": "Jory Bick",
+    "friend": "Ivo Sard",
+    "count": "eight",
+    "item": "fish"
+   },
+   {
+    "name": "Ruth Garrow",
+    "friend": "Wilf Garrow",
+    "count": "three",
+    "item": "cakes"
+   },
+   {
+    "name": "Osk Hale",
+    "friend": "Nessa Crake",
+    "count": "four",
+    "item": "buckets"
+   }
+  ]
+ },
+ {
+  "id": "queues-23",
+  "kind": "caption",
+  "family": "queues",
+  "when": "{name} was first at the bakery door at least 3 mornings running under a ration. Nobody in town missed a supper that day.",
+  "text": "First at the door, {count} mornings running: {name}, {trade}.",
+  "fills": [
+   {
+    "count": "six",
+    "name": "Hector Plumb",
+    "trade": "retired surveyor"
+   },
+   {
+    "count": "three",
+    "name": "Kit Thorn",
+    "trade": "weaver"
+   },
+   {
+    "count": "five",
+    "name": "Nan Tuttle",
+    "trade": "labourer"
+   },
+   {
+    "count": "four",
+    "name": "Wilf Garrow",
+    "trade": "constable"
+   },
+   {
+    "count": "nine",
+    "name": "Odo Pell",
+    "trade": "baker"
+   }
+  ]
+ },
+ {
+  "id": "queues-24",
+  "kind": "caption",
+  "family": "queues",
+  "when": "Queuing before {hour} is forbidden. {count} people reached the bakery in the two hours from {hour}, at least 3, and nobody before. Nobody in town missed a supper that day.",
+  "text": "The bakery, before {hour}: nobody. The bakery, at {hour}: {count} people.",
+  "fills": [
+   {
+    "hour": "eight",
+    "count": "61"
+   },
+   {
+    "hour": "ten",
+    "count": "three"
+   },
+   {
+    "hour": "six",
+    "count": "40"
+   },
+   {
+    "hour": "noon",
+    "count": "22"
+   },
+   {
+    "hour": "eight",
+    "count": "nine"
+   }
+  ]
+ },
+ {
+  "id": "queues-25",
+  "kind": "petition",
+  "family": "queues",
+  "when": "A price cap on bread is in force. The petitioner found it sold out at least 2 mornings that week, and had other food. Nobody in town missed a supper that day.",
+  "text": "You set bread at {cost}, and I have queued {count} mornings to pay it. I ask for the bread as well.",
+  "fills": [
+   {
+    "cost": "fourpence",
+    "count": "five"
+   },
+   {
+    "cost": "threepence",
+    "count": "two"
+   },
+   {
+    "cost": "sixpence",
+    "count": "three"
+   },
+   {
+    "cost": "twopence",
+    "count": "six"
+   },
+   {
+    "cost": "a shilling",
+    "count": "four"
+   }
+  ]
+ },
+ {
+  "id": "queues-26",
+  "kind": "petition",
+  "family": "queues",
+  "when": "The petitioner is a baker under a price cap who opened with {total} loaves to {count} people waiting, more than {total}. Nobody in town missed a supper that day.",
+  "text": "I opened on {day} with {total} loaves and {count} people looking at me. I ask for a law on which of them I look at.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "total": "twelve",
+    "count": "forty-one"
+   },
+   {
+    "day": "Friday",
+    "total": "nine",
+    "count": "ten"
+   },
+   {
+    "day": "Monday",
+    "total": "two",
+    "count": "thirty"
+   },
+   {
+    "day": "Thursday",
+    "total": "twenty",
+    "count": "sixty-two"
+   },
+   {
+    "day": "Saturday",
+    "total": "eighteen",
+    "count": "twenty-five"
+   }
+  ]
+ },
+ {
+  "id": "queues-27",
+  "kind": "petition",
+  "family": "queues",
+  "when": "Queuing before {hour} is forbidden. The petitioner was fined {fine} while first in the queue. Nobody in town missed a supper that day.",
+  "text": "I was fined {fine} for queuing before {hour}, at the front. I ask for the money back or, failing that, the place.",
+  "fills": [
+   {
+    "fine": "two shillings",
+    "hour": "eight"
+   },
+   {
+    "fine": "a shilling",
+    "hour": "six"
+   },
+   {
+    "fine": "five shillings",
+    "hour": "ten"
+   },
+   {
+    "fine": "three shillings",
+    "hour": "noon"
+   },
+   {
+    "fine": "two shillings",
+    "hour": "ten"
+   }
+  ]
+ },
+ {
+  "id": "queues-28",
+  "kind": "petition",
+  "family": "queues",
+  "when": "The bread law in force limits each visit and not the day. {friend} was served {count} times at one bakery in a day. The petitioner was served {before} times, at least 2 and fewer than {count}. Nobody in town missed a supper that day.",
+  "text": "I ask that nobody be served twice in a day. {friend} was served {count} times on {day}, and I was only served {before}.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "friend": "Dorcas Tull",
+    "count": "five",
+    "before": "four"
+   },
+   {
+    "day": "Friday",
+    "friend": "Kit Thorn",
+    "count": "three",
+    "before": "two"
+   },
+   {
+    "day": "Monday",
+    "friend": "Ivo Sard",
+    "count": "four",
+    "before": "two"
+   },
+   {
+    "day": "Thursday",
+    "friend": "Ruth Garrow",
+    "count": "six",
+    "before": "three"
+   },
+   {
+    "day": "Saturday",
+    "friend": "Magda Quist",
+    "count": "four",
+    "before": "three"
+   }
+  ]
+ },
+ {
+  "id": "queues-29",
+  "kind": "clerk",
+  "family": "queues",
+  "when": "A price cap is in force and kept. {count} people came to buy bread on {day} and {total} got some, fewer than {count}. Nobody in town missed a supper that day.",
+  "text": "Nobody has charged more than {cost}. On {day}, {count} people came to pay it, and {total} did.",
+  "fills": [
+   {
+    "cost": "fourpence",
+    "day": "Tuesday",
+    "count": "94",
+    "total": "twelve"
+   },
+   {
+    "cost": "fourpence",
+    "day": "Friday",
+    "count": "ten",
+    "total": "nine"
+   },
+   {
+    "cost": "threepence",
+    "day": "Monday",
+    "count": "60",
+    "total": "two"
+   },
+   {
+    "cost": "sixpence",
+    "day": "Thursday",
+    "count": "77",
+    "total": "31"
+   },
+   {
+    "cost": "twopence",
+    "day": "Saturday",
+    "count": "41",
+    "total": "18"
+   }
+  ]
+ },
+ {
+  "id": "queues-30",
+  "kind": "clerk",
+  "family": "queues",
+  "when": "Queuing before {hour} is forbidden. On {day} {count} people, at least 3, reached the bakery in the two hours from {hour}. Nobody in town missed a supper that day.",
+  "text": "Nobody may queue before {hour}. On {day}, {count} people arrived at {hour}.",
+  "fills": [
+   {
+    "hour": "eight",
+    "day": "Tuesday",
+    "count": "61"
+   },
+   {
+    "hour": "ten",
+    "day": "Friday",
+    "count": "three"
+   },
+   {
+    "hour": "six",
+    "day": "Monday",
+    "count": "40"
+   },
+   {
+    "hour": "noon",
+    "day": "Thursday",
+    "count": "22"
+   },
+   {
+    "hour": "eight",
+    "day": "Saturday",
+    "count": "nine"
+   }
+  ]
+ },
+ {
+  "id": "queues-31",
+  "kind": "clerk",
+  "family": "queues",
+  "when": "The law orders bakeries to open at a set hour and says nothing of stock. On {day} they opened with {total} loaves, 5 or fewer. Nobody in town missed a supper that day.",
+  "text": "You have said when the bakery must open, and not with what. On {day} it opened with {total}.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "total": "no loaves"
+   },
+   {
+    "day": "Friday",
+    "total": "five loaves"
+   },
+   {
+    "day": "Monday",
+    "total": "one loaf"
+   },
+   {
+    "day": "Thursday",
+    "total": "two loaves"
+   },
+   {
+    "day": "Saturday",
+    "total": "four loaves"
+   }
+  ]
+ },
+ {
+  "id": "queues-32",
+  "kind": "clerk",
+  "family": "queues",
+  "when": "The law sets a price for bread and no limit on how much one person buys. {name} was served first on {day} and bought at least 4 loaves. Nobody in town missed a supper that day.",
+  "text": "This sets a price and not a quantity. The first customer on {day} was {name}, who bought {count} loaves.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "name": "Dorcas Tull",
+    "count": "eight"
+   },
+   {
+    "day": "Friday",
+    "name": "Kit Thorn",
+    "count": "four"
+   },
+   {
+    "day": "Monday",
+    "name": "Ruth Garrow",
+    "count": "seven"
+   },
+   {
+    "day": "Thursday",
+    "name": "Ivo Sard",
+    "count": "six"
+   },
+   {
+    "day": "Saturday",
+    "name": "Magda Quist",
+    "count": "five"
+   }
+  ]
+ },
+ {
+  "id": "queues-33",
+  "kind": "notice",
+  "family": "queues",
+  "when": "A price cap on bread is in force. The bakery has sold out and will next have bread on {day}. Nobody in town missed a supper that day.",
+  "text": "BAKERY. Bread is {cost} a loaf, as the law requires. There will be some on {day}.",
+  "fills": [
+   {
+    "cost": "fourpence",
+    "day": "Thursday"
+   },
+   {
+    "cost": "fourpence",
+    "day": "Tuesday"
+   },
+   {
+    "cost": "threepence",
+    "day": "Monday"
+   },
+   {
+    "cost": "twopence",
+    "day": "Saturday"
+   },
+   {
+    "cost": "sixpence",
+    "day": "Friday"
+   }
+  ]
+ },
+ {
+  "id": "queues-34",
+  "kind": "notice",
+  "family": "queues",
+  "when": "Queuing before {hour} is forbidden. Yesterday bread went on sale at {hour} and had sold out by {after}. Nobody in town missed a supper that day.",
+  "text": "COURTHOUSE. No queuing before {hour}. Yesterday bread went on sale at {hour} and was gone by {after}.",
+  "fills": [
+   {
+    "hour": "eight",
+    "after": "ten"
+   },
+   {
+    "hour": "six",
+    "after": "eight"
+   },
+   {
+    "hour": "ten",
+    "after": "noon"
+   },
+   {
+    "hour": "eight",
+    "after": "four"
+   },
+   {
+    "hour": "noon",
+    "after": "two"
+   }
+  ]
+ },
+ {
+  "id": "hunger-01",
+  "kind": "gossip",
+  "family": "hunger",
+  "when": "{first} missed supper on {day}. {friend} gave {first} {item} the next morning.",
+  "text": "{first} had no supper on {day}. {friend} went round first thing with {item}.",
+  "fills": [
+   {
+    "first": "Jory",
+    "day": "Tuesday",
+    "friend": "Odo",
+    "item": "two loaves"
+   },
+   {
+    "first": "Kit",
+    "day": "Friday",
+    "friend": "Vera",
+    "item": "a loaf"
+   },
+   {
+    "first": "Lena",
+    "day": "Monday",
+    "friend": "Magda",
+    "item": "three fish"
+   },
+   {
+    "first": "Osk",
+    "day": "Thursday",
+    "friend": "Ruth",
+    "item": "a loaf"
+   },
+   {
+    "first": "Nan",
+    "day": "Sunday",
+    "friend": "Dorcas",
+    "item": "two cakes"
+   }
+  ]
+ },
+ {
+  "id": "hunger-02",
+  "kind": "gossip",
+  "family": "hunger",
+  "when": "No bakery has had bread since {day}. {count} homes {place}, at least 2, had no supper last night.",
+  "text": "There's been no bread since {day}. There were {count} houses {place} with no supper last night.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "count": "eleven",
+    "place": "on the hill"
+   },
+   {
+    "day": "Friday",
+    "count": "two",
+    "place": "on the quay"
+   },
+   {
+    "day": "Monday",
+    "count": "nineteen",
+    "place": "at the market"
+   },
+   {
+    "day": "Thursday",
+    "count": "five",
+    "place": "on Net Lane"
+   },
+   {
+    "day": "Wednesday",
+    "count": "seven",
+    "place": "on Hook Street"
+   }
+  ]
+ },
+ {
+  "id": "hunger-03",
+  "kind": "gossip",
+  "family": "hunger",
+  "when": "{first} missed supper, sold {item} the next day, {day}, and bought bread the same day.",
+  "text": "{first} sold {item} on {day} to buy bread. There'd been no supper in that house the night before.",
+  "fills": [
+   {
+    "first": "Kit",
+    "item": "two buckets",
+    "day": "Tuesday"
+   },
+   {
+    "first": "Lettice",
+    "item": "a hen",
+    "day": "Friday"
+   },
+   {
+    "first": "Vera",
+    "item": "some cloth",
+    "day": "Monday"
+   },
+   {
+    "first": "Osk",
+    "item": "three hens",
+    "day": "Thursday"
+   },
+   {
+    "first": "Nan",
+    "item": "the firewood",
+    "day": "Saturday"
+   }
+  ]
+ },
+ {
+  "id": "hunger-04",
+  "kind": "gossip",
+  "family": "hunger",
+  "when": "A loaf rose from {before} to {after} this week. {first} went to buy one, could not afford it, and missed supper.",
+  "text": "A loaf was {before} last week and it's {after} now. {first} hadn't enough, and went to bed without.",
+  "fills": [
+   {
+    "before": "fourpence",
+    "after": "ninepence",
+    "first": "Jory"
+   },
+   {
+    "before": "fourpence",
+    "after": "fivepence",
+    "first": "Kit"
+   },
+   {
+    "before": "sixpence",
+    "after": "a shilling",
+    "first": "Nan"
+   },
+   {
+    "before": "threepence",
+    "after": "sevenpence",
+    "first": "Osk"
+   },
+   {
+    "before": "fivepence",
+    "after": "eightpence",
+    "first": "Lena"
+   }
+  ]
+ },
+ {
+  "id": "hunger-05",
+  "kind": "gossip",
+  "family": "hunger",
+  "when": "On {day} {first} gave {friend} a loaf, which was the last food in {first}'s home, and then missed supper that night.",
+  "text": "{first} gave {friend} the last loaf in the house on {day}. {first} had no supper that night.",
+  "fills": [
+   {
+    "first": "Odo",
+    "friend": "Jory",
+    "day": "Tuesday"
+   },
+   {
+    "first": "Kit",
+    "friend": "Vera",
+    "day": "Friday"
+   },
+   {
+    "first": "Ruth",
+    "friend": "Wilf",
+    "day": "Monday"
+   },
+   {
+    "first": "Lena",
+    "friend": "Osk",
+    "day": "Thursday"
+   },
+   {
+    "first": "Greta",
+    "friend": "Nan",
+    "day": "Sunday"
+   }
+  ]
+ },
+ {
+  "id": "hunger-06",
+  "kind": "gossip",
+  "family": "hunger",
+  "when": "{first} works at a bakery. It sold out on {day} and {first} missed supper.",
+  "text": "{first} works at the bakery. They'd sold out by {hour} on {day}, and {first} went without supper.",
+  "fills": [
+   {
+    "first": "Kit",
+    "hour": "ten",
+    "day": "Tuesday"
+   },
+   {
+    "first": "Vera",
+    "hour": "noon",
+    "day": "Friday"
+   },
+   {
+    "first": "Osk",
+    "hour": "eight",
+    "day": "Monday"
+   },
+   {
+    "first": "Tilda",
+    "hour": "two",
+    "day": "Thursday"
+   },
+   {
+    "first": "Cato",
+    "hour": "ten",
+    "day": "Saturday"
+   }
+  ]
+ },
+ {
+  "id": "hunger-07",
+  "kind": "gossip",
+  "family": "hunger",
+  "when": "{first} missed at least 2 suppers running and then ate, with food from {friend}.",
+  "text": "{first} ate last night, after {count} nights without. {friend} brought it round.",
+  "fills": [
+   {
+    "first": "Jory",
+    "count": "three",
+    "friend": "Magda"
+   },
+   {
+    "first": "Kit",
+    "count": "two",
+    "friend": "Vera"
+   },
+   {
+    "first": "Nan",
+    "count": "four",
+    "friend": "Dorcas"
+   },
+   {
+    "first": "Osk",
+    "count": "two",
+    "friend": "Hector"
+   },
+   {
+    "first": "Lena",
+    "count": "three",
+    "friend": "Odo"
+   }
+  ]
+ },
+ {
+  "id": "hunger-08",
+  "kind": "gossip",
+  "family": "hunger",
+  "when": "A law on bread is in force. {first} waited outside the bakery at least 2 mornings since it began, and missed at least 2 suppers.",
+  "text": "{first}'s queued {count} mornings since the bread law, and gone without supper on {total} nights.",
+  "fills": [
+   {
+    "first": "Jory",
+    "count": "five",
+    "total": "three"
+   },
+   {
+    "first": "Kit",
+    "count": "two",
+    "total": "two"
+   },
+   {
+    "first": "Nan",
+    "count": "six",
+    "total": "four"
+   },
+   {
+    "first": "Vera",
+    "count": "four",
+    "total": "two"
+   },
+   {
+    "first": "Osk",
+    "count": "three",
+    "total": "three"
+   }
+  ]
+ },
+ {
+  "id": "hunger-09",
+  "kind": "headline",
+  "family": "hunger",
+  "when": "Bakeries had sold out by {hour} on {day}. At least 2 residents missed supper that night.",
+  "text": "BREAD RUNS OUT ON {day}",
+  "sub": "The bakeries had sold out by {hour}. That night {count} residents went without supper.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "hour": "ten",
+    "count": "31"
+   },
+   {
+    "day": "Friday",
+    "hour": "four",
+    "count": "two"
+   },
+   {
+    "day": "Monday",
+    "hour": "eight",
+    "count": "58"
+   },
+   {
+    "day": "Thursday",
+    "hour": "noon",
+    "count": "14"
+   },
+   {
+    "day": "Saturday",
+    "hour": "two",
+    "count": "nine"
+   }
+  ]
+ },
+ {
+  "id": "hunger-10",
+  "kind": "headline",
+  "family": "hunger",
+  "when": "{count} residents, at least 2, have missed supper two nights running. {total} is the bread in all shops this morning and {day} is the ship's next regular day.",
+  "text": "SECOND NIGHT WITHOUT SUPPER FOR {count}",
+  "sub": "This morning the bakeries had {total} loaves to sell. The ship is due on {day}.",
+  "fills": [
+   {
+    "count": "31",
+    "total": "no",
+    "day": "Friday"
+   },
+   {
+    "count": "two",
+    "total": "40",
+    "day": "Tuesday"
+   },
+   {
+    "count": "58",
+    "total": "twelve",
+    "day": "Friday"
+   },
+   {
+    "count": "14",
+    "total": "no",
+    "day": "Tuesday"
+   },
+   {
+    "count": "nine",
+    "total": "26",
+    "day": "Tuesday"
+   }
+  ]
+ },
+ {
+  "id": "hunger-11",
+  "kind": "headline",
+  "family": "hunger",
+  "when": "Bread rose from {before} to {after}. At least 2 residents tried to buy a loaf on {day}, could not afford it, and missed supper.",
+  "text": "LOAF GOES FROM {before} TO {after}",
+  "sub": "On {day}, {count} residents could not pay it and went without supper.",
+  "fills": [
+   {
+    "before": "fourpence",
+    "after": "ninepence",
+    "day": "Tuesday",
+    "count": "22"
+   },
+   {
+    "before": "fourpence",
+    "after": "fivepence",
+    "day": "Friday",
+    "count": "two"
+   },
+   {
+    "before": "sixpence",
+    "after": "one shilling",
+    "day": "Monday",
+    "count": "47"
+   },
+   {
+    "before": "threepence",
+    "after": "sevenpence",
+    "day": "Thursday",
+    "count": "13"
+   },
+   {
+    "before": "fivepence",
+    "after": "eightpence",
+    "day": "Saturday",
+    "count": "eight"
+   }
+  ]
+ },
+ {
+  "id": "hunger-12",
+  "kind": "headline",
+  "family": "hunger",
+  "when": "No bakery has baked since {day}, at least 2 days ago. A price cap below the cost of a loaf is the logged cause. At least 2 residents missed supper last night.",
+  "text": "NO BREAD BAKED SINCE {day}",
+  "sub": "The law's {cost} is less than a loaf costs to make. Last night {count} residents had no supper.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "cost": "fourpence",
+    "count": "31"
+   },
+   {
+    "day": "Friday",
+    "cost": "threepence",
+    "count": "two"
+   },
+   {
+    "day": "Monday",
+    "cost": "twopence",
+    "count": "66"
+   },
+   {
+    "day": "Thursday",
+    "cost": "fourpence",
+    "count": "17"
+   },
+   {
+    "day": "Wednesday",
+    "cost": "threepence",
+    "count": "nine"
+   }
+  ]
+ },
+ {
+  "id": "hunger-13",
+  "kind": "headline",
+  "family": "hunger",
+  "when": "{name} gave food to at least 2 residents on {day}. At least 1 resident still missed supper that night.",
+  "text": "{name} FEEDS {count} NEIGHBOURS",
+  "sub": "{name}, {trade}, gave away {total} loaves on {day}. That night {after} still went without supper.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "count": "six",
+    "trade": "tavern keeper",
+    "total": "nine",
+    "day": "Tuesday",
+    "after": "14 residents"
+   },
+   {
+    "name": "Kit Thorn",
+    "count": "two",
+    "trade": "weaver",
+    "total": "two",
+    "day": "Friday",
+    "after": "one resident"
+   },
+   {
+    "name": "Dorcas Tull",
+    "count": "eight",
+    "trade": "landlady",
+    "total": "twelve",
+    "day": "Monday",
+    "after": "31 residents"
+   },
+   {
+    "name": "Pia Vane",
+    "count": "three",
+    "trade": "farmer",
+    "total": "five",
+    "day": "Thursday",
+    "after": "two residents"
+   },
+   {
+    "name": "Hector Plumb",
+    "count": "four",
+    "trade": "retired surveyor",
+    "total": "four",
+    "day": "Saturday",
+    "after": "nine residents"
+   }
+  ]
+ },
+ {
+  "id": "hunger-14",
+  "kind": "headline",
+  "family": "hunger",
+  "when": "Missed suppers fell from {before} last week to {after} this week, and are not yet none. The ship landed {total} sacks of grain on {day}.",
+  "text": "FEWER SUPPERS MISSED THIS WEEK",
+  "sub": "There were {before} last week and {after} this week. The ship brought {total} sacks of grain on {day}.",
+  "fills": [
+   {
+    "before": "140",
+    "after": "31",
+    "total": "90",
+    "day": "Tuesday"
+   },
+   {
+    "before": "19",
+    "after": "18",
+    "total": "14",
+    "day": "Friday"
+   },
+   {
+    "before": "66",
+    "after": "two",
+    "total": "120",
+    "day": "Tuesday"
+   },
+   {
+    "before": "203",
+    "after": "88",
+    "total": "60",
+    "day": "Friday"
+   },
+   {
+    "before": "45",
+    "after": "nine",
+    "total": "75",
+    "day": "Tuesday"
+   }
+  ]
+ },
+ {
+  "id": "hunger-15",
+  "kind": "caption",
+  "family": "hunger",
+  "when": "{name} has not eaten a supper since {day}, at least 2 nights ago.",
+  "text": "{name}, {trade}, who last had supper on {day}.",
+  "fills": [
+   {
+    "name": "Jory Bick",
+    "trade": "odd-job man",
+    "day": "Tuesday"
+   },
+   {
+    "name": "Kit Thorn",
+    "trade": "weaver",
+    "day": "Friday"
+   },
+   {
+    "name": "Nan Tuttle",
+    "trade": "labourer",
+    "day": "Monday"
+   },
+   {
+    "name": "Osk Hale",
+    "trade": "fisher",
+    "day": "Thursday"
+   },
+   {
+    "name": "Lena Finch",
+    "trade": "smith",
+    "day": "Sunday"
+   }
+  ]
+ },
+ {
+  "id": "hunger-16",
+  "kind": "caption",
+  "family": "hunger",
+  "when": "{friend} gave {name} food the day after {name} missed supper.",
+  "text": "{friend} brings {name} {item}, {day} morning.",
+  "fills": [
+   {
+    "friend": "Odo Pell",
+    "name": "Jory Bick",
+    "item": "two loaves",
+    "day": "Wednesday"
+   },
+   {
+    "friend": "Vera Dell",
+    "name": "Kit Thorn",
+    "item": "a loaf",
+    "day": "Saturday"
+   },
+   {
+    "friend": "Magda Quist",
+    "name": "Nan Tuttle",
+    "item": "three fish",
+    "day": "Tuesday"
+   },
+   {
+    "friend": "Ruth Garrow",
+    "name": "Osk Hale",
+    "item": "a loaf",
+    "day": "Friday"
+   },
+   {
+    "friend": "Dorcas Tull",
+    "name": "Lena Finch",
+    "item": "two cakes",
+    "day": "Monday"
+   }
+  ]
+ },
+ {
+  "id": "hunger-17",
+  "kind": "petition",
+  "family": "hunger",
+  "when": "The petitioner has missed supper {count} nights running, at least 2, has no job, and holds {before}, less than the price of a loaf, {cost}.",
+  "text": "A loaf is {cost} and I have {before}, and I have had no supper for {count} nights. I ask for work, or cheaper bread.",
+  "fills": [
+   {
+    "count": "three",
+    "cost": "ninepence",
+    "before": "fourpence"
+   },
+   {
+    "count": "two",
+    "cost": "fivepence",
+    "before": "fourpence"
+   },
+   {
+    "count": "four",
+    "cost": "a shilling",
+    "before": "twopence"
+   },
+   {
+    "count": "two",
+    "cost": "eightpence",
+    "before": "a penny"
+   },
+   {
+    "count": "three",
+    "cost": "sevenpence",
+    "before": "nothing"
+   }
+  ]
+ },
+ {
+  "id": "hunger-18",
+  "kind": "petition",
+  "family": "hunger",
+  "when": "The petitioner is a baker who sold out on {day} for want of grain. At least 2 people came after that and got nothing, and some residents missed supper.",
+  "text": "I had no grain on {day} and turned {count} people away. I ask the town to buy some, and I will bake it.",
+  "fills": [
+   {
+    "day": "Tuesday",
+    "count": "thirty-one"
+   },
+   {
+    "day": "Friday",
+    "count": "two"
+   },
+   {
+    "day": "Monday",
+    "count": "fifty"
+   },
+   {
+    "day": "Thursday",
+    "count": "fourteen"
+   },
+   {
+    "day": "Saturday",
+    "count": "nine"
+   }
+  ]
+ },
+ {
+  "id": "hunger-19",
+  "kind": "petition",
+  "family": "hunger",
+  "when": "{friend} has missed supper every night since {day}, at least 2 nights. The petitioner gave {friend} food earlier that week and now holds none.",
+  "text": "{friend} has had no supper since {day}. I have given what I had, and I ask the town to help.",
+  "fills": [
+   {
+    "friend": "Jory Bick",
+    "day": "Tuesday"
+   },
+   {
+    "friend": "Kit Thorn",
+    "day": "Friday"
+   },
+   {
+    "friend": "Nan Tuttle",
+    "day": "Monday"
+   },
+   {
+    "friend": "Osk Hale",
+    "day": "Thursday"
+   },
+   {
+    "friend": "Lena Finch",
+    "day": "Saturday"
+   }
+  ]
+ },
+ {
+  "id": "hunger-20",
+  "kind": "petition",
+  "family": "hunger",
+  "when": "The petitioner is a baker who has stopped baking because the cap of {cost} is below the cost of a loaf, {before}. {count} residents, at least 2, missed supper last night.",
+  "text": "I ask you to raise the price from {cost}. A loaf costs me {before} to make, and last night {count} people had no supper.",
+  "fills": [
+   {
+    "cost": "fourpence",
+    "before": "sixpence",
+    "count": "thirty-one"
+   },
+   {
+    "cost": "fourpence",
+    "before": "fivepence",
+    "count": "two"
+   },
+   {
+    "cost": "threepence",
+    "before": "sevenpence",
+    "count": "sixty"
+   },
+   {
+    "cost": "twopence",
+    "before": "fourpence",
+    "count": "seventeen"
+   },
+   {
+    "cost": "threepence",
+    "before": "fourpence",
+    "count": "nine"
+   }
+  ]
+ },
+ {
+  "id": "hunger-21",
+  "kind": "clerk",
+  "family": "hunger",
+  "when": "At least 2 residents missed supper on {day}. A re-run without the law shows {total} of them would have eaten, at least 1.",
+  "text": "I must report that {count} residents had no supper on {day}. Without this law, {total} of them would have eaten.",
+  "fills": [
+   {
+    "count": "31",
+    "day": "Tuesday",
+    "total": "28"
+   },
+   {
+    "count": "two",
+    "day": "Friday",
+    "total": "one"
+   },
+   {
+    "count": "58",
+    "day": "Monday",
+    "total": "40"
+   },
+   {
+    "count": "14",
+    "day": "Thursday",
+    "total": "eleven"
+   },
+   {
+    "count": "nine",
+    "day": "Saturday",
+    "total": "three"
+   }
+  ]
+ },
+ {
+  "id": "hunger-22",
+  "kind": "clerk",
+  "family": "hunger",
+  "when": "A price cap of {cost} is in force. No bakery has baked since {day}, and at least 2 residents missed supper last night.",
+  "text": "The price is still {cost}. No bread has been baked since {day}, and last night {count} residents had no supper.",
+  "fills": [
+   {
+    "cost": "fourpence",
+    "day": "Tuesday",
+    "count": "31"
+   },
+   {
+    "cost": "fourpence",
+    "day": "Friday",
+    "count": "two"
+   },
+   {
+    "cost": "threepence",
+    "day": "Monday",
+    "count": "66"
+   },
+   {
+    "cost": "twopence",
+    "day": "Thursday",
+    "count": "17"
+   },
+   {
+    "cost": "sixpence",
+    "day": "Wednesday",
+    "count": "nine"
+   }
+  ]
+ },
+ {
+  "id": "hunger-23",
+  "kind": "notice",
+  "family": "hunger",
+  "when": "The ship landed {count} sacks of grain on {day}, at least 2. Some residents missed supper this week.",
+  "text": "GRAIN. The ship landed {count} sacks on {day}. Bakers may buy it on the quay from {hour}.",
+  "fills": [
+   {
+    "count": "90",
+    "day": "Tuesday",
+    "hour": "eight"
+   },
+   {
+    "count": "two",
+    "day": "Friday",
+    "hour": "ten"
+   },
+   {
+    "count": "140",
+    "day": "Tuesday",
+    "hour": "six"
+   },
+   {
+    "count": "35",
+    "day": "Friday",
+    "hour": "noon"
+   },
+   {
+    "count": "twelve",
+    "day": "Tuesday",
+    "hour": "eight"
+   }
+  ]
+ },
+ {
+  "id": "hunger-24",
+  "kind": "notice",
+  "family": "hunger",
+  "when": "{count} homes {place}, at least 2, had no supper last night.",
+  "text": "COURTHOUSE. Last night {count} homes {place} had no supper. Anyone with food to spare is asked to take it there today.",
+  "fills": [
+   {
+    "count": "eleven",
+    "place": "on the hill"
+   },
+   {
+    "count": "two",
+    "place": "on the quay"
+   },
+   {
+    "count": "19",
+    "place": "at the market"
+   },
+   {
+    "count": "five",
+    "place": "on Net Lane"
+   },
+   {
+    "count": "seven",
+    "place": "on Hook Street"
+   }
+  ]
+ }
+]

@@ -1,0 +1,3433 @@
+[
+ {
+  "id": "work-hire-and-sack-gossip-01",
+  "kind": "gossip",
+  "family": "hire-and-sack",
+  "when": "A law pays for each hire. One firm hired {friend} {count} times in seven days, at least twice, and {friend} was off the staff again by the next morning every time.",
+  "text": "{friend}'s had {count} first days at {place} this week. There's not been a second day yet.",
+  "fills": [
+   {
+    "friend": "Pia",
+    "count": "six",
+    "place": "the bakery"
+   },
+   {
+    "friend": "Jory",
+    "count": "four",
+    "place": "the tavern"
+   },
+   {
+    "friend": "Ned",
+    "count": "five",
+    "place": "the smithy"
+   },
+   {
+    "friend": "Wim",
+    "count": "three",
+    "place": "the weaving shed"
+   },
+   {
+    "friend": "Sten",
+    "count": "two",
+    "place": "the woodyard"
+   }
+  ]
+ },
+ {
+  "id": "work-hire-and-sack-gossip-02",
+  "kind": "gossip",
+  "family": "hire-and-sack",
+  "when": "A law pays {gain} for each hire. Since {day}, {first} has made {count} hires, at least two, and every one of them was {friend}.",
+  "text": "{first} gets {gain} for every new worker. That's {count} since {day}, and they're all {friend}.",
+  "fills": [
+   {
+    "first": "Odo",
+    "gain": "five shillings",
+    "count": "four",
+    "day": "Monday",
+    "friend": "Pia"
+   },
+   {
+    "first": "Magda",
+    "gain": "ten shillings",
+    "count": "six",
+    "day": "Sunday",
+    "friend": "Jory"
+   },
+   {
+    "first": "Tilda",
+    "gain": "four shillings",
+    "count": "three",
+    "day": "Wednesday",
+    "friend": "Peg"
+   },
+   {
+    "first": "Osk",
+    "gain": "eight shillings",
+    "count": "five",
+    "day": "Tuesday",
+    "friend": "Ned"
+   },
+   {
+    "first": "Ulf",
+    "gain": "three shillings",
+    "count": "two",
+    "day": "Thursday",
+    "friend": "Wim"
+   }
+  ]
+ },
+ {
+  "id": "work-hire-and-sack-gossip-03",
+  "kind": "gossip",
+  "family": "hire-and-sack",
+  "when": "A law pays for each hire. {first} has hired {friend} for the same firm {count} times under it, at least twice.",
+  "text": "Under \"{law}\", {first} has given {friend} {count} jobs. It's the same job.",
+  "fills": [
+   {
+    "law": "Pay five shillings for every new job",
+    "first": "Odo",
+    "friend": "Pia",
+    "count": "six"
+   },
+   {
+    "law": "A reward for taking someone on",
+    "first": "Magda",
+    "friend": "Jory",
+    "count": "four"
+   },
+   {
+    "law": "Ten shillings to anyone who hires a neighbour",
+    "first": "Tilda",
+    "friend": "Peg",
+    "count": "three"
+   },
+   {
+    "law": "Give bosses money when they hire",
+    "first": "Osk",
+    "friend": "Ned",
+    "count": "five"
+   },
+   {
+    "law": "Pay people to hire people",
+    "first": "Ulf",
+    "friend": "Wim",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "work-hire-and-sack-gossip-04",
+  "kind": "gossip",
+  "family": "hire-and-sack",
+  "when": "A law pays for each hire. This week {friend}'s wages from one firm came to {cost}, and the hiring payments its owner {first} drew for {friend} came to {gain}, which is more.",
+  "text": "{friend} made {cost} at {place} this week. {first} made {gain} for hiring {friend}.",
+  "fills": [
+   {
+    "friend": "Pia",
+    "cost": "six shillings",
+    "place": "the bakery",
+    "first": "Odo",
+    "gain": "twenty-five shillings"
+   },
+   {
+    "friend": "Jory",
+    "cost": "three shillings",
+    "place": "the tavern",
+    "first": "Magda",
+    "gain": "forty shillings"
+   },
+   {
+    "friend": "Peg",
+    "cost": "nine shillings",
+    "place": "the weaving shed",
+    "first": "Tilda",
+    "gain": "twelve shillings"
+   },
+   {
+    "friend": "Ned",
+    "cost": "four shillings",
+    "place": "the smithy",
+    "first": "Osk",
+    "gain": "thirty shillings"
+   },
+   {
+    "friend": "Wim",
+    "cost": "nine shillings",
+    "place": "the woodyard",
+    "first": "Ulf",
+    "gain": "ten shillings"
+   }
+  ]
+ },
+ {
+  "id": "work-hire-and-sack-gossip-05",
+  "kind": "gossip",
+  "family": "hire-and-sack",
+  "when": "A law pays for each hire. The firm let {friend} go on {before} and hired {friend} again on {after}, the next day.",
+  "text": "Don't worry about {friend}. Let go from {place} on {before}, started at {place} on {after}.",
+  "fills": [
+   {
+    "friend": "Pia",
+    "place": "the bakery",
+    "before": "Monday",
+    "after": "Tuesday"
+   },
+   {
+    "friend": "Jory",
+    "place": "the tavern",
+    "before": "Friday",
+    "after": "Saturday"
+   },
+   {
+    "friend": "Peg",
+    "place": "the weaving shed",
+    "before": "Wednesday",
+    "after": "Thursday"
+   },
+   {
+    "friend": "Ned",
+    "place": "the smithy",
+    "before": "Tuesday",
+    "after": "Wednesday"
+   },
+   {
+    "friend": "Wim",
+    "place": "the woodyard",
+    "before": "Thursday",
+    "after": "Friday"
+   }
+  ]
+ },
+ {
+  "id": "work-hire-and-sack-gossip-06",
+  "kind": "gossip",
+  "family": "hire-and-sack",
+  "when": "A law pays for each hire. Since {day} the firm has made {total} hires and {count} of its goods, and the hires are the larger number. {count} is at least two.",
+  "text": "Since {day}, {place} has turned out {count} {item} and {total} new starters.",
+  "fills": [
+   {
+    "day": "Monday",
+    "place": "the smithy",
+    "count": "two",
+    "item": "buckets",
+    "total": "six"
+   },
+   {
+    "day": "Sunday",
+    "place": "the weaving shed",
+    "count": "three",
+    "item": "lengths of cloth",
+    "total": "seven"
+   },
+   {
+    "day": "Tuesday",
+    "place": "the bakery",
+    "count": "four",
+    "item": "cakes",
+    "total": "five"
+   },
+   {
+    "day": "Wednesday",
+    "place": "the tavern",
+    "count": "two",
+    "item": "barrels of ale",
+    "total": "four"
+   },
+   {
+    "day": "Thursday",
+    "place": "the smithy",
+    "count": "two",
+    "item": "buckets",
+    "total": "three"
+   }
+  ]
+ },
+ {
+  "id": "work-hire-and-sack-gossip-07",
+  "kind": "gossip",
+  "family": "hire-and-sack",
+  "when": "A law pays for each hire. {first} has hired someone on every day of the last seven. {friend} was hired on {before} only and the speaker on {after} only.",
+  "text": "{first}'s hired somebody every day this week, for the money. {friend} was {before}. I'm {after}.",
+  "fills": [
+   {
+    "first": "Tilda",
+    "friend": "Pia",
+    "before": "Tuesday",
+    "after": "Thursday"
+   },
+   {
+    "first": "Odo",
+    "friend": "Jory",
+    "before": "Monday",
+    "after": "Friday"
+   },
+   {
+    "first": "Magda",
+    "friend": "Ned",
+    "before": "Wednesday",
+    "after": "Saturday"
+   },
+   {
+    "first": "Osk",
+    "friend": "Lettice",
+    "before": "Thursday",
+    "after": "Sunday"
+   },
+   {
+    "first": "Ulf",
+    "friend": "Sten",
+    "before": "Monday",
+    "after": "Tuesday"
+   }
+  ]
+ },
+ {
+  "id": "work-hire-and-sack-gossip-08",
+  "kind": "gossip",
+  "family": "hire-and-sack",
+  "when": "A law pays for each hire. This week {count} people, at least two, were let go by {friend} and hired by {first} the next morning. {first} drew {gain} for them.",
+  "text": "Whoever {friend} lets go, {first} takes on next morning. That's {count} this week, and {gain} from the town.",
+  "fills": [
+   {
+    "friend": "Magda",
+    "first": "Odo",
+    "count": "four",
+    "gain": "twenty shillings"
+   },
+   {
+    "friend": "Tilda",
+    "first": "Osk",
+    "count": "six",
+    "gain": "sixty shillings"
+   },
+   {
+    "friend": "Odo",
+    "first": "Ulf",
+    "count": "three",
+    "gain": "twelve shillings"
+   },
+   {
+    "friend": "Greta",
+    "first": "Tilda",
+    "count": "five",
+    "gain": "forty shillings"
+   },
+   {
+    "friend": "Ulf",
+    "first": "Magda",
+    "count": "two",
+    "gain": "six shillings"
+   }
+  ]
+ },
+ {
+  "id": "work-hire-and-sack-gossip-09",
+  "kind": "gossip",
+  "family": "hire-and-sack",
+  "when": "A law pays for each hire. The firm has made {count} hires since {day}, at least two. Its staff then was {before} and is {after} now, and the two are equal.",
+  "text": "{first}'s hired {count} people since {day}. There were {before} working at {place} then, and there's {after} now.",
+  "fills": [
+   {
+    "first": "Odo",
+    "count": "six",
+    "day": "Monday",
+    "before": "three",
+    "place": "the bakery",
+    "after": "three"
+   },
+   {
+    "first": "Tilda",
+    "count": "seven",
+    "day": "Sunday",
+    "before": "twelve",
+    "place": "the weaving shed",
+    "after": "twelve"
+   },
+   {
+    "first": "Magda",
+    "count": "four",
+    "day": "Tuesday",
+    "before": "two",
+    "place": "the tavern",
+    "after": "two"
+   },
+   {
+    "first": "Osk",
+    "count": "five",
+    "day": "Wednesday",
+    "before": "three",
+    "place": "the smithy",
+    "after": "three"
+   },
+   {
+    "first": "Ulf",
+    "count": "two",
+    "day": "Thursday",
+    "before": "four",
+    "place": "the woodyard",
+    "after": "four"
+   }
+  ]
+ },
+ {
+  "id": "work-hire-and-sack-headline-01",
+  "kind": "headline",
+  "family": "hire-and-sack",
+  "when": "A law pays for each hire. {name} made {count} hires this week, at least two, and all of them were {friend}.",
+  "text": "{name} creates {count} new jobs",
+  "sub": "{friend} has held every one of them.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "count": "six",
+    "friend": "Pia Locke"
+   },
+   {
+    "name": "Magda Quist",
+    "count": "four",
+    "friend": "Jory Bick"
+   },
+   {
+    "name": "Tilda Vane",
+    "count": "three",
+    "friend": "Peg Rudd"
+   },
+   {
+    "name": "Osk Thorn",
+    "count": "five",
+    "friend": "Ned Rudd"
+   },
+   {
+    "name": "Ulf Hale",
+    "count": "two",
+    "friend": "Wim Stow"
+   }
+  ]
+ },
+ {
+  "id": "work-hire-and-sack-headline-02",
+  "kind": "headline",
+  "family": "hire-and-sack",
+  "when": "A law pays for each hire. The firm hired {count} people this week, at least two, and all of them had been let go again by {day}.",
+  "text": "{count} start work at {place}",
+  "sub": "The same {total} had finished by {day}.",
+  "fills": [
+   {
+    "count": "Six",
+    "place": "the bakery",
+    "total": "six",
+    "day": "Saturday"
+   },
+   {
+    "count": "Four",
+    "place": "the tavern",
+    "total": "four",
+    "day": "Friday"
+   },
+   {
+    "count": "Seven",
+    "place": "the weaving shed",
+    "total": "seven",
+    "day": "Sunday"
+   },
+   {
+    "count": "Five",
+    "place": "the smithy",
+    "total": "five",
+    "day": "Saturday"
+   },
+   {
+    "count": "Two",
+    "place": "the woodyard",
+    "total": "two",
+    "day": "Thursday"
+   }
+  ]
+ },
+ {
+  "id": "work-hire-and-sack-headline-03",
+  "kind": "headline",
+  "family": "hire-and-sack",
+  "when": "A law pays for each hire and the town paid {cost} for hires this week. The number of residents in work is {after}, no higher than last week's {before}.",
+  "text": "Town spends {cost} on new jobs",
+  "sub": "There are {after} people in work this week. Last week there were {before}.",
+  "fills": [
+   {
+    "cost": "140 shillings",
+    "after": "61",
+    "before": "64"
+   },
+   {
+    "cost": "310 shillings",
+    "after": "88",
+    "before": "88"
+   },
+   {
+    "cost": "45 shillings",
+    "after": "73",
+    "before": "75"
+   },
+   {
+    "cost": "90 shillings",
+    "after": "102",
+    "before": "103"
+   },
+   {
+    "cost": "12 shillings",
+    "after": "97",
+    "before": "97"
+   }
+  ]
+ },
+ {
+  "id": "work-hire-and-sack-headline-04",
+  "kind": "headline",
+  "family": "hire-and-sack",
+  "when": "A law pays for each hire. {name} has hired {count} different people since it passed, at least three, and {after} of them were on the staff on {day}. {after} is the smaller number.",
+  "text": "{name} gives work to {count} people",
+  "sub": "Still there on {day}: {after}.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "count": "14",
+    "day": "Saturday",
+    "after": "two"
+   },
+   {
+    "name": "Magda Quist",
+    "count": "nine",
+    "day": "Friday",
+    "after": "nobody"
+   },
+   {
+    "name": "Tilda Vane",
+    "count": "22",
+    "day": "Sunday",
+    "after": "five"
+   },
+   {
+    "name": "Osk Thorn",
+    "count": "six",
+    "day": "Saturday",
+    "after": "one"
+   },
+   {
+    "name": "Ulf Hale",
+    "count": "three",
+    "day": "Thursday",
+    "after": "two"
+   }
+  ]
+ },
+ {
+  "id": "work-hire-and-sack-caption-01",
+  "kind": "caption",
+  "family": "hire-and-sack",
+  "when": "A law pays for each hire. {friend} has just been hired by the firm for the {count}th time in seven days, and {count} is at least two.",
+  "text": "{friend}'s first day at {place}. It is number {count}.",
+  "fills": [
+   {
+    "friend": "Pia Locke",
+    "place": "the bakery",
+    "count": "six"
+   },
+   {
+    "friend": "Jory Bick",
+    "place": "the tavern",
+    "count": "four"
+   },
+   {
+    "friend": "Peg Rudd",
+    "place": "the weaving shed",
+    "count": "three"
+   },
+   {
+    "friend": "Ned Rudd",
+    "place": "the smithy",
+    "count": "five"
+   },
+   {
+    "friend": "Wim Stow",
+    "place": "the woodyard",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "work-hire-and-sack-caption-02",
+  "kind": "caption",
+  "family": "hire-and-sack",
+  "when": "A law pays for each hire. {friend} has just been hired by the firm that let {friend} go on {day}, no more than three days ago.",
+  "text": "{friend} joins {place}, having left it on {day}.",
+  "fills": [
+   {
+    "friend": "Pia Locke",
+    "place": "the bakery",
+    "day": "Tuesday"
+   },
+   {
+    "friend": "Jory Bick",
+    "place": "the tavern",
+    "day": "Friday"
+   },
+   {
+    "friend": "Peg Rudd",
+    "place": "the weaving shed",
+    "day": "Monday"
+   },
+   {
+    "friend": "Ned Rudd",
+    "place": "the smithy",
+    "day": "Wednesday"
+   },
+   {
+    "friend": "Wim Stow",
+    "place": "the woodyard",
+    "day": "Thursday"
+   }
+  ]
+ },
+ {
+  "id": "work-hire-and-sack-caption-03",
+  "kind": "caption",
+  "family": "hire-and-sack",
+  "when": "A law pays for each hire. The firm made {count} hires this week, at least two, and all of them were {friend}, who is in the picture.",
+  "text": "This week's {count} new workers at {place}: {friend}.",
+  "fills": [
+   {
+    "count": "six",
+    "place": "the bakery",
+    "friend": "Pia Locke"
+   },
+   {
+    "count": "four",
+    "place": "the tavern",
+    "friend": "Jory Bick"
+   },
+   {
+    "count": "three",
+    "place": "the weaving shed",
+    "friend": "Peg Rudd"
+   },
+   {
+    "count": "five",
+    "place": "the smithy",
+    "friend": "Ned Rudd"
+   },
+   {
+    "count": "two",
+    "place": "the woodyard",
+    "friend": "Wim Stow"
+   }
+  ]
+ },
+ {
+  "id": "work-hire-and-sack-petition-01",
+  "kind": "petition",
+  "family": "hire-and-sack",
+  "when": "The petitioner accounts for all {count} hires that the town paid {name} for. The petitioner drew wages on {total} days, fewer than {count}.",
+  "text": "The town paid {name} for {count} new workers. I am all of them. I have had {total} wages, and ask for the rest.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "count": "six",
+    "total": "four"
+   },
+   {
+    "name": "Magda Quist",
+    "count": "five",
+    "total": "two"
+   },
+   {
+    "name": "Tilda Vane",
+    "count": "seven",
+    "total": "three"
+   },
+   {
+    "name": "Osk Thorn",
+    "count": "four",
+    "total": "three"
+   },
+   {
+    "name": "Ulf Hale",
+    "count": "three",
+    "total": "two"
+   }
+  ]
+ },
+ {
+  "id": "work-hire-and-sack-petition-02",
+  "kind": "petition",
+  "family": "hire-and-sack",
+  "when": "A law pays for each hire and nothing for a dismissal. The petitioner has hired under it and let {count} people go this week, at least two.",
+  "text": "You pay me {gain} to take a person on. I have let {count} go for nothing. I ask that this be put right.",
+  "fills": [
+   {
+    "gain": "five shillings",
+    "count": "six"
+   },
+   {
+    "gain": "ten shillings",
+    "count": "four"
+   },
+   {
+    "gain": "four shillings",
+    "count": "seven"
+   },
+   {
+    "gain": "eight shillings",
+    "count": "three"
+   },
+   {
+    "gain": "three shillings",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "work-hire-and-sack-clerk-01",
+  "kind": "clerk",
+  "family": "hire-and-sack",
+  "when": "Shown on enactment. The law pays {gain} for each hire and sets no length of service.",
+  "text": "The law pays {gain} for each person hired. It does not say for how long.",
+  "fills": [
+   {
+    "gain": "five shillings"
+   },
+   {
+    "gain": "ten shillings"
+   },
+   {
+    "gain": "four shillings"
+   },
+   {
+    "gain": "eight shillings"
+   },
+   {
+    "gain": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "work-hire-and-sack-clerk-02",
+  "kind": "clerk",
+  "family": "hire-and-sack",
+  "when": "Shown on repeal of a law that paid for each hire. {count} different people were hired under it, at least three, and {after} still have a job with whoever hired them. {after} is the smaller number.",
+  "text": "{count} people were hired under this law. The number still in work with the same employer is {after}.",
+  "fills": [
+   {
+    "count": "Thirty-one",
+    "after": "four"
+   },
+   {
+    "count": "Fourteen",
+    "after": "none"
+   },
+   {
+    "count": "Twenty",
+    "after": "two"
+   },
+   {
+    "count": "Nine",
+    "after": "three"
+   },
+   {
+    "count": "Three",
+    "after": "two"
+   }
+  ]
+ },
+ {
+  "id": "work-hire-and-sack-notice-01",
+  "kind": "notice",
+  "family": "hire-and-sack",
+  "when": "A law pays for each hire. {name}'s firm has filled one place {count} times since {day}, at least twice, and the place is empty now.",
+  "text": "Place vacant at {place}. Times filled since {day}: {count}. Apply to {name}.",
+  "fills": [
+   {
+    "place": "the bakery",
+    "day": "Monday",
+    "count": "six",
+    "name": "Odo Pell"
+   },
+   {
+    "place": "the tavern",
+    "day": "Tuesday",
+    "count": "four",
+    "name": "Magda Quist"
+   },
+   {
+    "place": "the weaving shed",
+    "day": "Sunday",
+    "count": "seven",
+    "name": "Tilda Vane"
+   },
+   {
+    "place": "the smithy",
+    "day": "Wednesday",
+    "count": "three",
+    "name": "Osk Thorn"
+   },
+   {
+    "place": "the woodyard",
+    "day": "Thursday",
+    "count": "two",
+    "name": "Ulf Hale"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-gossip-01",
+  "kind": "gossip",
+  "family": "lay-offs",
+  "when": "A law set a lowest wage of {after}. The firm had {count} staff before it, at least two, and has none now. Everyone let go has eaten every day since.",
+  "text": "It's {after} a day at {place} now. {first} had {count} people on the old one and nobody on the new one.",
+  "fills": [
+   {
+    "after": "five shillings",
+    "place": "the bakery",
+    "first": "Odo",
+    "count": "three"
+   },
+   {
+    "after": "six shillings",
+    "place": "the tavern",
+    "first": "Magda",
+    "count": "two"
+   },
+   {
+    "after": "eight shillings",
+    "place": "the weaving shed",
+    "first": "Tilda",
+    "count": "nine"
+   },
+   {
+    "after": "five shillings",
+    "place": "the smithy",
+    "first": "Osk",
+    "count": "three"
+   },
+   {
+    "after": "four shillings",
+    "place": "the woodyard",
+    "first": "Ulf",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-gossip-02",
+  "kind": "gossip",
+  "family": "lay-offs",
+  "when": "A law fines an owner {fine} for letting anyone go. The log shows {first} kept {friend} on because of it. {friend}'s work lost {first} {cost} this week, less than the fine.",
+  "text": "It'd cost {first} {fine} to let {friend} go and {cost} a week to keep {friend}. So {friend} starts at {hour}, same as ever.",
+  "fills": [
+   {
+    "first": "Odo",
+    "fine": "thirty shillings",
+    "friend": "Pia",
+    "cost": "nine shillings",
+    "hour": "six"
+   },
+   {
+    "first": "Magda",
+    "fine": "fifty shillings",
+    "friend": "Jory",
+    "cost": "twelve shillings",
+    "hour": "four"
+   },
+   {
+    "first": "Tilda",
+    "fine": "twenty shillings",
+    "friend": "Peg",
+    "cost": "six shillings",
+    "hour": "eight"
+   },
+   {
+    "first": "Osk",
+    "fine": "forty shillings",
+    "friend": "Ned",
+    "cost": "fourteen shillings",
+    "hour": "eight"
+   },
+   {
+    "first": "Ulf",
+    "fine": "twelve shillings",
+    "friend": "Wim",
+    "cost": "ten shillings",
+    "hour": "six"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-gossip-03",
+  "kind": "gossip",
+  "family": "lay-offs",
+  "when": "A law fines an owner for letting anyone go. {first} has let nobody go since it passed. The log shows {first} hired nobody because of it, and the last hire was on {day}.",
+  "text": "Under \"{law}\", {first} hasn't let anybody go. {first} hasn't taken anybody on, either, not since {day}.",
+  "fills": [
+   {
+    "law": "Fine anyone who sacks a worker",
+    "first": "Odo",
+    "day": "Tuesday"
+   },
+   {
+    "law": "No one can be sacked",
+    "first": "Magda",
+    "day": "Friday"
+   },
+   {
+    "law": "Ten shillings if you let someone go",
+    "first": "Tilda",
+    "day": "Monday"
+   },
+   {
+    "law": "Sacking people costs twenty shillings",
+    "first": "Osk",
+    "day": "Thursday"
+   },
+   {
+    "law": "You must keep your workers",
+    "first": "Ulf",
+    "day": "Sunday"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-gossip-04",
+  "kind": "gossip",
+  "family": "lay-offs",
+  "when": "Because of a law, {first} has let all the staff go. {before} counts {first} and is at least two. Everyone let go has found other work.",
+  "text": "There were {before} of them working at {place} on {day}. Now there's {first}.",
+  "fills": [
+   {
+    "before": "four",
+    "place": "the bakery",
+    "day": "Monday",
+    "first": "Odo"
+   },
+   {
+    "before": "three",
+    "place": "the tavern",
+    "day": "Friday",
+    "first": "Magda"
+   },
+   {
+    "before": "thirteen",
+    "place": "the weaving shed",
+    "day": "Sunday",
+    "first": "Tilda"
+   },
+   {
+    "before": "four",
+    "place": "the smithy",
+    "day": "Tuesday",
+    "first": "Osk"
+   },
+   {
+    "before": "two",
+    "place": "the woodyard",
+    "day": "Wednesday",
+    "first": "Ulf"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-gossip-05",
+  "kind": "gossip",
+  "family": "lay-offs",
+  "when": "{friend} was let go because of a law on {before}. {first} hired {friend} on {after}, within three days, at {gain} a day, no less than {friend} had before.",
+  "text": "{friend} was let go on {before}, over the new law. {first} had {friend} in at {place} by {after}, on {gain} a day.",
+  "fills": [
+   {
+    "friend": "Pia",
+    "before": "Monday",
+    "first": "Magda",
+    "place": "the tavern",
+    "after": "Tuesday",
+    "gain": "four shillings"
+   },
+   {
+    "friend": "Jory",
+    "before": "Friday",
+    "first": "Odo",
+    "place": "the bakery",
+    "after": "Sunday",
+    "gain": "three shillings"
+   },
+   {
+    "friend": "Peg",
+    "before": "Tuesday",
+    "first": "Osk",
+    "place": "the smithy",
+    "after": "Thursday",
+    "gain": "five shillings"
+   },
+   {
+    "friend": "Ned",
+    "before": "Wednesday",
+    "first": "Ulf",
+    "place": "the woodyard",
+    "after": "Saturday",
+    "gain": "three shillings"
+   },
+   {
+    "friend": "Wim",
+    "before": "Thursday",
+    "first": "Tilda",
+    "place": "the weaving shed",
+    "after": "Friday",
+    "gain": "three shillings"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-gossip-06",
+  "kind": "gossip",
+  "family": "lay-offs",
+  "when": "A law charges owners {cost} a week for each worker. {first}'s staff was {before} on {day} and is {after} now, which is lower. {before} is at least two. Everyone let go has eaten every day since.",
+  "text": "The town wants {cost} for everybody {first} employs. On {day} that was {before} people. Now it's {after}.",
+  "fills": [
+   {
+    "cost": "two shillings",
+    "first": "Odo",
+    "day": "Monday",
+    "before": "three",
+    "after": "one"
+   },
+   {
+    "cost": "five shillings",
+    "first": "Tilda",
+    "day": "Sunday",
+    "before": "twelve",
+    "after": "four"
+   },
+   {
+    "cost": "three shillings",
+    "first": "Magda",
+    "day": "Friday",
+    "before": "two",
+    "after": "nobody"
+   },
+   {
+    "cost": "four shillings",
+    "first": "Osk",
+    "day": "Tuesday",
+    "before": "three",
+    "after": "nobody"
+   },
+   {
+    "cost": "one shilling",
+    "first": "Ulf",
+    "day": "Wednesday",
+    "before": "four",
+    "after": "three"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-gossip-07",
+  "kind": "gossip",
+  "family": "lay-offs",
+  "when": "A law set a lowest wage of {gain}. {friend} was first paid it on {before} and was let go because of it on {after}, within four days. {friend} has eaten every day since.",
+  "text": "{friend} got the new wage on {before}. It was {gain}. {friend} was let go on {after}.",
+  "fills": [
+   {
+    "friend": "Pia",
+    "before": "Monday",
+    "gain": "five shillings",
+    "after": "Tuesday"
+   },
+   {
+    "friend": "Jory",
+    "before": "Friday",
+    "gain": "six shillings",
+    "after": "Monday"
+   },
+   {
+    "friend": "Peg",
+    "before": "Tuesday",
+    "gain": "eight shillings",
+    "after": "Wednesday"
+   },
+   {
+    "friend": "Ned",
+    "before": "Wednesday",
+    "gain": "five shillings",
+    "after": "Friday"
+   },
+   {
+    "friend": "Wim",
+    "before": "Thursday",
+    "gain": "four shillings",
+    "after": "Sunday"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-gossip-08",
+  "kind": "gossip",
+  "family": "lay-offs",
+  "when": "Because of a law, {first} let the last of the staff go on {day}. The firm still opens at {hour} and closes at {after}.",
+  "text": "{first} let the last one go on {day}, over that law. {first} still opens {place} at {hour} and shuts it at {after}.",
+  "fills": [
+   {
+    "first": "Odo",
+    "day": "Tuesday",
+    "place": "the bakery",
+    "hour": "six",
+    "after": "four"
+   },
+   {
+    "first": "Magda",
+    "day": "Friday",
+    "place": "the tavern",
+    "hour": "four",
+    "after": "midnight"
+   },
+   {
+    "first": "Tilda",
+    "day": "Monday",
+    "place": "the weaving shed",
+    "hour": "eight",
+    "after": "six"
+   },
+   {
+    "first": "Osk",
+    "day": "Wednesday",
+    "place": "the smithy",
+    "hour": "eight",
+    "after": "six"
+   },
+   {
+    "first": "Ulf",
+    "day": "Thursday",
+    "place": "the woodyard",
+    "hour": "six",
+    "after": "four"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-gossip-09",
+  "kind": "gossip",
+  "family": "lay-offs",
+  "when": "Because of a law the staff fell from {before} on {day} to {after} now. {count} people are queuing at the firm, more than {after} and at least two. Nobody in town went without supper.",
+  "text": "There were {before} working at {place} on {day}. Today there's {after}, and {count} in the queue.",
+  "fills": [
+   {
+    "before": "four",
+    "place": "the bakery",
+    "day": "Monday",
+    "after": "one",
+    "count": "nineteen"
+   },
+   {
+    "before": "three",
+    "place": "the tavern",
+    "day": "Friday",
+    "after": "one",
+    "count": "twelve"
+   },
+   {
+    "before": "four",
+    "place": "the bakery",
+    "day": "Sunday",
+    "after": "two",
+    "count": "thirty-one"
+   },
+   {
+    "before": "three",
+    "place": "the smithy",
+    "day": "Tuesday",
+    "after": "one",
+    "count": "five"
+   },
+   {
+    "before": "two",
+    "place": "the tavern",
+    "day": "Wednesday",
+    "after": "one",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-headline-01",
+  "kind": "headline",
+  "family": "lay-offs",
+  "when": "A law set a lowest wage of {gain}. The firm's staff was {before} the week before it and is {after} now, which is lower. Nobody let go has gone hungry.",
+  "text": "Wage at {place} rises to {gain}",
+  "sub": "The new daily rate is paid to {after}. The old was paid to {before}.",
+  "fills": [
+   {
+    "place": "the bakery",
+    "gain": "five shillings",
+    "after": "one person",
+    "before": "three people"
+   },
+   {
+    "place": "the tavern",
+    "gain": "six shillings",
+    "after": "nobody",
+    "before": "two people"
+   },
+   {
+    "place": "the weaving shed",
+    "gain": "eight shillings",
+    "after": "four people",
+    "before": "12 people"
+   },
+   {
+    "place": "the smithy",
+    "gain": "five shillings",
+    "after": "nobody",
+    "before": "three people"
+   },
+   {
+    "place": "the woodyard",
+    "gain": "four shillings",
+    "after": "three people",
+    "before": "four people"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-headline-02",
+  "kind": "headline",
+  "family": "lay-offs",
+  "when": "A law fines owners for letting anyone go. It has been in force for {weeks}, at least two weeks. In that time there have been no dismissals and no hires.",
+  "text": "Nobody loses a job for {weeks}",
+  "sub": "Under \"{law}\", nobody has been given one either.",
+  "fills": [
+   {
+    "weeks": "three weeks",
+    "law": "Fine anyone who sacks a worker"
+   },
+   {
+    "weeks": "four weeks",
+    "law": "No one can be sacked"
+   },
+   {
+    "weeks": "two weeks",
+    "law": "Ten shillings if you let someone go"
+   },
+   {
+    "weeks": "five weeks",
+    "law": "Sacking people costs twenty shillings"
+   },
+   {
+    "weeks": "two weeks",
+    "law": "You must keep your workers"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-headline-03",
+  "kind": "headline",
+  "family": "lay-offs",
+  "when": "The log blames a wage law for {count} dismissals this week, at least two. {total} of those people are in work again. Told plainly.",
+  "text": "New wage costs {count} people their work",
+  "sub": "The law asks for {gain} a day. Found other work since: {total}.",
+  "fills": [
+   {
+    "count": "14",
+    "gain": "five shillings",
+    "total": "six"
+   },
+   {
+    "count": "nine",
+    "gain": "six shillings",
+    "total": "none"
+   },
+   {
+    "count": "31",
+    "gain": "eight shillings",
+    "total": "12"
+   },
+   {
+    "count": "five",
+    "gain": "five shillings",
+    "total": "three"
+   },
+   {
+    "count": "two",
+    "gain": "four shillings",
+    "total": "one"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-headline-04",
+  "kind": "headline",
+  "family": "lay-offs",
+  "when": "A law fines an owner {fine} for letting anyone go. The log shows {name} kept {friend} on because of it, at a loss of {cost} a week, less than the fine.",
+  "text": "{name} keeps {friend} on",
+  "sub": "Letting {friend} go would cost {fine}. Keeping {friend} costs {cost} a week.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "friend": "Pia Locke",
+    "fine": "30 shillings",
+    "cost": "nine shillings"
+   },
+   {
+    "name": "Magda Quist",
+    "friend": "Jory Bick",
+    "fine": "50 shillings",
+    "cost": "12 shillings"
+   },
+   {
+    "name": "Tilda Vane",
+    "friend": "Peg Rudd",
+    "fine": "20 shillings",
+    "cost": "six shillings"
+   },
+   {
+    "name": "Osk Thorn",
+    "friend": "Ned Rudd",
+    "fine": "40 shillings",
+    "cost": "14 shillings"
+   },
+   {
+    "name": "Ulf Hale",
+    "friend": "Wim Stow",
+    "fine": "12 shillings",
+    "cost": "ten shillings"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-headline-05",
+  "kind": "headline",
+  "family": "lay-offs",
+  "when": "Because of a law, {name} has no staff left and works the firm alone. It opens at {hour} and closes at {after}, as it did last week, when {before} people worked there. {before} counts {name} and is at least two.",
+  "text": "{name} now runs {place} alone",
+  "sub": "It took {before} people last week. The hours are still {hour} until {after}.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "place": "the bakery",
+    "before": "four",
+    "hour": "six",
+    "after": "four"
+   },
+   {
+    "name": "Magda Quist",
+    "place": "the tavern",
+    "before": "three",
+    "hour": "four",
+    "after": "midnight"
+   },
+   {
+    "name": "Tilda Vane",
+    "place": "the weaving shed",
+    "before": "13",
+    "hour": "eight",
+    "after": "six"
+   },
+   {
+    "name": "Osk Thorn",
+    "place": "the smithy",
+    "before": "four",
+    "hour": "eight",
+    "after": "six"
+   },
+   {
+    "name": "Ulf Hale",
+    "place": "the woodyard",
+    "before": "two",
+    "hour": "six",
+    "after": "four"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-caption-01",
+  "kind": "caption",
+  "family": "lay-offs",
+  "when": "Because of a law, the firm has no staff but {name}, who owns it. The picture was taken on the morning of {day}.",
+  "text": "The staff of {place}, {day} morning. {name} owns it.",
+  "fills": [
+   {
+    "place": "the bakery",
+    "day": "Tuesday",
+    "name": "Odo Pell"
+   },
+   {
+    "place": "the tavern",
+    "day": "Saturday",
+    "name": "Magda Quist"
+   },
+   {
+    "place": "the weaving shed",
+    "day": "Monday",
+    "name": "Tilda Vane"
+   },
+   {
+    "place": "the smithy",
+    "day": "Thursday",
+    "name": "Osk Thorn"
+   },
+   {
+    "place": "the woodyard",
+    "day": "Friday",
+    "name": "Ulf Hale"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-caption-02",
+  "kind": "caption",
+  "family": "lay-offs",
+  "when": "Because of a law, staff were let go. {count} people are queuing and {after} are at work inside, which is fewer. {count} is at least two. Nobody in town went without supper.",
+  "text": "Waiting outside {place}: {count}. Working inside: {after}.",
+  "fills": [
+   {
+    "place": "the bakery",
+    "count": "19",
+    "after": "one"
+   },
+   {
+    "place": "the tavern",
+    "count": "12",
+    "after": "one"
+   },
+   {
+    "place": "the bakery",
+    "count": "31",
+    "after": "two"
+   },
+   {
+    "place": "the smithy",
+    "count": "five",
+    "after": "one"
+   },
+   {
+    "place": "the tavern",
+    "count": "two",
+    "after": "one"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-caption-03",
+  "kind": "caption",
+  "family": "lay-offs",
+  "when": "Because of a law, the staff in the picture are all that remain. There were {before} on {day}, and there are fewer now. Everyone let go has other work.",
+  "text": "Everybody who works at {place}. On {day} there were {before}.",
+  "fills": [
+   {
+    "place": "the bakery",
+    "day": "Monday",
+    "before": "four"
+   },
+   {
+    "place": "the tavern",
+    "day": "Friday",
+    "before": "three"
+   },
+   {
+    "place": "the weaving shed",
+    "day": "Sunday",
+    "before": "13"
+   },
+   {
+    "place": "the smithy",
+    "day": "Tuesday",
+    "before": "four"
+   },
+   {
+    "place": "the woodyard",
+    "day": "Wednesday",
+    "before": "two"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-petition-01",
+  "kind": "petition",
+  "family": "lay-offs",
+  "when": "A law set a lowest wage of {gain}. Because of it the petitioner let {count} people go, all the staff there were, and now works the firm alone.",
+  "text": "You set the wage at {gain} a day. I let {count} go, and do the work myself. I ask to be paid it.",
+  "fills": [
+   {
+    "gain": "five shillings",
+    "count": "three"
+   },
+   {
+    "gain": "six shillings",
+    "count": "two"
+   },
+   {
+    "gain": "eight shillings",
+    "count": "twelve"
+   },
+   {
+    "gain": "five shillings",
+    "count": "four"
+   },
+   {
+    "gain": "four shillings",
+    "count": "one"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-petition-02",
+  "kind": "petition",
+  "family": "lay-offs",
+  "when": "A law fines an owner {fine} for letting anyone go. The log shows {name} kept the petitioner on because of it.",
+  "text": "It would cost {name} {fine} to let me go. I ask you to say that I would leave for half.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "fine": "thirty shillings"
+   },
+   {
+    "name": "Magda Quist",
+    "fine": "fifty shillings"
+   },
+   {
+    "name": "Tilda Vane",
+    "fine": "twenty shillings"
+   },
+   {
+    "name": "Osk Thorn",
+    "fine": "forty shillings"
+   },
+   {
+    "name": "Ulf Hale",
+    "fine": "twelve shillings"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-petition-03",
+  "kind": "petition",
+  "family": "lay-offs",
+  "when": "A wage law took pay at the firm from {before} to {gain} a day. The petitioner was let go because of it and has found no other work. Told plainly.",
+  "text": "My place went when the wage became {gain}. I had {before} a day. I ask to be allowed to take it again.",
+  "fills": [
+   {
+    "gain": "five shillings",
+    "before": "three shillings"
+   },
+   {
+    "gain": "six shillings",
+    "before": "three shillings"
+   },
+   {
+    "gain": "eight shillings",
+    "before": "four shillings"
+   },
+   {
+    "gain": "five shillings",
+    "before": "four shillings"
+   },
+   {
+    "gain": "four shillings",
+    "before": "three shillings"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-clerk-01",
+  "kind": "clerk",
+  "family": "lay-offs",
+  "when": "Shown on enactment. The law sets a lowest wage of {gain} and does not require anyone to be employed.",
+  "text": "The law sets the wage at {gain} a day. It does not say how many people must receive it.",
+  "fills": [
+   {
+    "gain": "five shillings"
+   },
+   {
+    "gain": "six shillings"
+   },
+   {
+    "gain": "eight shillings"
+   },
+   {
+    "gain": "ten shillings"
+   },
+   {
+    "gain": "three shillings"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-clerk-02",
+  "kind": "clerk",
+  "family": "lay-offs",
+  "when": "Shown on repeal of a law that fined owners {fine} for letting anyone go. The log shows {count} people kept on because of it, at least two.",
+  "text": "{count} people have kept their places because letting them go costs {fine}. You are about to make it free.",
+  "fills": [
+   {
+    "count": "Eleven",
+    "fine": "thirty shillings"
+   },
+   {
+    "count": "Four",
+    "fine": "fifty shillings"
+   },
+   {
+    "count": "Twenty-three",
+    "fine": "twenty shillings"
+   },
+   {
+    "count": "Six",
+    "fine": "forty shillings"
+   },
+   {
+    "count": "Two",
+    "fine": "twelve shillings"
+   }
+  ]
+ },
+ {
+  "id": "work-lay-offs-notice-01",
+  "kind": "notice",
+  "family": "lay-offs",
+  "when": "Because of a law, {name} let the last of the staff go on {day}. {before} counts {name} and is at least two. The firm keeps its usual hours from {hour}.",
+  "text": "We open at {hour}, as usual. We are {name}. Until {day} we were {before} people.",
+  "fills": [
+   {
+    "hour": "six",
+    "name": "Odo Pell",
+    "day": "Tuesday",
+    "before": "four"
+   },
+   {
+    "hour": "four",
+    "name": "Magda Quist",
+    "day": "Friday",
+    "before": "three"
+   },
+   {
+    "hour": "eight",
+    "name": "Tilda Vane",
+    "day": "Monday",
+    "before": "13"
+   },
+   {
+    "hour": "eight",
+    "name": "Osk Thorn",
+    "day": "Wednesday",
+    "before": "four"
+   },
+   {
+    "hour": "six",
+    "name": "Ulf Hale",
+    "day": "Thursday",
+    "before": "two"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-gossip-01",
+  "kind": "gossip",
+  "family": "paper-firms",
+  "when": "A law charges firms by size. {first} has split the firm in two. {friend} is the owner of the second on paper, and the takings of both go to {first}.",
+  "text": "It's two businesses now, {place}. {friend} owns one of them. {first} gets the money from both.",
+  "fills": [
+   {
+    "place": "the bakery",
+    "friend": "Jory",
+    "first": "Odo"
+   },
+   {
+    "place": "the tavern",
+    "friend": "Pia",
+    "first": "Magda"
+   },
+   {
+    "place": "the weaving shed",
+    "friend": "Hector",
+    "first": "Tilda"
+   },
+   {
+    "place": "the smithy",
+    "friend": "Peg",
+    "first": "Osk"
+   },
+   {
+    "place": "the woodyard",
+    "friend": "Ned",
+    "first": "Ulf"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-gossip-02",
+  "kind": "gossip",
+  "family": "paper-firms",
+  "when": "Because of a law, the firm is in {friend}'s name while {first} takes the profit. {first} pays {friend} {gain} a week for the name.",
+  "text": "{first} pays {friend} {gain} a week to own {place}.",
+  "fills": [
+   {
+    "first": "Odo",
+    "friend": "Jory",
+    "gain": "ten shillings",
+    "place": "the bakery"
+   },
+   {
+    "first": "Magda",
+    "friend": "Hector",
+    "gain": "ten shillings",
+    "place": "the tavern"
+   },
+   {
+    "first": "Tilda",
+    "friend": "Pia",
+    "gain": "ten shillings",
+    "place": "the weaving shed"
+   },
+   {
+    "first": "Osk",
+    "friend": "Peg",
+    "gain": "twenty shillings",
+    "place": "the smithy"
+   },
+   {
+    "first": "Ulf",
+    "friend": "Wim",
+    "gain": "ten shillings",
+    "place": "the woodyard"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-gossip-03",
+  "kind": "gossip",
+  "family": "paper-firms",
+  "when": "A law charges firms by size. {first} split a firm of {before} workers into one of {count} and one of {after}, the second in {friend}'s name. Both open at {hour} in the same place. {count} and {after} are at least two.",
+  "text": "{first} had {before} people at {place}. Now {first} has {count} and {friend} has {after}, and they all start at {hour}.",
+  "fills": [
+   {
+    "first": "Tilda",
+    "before": "twelve",
+    "place": "the weaving shed",
+    "count": "six",
+    "friend": "Hector",
+    "after": "six",
+    "hour": "eight"
+   },
+   {
+    "first": "Greta",
+    "before": "nine",
+    "place": "the farm",
+    "count": "five",
+    "friend": "Jory",
+    "after": "four",
+    "hour": "six"
+   },
+   {
+    "first": "Odo",
+    "before": "four",
+    "place": "the bakery",
+    "count": "two",
+    "friend": "Pia",
+    "after": "two",
+    "hour": "six"
+   },
+   {
+    "first": "Ulf",
+    "before": "five",
+    "place": "the woodyard",
+    "count": "three",
+    "friend": "Wim",
+    "after": "two",
+    "hour": "six"
+   },
+   {
+    "first": "Osk",
+    "before": "four",
+    "place": "the smithy",
+    "count": "two",
+    "friend": "Peg",
+    "after": "two",
+    "hour": "eight"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-gossip-04",
+  "kind": "gossip",
+  "family": "paper-firms",
+  "when": "Because of a law, {friend} is the seller on paper for another owner's firm. The speaker bought {item} from that firm on {day}. {friend} was at work at {place}, a different firm, for the whole of that day.",
+  "text": "In law, it was {friend} who sold me {item} on {day}. {friend} was at {place} all that day.",
+  "fills": [
+   {
+    "friend": "Jory",
+    "item": "a loaf",
+    "day": "Tuesday",
+    "place": "the tavern"
+   },
+   {
+    "friend": "Pia",
+    "item": "a pint of ale",
+    "day": "Friday",
+    "place": "the weaving shed"
+   },
+   {
+    "friend": "Hector",
+    "item": "a bucket",
+    "day": "Monday",
+    "place": "the farm"
+   },
+   {
+    "friend": "Peg",
+    "item": "a cake",
+    "day": "Saturday",
+    "place": "the smithy"
+   },
+   {
+    "friend": "Wim",
+    "item": "a loaf",
+    "day": "Thursday",
+    "place": "the woodyard"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-gossip-05",
+  "kind": "gossip",
+  "family": "paper-firms",
+  "when": "Because of a law, {count} firms, at least two, trade in {friend}'s name while other people take the profit. The owners pay {friend} {total} a week between them.",
+  "text": "{friend}'s name is over {count} doors now. That comes to {total} a week, for being {friend}.",
+  "fills": [
+   {
+    "friend": "Jory",
+    "count": "four",
+    "total": "forty shillings"
+   },
+   {
+    "friend": "Hector",
+    "count": "three",
+    "total": "thirty shillings"
+   },
+   {
+    "friend": "Ruth",
+    "count": "five",
+    "total": "fifty shillings"
+   },
+   {
+    "friend": "Pia",
+    "count": "three",
+    "total": "forty shillings"
+   },
+   {
+    "friend": "Wim",
+    "count": "two",
+    "total": "twenty shillings"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-gossip-06",
+  "kind": "gossip",
+  "family": "paper-firms",
+  "when": "Because of a law, the firm is in {friend}'s name. {friend} is also on its staff at {cost} a day, paid by {first}, who takes the profit.",
+  "text": "{friend} owns {place} now, on paper. {friend} also works there, for {first}, at {cost} a day.",
+  "fills": [
+   {
+    "friend": "Jory",
+    "place": "the tavern",
+    "first": "Magda",
+    "cost": "three shillings"
+   },
+   {
+    "friend": "Pia",
+    "place": "the bakery",
+    "first": "Odo",
+    "cost": "four shillings"
+   },
+   {
+    "friend": "Peg",
+    "place": "the weaving shed",
+    "first": "Tilda",
+    "cost": "three shillings"
+   },
+   {
+    "friend": "Ned",
+    "place": "the smithy",
+    "first": "Osk",
+    "cost": "five shillings"
+   },
+   {
+    "friend": "Wim",
+    "place": "the woodyard",
+    "first": "Ulf",
+    "cost": "three shillings"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-gossip-07",
+  "kind": "gossip",
+  "family": "paper-firms",
+  "when": "Because of a law, {count} firms, at least two, now trade in the name of someone who does not take the profit. On {day} there was one, and it was {first}'s.",
+  "text": "There's {count} places in town with somebody else's name over the door. On {day} it was only {first}'s.",
+  "fills": [
+   {
+    "count": "seven",
+    "day": "Monday",
+    "first": "Magda"
+   },
+   {
+    "count": "four",
+    "day": "Friday",
+    "first": "Odo"
+   },
+   {
+    "count": "three",
+    "day": "Sunday",
+    "first": "Tilda"
+   },
+   {
+    "count": "five",
+    "day": "Tuesday",
+    "first": "Osk"
+   },
+   {
+    "count": "two",
+    "day": "Wednesday",
+    "first": "Ulf"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-gossip-08",
+  "kind": "gossip",
+  "family": "paper-firms",
+  "when": "A law charges firms by size. {first} split the firm, and the second half is in {friend}'s name. Both are in the same trade, both open at {hour}, and the takings of both go to {first}.",
+  "text": "{first} has a competitor now. {friend}'s set up as a {trade} too. They both open at {hour}, and {first} keeps the takings.",
+  "fills": [
+   {
+    "first": "Odo",
+    "friend": "Jory",
+    "trade": "baker",
+    "hour": "six"
+   },
+   {
+    "first": "Tilda",
+    "friend": "Hector",
+    "trade": "weaver",
+    "hour": "eight"
+   },
+   {
+    "first": "Osk",
+    "friend": "Peg",
+    "trade": "smith",
+    "hour": "eight"
+   },
+   {
+    "first": "Greta",
+    "friend": "Ned",
+    "trade": "farmer",
+    "hour": "six"
+   },
+   {
+    "first": "Ulf",
+    "friend": "Wim",
+    "trade": "woodcutter",
+    "hour": "six"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-gossip-09",
+  "kind": "gossip",
+  "family": "paper-firms",
+  "when": "The firm was in {friend}'s name for {weeks} because of a law. The law was repealed on {day} and the name went back to {first} within a week.",
+  "text": "{friend} owned {place} for {weeks}. They scrapped the law on {day}, and now it's {first}'s again.",
+  "fills": [
+   {
+    "friend": "Jory",
+    "place": "the bakery",
+    "weeks": "three weeks",
+    "day": "Monday",
+    "first": "Odo"
+   },
+   {
+    "friend": "Hector",
+    "place": "the tavern",
+    "weeks": "five weeks",
+    "day": "Friday",
+    "first": "Magda"
+   },
+   {
+    "friend": "Pia",
+    "place": "the weaving shed",
+    "weeks": "two weeks",
+    "day": "Sunday",
+    "first": "Tilda"
+   },
+   {
+    "friend": "Peg",
+    "place": "the smithy",
+    "weeks": "four weeks",
+    "day": "Tuesday",
+    "first": "Osk"
+   },
+   {
+    "friend": "Wim",
+    "place": "the woodyard",
+    "weeks": "a week",
+    "day": "Thursday",
+    "first": "Ulf"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-headline-01",
+  "kind": "headline",
+  "family": "paper-firms",
+  "when": "A law charges firms by size. {name} split the firm. The second one is in {friend}'s name, in the same place and trade, and the takings of both go to {name}.",
+  "text": "New {trade} opens beside the old one",
+  "sub": "It belongs to {friend}. The takings of both go to {name}.",
+  "fills": [
+   {
+    "trade": "baker",
+    "friend": "Jory Bick",
+    "name": "Odo Pell"
+   },
+   {
+    "trade": "weaver",
+    "friend": "Hector Plumb",
+    "name": "Tilda Vane"
+   },
+   {
+    "trade": "smith",
+    "friend": "Peg Rudd",
+    "name": "Osk Thorn"
+   },
+   {
+    "trade": "publican",
+    "friend": "Pia Locke",
+    "name": "Magda Quist"
+   },
+   {
+    "trade": "farmer",
+    "friend": "Ned Rudd",
+    "name": "Greta Pike"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-headline-02",
+  "kind": "headline",
+  "family": "paper-firms",
+  "when": "A law charges firms by size. {count} firms, at least two, have been made by splitting this week, taking the total from {before} to {after}. The number of people in work is {total}, the same as last week.",
+  "text": "Town gains {count} new firms in a week",
+  "sub": "There were {before} and there are {after}. The number of workers is still {total}.",
+  "fills": [
+   {
+    "count": "six",
+    "before": "22",
+    "after": "28",
+    "total": "97"
+   },
+   {
+    "count": "three",
+    "before": "22",
+    "after": "25",
+    "total": "104"
+   },
+   {
+    "count": "nine",
+    "before": "21",
+    "after": "30",
+    "total": "88"
+   },
+   {
+    "count": "four",
+    "before": "24",
+    "after": "28",
+    "total": "111"
+   },
+   {
+    "count": "two",
+    "before": "22",
+    "after": "24",
+    "total": "97"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-headline-03",
+  "kind": "headline",
+  "family": "paper-firms",
+  "when": "Because of a law, the firm was put in {friend}'s name this week. {name} takes the profit and pays {friend} {gain} a week.",
+  "text": "{friend} is new owner of {place}",
+  "sub": "The new owner receives {gain} a week. {name} receives the rest.",
+  "fills": [
+   {
+    "friend": "Jory Bick",
+    "place": "the bakery",
+    "gain": "ten shillings",
+    "name": "Odo Pell"
+   },
+   {
+    "friend": "Hector Plumb",
+    "place": "the tavern",
+    "gain": "ten shillings",
+    "name": "Magda Quist"
+   },
+   {
+    "friend": "Pia Locke",
+    "place": "the weaving shed",
+    "gain": "ten shillings",
+    "name": "Tilda Vane"
+   },
+   {
+    "friend": "Ruth Garrow",
+    "place": "the smithy",
+    "gain": "20 shillings",
+    "name": "Osk Thorn"
+   },
+   {
+    "friend": "Wim Stow",
+    "place": "the woodyard",
+    "gain": "ten shillings",
+    "name": "Ulf Hale"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-headline-04",
+  "kind": "headline",
+  "family": "paper-firms",
+  "when": "A law charges any firm with more than {count} workers. No firm now has more. {name} takes the profits of {total} firms, at least two, made by splitting.",
+  "text": "No firm in town has over {count} workers",
+  "sub": "{name} has {total} firms.",
+  "fills": [
+   {
+    "count": "five",
+    "name": "Tilda Vane",
+    "total": "three"
+   },
+   {
+    "count": "four",
+    "name": "Greta Pike",
+    "total": "four"
+   },
+   {
+    "count": "three",
+    "name": "Odo Pell",
+    "total": "two"
+   },
+   {
+    "count": "six",
+    "name": "Tilda Vane",
+    "total": "two"
+   },
+   {
+    "count": "two",
+    "name": "Osk Thorn",
+    "total": "two"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-headline-05",
+  "kind": "headline",
+  "family": "paper-firms",
+  "when": "Because of a law, {friend} is the owner on paper of {count} firms, at least two. {friend}'s own job is at {place}, which is not one of them, at {cost} a day.",
+  "text": "{friend} now owns {count} businesses",
+  "sub": "The owner works at {place}, for {cost} a day.",
+  "fills": [
+   {
+    "friend": "Jory Bick",
+    "count": "four",
+    "place": "the tavern",
+    "cost": "three shillings"
+   },
+   {
+    "friend": "Pia Locke",
+    "count": "three",
+    "place": "the weaving shed",
+    "cost": "four shillings"
+   },
+   {
+    "friend": "Peg Rudd",
+    "count": "five",
+    "place": "the smithy",
+    "cost": "three shillings"
+   },
+   {
+    "friend": "Ned Rudd",
+    "count": "three",
+    "place": "the farm",
+    "cost": "three shillings"
+   },
+   {
+    "friend": "Wim Stow",
+    "count": "two",
+    "place": "the woodyard",
+    "cost": "three shillings"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-caption-01",
+  "kind": "caption",
+  "family": "paper-firms",
+  "when": "Because of a law, the firm is in {friend}'s name. {name} takes the profit and is shown paying {friend} the weekly {gain}.",
+  "text": "{friend}, the owner, collects {gain} from {name}.",
+  "fills": [
+   {
+    "friend": "Jory Bick",
+    "gain": "ten shillings",
+    "name": "Odo Pell"
+   },
+   {
+    "friend": "Hector Plumb",
+    "gain": "ten shillings",
+    "name": "Magda Quist"
+   },
+   {
+    "friend": "Pia Locke",
+    "gain": "ten shillings",
+    "name": "Tilda Vane"
+   },
+   {
+    "friend": "Peg Rudd",
+    "gain": "20 shillings",
+    "name": "Osk Thorn"
+   },
+   {
+    "friend": "Wim Stow",
+    "gain": "ten shillings",
+    "name": "Ulf Hale"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-caption-02",
+  "kind": "caption",
+  "family": "paper-firms",
+  "when": "A law charges firms by size. {name} split one firm into two, which share a place. They have {count} workers between them, at least two, and {name} takes the profits of both.",
+  "text": "Two firms, {count} workers, one {name}.",
+  "fills": [
+   {
+    "count": "12",
+    "name": "Tilda Vane"
+   },
+   {
+    "count": "nine",
+    "name": "Greta Pike"
+   },
+   {
+    "count": "four",
+    "name": "Odo Pell"
+   },
+   {
+    "count": "three",
+    "name": "Osk Thorn"
+   },
+   {
+    "count": "two",
+    "name": "Magda Quist"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-caption-03",
+  "kind": "caption",
+  "family": "paper-firms",
+  "when": "Because of a law, the firm is in {friend}'s name. {friend} is on its staff and is shown starting work there at {hour}.",
+  "text": "{friend}, who owns {place}, starts work there at {hour}.",
+  "fills": [
+   {
+    "friend": "Jory Bick",
+    "place": "the tavern",
+    "hour": "four"
+   },
+   {
+    "friend": "Pia Locke",
+    "place": "the bakery",
+    "hour": "six"
+   },
+   {
+    "friend": "Peg Rudd",
+    "place": "the weaving shed",
+    "hour": "eight"
+   },
+   {
+    "friend": "Ned Rudd",
+    "place": "the smithy",
+    "hour": "eight"
+   },
+   {
+    "friend": "Wim Stow",
+    "place": "the woodyard",
+    "hour": "six"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-petition-01",
+  "kind": "petition",
+  "family": "paper-firms",
+  "when": "Because of a law, the firm is in the petitioner's name and somebody else takes the profit. On {day} the petitioner bought {item} there for {cost}.",
+  "text": "I own {place}. On {day} I bought {item} there and was charged {cost}. I ask whom to see.",
+  "fills": [
+   {
+    "place": "the bakery",
+    "day": "Tuesday",
+    "item": "a loaf",
+    "cost": "two shillings"
+   },
+   {
+    "place": "the tavern",
+    "day": "Friday",
+    "item": "a pint of ale",
+    "cost": "one shilling"
+   },
+   {
+    "place": "the weaving shed",
+    "day": "Monday",
+    "item": "a length of cloth",
+    "cost": "nine shillings"
+   },
+   {
+    "place": "the smithy",
+    "day": "Saturday",
+    "item": "a bucket",
+    "cost": "seven shillings"
+   },
+   {
+    "place": "the woodyard",
+    "day": "Thursday",
+    "item": "some wood",
+    "cost": "one shilling"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-petition-02",
+  "kind": "petition",
+  "family": "paper-firms",
+  "when": "A law charges firms by size. The petitioner split a firm into two, with {before} workers and {after}, the second in {friend}'s name. The petitioner takes the profits of both.",
+  "text": "{friend} and I are separate firms, of {before} workers and {after}. I ask for different inspection days, as I must be at both.",
+  "fills": [
+   {
+    "friend": "Hector Plumb",
+    "before": "six",
+    "after": "six"
+   },
+   {
+    "friend": "Jory Bick",
+    "before": "five",
+    "after": "four"
+   },
+   {
+    "friend": "Pia Locke",
+    "before": "two",
+    "after": "two"
+   },
+   {
+    "friend": "Wim Stow",
+    "before": "three",
+    "after": "two"
+   },
+   {
+    "friend": "Peg Rudd",
+    "before": "two",
+    "after": "one"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-petition-03",
+  "kind": "petition",
+  "family": "paper-firms",
+  "when": "A law charges firms by size. {name} split the firm on {day} and put the second half in the petitioner's name. It sells {item}. {name} takes the profits of both.",
+  "text": "I have been in business against {name} since {day}. I ask to be told what I charge for {item}.",
+  "fills": [
+   {
+    "name": "Odo Pell",
+    "day": "Monday",
+    "item": "bread"
+   },
+   {
+    "name": "Tilda Vane",
+    "day": "Friday",
+    "item": "cloth"
+   },
+   {
+    "name": "Osk Thorn",
+    "day": "Wednesday",
+    "item": "buckets"
+   },
+   {
+    "name": "Magda Quist",
+    "day": "Sunday",
+    "item": "ale"
+   },
+   {
+    "name": "Ulf Hale",
+    "day": "Thursday",
+    "item": "wood"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-clerk-01",
+  "kind": "clerk",
+  "family": "paper-firms",
+  "when": "Shown on enactment. The law charges any firm with more than {count} workers, at least two, and sets no limit on how many firms one person may have.",
+  "text": "It begins above {count} workers in one firm. It does not say how many firms one person may have.",
+  "fills": [
+   {
+    "count": "five"
+   },
+   {
+    "count": "four"
+   },
+   {
+    "count": "ten"
+   },
+   {
+    "count": "three"
+   },
+   {
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-clerk-02",
+  "kind": "clerk",
+  "family": "paper-firms",
+  "when": "Shown on repeal of a law that charged firms by size. {count} firms, at least two, were made by splitting while it was in force. {name} takes the profits of {total} of them.",
+  "text": "{count} firms have been founded since this law. {name} is paid by {total} of them.",
+  "fills": [
+   {
+    "count": "Nine",
+    "name": "Tilda Vane",
+    "total": "three"
+   },
+   {
+    "count": "Six",
+    "name": "Odo Pell",
+    "total": "two"
+   },
+   {
+    "count": "Four",
+    "name": "Greta Pike",
+    "total": "four"
+   },
+   {
+    "count": "Three",
+    "name": "Osk Thorn",
+    "total": "one"
+   },
+   {
+    "count": "Two",
+    "name": "Magda Quist",
+    "total": "one"
+   }
+  ]
+ },
+ {
+  "id": "work-paper-firms-notice-01",
+  "kind": "notice",
+  "family": "paper-firms",
+  "when": "Because of a law, the firm was put in {friend}'s name on {day}. {name} still takes the profit.",
+  "text": "From {day}, {place} belongs to {friend}. Kindly go on paying {name}.",
+  "fills": [
+   {
+    "day": "Monday",
+    "place": "the bakery",
+    "friend": "Jory Bick",
+    "name": "Odo Pell"
+   },
+   {
+    "day": "Friday",
+    "place": "the tavern",
+    "friend": "Hector Plumb",
+    "name": "Magda Quist"
+   },
+   {
+    "day": "Sunday",
+    "place": "the weaving shed",
+    "friend": "Pia Locke",
+    "name": "Tilda Vane"
+   },
+   {
+    "day": "Tuesday",
+    "place": "the smithy",
+    "friend": "Peg Rudd",
+    "name": "Osk Thorn"
+   },
+   {
+    "day": "Thursday",
+    "place": "the woodyard",
+    "friend": "Wim Stow",
+    "name": "Ulf Hale"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-gossip-01",
+  "kind": "gossip",
+  "family": "licences",
+  "when": "A law requires a licence to sell {item}. {first} bought one on {day} for {cost} and has made {count} sales since, no more than three.",
+  "text": "{first} got a licence to sell {item} on {day}. Sales so far, {count}. The licence was {cost}.",
+  "fills": [
+   {
+    "first": "Hector",
+    "item": "ale",
+    "day": "Monday",
+    "count": "none",
+    "cost": "twenty shillings"
+   },
+   {
+    "first": "Lettice",
+    "item": "cake",
+    "day": "Friday",
+    "count": "one",
+    "cost": "fifteen shillings"
+   },
+   {
+    "first": "Nessa",
+    "item": "fish",
+    "day": "Tuesday",
+    "count": "two",
+    "cost": "thirty shillings"
+   },
+   {
+    "first": "Ned",
+    "item": "bread",
+    "day": "Sunday",
+    "count": "none",
+    "cost": "ten shillings"
+   },
+   {
+    "first": "Peg",
+    "item": "cloth",
+    "day": "Wednesday",
+    "count": "three",
+    "cost": "five shillings"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-gossip-02",
+  "kind": "gossip",
+  "family": "licences",
+  "when": "A law requires a licence to sell {item}. {count} people hold one and {after} people sold any this week, which is fewer. {after} is at least two.",
+  "text": "There's {count} people with a licence to sell {item}, and {after} people selling it.",
+  "fills": [
+   {
+    "count": "eleven",
+    "item": "ale",
+    "after": "three"
+   },
+   {
+    "count": "nineteen",
+    "item": "bread",
+    "after": "four"
+   },
+   {
+    "count": "eight",
+    "item": "fish",
+    "after": "two"
+   },
+   {
+    "count": "six",
+    "item": "cloth",
+    "after": "five"
+   },
+   {
+    "count": "three",
+    "item": "cake",
+    "after": "two"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-gossip-03",
+  "kind": "gossip",
+  "family": "licences",
+  "when": "A law requires a licence to sell {item}. {first}'s firm trades in the name of {friend}, who holds one, and {first} pays {friend} {gain} a week.",
+  "text": "{friend}'s got the licence. {first}'s got the {item}. They've come to an arrangement, and it's {gain} a week.",
+  "fills": [
+   {
+    "friend": "Jory",
+    "first": "Magda",
+    "item": "ale",
+    "gain": "ten shillings"
+   },
+   {
+    "friend": "Hector",
+    "first": "Odo",
+    "item": "bread",
+    "gain": "ten shillings"
+   },
+   {
+    "friend": "Ruth",
+    "first": "Tilda",
+    "item": "cloth",
+    "gain": "twenty shillings"
+   },
+   {
+    "friend": "Lettice",
+    "first": "Osk",
+    "item": "buckets",
+    "gain": "ten shillings"
+   },
+   {
+    "friend": "Pia",
+    "first": "Ulf",
+    "item": "wood",
+    "gain": "ten shillings"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-gossip-04",
+  "kind": "gossip",
+  "family": "licences",
+  "when": "A law allows only {total} licences, at least two. {friend} bought the last. {first} has none, trades in {friend}'s name and pays {gain} a week.",
+  "text": "There were {total} licences, and {friend} got the last one. {first} pays {friend} {gain} a week now.",
+  "fills": [
+   {
+    "total": "three",
+    "friend": "Ruth",
+    "first": "Magda",
+    "gain": "ten shillings"
+   },
+   {
+    "total": "five",
+    "friend": "Hector",
+    "first": "Odo",
+    "gain": "ten shillings"
+   },
+   {
+    "total": "four",
+    "friend": "Jory",
+    "first": "Tilda",
+    "gain": "twenty shillings"
+   },
+   {
+    "total": "ten",
+    "friend": "Lettice",
+    "first": "Osk",
+    "gain": "ten shillings"
+   },
+   {
+    "total": "two",
+    "friend": "Pia",
+    "first": "Ulf",
+    "gain": "ten shillings"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-gossip-05",
+  "kind": "gossip",
+  "family": "licences",
+  "when": "A law favours one trade. {friend} registered as a {trade} on {day} because of it. {friend}'s actual work, every day since, has been at {place}, a firm of a different trade.",
+  "text": "{friend}'s been a {trade} since {day}, on the register. The rest of the time it's {place}, same as before.",
+  "fills": [
+   {
+    "friend": "Jory",
+    "trade": "baker",
+    "day": "Monday",
+    "place": "the tavern"
+   },
+   {
+    "friend": "Ned",
+    "trade": "weaver",
+    "day": "Friday",
+    "place": "the smithy"
+   },
+   {
+    "friend": "Pia",
+    "trade": "fisher",
+    "day": "Tuesday",
+    "place": "the weaving shed"
+   },
+   {
+    "friend": "Wim",
+    "trade": "smith",
+    "day": "Sunday",
+    "place": "the woodyard"
+   },
+   {
+    "friend": "Peg",
+    "trade": "farmer",
+    "day": "Wednesday",
+    "place": "the bakery"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-gossip-06",
+  "kind": "gossip",
+  "family": "licences",
+  "when": "A law favours one trade. The register shows {after} people in it, up from {before} on {day} by at least a quarter. No more {item} was made this week than in the week before the law.",
+  "text": "We've {after} {trade}s on the register. On {day} it was {before}. There's no more {item} than there was.",
+  "fills": [
+   {
+    "after": "thirty-one",
+    "trade": "baker",
+    "day": "Monday",
+    "before": "twelve",
+    "item": "bread"
+   },
+   {
+    "after": "nineteen",
+    "trade": "weaver",
+    "day": "Friday",
+    "before": "fourteen",
+    "item": "cloth"
+   },
+   {
+    "after": "twenty-two",
+    "trade": "fisher",
+    "day": "Sunday",
+    "before": "fifteen",
+    "item": "fish"
+   },
+   {
+    "after": "nine",
+    "trade": "weaver",
+    "day": "Tuesday",
+    "before": "four",
+    "item": "cloth"
+   },
+   {
+    "after": "fifteen",
+    "trade": "baker",
+    "day": "Wednesday",
+    "before": "twelve",
+    "item": "bread"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-gossip-07",
+  "kind": "gossip",
+  "family": "licences",
+  "when": "A law favours one trade. It passed on {day}, and {count} people, at least two, have registered in that trade since because of it.",
+  "text": "They put up \"{law}\" on {day}. We've had {count} new {trade}s since.",
+  "fills": [
+   {
+    "law": "Everyone pays tax except bakers",
+    "day": "Monday",
+    "count": "nineteen",
+    "trade": "baker"
+   },
+   {
+    "law": "Fishers don't have to pay rent tax",
+    "day": "Friday",
+    "count": "thirty-one",
+    "trade": "fisher"
+   },
+   {
+    "law": "Give every smith five shillings",
+    "day": "Sunday",
+    "count": "eleven",
+    "trade": "smith"
+   },
+   {
+    "law": "Only farmers may keep pigs",
+    "day": "Tuesday",
+    "count": "six",
+    "trade": "farmer"
+   },
+   {
+    "law": "Weavers can stay out late",
+    "day": "Wednesday",
+    "count": "two",
+    "trade": "weaver"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-gossip-08",
+  "kind": "gossip",
+  "family": "licences",
+  "when": "A law requires a licence costing {cost}. {first} has none, has gone on trading, and has been fined {fine} in all this month, less than {cost}.",
+  "text": "{first}'s been fined {fine} this month for having no licence. The licence is {cost}. {first} still hasn't got one.",
+  "fills": [
+   {
+    "first": "Magda",
+    "fine": "twelve shillings",
+    "cost": "forty shillings"
+   },
+   {
+    "first": "Ivo",
+    "fine": "twenty-four shillings",
+    "cost": "a hundred shillings"
+   },
+   {
+    "first": "Odo",
+    "fine": "six shillings",
+    "cost": "thirty shillings"
+   },
+   {
+    "first": "Osk",
+    "fine": "two shillings",
+    "cost": "twenty shillings"
+   },
+   {
+    "first": "Tilda",
+    "fine": "ten shillings",
+    "cost": "twelve shillings"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-gossip-09",
+  "kind": "gossip",
+  "family": "licences",
+  "when": "A law requires a licence to sell {item}. {first} holds the only one. {count} other people sold {item} this week, at least two, without one.",
+  "text": "{first}'s the only person with a licence to sell {item}. There's {count} other people selling it.",
+  "fills": [
+   {
+    "first": "Hector",
+    "item": "ale",
+    "count": "six"
+   },
+   {
+    "first": "Odo",
+    "item": "bread",
+    "count": "three"
+   },
+   {
+    "first": "Ned",
+    "item": "fish",
+    "count": "eleven"
+   },
+   {
+    "first": "Peg",
+    "item": "cake",
+    "count": "four"
+   },
+   {
+    "first": "Ulf",
+    "item": "wood",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-gossip-10",
+  "kind": "gossip",
+  "family": "licences",
+  "when": "A law requires a licence to sell {item}. Its usual price was {before} the week before the law and is {after} now, which is higher. Nobody in town went without supper.",
+  "text": "It was {before} for {item} when anybody could sell it. Now they need a licence, and it's {after}.",
+  "fills": [
+   {
+    "before": "two shillings",
+    "item": "a pint of ale",
+    "after": "four shillings"
+   },
+   {
+    "before": "nine shillings",
+    "item": "a length of cloth",
+    "after": "fourteen shillings"
+   },
+   {
+    "before": "seven shillings",
+    "item": "a bucket",
+    "after": "twelve shillings"
+   },
+   {
+    "before": "seven shillings",
+    "item": "a cake",
+    "after": "nine shillings"
+   },
+   {
+    "before": "three shillings",
+    "item": "a pint of cordial",
+    "after": "four shillings"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-headline-01",
+  "kind": "headline",
+  "family": "licences",
+  "when": "A law requires a licence to sell {item}. {count} have been bought, at least two. {after} of the holders have made a sale since, and that is fewer.",
+  "text": "Town sells {count} licences to sell {item}",
+  "sub": "Number of holders who have since sold any: {after}.",
+  "fills": [
+   {
+    "count": "19",
+    "item": "ale",
+    "after": "four"
+   },
+   {
+    "count": "11",
+    "item": "bread",
+    "after": "three"
+   },
+   {
+    "count": "eight",
+    "item": "fish",
+    "after": "none"
+   },
+   {
+    "count": "six",
+    "item": "cloth",
+    "after": "two"
+   },
+   {
+    "count": "two",
+    "item": "cake",
+    "after": "one"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-headline-02",
+  "kind": "headline",
+  "family": "licences",
+  "when": "A law requires a licence to sell {item}. {friend} bought one this week and has sold none. {name}'s firm trades in {friend}'s name.",
+  "text": "{friend} licensed to sell {item}",
+  "sub": "{name} is selling it.",
+  "fills": [
+   {
+    "friend": "Jory Bick",
+    "item": "ale",
+    "name": "Magda Quist"
+   },
+   {
+    "friend": "Hector Plumb",
+    "item": "bread",
+    "name": "Odo Pell"
+   },
+   {
+    "friend": "Ruth Garrow",
+    "item": "cloth",
+    "name": "Tilda Vane"
+   },
+   {
+    "friend": "Lettice Dray",
+    "item": "buckets",
+    "name": "Osk Thorn"
+   },
+   {
+    "friend": "Wim Stow",
+    "item": "wood",
+    "name": "Ulf Hale"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-headline-03",
+  "kind": "headline",
+  "family": "licences",
+  "when": "A law allows {total} licences to sell {item} and all have been bought. {count} of them, at least two, are held by people who have sold none.",
+  "text": "Town runs out of licences to sell {item}",
+  "sub": "All {total} have been bought. Holders who have never sold any: {count}.",
+  "fills": [
+   {
+    "item": "ale",
+    "total": "20",
+    "count": "14"
+   },
+   {
+    "item": "bread",
+    "total": "12",
+    "count": "eight"
+   },
+   {
+    "item": "fish",
+    "total": "ten",
+    "count": "six"
+   },
+   {
+    "item": "cloth",
+    "total": "five",
+    "count": "three"
+   },
+   {
+    "item": "wood",
+    "total": "four",
+    "count": "two"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-headline-04",
+  "kind": "headline",
+  "family": "licences",
+  "when": "A law favours one trade. The register shows {after} people in it, up from {before} on {day} by at least a quarter. No more {item} was made this week than in the week before the law.",
+  "text": "Town now has {after} registered {trade}s",
+  "sub": "On {day} it had {before}. It has no more {item} than it had then.",
+  "fills": [
+   {
+    "after": "31",
+    "trade": "baker",
+    "day": "Monday",
+    "before": "12",
+    "item": "bread"
+   },
+   {
+    "after": "19",
+    "trade": "weaver",
+    "day": "Friday",
+    "before": "14",
+    "item": "cloth"
+   },
+   {
+    "after": "22",
+    "trade": "fisher",
+    "day": "Sunday",
+    "before": "15",
+    "item": "fish"
+   },
+   {
+    "after": "nine",
+    "trade": "farmer",
+    "day": "Tuesday",
+    "before": "four",
+    "item": "grain"
+   },
+   {
+    "after": "15",
+    "trade": "baker",
+    "day": "Wednesday",
+    "before": "12",
+    "item": "bread"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-headline-05",
+  "kind": "headline",
+  "family": "licences",
+  "when": "A law requires a licence to sell {item}. It has been in force for {weeks} and exactly one licence, costing {gain}, has been bought, by {name}.",
+  "text": "Licence to sell {item} raises {gain}",
+  "sub": "The law has run for {weeks}. {name} paid all of it.",
+  "fills": [
+   {
+    "item": "ale",
+    "gain": "40 shillings",
+    "weeks": "three weeks",
+    "name": "Hector Plumb"
+   },
+   {
+    "item": "bread",
+    "gain": "30 shillings",
+    "weeks": "two weeks",
+    "name": "Odo Pell"
+   },
+   {
+    "item": "cloth",
+    "gain": "15 shillings",
+    "weeks": "four weeks",
+    "name": "Tilda Vane"
+   },
+   {
+    "item": "fish",
+    "gain": "20 shillings",
+    "weeks": "five weeks",
+    "name": "Ned Rudd"
+   },
+   {
+    "item": "wood",
+    "gain": "five shillings",
+    "weeks": "a week",
+    "name": "Ulf Hale"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-headline-06",
+  "kind": "headline",
+  "family": "licences",
+  "when": "A law requires a licence to sell {item}, which is not food or fuel. {before} were sold in the week before it. No sales at all, licensed or not, were logged this week.",
+  "text": "No {item} sold without a licence this week",
+  "sub": "None was sold with one. Sales in the week before the law: {before}.",
+  "fills": [
+   {
+    "item": "ale",
+    "before": "210 pints"
+   },
+   {
+    "item": "cordial",
+    "before": "64 pints"
+   },
+   {
+    "item": "cloth",
+    "before": "31 lengths"
+   },
+   {
+    "item": "ale",
+    "before": "18 pints"
+   },
+   {
+    "item": "gin",
+    "before": "12 pints"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-caption-01",
+  "kind": "caption",
+  "family": "licences",
+  "when": "A law requires a licence to sell {item}. {name}'s firm trades in the name of {friend}, who holds the licence. Both are in the picture.",
+  "text": "{friend}'s licence, and {name}'s {item}.",
+  "fills": [
+   {
+    "friend": "Jory Bick",
+    "name": "Magda Quist",
+    "item": "ale"
+   },
+   {
+    "friend": "Hector Plumb",
+    "name": "Odo Pell",
+    "item": "bread"
+   },
+   {
+    "friend": "Ruth Garrow",
+    "name": "Tilda Vane",
+    "item": "cloth"
+   },
+   {
+    "friend": "Lettice Dray",
+    "name": "Osk Thorn",
+    "item": "buckets"
+   },
+   {
+    "friend": "Wim Stow",
+    "name": "Ulf Hale",
+    "item": "wood"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-caption-02",
+  "kind": "caption",
+  "family": "licences",
+  "when": "A law favours one trade. {friend} is registered as a {trade} because of it, and is shown starting work at {place}, a firm of a different trade.",
+  "text": "{friend}, registered {trade}, starting work at {place}.",
+  "fills": [
+   {
+    "friend": "Jory Bick",
+    "trade": "baker",
+    "place": "the tavern"
+   },
+   {
+    "friend": "Ned Rudd",
+    "trade": "weaver",
+    "place": "the smithy"
+   },
+   {
+    "friend": "Pia Locke",
+    "trade": "fisher",
+    "place": "the weaving shed"
+   },
+   {
+    "friend": "Wim Stow",
+    "trade": "smith",
+    "place": "the woodyard"
+   },
+   {
+    "friend": "Peg Rudd",
+    "trade": "farmer",
+    "place": "the bakery"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-caption-03",
+  "kind": "caption",
+  "family": "licences",
+  "when": "A law requires a licence to sell {item}. {name} bought one for {cost} and has made {count} sales since, no more than three.",
+  "text": "{name}'s licence to sell {item}. Price, {cost}. Sales, {count}.",
+  "fills": [
+   {
+    "name": "Hector Plumb",
+    "item": "ale",
+    "cost": "20 shillings",
+    "count": "none"
+   },
+   {
+    "name": "Lettice Dray",
+    "item": "cake",
+    "cost": "15 shillings",
+    "count": "one"
+   },
+   {
+    "name": "Nessa Crake",
+    "item": "fish",
+    "cost": "30 shillings",
+    "count": "two"
+   },
+   {
+    "name": "Ned Rudd",
+    "item": "bread",
+    "cost": "ten shillings",
+    "count": "none"
+   },
+   {
+    "name": "Peg Rudd",
+    "item": "cloth",
+    "cost": "five shillings",
+    "count": "three"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-petition-01",
+  "kind": "petition",
+  "family": "licences",
+  "when": "A law requires a licence to sell {item}. The petitioner bought one for {cost} and has never owned any {item}.",
+  "text": "I have paid {cost} for a licence to sell {item}. It did not come with any {item}. I ask when it will arrive.",
+  "fills": [
+   {
+    "cost": "twenty shillings",
+    "item": "ale"
+   },
+   {
+    "cost": "thirty shillings",
+    "item": "fish"
+   },
+   {
+    "cost": "fifteen shillings",
+    "item": "cloth"
+   },
+   {
+    "cost": "ten shillings",
+    "item": "cake"
+   },
+   {
+    "cost": "five shillings",
+    "item": "wood"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-petition-02",
+  "kind": "petition",
+  "family": "licences",
+  "when": "A law requires a licence to sell {item}. The petitioner holds the only one, and {count} firms, at least two, pay to trade in the petitioner's name.",
+  "text": "I hold the only licence to sell {item}. {count} businesses pay me {total} a week to be me. Kindly print no more.",
+  "fills": [
+   {
+    "item": "ale",
+    "count": "Three",
+    "total": "thirty shillings"
+   },
+   {
+    "item": "bread",
+    "count": "Four",
+    "total": "forty shillings"
+   },
+   {
+    "item": "cloth",
+    "count": "Five",
+    "total": "fifty shillings"
+   },
+   {
+    "item": "buckets",
+    "count": "Two",
+    "total": "forty shillings"
+   },
+   {
+    "item": "fish",
+    "count": "Two",
+    "total": "twenty shillings"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-petition-03",
+  "kind": "petition",
+  "family": "licences",
+  "when": "A law requires a licence costing {cost}. The petitioner was fined {fine} for having none and bought one on {day}, after the fine.",
+  "text": "I was fined {fine} for having no licence. On {day} I bought one for {cost}. I ask for the {fine} back.",
+  "fills": [
+   {
+    "fine": "twelve shillings",
+    "day": "Tuesday",
+    "cost": "forty shillings"
+   },
+   {
+    "fine": "two shillings",
+    "day": "Friday",
+    "cost": "thirty shillings"
+   },
+   {
+    "fine": "six shillings",
+    "day": "Monday",
+    "cost": "twenty shillings"
+   },
+   {
+    "fine": "twenty-four shillings",
+    "day": "Saturday",
+    "cost": "fifty shillings"
+   },
+   {
+    "fine": "five shillings",
+    "day": "Thursday",
+    "cost": "ten shillings"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-clerk-01",
+  "kind": "clerk",
+  "family": "licences",
+  "when": "Shown when {name} buys a licence to sell {item} while owning none.",
+  "text": "The licence says {name} may sell {item}. It does not say {name} must have any.",
+  "fills": [
+   {
+    "name": "Hector Plumb",
+    "item": "ale"
+   },
+   {
+    "name": "Jory Bick",
+    "item": "bread"
+   },
+   {
+    "name": "Ruth Garrow",
+    "item": "cloth"
+   },
+   {
+    "name": "Lettice Dray",
+    "item": "fish"
+   },
+   {
+    "name": "Ned Rudd",
+    "item": "wood"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-clerk-02",
+  "kind": "clerk",
+  "family": "licences",
+  "when": "Shown on enactment. The licence costs {cost} and the fine for trading without one is {fine}, which is less.",
+  "text": "The licence costs {cost}. The fine for not having one is {fine}. I have put both on the notice.",
+  "fills": [
+   {
+    "cost": "forty shillings",
+    "fine": "two shillings"
+   },
+   {
+    "cost": "fifty shillings",
+    "fine": "twelve shillings"
+   },
+   {
+    "cost": "thirty shillings",
+    "fine": "five shillings"
+   },
+   {
+    "cost": "twenty shillings",
+    "fine": "twelve shillings"
+   },
+   {
+    "cost": "ten shillings",
+    "fine": "eight shillings"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-clerk-03",
+  "kind": "clerk",
+  "family": "licences",
+  "when": "Shown on enactment of a law that favours one trade. Changing trade on the register costs {cost} and needs no proof of work.",
+  "text": "A person becomes a {trade} by telling me so. It costs {cost}. I write it down.",
+  "fills": [
+   {
+    "trade": "baker",
+    "cost": "one shilling"
+   },
+   {
+    "trade": "fisher",
+    "cost": "one shilling"
+   },
+   {
+    "trade": "weaver",
+    "cost": "two shillings"
+   },
+   {
+    "trade": "smith",
+    "cost": "one shilling"
+   },
+   {
+    "trade": "farmer",
+    "cost": "five shillings"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-notice-01",
+  "kind": "notice",
+  "family": "licences",
+  "when": "A law allows {total} licences to sell {item}. {count} are unsold, at least one, and at least one buyer owned no {item}.",
+  "text": "Licences to sell {item}: {total} printed, {count} left. Applicants need not have any {item}.",
+  "fills": [
+   {
+    "item": "ale",
+    "total": "20",
+    "count": "six"
+   },
+   {
+    "item": "bread",
+    "total": "12",
+    "count": "three"
+   },
+   {
+    "item": "cloth",
+    "total": "15",
+    "count": "14"
+   },
+   {
+    "item": "fish",
+    "total": "ten",
+    "count": "two"
+   },
+   {
+    "item": "wood",
+    "total": "five",
+    "count": "one"
+   }
+  ]
+ },
+ {
+  "id": "work-licences-notice-02",
+  "kind": "notice",
+  "family": "licences",
+  "when": "A law requires a licence to sell {item}. {name}'s firm trades in the name of {friend}, who holds the licence and has sold none.",
+  "text": "{name} wishes it known that the licence belongs to {friend}. The {item} belongs to {name}.",
+  "fills": [
+   {
+    "name": "Magda Quist",
+    "friend": "Jory Bick",
+    "item": "ale"
+   },
+   {
+    "name": "Odo Pell",
+    "friend": "Hector Plumb",
+    "item": "bread"
+   },
+   {
+    "name": "Tilda Vane",
+    "friend": "Ruth Garrow",
+    "item": "cloth"
+   },
+   {
+    "name": "Magda Quist",
+    "friend": "Lettice Dray",
+    "item": "cordial"
+   },
+   {
+    "name": "Ulf Hale",
+    "friend": "Wim Stow",
+    "item": "wood"
+   }
+  ]
+ }
+]
