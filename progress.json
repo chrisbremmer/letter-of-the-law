@@ -1,7 +1,7 @@
 {
  "repo": "https://github.com/chrisbremmer/letter-of-the-law",
- "headline": "Four swarms at work, and judges are choosing the look",
- "runAgents": 92,
+ "headline": "The toy theatre won. Artists are refining it now",
+ "runAgents": 97,
  "steps": [
   {
    "name": "Prototypes and contests",
@@ -36,27 +36,32 @@
  ],
  "gallery": [
   {
-   "id": "golden-harbour",
-   "name": "Golden harbour"
-  },
-  {
-   "id": "engraved-atlas",
-   "name": "Engraved atlas"
+   "id": "carved-theatre",
+   "name": "Carved theatre",
+   "score": "8.0"
   },
   {
    "id": "storybook-gouache",
-   "name": "Storybook gouache"
+   "name": "Storybook gouache",
+   "score": "7.5"
   },
   {
-   "id": "carved-theatre",
-   "name": "Carved theatre"
+   "id": "golden-harbour",
+   "name": "Golden harbour",
+   "score": "7.4"
+  },
+  {
+   "id": "engraved-atlas",
+   "name": "Engraved atlas",
+   "score": "7.4"
   },
   {
    "id": "northern-storm",
-   "name": "Northern storm"
+   "name": "Northern storm",
+   "score": "6.9"
   }
  ],
- "galleryTitle": "Five looks are competing for the town",
+ "galleryTitle": "The carved theatre won the look contest",
  "gates": [
   {
    "name": "Same town and laws always give the same result",
@@ -245,7 +250,12 @@
   "voice:understated": "Voice: understated",
   "judge-voice:1": "Voice judge: new player",
   "judge-voice:2": "Voice judge: script editor",
-  "judge-voice:3": "Voice judge: tenth-game player"
+  "judge-voice:3": "Voice judge: tenth-game player",
+  "sound:pit-band": "Music: theatre pit band",
+  "sound:clockwork": "Music: clockwork",
+  "sound:shanty-chamber": "Music: sea-flavoured strings",
+  "sound:critic": "Music critic",
+  "sound:final": "Final soundtrack"
  },
  "stageStart": 0,
  "phases": {
@@ -259,6 +269,7 @@
   "Scoring": "Law reading exam",
   "Economy": "Town economy",
   "Loophole hunt": "Loophole hunt",
-  "Voice": "Comedy writers' room"
+  "Voice": "Comedy writers' room",
+  "Sound": "Music and sound contest"
  }
 }

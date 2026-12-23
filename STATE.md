@@ -4,7 +4,8 @@
   - `wf_dcdf485c-c82`: prototypes, design contest, art contest, contracts. Prototypes and designs done.
   - `wf_013ac5f0-34f`: law corpora, three offline readers, exam. Output in `lab/laws`, `lab/readers/final`.
   - `wf_57f8f708-f9f`: economy and loophole hunt. Output in `lab/economy`.
-  - `wf_e4ad1278-61f`: comic voice contest. Output in `docs/writing/VOICE.md`.
+  - Voice contest: done, see `docs/writing/VOICE.md`. Every writer must follow it.
+  - Sound contest: running. Output in `lab/audio/final`. No agent can hear it, so a person must listen before release.
 - **Next:** reconcile CONTRACTS.md with `lab/`, then the playable week, with the specialist art teams starting beside it.
 - **Reserved:** `lab/laws/held-final` is the last exam. No builder may read it.
 - **Pinned:** three 0.187.0 from cdn.jsdelivr.net/npm.
