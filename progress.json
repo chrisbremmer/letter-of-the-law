@@ -1,7 +1,7 @@
 {
  "repo": "https://github.com/chrisbremmer/letter-of-the-law",
- "headline": "Teaching the clerk to say yes to almost any law",
- "runAgents": 128,
+ "headline": "The final look is done. Next: a clerk who says yes, then a playable week",
+ "runAgents": 129,
  "steps": [
   {
    "name": "Prototypes and contests",
@@ -36,6 +36,10 @@
  ],
  "gallery": [
   {
+   "id": "final",
+   "name": "Final look"
+  },
+  {
    "id": "carved-theatre",
    "name": "Carved theatre",
    "score": "8.0"
@@ -61,7 +65,7 @@
    "score": "6.9"
   }
  ],
- "galleryTitle": "The carved theatre won the look contest",
+ "galleryTitle": "The final look: a carved toy theatre",
  "gates": [
   {
    "name": "Same town and laws always give the same result",
@@ -324,6 +328,7 @@
  "paused": {
   "wf_179c9c57-ce3": 1798065393159,
   "wf_013ac5f0-34f": 1798069711767,
-  "wf_418f131f-c09": 1798069710767
+  "wf_418f131f-c09": 1798069710767,
+  "wf_dcdf485c-c82": 1798070183189
  }
 }

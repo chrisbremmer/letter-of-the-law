@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Letter of the Law: final look</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Holtwood+One+SC&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="ui.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script></head>
+<body><canvas id="stage" aria-label="A carved wooden harbour town on a toy theatre stage"></canvas>
+<div id="load"><i></i><i></i><b>Letter of the Law</b></div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<filter id="wax" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" result="d"/><feGaussianBlur in="d" stdDeviation="1.6" result="b"/><feColorMatrix in="b" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 .5 0 .9 -.55" result="h"/><feSpecularLighting in="h" surfaceScale="5" specularConstant=".85" specularExponent="22" lighting-color="#ffd9c4" result="s"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting><feComposite in="s" in2="d" operator="in" result="s2"/><feDiffuseLighting in="h" surfaceScale="5" diffuseConstant="1.05" lighting-color="#fff" result="df"><feDistantLight azimuth="235" elevation="52"/></feDiffuseLighting><feComposite in="d" in2="df" operator="arithmetic" k1="1.05" k2=".08" result="c"/><feComposite in="c" in2="d" operator="in" result="c2"/><feMerge><feMergeNode in="c2"/><feMergeNode in="s2"/></feMerge></filter>
+</defs></svg>
+<header id="bill"><p><b>Week 4</b><i>Tuesday</i></p><dl><div><dt>Purse</dt><dd>312</dd></div><div><dt>Bread</dt><dd>11 days</dd></div><div><dt>Trust</dt><dd>58</dd></div></dl></header>
+<section id="law" aria-label="The law you are writing"><div class="sheet">
+<button id="fold" type="button" aria-expanded="true"><span>Fold the paper</span></button>
+<p class="no">The fourth law of this town</p><p id="law-text"></p>
+<div class="more"><h2>How the clerk read it</h2><dl><div><dt>Who</dt><dd>Anyone</dd></div><div><dt>Brings</dt><dd>Any rat, if dead</dd></div><div><dt>Pays</dt><dd>Two pence each</dd></div><div><dt>Ends</dt><dd>Never</dd></div></dl>
+<p class="gap"><b>Not covered</b> It does not say where the rat must come from.</p>
+<div class="act"><button id="seal" type="button"><svg viewBox="0 0 80 80" aria-hidden="true"><g filter="url(#wax)"><circle cx="40" cy="40" r="31" fill="#b22c20"/><circle cx="40" cy="40" r="22" fill="none" stroke="#7d160f" stroke-width="3"/><path d="M34 27h7v19h9v7H34z" fill="#7d160f"/></g></svg><span>Set the seal</span></button><button id="reword" type="button">Reword</button></div></div></div></section>
+<nav id="strip" aria-label="Stage controls"><fieldset data-set="view"><legend>Seat</legend><button data-v="wide">Gallery</button><button data-v="play">Stalls</button><button data-v="close">Front row</button></fieldset><fieldset data-set="time"><legend>Hour</legend><button data-v="day">Day</button><button data-v="night">Night</button></fieldset><fieldset data-set="weather"><legend>Weather</legend><button data-v="fair">Fair</button><button data-v="rain">Rain</button><button data-v="autumn">Autumn</button><button data-v="snow">Snow</button></fieldset></nav>
+<script type="module" src="js/main.js"></script></body></html>

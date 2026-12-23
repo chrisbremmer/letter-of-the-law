@@ -1,0 +1,12 @@
+// Paper over the stage: the law inks itself in as the crier reads, the sheet folds away, tickets change seat, hour and weather.
+const LAW = 'Any person who brings a dead rat to the Granary shall be paid two pence.', OPERATIVE = 'dead';
+export function startUi() {
+  const $ = (q) => document.querySelector(q), snap = new URLSearchParams(location.search).has('snap'), sheet = $('#law'), p = $('#law-text'); p.textContent = '';
+  const words = LAW.split(' ').map((w) => { const s = document.createElement('span'); s.textContent = w; if (w === OPERATIVE) s.classList.add('op'); p.append(s, ' '); return s; }); let i = snap ? 8 : 0;
+  // torn lower edge, cut fresh each time
+  const cut = () => { const pts = ['0 0', '100% 0'], n = 46; let y = 0; for (let k = 0; k <= n; k++) { y = y * 0.6 + (Math.sin(k * 12.9898) * 43758.5453 % 1) * 3; pts.push(`${(100 - k * 100 / n).toFixed(1)}% calc(100% - ${(4 + y).toFixed(1)}px)`); } $('.sheet').style.clipPath = `polygon(${pts.join(',')})`; }; cut();
+  const say = () => { words.forEach((w, k) => { w.classList.toggle('said', k < i); w.classList.toggle('now', k === i); }); if (i < words.length) { const w = words[i++]; setTimeout(say, 190 + w.textContent.length * 38 + (/[.,]$/.test(w.textContent) ? 420 : 0)); } else setTimeout(() => { i = 0; say(); }, 9000); }; setTimeout(say, snap ? 0 : 900); sheet.classList.add('down');
+  const fold = (f) => { sheet.classList.toggle('folded', f); $('#fold').setAttribute('aria-expanded', String(!f)); $('#fold span').textContent = f ? 'Open the paper' : 'Fold the paper'; }; fold(innerWidth < 761); $('#fold').onclick = () => fold(!sheet.classList.contains('folded'));
+  const act = { view: (v) => window.setView(v), time: (v) => window.setTime(v), weather: (v) => window.setWeather(v) }, sync = () => document.querySelectorAll('#strip fieldset').forEach((f) => { const b = [...f.querySelectorAll('button')], on = b.findIndex((x) => x.dataset.v === document.body.dataset[f.dataset.set]); b.forEach((x, k) => { x.setAttribute('aria-pressed', String(k === on)); x.classList.toggle('next', k === (on + 1) % b.length); }); });
+  document.querySelectorAll('#strip button').forEach((b) => { b.type = 'button'; b.onclick = () => { act[b.closest('fieldset').dataset.set](b.dataset.v); sync(); }; }); new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['data-view', 'data-time', 'data-weather'] }); sync();
+}
