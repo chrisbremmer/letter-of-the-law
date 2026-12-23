@@ -47,6 +47,8 @@ async function collect() {
     for (const s of js.filter((j) => j.type === 'started')) {
       const f = path.join(dir, `agent-${s.agentId}.jsonl`), st = await stat(f).catch(() => null), meta = await stat(f.replace('.jsonl', '.meta.json')).catch(() => null);
       const finished = done.has(s.agentId);
+      const pausedAt = plan.paused?.[run]; // agents cut off by a pause are left out; the resumed run starts new ones
+      if (!finished && pausedAt && (meta?.birthtimeMs ?? 0) < pausedAt) continue;
       let info = cache[s.agentId];
       if (!info?.finished && st) { info = { ...(await readAgent(f)), end: st.mtimeMs, finished }; if (finished) cache[s.agentId] = info; }
       const r = done.get(s.agentId), failed = finished && r == null;
