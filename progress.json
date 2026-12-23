@@ -1,6 +1,6 @@
 {
  "repo": "https://github.com/chrisbremmer/letter-of-the-law",
- "headline": "Writers are filling the town with gossip while artists finish the look",
+ "headline": "The look is nearly final, and the full build plan is being written",
  "runAgents": 118,
  "steps": [
   {
@@ -276,7 +276,12 @@
   "edit:quiet": "Editor: quiet weeks",
   "script:endings": "Writer: endings",
   "edit:endings": "Editor: endings",
-  "script:check": "Checking the whole script"
+  "script:check": "Checking the whole script",
+  "plan:design": "Final game design",
+  "plan:architect": "Full build plan",
+  "plan:critic-1": "Plan critic: simulation",
+  "plan:critic-2": "Plan critic: graphics and interface",
+  "plan:revise": "Fixing the build plan"
  },
  "stageStart": 0,
  "phases": {
@@ -293,7 +298,8 @@
   "Voice": "Comedy writers' room",
   "Sound": "Music and sound contest",
   "Script": "Writing the game text",
-  "Script check": "Whole-script check"
+  "Script check": "Whole-script check",
+  "Final design": "Final design"
  },
  "paused": {
   "wf_179c9c57-ce3": 1798065393159

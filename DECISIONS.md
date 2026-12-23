@@ -10,3 +10,4 @@
 - The development machine is shared with unrelated heavy jobs. Frame-time results now carry the machine's load, and a gate counts only when measured with load below the core count.
 - At most two CPU-heavy jobs at once, enforced by `tools/heavy.mjs`, because the Mac is shared with other sessions. Agents still think and write in parallel; only heavy commands queue.
 - Sound contest paused at 25 minutes: its three composers were using up to three heavy jobs, and nothing waits on them. Law reader and economy agents that started before the limit are finishing as they are.
+- The design-and-contracts tail of the first workflow is replaced by a new `lotl-build-plan` workflow, because it was written before the economy, script and refined look existed.
