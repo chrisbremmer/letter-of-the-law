@@ -108,5 +108,5 @@ These are earlier numbers from prototypes. None fills a result above.
 - Ten weeks with up to ten laws took 7.0 s to replay, on a machine with about four times more work than cores.
 - The prologue, in a private copy of the engine without the cast: with the settings in `CONTRACTS.md` 6.5, 10 of 10 seeds stayed solvent, with 16 to 33 breeders. In four seeds, 151 of 151 releases after repeal were traced to `L0`.
 - Before that change, the engine as it stands went bankrupt in the prologue in 4 of 4 seeds, and traced none.
-- In the economy author's trials of ten weeks, no laws survived 0 of 5 terms, plain laws 0 of 5, and careful laws 4 of 5.
+- In the economy author's trials of ten weeks, no laws survived 0 of 5 terms, plain laws 0 of 5, and careful laws 4 of 5. After the later economy fixes, careful laws survived 0 of 5, though 4 of 5 stood after week 5.
 - Real phones, real Safari, signed-in Claude, any motion watched by eye, and sound heard by a person are untested. No command here covers them. They need the published page and a human.

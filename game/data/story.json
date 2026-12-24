@@ -7,40 +7,64 @@
    "alt": "Rows of identical houses with red and blue roofs, evenly spaced beside a flat sea.",
    "caption": "The first town: 150 buildings in rows, made only to test the frame rate."
   },
+  "white-sea": {
+   "src": "built/white-sea.webp",
+   "alt": "A painted harbour town with red roofs. The sea in front of it is blank and white.",
+   "caption": "An early painted town, from the look contest. The sea had not arrived."
+  },
+  "pram": {
+   "src": "built/pram.webp",
+   "alt": "Close up: the man in the brown cap holds a crate of rats, beside two geese and a pram full of rats.",
+   "caption": "The same man, closer. The pram is also rats."
+  },
   "storm": {
    "src": "built/storm.webp",
    "alt": "Tarred timber houses and a red-sailed boat under heavy grey cloud.",
-   "caption": "Northern storm. The judges gave it 6.9."
+   "caption": "Northern storm: tarred timber, wet stone, cold sea.",
+   "number": "6.9",
+   "label": "from the judges for northern storm"
   },
   "atlas": {
    "src": "built/atlas.webp",
    "alt": "The town as a hand-tinted engraving on an old map, with a compass and a border.",
-   "caption": "Engraved atlas. The judges gave it 7.4."
+   "caption": "Engraved atlas: a map that turns out to be inhabited.",
+   "number": "7.4",
+   "label": "from the judges for the engraved atlas"
   },
   "harbour": {
    "src": "built/harbour.webp",
    "alt": "A realistic stone town in low golden sun, with a lighthouse and a sailing ship.",
-   "caption": "Golden harbour. The judges gave it 7.4."
+   "caption": "Golden harbour: one judge's favourite.",
+   "number": "7.4",
+   "label": "from the judges for golden harbour"
   },
   "gouache": {
    "src": "built/gouache.webp",
    "alt": "The town in thick bright paint, with coral roofs, dark trees and a teal sea.",
-   "caption": "Storybook gouache. The judges gave it 7.5."
+   "caption": "Storybook gouache, the runner-up.",
+   "number": "7.5",
+   "label": "from the judges for storybook gouache"
   },
   "theatre": {
    "src": "built/theatre.webp",
    "alt": "The town as a wooden toy theatre, with a sun on a stick, a red curtain and a cloth sea.",
-   "caption": "Carved theatre. The judges gave it 8.0."
+   "caption": "Carved theatre, the winner: a wooden town on a silk sea.",
+   "number": "8.0",
+   "label": "from the judges for the carved theatre"
   },
   "first-try": {
    "src": "built/first-try.webp",
    "alt": "A very blurred toy town with small black gaps floating in the sky.",
-   "caption": "The carved theatre, first try."
+   "caption": "The carved theatre, first try.",
+   "number": "52",
+   "label": "residents when it won"
   },
   "final-day": {
    "src": "built/final-day.webp",
    "alt": "The finished toy town by day: painted houses climbing to a courthouse, a crowded market and ships at the quay.",
-   "caption": "The same theatre when the look was finished."
+   "caption": "The same theatre when the look was finished.",
+   "number": "200",
+   "label": "residents, six rounds later"
   },
   "crier-day": {
    "src": "built/crier-day.webp",
@@ -55,7 +79,7 @@
   "geese": {
    "src": "built/geese.webp",
    "alt": "A painted market square with several geese, and a notice that says: No goose may enter the tavern.",
-   "caption": "From the look contest. This artist wrote a goose law before the exam results came in."
+   "caption": "Geese. In a later test, a resident showed the inspector a cat instead. It passed, eight weeks running."
   },
   "crier-night": {
    "src": "built/crier-night.webp",
@@ -94,17 +118,31 @@
    "title": "The argument",
    "stops": [
     {
+     "title": "The first town",
+     "number": "206",
+     "label": "minutes from the instructions to the finished stage",
+     "text": "The instructions were saved before there was any town. That evening there was a finished stage, with 200 residents, weather and a night. Nobody could play it yet. Drag the brass knob to see what happened.",
+     "pictures": [
+      "speed-test"
+     ],
+     "sources": [
+      "git log",
+      "making-of/log.md",
+      "CONTRACTS.md",
+      "proto/render/FINDINGS.md"
+     ]
+    },
+    {
      "title": "Four designs, three judges",
      "number": "3",
      "label": "judges, and three different winners",
      "text": "Four Claudes each designed the whole game: one led by clarity, one by systems, one by comedy, one by drama. Three judges then picked three different winners. Nobody picked drama.",
      "pictures": [
-      "speed-test"
+      "white-sea"
      ],
      "sources": [
       "making-of/log.md",
-      "progress.json",
-      "proto/render/FINDINGS.md"
+      "progress.json"
      ]
     },
     {
@@ -148,7 +186,7 @@
      "title": "The town learns to cheat",
      "number": "151",
      "label": "residents farming rats by the end",
-     "text": "The law paid for dead rats. On day 22, one resident began breeding them. Others copied: 146 of them learned it from somebody already doing it. The word \"rat\" appears nowhere in the engine.",
+     "text": "The law paid for dead rats. On day 22, one resident began breeding them. Others copied: 146 of them learned it from somebody already doing it. The word “rat” appears nowhere in the engine.",
      "small": "Measured in one test town, number 301.",
      "tally": [
       {
@@ -177,24 +215,33 @@
      ],
      "sources": [
       "lab/economy/NOTES.md",
-      "lab/economy/engine.mjs",
-      "lab/economy/people.mjs",
-      "lab/economy/firms.mjs",
-      "lab/economy/homes.mjs",
-      "lab/economy/talk.mjs",
-      "lab/economy/actions.mjs"
+      "lab/economy/engine.mjs"
      ]
     },
     {
-     "title": "One bucket",
-     "number": "100",
-     "label": "homes, roughly, passed by the same bucket",
-     "text": "Another law said every home must own a bucket. One bucket passed inspection at about 100 homes. That trick was half ours, because we had built in lending. Of 19 kinds of trick, five were entirely the town's own.",
-     "small": "The town's author did the counting: 5 its own, 8 half expected, 6 built in.",
+     "title": "Catch and release",
+     "number": "14,801",
+     "label": "rats let go again, in one town",
+     "text": "Another law paid a penny for every rat caught. Only the catching was paid, so people let the rats go at dawn and caught them again. They caught 15,424. The town went bankrupt.",
+     "small": "Five weeks, in a town that had a rat problem to begin with. No single action in the engine describes this trick.",
+     "pictures": [
+      "pram"
+     ],
+     "sources": [
+      "lab/economy/hunt/ROUND2.md"
+     ]
+    },
+    {
+     "title": "Hob Pike's cat",
+     "number": "25",
+     "label": "pence, for not owning the cat he owned",
+     "text": "The law: everybody must own a cat. Hob Pike owned one. His housemate Jory did not, so Hob lent his. On day 31 the inspector fined Hob. A week later Hob kept his cat, and the inspector fined Jory.",
+     "small": "Lending was built in; the cat's rounds were not. By our count, the town invented five of 19 early tricks itself.",
      "pictures": [
       "autumn"
      ],
      "sources": [
+      "lab/economy/hunt/ROUND2.md",
       "proto/emergence/FINDINGS.md"
      ]
     }
@@ -215,7 +262,8 @@
      "sources": [
       "making-of/log.md",
       "DECISIONS.md",
-      "lab/laws/results/held-now-scores.json"
+      "lab/laws/results/held-now-scores.json",
+      "lab/economy/hunt/ROUND2.md"
      ]
     },
     {
@@ -240,7 +288,7 @@
      "title": "The concertina",
      "number": "0",
      "label": "concertina notes that worked",
-     "text": "The first concertina threw an error on every note. Three Claudes then composed rival soundtracks. None of them can hear. The final one came with a list of questions for a person. The first: does the clarinet sound like a clarinet?",
+     "text": "The first concertina threw an error on every note. Three Claudes then composed rival soundtracks. None can hear. The final one came with a list of questions for a person. The first: does the clarinet sound like a clarinet?",
      "pictures": [
       "final-night"
      ],
@@ -264,9 +312,9 @@
     },
     {
      "title": "The queue",
-     "number": "2",
-     "label": "heavy jobs allowed at once",
-     "text": "One Claude ran four training jobs at once on a shared computer, so now there is a queue. The finished plan for the game sat for over an hour, because its workflow was also waiting for a slow, unrelated agent.",
+     "number": "4",
+     "label": "heavy jobs at once, where two are allowed",
+     "text": "The Claudes share one computer, so heavy jobs queue. One Claude had not been told about the queue. Elsewhere, the finished plan for the whole game sat for over an hour, waiting for a slow Claude doing something else.",
      "pictures": [
       "crowd"
      ],
@@ -283,7 +331,7 @@
      "title": "The company",
      "number": "194",
      "label": "jobs on the list when building began",
-     "text": "Some real job titles: Laws by a mischievous friend. Hunting loopholes: silly laws, round 2. Naming 203 residents. Checking every claim. Fixing the interface, round 3.",
+     "text": "Some real job titles: Laws by a mischievous friend. Hunting loopholes: silly laws, round 2. Naming 203 residents. Fixing the interface, round 3. This page had its own critic. You are reading what survived.",
      "pictures": [
       "snow"
      ],

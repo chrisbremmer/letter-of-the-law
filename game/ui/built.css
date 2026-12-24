@@ -1,0 +1,49 @@
+/* "How Claude built this": a souvenir programme on the theatre's velvet. Owner: sheet. All names start with bt-. Sizes in rem, so the text-size setting works. */
+.bt{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:repeating-linear-gradient(90deg,#3a080c 0,#74131a 22px,#941d20 34px,#6a1016 50px,#3a080c 68px)}
+.bt::backdrop{background:#0a0807}
+.bt [hidden]{display:none!important}
+.bt-page{display:grid;position:relative;min-height:100%;max-width:1440px;background:var(--laid);margin:0 auto;padding:0 clamp(18px,3vw,44px);grid-template:"head head" auto "figure words" 1fr "acts acts" auto "rail rail" auto/minmax(0,2.05fr) minmax(18rem,1fr);column-gap:clamp(20px,3vw,44px)}
+.bt-head{grid-area:head;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;padding:18px 0 12px;border-bottom:3px double var(--rule);margin-bottom:18px}
+.bt-title{margin:0;font:400 clamp(1.35rem,2.6vw,2.1rem)/1.1 var(--wood);color:var(--red);text-wrap:balance}.bt-title:focus{outline:none}
+.bt-close{align-self:start}
+.bt-first{grid-column:1/-1;margin:2px 0 0;font-size:1.12rem;line-height:1.3;font-style:italic;text-wrap:pretty}
+.bt-close,.bt-again,.bt-step{min-height:44px;min-width:44px;padding:0 8px;font-size:1.0625rem;font-style:italic;text-decoration:underline;text-underline-offset:3px;flex:none}
+.bt-close:hover,.bt-again:hover,.bt-step:hover{color:var(--red)}
+.bt-figure{grid-area:figure;margin:0;min-width:0}
+.bt-plate{position:relative;aspect-ratio:16/10;max-height:calc(100dvh - 17rem);min-height:200px;margin:0 auto;overflow:hidden;background:#2b1c15;border:1px solid var(--ink);outline:6px solid #fffaf0;box-shadow:0 0 0 7px #2b1c1540,0 10px 20px #0004;touch-action:pan-y pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none}
+.bt-plate:active{cursor:grabbing}
+.bt-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}.bt-tall{object-fit:contain;background:repeating-linear-gradient(90deg,#3a080c 0,#74131a 22px,#941d20 34px,#6a1016 50px,#3a080c 68px)}
+.bt-edge{position:absolute;z-index:2;top:0;bottom:0;width:5px;margin-left:-3px;visibility:hidden;background:#dc9f52;border:solid #6b4320;border-width:0 1px;box-shadow:-5px 0 9px #0007}
+.bt-caption{margin:15px 0 0;font-size:1rem;line-height:1.3;font-style:italic;color:var(--ink2);min-height:2.6em}
+.bt-words{grid-area:words;min-width:0;overflow-wrap:break-word}
+.bt-act{margin:0;font-size:1rem;font-style:italic;color:var(--red)}
+.bt-name{margin:2px 0 0;font:700 clamp(1.4rem,2.2vw,1.85rem)/1.15 var(--book);text-wrap:balance}
+.bt-number{margin:12px 0 14px;padding:10px 0 12px;border:solid var(--rule);border-width:1px 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+.bt-number b{font:400 clamp(3.2rem,6.4vw,5.4rem)/.95 var(--wood);color:var(--red);max-width:100%}.bt-number span{flex:1 1 7rem;font-size:1.12rem;line-height:1.25;font-weight:700}
+.bt-text{margin:0;font-size:1.22rem;line-height:1.42;text-wrap:pretty}
+.bt-tally{list-style:none;margin:14px 0 0;padding:0}.bt-tally li{display:grid;grid-template-columns:7.4rem minmax(0,1fr) 2.6rem;gap:8px;align-items:center;font-size:1rem;line-height:1.5}.bt-tally i{height:.72rem;background:var(--ink)}.bt-tally li:last-child i{background:var(--red)}.bt-tally b{text-align:right}
+.bt-small{margin:12px 0 0;font-size:1rem;line-height:1.35;font-style:italic}
+.bt-source{margin:10px 0 0;font-size:.875rem;line-height:1.35;color:var(--ink2);overflow-wrap:anywhere}
+.bt-acts{grid-area:acts;display:flex;width:calc((100% - 10.4rem - 38px)*var(--n)/(var(--n) - 1));margin:14px 0 0 calc(5.2rem + 19px);align-items:flex-end}
+.bt-go{flex:1 1 0;min-width:0;min-height:44px;padding:4px 6px 4px 0;font-size:1rem;line-height:1.15;text-align:left;color:var(--ink2)}.bt-go:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.bt-go[aria-current=true]{color:var(--red);font-weight:700}
+/* the rail: a brass bar on two posts, with a turned knob */
+.bt-rail{grid-area:rail;position:sticky;bottom:0;z-index:3;display:flex;align-items:center;gap:0;margin:0 calc(-1*clamp(18px,3vw,44px));padding:4px clamp(18px,3vw,44px) max(8px,env(safe-area-inset-bottom));background:var(--paper);border-top:2px dotted #2b1c1566}
+.bt-step{width:5.2rem;text-align:left;padding:0}.bt-next{text-align:right}.bt-step[aria-disabled=true]{color:var(--ink2);text-decoration:none;cursor:default}
+.bt-track{position:relative;flex:1;min-width:0;height:56px}
+.bt-ticks{position:absolute;left:19px;right:19px;top:36px;height:14px;display:flex;justify-content:space-between;pointer-events:none}.bt-ticks i{width:0;border-left:2px solid var(--ink);margin:0 -1px;height:9px}.bt-ticks .bt-minor{height:4px;border-color:var(--ink2)}.bt-ticks .bt-first-of{height:14px;border-color:var(--red)}
+.bt-knob{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:44px;margin:0;background:none;cursor:grab;touch-action:pan-y pinch-zoom}.bt-knob:active{cursor:grabbing}
+.bt-knob::-webkit-slider-runnable-track{height:10px;border-radius:5px;border:1px solid #6b4320;background:linear-gradient(#f0c98a 0 25%,#dc9f52 25% 70%,#a8702f 70%)}
+.bt-knob::-moz-range-track{height:10px;border-radius:5px;border:1px solid #6b4320;background:linear-gradient(#f0c98a 0 25%,#dc9f52 25% 70%,#a8702f 70%)}
+.bt-knob::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;margin-top:-15px;border-radius:50%;border:2px solid #5a3718;background:radial-gradient(circle,#8f5a22 0 5px,#e9b76f 5.5px 11px,#a8702f 11.5px 13px,#dc9f52 13.5px);box-shadow:0 2px 3px #0007}
+.bt-knob::-moz-range-thumb{box-sizing:border-box;width:38px;height:38px;border-radius:50%;border:2px solid #5a3718;background:radial-gradient(circle,#8f5a22 0 5px,#e9b76f 5.5px 11px,#a8702f 11.5px 13px,#dc9f52 13.5px);box-shadow:0 2px 3px #0007}
+.bt-live{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:760px){
+.bt-page{display:flex;flex-direction:column;padding:0 16px}
+.bt-head{padding:10px 0 8px;margin:0 0 14px}.bt-first{font-size:1rem}.bt-close{margin:-6px -8px -4px 0}
+.bt-plate{width:100%;max-height:none;min-height:0}.bt-caption{margin-top:12px;min-height:0}
+.bt-words{margin-top:12px;flex:1}.bt-number{margin:8px 0 10px;padding:6px 0 8px}
+.bt-acts{flex-wrap:wrap;width:auto;margin:16px 0 12px;border-top:1px solid var(--rule)}.bt-go{flex:0 1 auto!important;padding:4px 18px 4px 0}
+.bt-rail{margin:0 -16px;padding-inline:14px}.bt-step{width:3.1rem}
+}
+@media (max-height:500px) and (min-width:761px){.bt-head{padding:6px 0 8px;margin-bottom:14px}.bt-first{margin-top:-10px}.bt-plate{min-height:150px;max-height:calc(100dvh - 13rem)}}

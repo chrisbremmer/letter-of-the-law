@@ -96,7 +96,8 @@ test('the brief says what shape each slot takes, and who is meant but not named'
   assert.match(shape('circular-sales-gossip-09', 'item'), /^one good, with "a"/);
   assert.match(shape('importing-for-bounty-gossip-05', 'item'), /^more than one/);
   assert.match(shape('release-on-repeal-gossip-02', 'place'), /with its "on"/);
-  assert.deepEqual([shape('release-on-repeal-gossip-01', 'first'), shape('release-on-repeal-notice-01', 'name')], ['first name', 'full name']);
+  assert.equal(shape('release-on-repeal-gossip-01', 'first'), 'first name');
+  assert.equal(shape('release-on-repeal-notice-01', 'name'), 'full name');
   for (const l of all) for (const k of l.slots) assert.ok(shape(l.id, k), `${l.id} {${k}}`);
   const meant = (id) => unseen(source.lines.get(id));
   assert.deepEqual([meant('release-on-repeal-gossip-01'), meant('release-on-repeal-gossip-12'), meant('rent-petition-04')],

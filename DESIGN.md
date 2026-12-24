@@ -352,7 +352,7 @@ Opened from the ending, the menu and the curtain, at `#built` (`seed.js` must le
 
 1. Four designs, three judges, three different winners.
 2. Five looks, one chosen, then six rounds of it.
-3. The town learns to cheat: one rat breeder, then 3 followers, 11, 37, 179. Nobody scripted it.
+3. The town learns to cheat: one rat breeder, then 3 followers, 15, 48, 151 (`lab/economy/NOTES.md`, seed 301). Nobody scripted it.
 4. The exam that passed too easily: 81 of 150 laws refused.
 5. What went wrong: the person inspected twice, who crashed the town; the concertina on which every note was an error.
 

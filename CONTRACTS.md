@@ -832,7 +832,10 @@ log.add(slice)
 log.person(id) -> { ledger: {law: coins}, made, lost, items: Event[] }
 log.get(ref) -> Event | row
 log.ask(query) -> number | string | id          // section 8.2, the only way to derive a figure
+log.list(kind, where) -> Event[]                // same `where` as a query, in order of time. For binders, which must not step with nth
 ```
+
+**LAW carries `do`,** the kinds of rule in it (`['bounty']`), so that nobody has to guess what a law was.
 
 Records are written inside the simulation where the thing happens, never worked out afterwards from totals.
 
@@ -952,7 +955,9 @@ Claim {
   text: string,                                  // as printed
   fills: { [slot]: { text, as, value, q } },     // as: how to print it: money name first street hour count good law weeks
   when: { q, op, value }[],                      // the conditions that made the line true
-  refs: string[] }                               // what a tap opens, most telling first
+  refs: string[],                                // what a tap opens, most telling first
+  frame?: string,                                // the fixed words around the fills. Needed by `check`; `c.make` sets it
+  people?: id[] }                                // everyone involved, named or not (a petitioner, a speaker). For the three-lines-a-person rule
 ```
 
 ### 8.2 Queries
@@ -973,6 +978,8 @@ Claim {
 | `of` | a field of the record |
 
 There is one implementation, `log.ask`, used to write the claim and again to check it.
+
+**Goods are printed as things you can count.** The `good` printer in `story/text.js` gives "ten loaves", "a bolt of cloth", "two buckets", "a hen", and never "ten bread". Mass words are allowed only without a number.
 
 **Worked example.** Printed: "Thirteen people let 41 rats go on Monday. Nessa Crake was first."
 
@@ -1573,7 +1580,7 @@ createSaves({ store, hot, keep: 4 }) -> { boot(start), latest(), get(code), put(
 
 `shell/town-code.js`: `parseTown(hash) -> { code: int|null, flags }`, `randomTown(ten) -> int`, `seedOf(code) -> int`, `bindTown(onChange) -> off`, `shareLink(code) -> string`.
 
-- Codes 1000 to 4999 are five-week towns and share the prologue; 5000 to 9999 are ten-week towns. `#built` is not a town and must be left alone. A changed code asks before leaving a run.
+- Codes 1000 to 4999 are five-week towns and share the prologue; 5000 to 9999 are ten-week towns. `#built` is not a town and must be left alone. A changed code asks before leaving a run. `shell/game.js` opens the `built` panel when the page starts with that hash.
 - **Only a plain `#name` reaches the published page,** in letters, digits and hyphens: never a query string. So test options are hash suffixes, `#town-1234-test-phone` (section 16.1). They are read once, kept in memory, and stripped before the hash is written back.
 - **`shareLink` uses a constant,** `PAGE`, holding the artifact's claude.ai address. The page runs in a sandboxed frame, so `location.href` is not to be trusted. The orchestrator publishes once, writes the address in, and publishes again. Until then `PAGE` is empty and Copy gives the town code without a link.
 - `index.html` carries `<meta name="claude:search">` after its title: two to four plain sentences, under 600 characters, saying what the game is.
@@ -1724,7 +1731,7 @@ This runs the real controller, clerk, term and stories, without stage or interfa
 
 **Tests**
 
-- `node --test tests/<owner>/` must finish in under 20 seconds. Anything heavier runs as `node tools/heavy.mjs <command>`, and never starts several busy processes at once.
+- `node --test "tests/<owner>/*.test.mjs"` (with the quotes; a bare folder name does not work) must finish in under 20 seconds. Anything heavier runs as `node tools/heavy.mjs <command>`, and never starts several busy processes at once.
 - Every fixed fault leaves a test behind.
 - Look at what you draw. Visual work is accepted from screenshots made with `tools/shot.mjs`, on desktop and phone, not from descriptions.
 
@@ -1736,7 +1743,7 @@ This runs the real controller, clerk, term and stories, without stage or interfa
 
 | Risk | Owner |
 |---|---|
-| Ten-week terms are too hard as they stand: in the author's trials even careful play survived 4 of 5, and plain play none of 5 | term |
+| Ten-week terms are too hard as they stand: in the latest economy trials careful play survived ten weeks in 0 of 5 towns, though 4 of 5 stood after week 5 | term |
 | About five loophole families had appeared unscripted when the notes were written; the gate asks for 12 | law, town |
 | Hold and sweep playback has never been seen moving | show |
 | The prop pool, changeable faces and a second index for shadows are designs, not measurements | cast |

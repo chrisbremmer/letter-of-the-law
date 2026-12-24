@@ -1,7 +1,7 @@
 {
  "repo": "https://github.com/chrisbremmer/letter-of-the-law",
- "headline": "Building the playable week, with later pieces starting early",
- "runAgents": 171,
+ "headline": "The town simulation is taking shape, and the newsroom is open",
+ "runAgents": 194,
  "steps": [
   {
    "name": "Prototypes and contests",
@@ -359,7 +359,30 @@
   "early:tiles-critic": "Critic: build a law by tapping",
   "early:lines": "Packing the script",
   "early:lines-critic": "Critic: packing the script",
-  "town-port": "The living town: first builder"
+  "town-port": "The living town: first builder",
+  "bind:bounties": "Reporter: rats and bounties",
+  "factcheck:bounties": "Fact-checker: rats and bounties",
+  "bind:prices": "Reporter: prices and dodges",
+  "factcheck:prices": "Fact-checker: prices and dodges",
+  "bind:shortage": "Reporter: shortages",
+  "factcheck:shortage": "Fact-checker: shortages",
+  "bind:hours": "Reporter: opening hours and fines",
+  "factcheck:hours": "Fact-checker: opening hours and fines",
+  "bind:borders": "Reporter: smuggling",
+  "factcheck:borders": "Fact-checker: smuggling",
+  "bind:homes": "Reporter: homes and rent",
+  "factcheck:homes": "Fact-checker: homes and rent",
+  "bind:work": "Reporter: jobs and licences",
+  "factcheck:work": "Fact-checker: jobs and licences",
+  "bind:inspection": "Reporter: inspections",
+  "factcheck:inspection": "Fact-checker: inspections",
+  "bind:quiet": "Reporter: quiet weeks",
+  "factcheck:quiet": "Fact-checker: quiet weeks",
+  "bind:endings": "Reporter: endings",
+  "factcheck:endings": "Fact-checker: endings",
+  "news:desk": "Getting the newsroom ready",
+  "news:paper": "Choosing the front page",
+  "news:editor": "Editor in chief"
  },
  "stageStart": 0,
  "phases": {
@@ -384,7 +407,8 @@
   "Join": "Playable week: joining the parts",
   "Try it": "Playable week: testers and fixes",
   "Early pieces": "Full game: early pieces",
-  "Town": "Playable week: the living town"
+  "Town": "Playable week: the living town",
+  "Newsroom": "Full game: newspaper lines from real events"
  },
  "paused": {
   "wf_179c9c57-ce3": 1798065393159,

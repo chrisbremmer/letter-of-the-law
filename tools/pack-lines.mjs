@@ -85,7 +85,7 @@ export function load(facts = read('lab/writing/FACTS.md')) {
   if (!plain.size) fail('the plain lines could not be read');
   // Two places say the same thing, so each checks the other: a family runs only on a fed day, and a line is told plainly.
   for (const l of lines.values()) {
-    if (/Nobody in town missed a supper that day/.test(l.when) !== fed.includes(l.family)) 
+    if (/Nobody in town missed a supper that day/.test(l.when) !== fed.includes(l.family))
       fail(`${l.id} and its family disagree about a day when nobody missed supper`);
     if (/Told plainly/.test(l.when) && !plain.has(l.id)) fail(`${l.id} is told plainly, and FACTS.md does not list it`);
   }
@@ -198,7 +198,7 @@ const GROUPS = ['1', 'A', 'B', 'C', 'D', 'E'];
 const groupOf = (l, kinds) => GROUPS[Math.max(0, ...l.needs.map((k) => GROUPS.indexOf(kinds[k].wave)))];
 
 function ready(file) {
-  const { lines } = load(), kinds = records(); if (!FILES.includes(file)) fail(`"${file}" is not one of ${FILES.join(' ')}`);
+  const { lines } = load(), kinds = records(); if (!FILES.includes(file)) fail(`"${file ?? ''}" is not one of ${FILES.join(' ')}`);
   const mine = [...lines.values()].filter((l) => l.file === file && !l.needs.some((k) => UNBUILT.includes(k)));
   for (const g of GROUPS) { const ids = mine.filter((l) => groupOf(l, kinds) === g).map((l) => l.id);
     console.log(`${g === '1' ? 'After wave 1' : `Group ${g}`}: ${ids.length}${ids.length ? `\n  ${ids.join(' ')}` : ''}`); }

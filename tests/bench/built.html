@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- Bench for game/ui/built.js, with a stand-in for the game. Options after ?: open, long (longest texts), many (three more acts), big (200% text), still (motion off), broken (story missing), at=N -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Bench: How Claude built this</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Holtwood+One+SC&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../game/ui/style.css"><link rel="stylesheet" href="../../game/ui/built.css"></head>
+<body><button id="opener" style="color:#f5ead0;padding:20px">How Claude built this</button><div id="ui"></div>
+<script type="module">
+const q = new URLSearchParams(location.search), has = (k) => q.has(k), real = window.fetch;
+if (has('big')) document.documentElement.style.setProperty('--text', 2);
+window.fetch = async (u, o) => {
+  if (!String(u).endsWith('data/story.json')) return real(u, o);
+  if (has('broken') && !window.mended) return new Response('', { status: 404 });
+  const s = await (await real(u, o)).json(), fit = (t, n) => (t + ' ').repeat(400).slice(0, n);
+  if (has('many')) for (const t of ['Building', 'Testing', 'Polishing']) s.acts.splice(-1, 0, { title: t, stops: s.acts[0].stops });
+  if (has('long')) for (const a of s.acts) for (const x of a.stops) { x.title = fit('Inspectorate of weights', 80); x.label = fit('residents of the harbour', 120); x.number = '1,234,567'; x.text = fit('Everybody read the law carefully', 400); x.small = fit('Counted at noon', 400); }
+  return new Response(JSON.stringify(s));
+};
+const { mount } = await import('../../game/ui/built.js');
+let state = { panel: null, settings: { motion: !has('still') } }; const calls = window.calls = [];
+const game = { do: async (a) => { calls.push(a); state = { ...state, panel: a.do === 'open' ? { kind: a.panel, id: null, data: null, busy: false } : null }; ui.update(state); return state; } };
+const ui = window.ui = mount(document.getElementById('ui'), game, null); ui.update(state);
+document.getElementById('opener').onclick = () => game.do({ do: 'open', panel: 'built' });
+if (has('open')) { document.getElementById('opener').focus(); game.do({ do: 'open', panel: 'built' }); }
+if (q.get('at')) { for (let i = 0; i < 100 && !document.querySelector('.bt-img'); i++) await new Promise((r) => setTimeout(r, 50)); const k = document.querySelector('.bt-knob'); k.dispatchEvent(new PointerEvent('pointerdown')); k.value = q.get('at'); k.dispatchEvent(new Event('input')); }
+await document.fonts.ready; await new Promise((r) => setTimeout(r, 1200)); window.__ready = true;
+</script></body></html>
