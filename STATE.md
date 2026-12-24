@@ -1,17 +1,36 @@
 # State
 
-- **Now:** `wf_e4393a0e-abe` builds wave 1, one playable week, under `game/` from `CONTRACTS.md`. Then testers and fixes, up to three rounds.
-  - The engine port got its own early agent, `town-port`. `w1-engine` reviews it afterwards (`CONTRACTS.md` section 3).
-- **Also running:**
-  - `wf_418f131f-c09`: the offline clerk is being tuned in `lab/clerk/offline`, then six tests and a fix. When it ends, copy the newer files into `game/clerk/`.
-  - `wf_57f8f708-f9f`: stopped after 12 of 16 hunters, to free the processor. Findings for the owners of `game/sim` are in `lab/economy/hunt/ROUND2.md` and the folders beside it.
-  - Soundtrack: tunes are approved and locked (`score.js`). The owner listened and said the instruments sound fake. `lotl-real-instruments` reworks them into `lab/audio/best`. When it ends, copy that over `game/sound` (same exports) and update the private listening page.
-  - `lotl-early-pieces`: five wave 2 pieces that need only the contract (built, newspaper view, statute book and menu, tiles, script packer), each with a critic.
-  - `lotl-newsroom`: ten reporters bind script lines to log records, ten fact-checkers, and `story/paper.js`. Tested on sample logs until the engine writes every record.
-- **Owner's standing order (23 Dec):** confirm everything fully and deliver one best version. Do not hand back options to choose from. Every gate in `QUALITY.md` needs a measured result or a plain statement that it could not be measured.
-- **Next:** wave 2 (section 3 of `CONTRACTS.md`): five weeks, more kinds of law, newspaper, opening, sound, statute book, "How Claude built this". Start the parts that do not depend on the join as soon as their inputs exist.
-- **Known weak spots:** terms are too hard; the offline clerk misses its target; phone start-up and night rain need measuring on a quiet machine; motion has never been watched.
-- **Port base:** `game/sim` was ported from `lab/economy` at commit c3ca6ba.
-- **Reserved:** `lab/laws/held-final` is the last exam. No builder may read it.
-- **Pinned:** three 0.187.0 from cdn.jsdelivr.net/npm.
-- **Dashboard:** `progress.json` is edited by hand at each stage; `tools/progress.mjs` adds live agent data.
+**Overnight run, from 23:00 on 23 December.** The owner is asleep and asked for work to go on all night without them. Do not wait for answers. Standing order: confirm everything fully and deliver one best version, not options.
+
+## Running now
+| Run | What | When it ends |
+|---|---|---|
+| `wf_e4393a0e-abe` | Wave 1, the playable week: 22 builders, joiner, up to three rounds of testers and fixes | Review, commit, start wave 2 |
+| `wf_724f7385-95b` | `town-port`: first builder of the engine. `w1:engine` waits for `tmp/town-port/BUSY` to go, then reviews | Commit `game/sim` |
+| `wf_26c3e857-b59` | Newsroom: ten reporters, ten fact-checkers, `story/paper.js`, editor | Commit `game/story/bind`, `tests/writers` |
+| `wf_66f5034b-39d` | Early pieces: built page, newspaper view, statute book and menu, tiles, packed script | Commit `game/ui` |
+| `wf_418f131f-c09` | Last step: `clerk:fix` in `lab/clerk` | Copy newer reader, rules and prompt into `game/clerk`, run `tests/clerk`, mend the read-back faults of CONTRACTS 5.2 |
+| `wf_d60c1dc7-b04` | `sound:cues`: soundtrack into `game/sound` | Commit |
+| `wf_6662ea49-329` | Real instruments into `lab/audio/best`, tunes locked | Copy over `game/sound`, update the private listening page `b9208711-d9e6-4a28-bc5b-29c59f0a7d80` from `lab/audio/listen` |
+
+## Order of work until morning
+1. **Playable week** (wave 1) through its testers.
+2. **Wave 2** (CONTRACTS section 3), as one workflow that passes work on piece by piece. Start each part when its input exists, not when all of wave 1 ends. Once `w1:records` is done: remaining records. Once `w1:term` is done: five weeks, letters, mercy, winning and losing. Once `w1:join` is done: opening film, thread, more gags, plugging in paper, book, menu, tiles, sound, live Claude and the built page. Specialist artists with hostile critics (SWARM_PROMPT phase 3).
+3. **Test and balance** (phase 4): bots, loophole families, unseen laws, friends on phones, three browsers, reload, access, performance. `lab/laws/held-final` is used once, after the clerk is frozen.
+4. **Polish** (phase 5): blind panel, the three lowest scores fixed by competing agents. Stop after two rounds without measured gain.
+5. **Ship** (phase 6): create the artifact PRIVATELY from `game/`, declare `sample`, `tts`, `ui` only, verify the live page, fill in `QUALITY.md`, update `making-of/`. Never change sharing.
+
+Start no new round after 90% of the weekly allowance, or after 18:00 on 24 December (it resets at 20:00). At 23:00 it stood at 39%.
+
+## Rules that are easy to forget
+- Two heavy jobs at once at most: `tools/heavy.mjs`, which puts the playable week first. Extend its `FIRST` pattern when wave 2 becomes the critical path.
+- The computer is shared. Stop only what this project started. Frame rates count only when the load is below 10.
+- Commit and push finished pieces often. Scan for private data first. No force push. Trailer: Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+- `node tmp/watch.mjs <minutes> <labels>` in the background wakes the orchestrator. Start it again each time it ends. Watch milestones, not whole workflows.
+- The dashboard needs `progress.json` and the helper agent that writes `dash/status`. Start the helper again when it stops.
+- Agents inside a workflow cannot get messages: settle clashes in `CONTRACTS.md`.
+- `lab/laws/held-final` is the last exam. No builder may read it.
+- three.js 0.187.0 from cdn.jsdelivr.net/npm.
+
+## Known weak spots
+Ten-week terms are too hard (careful play survived 0 of 5). The clerk without Claude misses its target. Phone start-up (5.4 s against 5) and night rain (16.6 ms) need a quiet machine. Motion has hardly been watched. Live Claude, real phones and the final sound need the owner.

@@ -1,6 +1,6 @@
 {
  "repo": "https://github.com/chrisbremmer/letter-of-the-law",
- "headline": "The town simulation is taking shape, and the newsroom is open",
+ "headline": "Overnight run: building the playable week, then the full game",
  "runAgents": 203,
  "steps": [
   {
