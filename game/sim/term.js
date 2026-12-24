@@ -3,21 +3,33 @@
 // yield true at the end of each day and false after every other two hours, so that the worker can let a typed law in between.
 // Every law of the player is written to the log here, and only here are weeks counted: the engine is told what stands today, no more.
 import { makeTown, forkTown } from './engine.js';
-import { createRecords, createLog } from './records.js';
+import { createRecords, createLog, rerun } from './records.js';
 import { translate, translateAll, factsOf, keepFacts } from './translate.js';
 import { runs, HAVE } from './features.js';
 import { createPlayback, breadDays } from './playback.js';
 import { guilty, patches as mending } from './guilt.js';
 import { PROLOGUE, problemOf, orderFor, inheritedFor, crisisOf, isFirstTerm } from './problems.js';
+import { hear, letter as herLetter, sell, study, TUESDAY } from './schemes.js';
 import { GOODS, TOWN } from './data.js';
 import { fromShort, changeFromShort, applyChange, validateRule, validateChange } from '../clerk/rules.js';
 import { createClerk, overlaps } from '../clerk/clerk.js';
+import { CAST } from '../data/roster.js';
 import { binder } from '../story/claims.js';
+import { gift, warningsOf, wordsThen } from './letters.js';
 import { stops as tell } from '../story/stops.js';
 
 /** Changes whenever the same laws could give another town. tests/term/version.mjs says if it is out of date, and writes it. */
-export const SIM_VERSION = '2e8d6686';
+export const SIM_VERSION = '2afc6460';
 const SLOTS = 84, PEN = { chest: 1600, bread: 5 }, WIN = { purse: 0, bread: 2, trust: 40 }, TOLERATED = 46, MISSED = 52, RUNOUT = 25;
+/** What Dorcas lends, and what she takes for it each Monday if there is no law she would rather be let off. The ship: loaves. */
+const LOAN = 600, INTEREST = 40, RELIEF = 600;
+/**
+ * How much two weeks must differ before the law gets the credit or the blame. The same week lived twice under the same laws, with other
+ * luck, differs in a street by 146 coins and 12 hours of sleep in the middle case, and by more than this in one case of ten.
+ */
+const CHANCE = { coin: 500, sleep: 40, purse: 40 };
+/** What everybody thinks the less of a magistrate who hears the week's petition and writes nothing: in five weeks, and in ten. */
+const UNHEARD = [2.5, 4];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const clean = (l) => { const { untils, asLongAs, ...r } = l; return structuredClone(r); };
 
@@ -27,10 +39,11 @@ const PURSE = {
   payment: ['Paid out under “{law}”', 'Paid out under a law'], tax: ['Collected under “{law}”', 'Collected under a law'],
   fine: ['Fines under “{law}”', 'Fines'], licence: ['Licences under “{law}”', 'Licences'], upkeep: ['Wages at the courthouse'],
   laws: ['Watching the laws'], bill: ['The Crown’s bill'], gaol: ['Gruel in the cells'], 'handed in': ['Goods handed in, and sold'],
-  loan: ['A loan'], 'tax poll': ['The rates, which everybody pays'], 'payment relief': ['Relief for the poor'],
+  loan: ['Lent by Dorcas Tull'], interest: ['Interest to Dorcas Tull'], 'tax poll': ['The rates, which everybody pays'],
+    'payment relief': ['Relief for the poor'],
     'fine theft': ['Fines for theft'] };
 const FEELING = {
-  vermin: ['Rats and other vermin'], hunger: ['Missed suppers'], 'no work': ['No work'], 'lost work': ['Lost jobs'],
+  vermin: ['Rats, geese and other pests'], hunger: ['Missed suppers'], 'no work': ['No work'], 'lost work': ['Lost jobs'],
     ruin: ['Shops that failed'],
   eviction: ['Evictions'], 'no roof': ['Nights without a roof'], brawls: ['Brawls'], fire: ['Fires'], rent: ['Rents'],
   'sleepless nights': ['Sleepless nights'], 'short pay': ['Short pay'], 'false reports': ['False reports'],
@@ -40,7 +53,10 @@ const FEELING = {
   'fined friends': ['Friends fined under “{law}”',
     'Friends who were fined'],
   'paid by the town': ['Money from “{law}”', 'Money from the town'], 'fed by the town': ['Meals from the town'],
-  'cleverer neighbours': ['Neighbours who got round “{law}”', 'Neighbours who got round a law'], time: ['Time, which passes'] };
+  'cleverer neighbours': ['Neighbours who got round “{law}”', 'Neighbours who got round a law'], time: ['Time, which passes'],
+  unheard: ['Nothing written on Monday'], punished: ['Punishments under “{law}”', 'Punishments'],
+  'punished friends': ['Friends punished under “{law}”', 'Friends who were punished'],
+  'punished rivals': ['Rivals who were punished'] };
 const MADE = { bread: 'Bread baked', cake: 'Cakes baked', fish: 'Fish landed', grain: 'Grain brought in' };
 const WASTE = { vermin: 'Eaten by rats', spoiled: 'Gone bad', fire: 'Lost to fire' };
 
@@ -49,7 +65,7 @@ export function causesOf(log, days, book) {
   const cause = (law, lines, sum, refs, { who = -1, by = 1 } = {}) => {
     const c = binder(log, { law, days }), n = log.ask(sum); if (!n || !refs.length) return null;
     for (const line of lines) {
-      const claim = c.make('cause', { fills: line.includes('{law}') ? { law: law ? c.typed(law.id) : null } : {},
+      const claim = c.make('cause', { fills: line.includes('{law}') ? { law: law ? wordsThen(c, law.id, days) : null } : {},
         when: [c.is(sum, '==', n)], refs }, line);
       if (claim) return { text: claim.text, who, amount: n * by, claim }; }
     return null; };
@@ -85,14 +101,17 @@ export function causesOf(log, days, book) {
   return { purse: purse.slice(0, 3), bread, trust: trust.slice(0, 3) };
 }
 
+const minus = (a, b) => ({ get: 'minus', a, b });
+
 // ---- the term ------------------------------------------------------------------------------------------------------------------
-export function createTerm({ code, history = [], without = [] }) {
+export function createTerm({ code, history = [], without = [], trials = true }) {
   if (!Number.isInteger(code) || code < 1000 ||
     code > 9999) throw new Error('createTerm: a town code has four digits, and starts with 1 to 9');
   const first = isFirstTerm(code), of = first ? 5 : 10, base = first ? 21 : 7, order = orderFor(code);
   const town = makeTown({ seed: first ? PROLOGUE.seed : code, without }), rec = town.rec = createRecords(town, { base });
   const log = createLog(), prologue = [], results = [], sundays = [], pending = [], mended = new Map();
   let book = [], week = 0, now = null, before = null, lived = [], over = null, next = 1, started = false, busy = false;
+  let mail = [], loan = null, ship = false, famines = 0, deals = [], ideas = [], again = null;     // again: last week's laws tried without
   const clerk = createClerk({ runs, translate, facts: () => factsOf(town) });
 
   // ---- the statute book ---------------------------------------------------------------------------------------------------------
@@ -178,17 +197,22 @@ export function createTerm({ code, history = [], without = [] }) {
       amounts: l.rules.map((r) => coins(r.amt)).filter((n) => n !== null), typed: l.typed });
   }
   /** What the engine is told: today's book, and for every law that changed, the book as it would be without that change. */
-  function enact(changed) {
-    const at = (c) => book.flatMap((l) => (l.id === c.law ? c.laws : standing([l])));
+  function told(list, changed) {
+    const at = (c) => list.flatMap((l) => (l.id === c.law ? c.laws : standing([l])));
     // a law first set down today has never been obeyed, so its ending explains nothing, and nor does that of a law that was asleep
-    town.enact(standing(), changed.filter((c) => !c.today && !c.asleep).map((c) => ({ law: c.law, change: c.change, laws: at(c) })));
+    return changed.filter((c) => !c.today && !c.asleep).map((c) => ({ law: c.law, change: c.change, laws: at(c) }));
+  }
+  function enact(changed) {
+    town.enact(standing(), told(book, changed));
     for (const l of book) if (!l.end) l.bit = town.book.statute(l.id)?.bit ?? l.bit;
   }
 
   // ---- Mondays --------------------------------------------------------------------------------------------------------------------
   /** Everything that happens before anybody writes: laws run out or come back, and this week's trouble begins. */
   function openWeek() {
-    week++; const day = town.day, p = problemOf(order[week - 1]);
+    week++; const day = town.day, p = problemOf(order[week - 1]); ideas = [];
+    if (loan && !loan.law) { town.chest(-INTEREST, 'interest', null, CAST.DORCAS); town.R[CAST.DORCAS].money += INTEREST;
+      now.purse = town.treasury; }
     for (const l of live()) {
       if (l.asleep && day >= l.asleep.untilDay) { l.asleep = null;
         lawRecord(l, 'resume', { do: kinds(l), oldText: wordsOf(l), newText: wordsOf(l) }); }
@@ -209,9 +233,17 @@ export function createTerm({ code, history = [], without = [] }) {
       engine: c.duty.map((x) => x.id), asLongAs: day + 7 * c.weeks }; book.push(l);
         lawRecord(l, 'start', { do: kinds(l), newText: l.typed }); }
     const who = p.petitioner(town, log);
-    desk = { p, who, petition: rec.petition({ who, problem: p.id, asks: p.line, good: null, answeredBy: null }) };
+    desk = { p, who, petition: rec.petition({ who, problem: p.id, asks: lineOf(p, who), good: null, answeredBy: null }), line: lineOf(p,
+      who) };
   }
   let desk = null;
+  /** The same law, whatever the fine for breaking it, and whether it stands. */
+  const standsAs = (r) => live().some((l) => !l.asleep && l.rules.some((x) => ['do', 'act', 'obj', 'who', 'at', 'when', 'that'].every((k) =>
+    same(x[k] ?? null, r[k] ?? null)) && x.amt?.n === r.amt?.n && x.amt?.unit === r.amt?.unit));
+  /** What the petitioner says. Some lines speak of a law, or of the speaker, and are only true while that is so. */
+  const lineOf = (p, who) => p.lines?.find((x) => (x.when ? x.when(town,
+    who) : fromShort(x.law).every((r) => live().some((l) => !l.asleep &&
+    l.rules.some((y) => y.do === r.do && y.act === r.act && same(y.obj, r.obj))))))?.line ?? p.line;
   function inherit() {
     const { typed, short } = inheritedFor(code), rules = fromShort(short), t = translateAll(rules, { id: 'L0', facts: factsOf(town) });
     if (!t.laws.length) throw new Error(`The inherited law does not run: ${typed}`);
@@ -220,13 +252,19 @@ export function createTerm({ code, history = [], without = [] }) {
   }
   function monday() {
     if (over) throw new Error('monday: the term is over'); if (!week) throw new Error('monday: the prologue has not run');
-    const { p, who } = desk, isChange = (s) => /^(repeal|suspend|amend|exempt) /.test(s), ctx = { book: live(), problem: p.id, week };
+    settle(); const { p, who } = desk, isChange = (s) => /^(repeal|suspend|amend|exempt) /.test(s), ctx = { book: live(), problem: p.id,
+      week };
     // A ticket the book has no use for any more, or that cannot run yet, is left out.
-    const tickets = p.tickets.flatMap((t) => {
-      const r = clerk.fromRules(t.short.filter((s) => !isChange(s)).flatMap(fromShort), t.short.filter(isChange).map(changeFromShort),
-        t.text, 'ticket', ctx);
-      return r.sheet ? [{ text: t.text, sheet: r.sheet, left: r.left, signer: t.signer }] : []; });
-    return { week, of, problem: { id: p.id, title: p.title, petitioner: who, line: p.line, spot: p.spot, tickets, isNew: true },
+    const tickets = [], partly = []; for (const t of p.tickets.concat(p.spare)) { if (tickets.length === 3) break;
+      const rules = t.short.filter((s) => !isChange(s)).flatMap(fromShort), changes = t.short.filter(isChange).map(changeFromShort);
+      // nor is one offered that says what the book says already
+      if (rules.length && !changes.length && rules.every(standsAs)) continue;
+      const r = clerk.fromRules(rules, changes, t.text, 'ticket', ctx);
+      // and one that would lose a clause stands back for one that says all it says
+      if (r.sheet) (r.left.length ? partly : tickets).push({ text: t.text, sheet: r.sheet, left: r.left, signer: t.signer }); }
+    tickets.push(...partly.slice(0, 3 - tickets.length));
+    return { week, of, late: late(), problem: { id: p.id, title: p.title, petitioner: who, line: desk.line, spot: p.spot, tickets,
+      isNew: true },
       counters: structuredClone(now), book: book.map(clean), mend: [...mended.values()].flat(), facts: factsOf(town) };
   }
 
@@ -236,9 +274,52 @@ export function createTerm({ code, history = [], without = [] }) {
   /** How it ends this Sunday, or null. The engine has an opinion of its own (town.over), and is not asked. */
   function judge({ purse, bread, trust }) {
     sundays.push({ purse, trust }); const last = sundays.slice(-2), twice = (f) => last.length === 2 && last.every(f);
-    if (twice((x) => x.purse < 0)) return 'bankrupt'; if (starving()) return 'famine'; if (twice((x) => x.trust < RUNOUT)) return 'runout';
-    if (week < of) return null; if (purse < WIN.purse || bread < WIN.bread || trust < WIN.trust) return 'below';
+    if (twice((x) => x.purse < 0)) return 'bankrupt'; if (starving() && (famines++ > 0 || week === of)) return 'famine';
+    if (twice((x) => x.trust < RUNOUT)) return 'runout'; if (week < of) return null; if (purse < WIN.purse || bread < WIN.bread ||
+      trust < WIN.trust) return 'below';
     return trust >= MISSED ? 'missed' : trust >= TOLERATED ? 'tolerated' : 'survived';
+  }
+  /**
+   * Sunday evening, when the term goes on. In a first term Dorcas Tull lends once, when the chest is first found empty, and a ship comes
+   * once, when a tenth of the town is hungry. Then the letters, for as long as something can still be done about it. stood: the book of
+   * the week. Returns the week's log again if anything was added to it.
+   */
+  function sunday(days, was, stood, sheeted, asker) {
+    const at = { d: days[1], s: 11 }, hungry = starving(); mail = []; let slice = null;
+    if (first && !loan && now.purse < 0) {
+      const l = resented(days); loan = { law: l?.id ?? null, week }; rec.when('dusk'); town.chest(LOAN, 'loan', null, CAST.DORCAS);
+        rec.when();
+      sundays.at(-1).purse = town.treasury;           // a debt that was paid is no longer one of the two that end a term
+     
+      const id = rec.loan({ lender: CAST.DORCAS, sum: LOAN, law: loan.law, ...at }); if (l) excuse(l, at); mail.push({ kind: 'loan',
+        id }); }
+    if (first && !ship && hungry) {
+      ship = true; town.store[town.names.indexOf('bread')] += RELIEF; rec.larder({ food: 'bread', landed: RELIEF, ...at });
+      mail.push({ kind: 'ship', id: rec.ship({ cargo: { bread: RELIEF }, price: 0, sold: 0, buyers: [], soldOutSlot: -1, ...at }) }); }
+    if (mail.length) { slice = rec.week(week); log.add(slice); }
+    const late = { ...now }; now = counters(days); mail = mail.map((x) => gift(log, days, x)).filter(Boolean);
+    const warned = warningsOf({ log, days, book, now: late, was, left: of - week, famine: hungry && !mail.some((l) => l.kind === 'ship'),
+      lent: mail.some((l) => l.kind === 'loan'),
+      asker: sheeted ? null : asker });
+    mail.push(...warned);
+    const deal = deals.at(-1), hers = deal?.week === week && herLetter(deal, log, stood, days); if (hers) mail.push(hers);
+    return slice;
+  }
+  /** The law that has cost the landlords most in taxes and fines, by the accounts, and that can be written so as to leave them out. */
+  function resented(days) {
+    const cost = new Map(), lords = town.R.filter((r) => r.trade === 'landlord').map((r) => r.id);
+    for (const e of log.list('LEDGER', { d: days, who: lords })) if (e.total < 0) cost.set(e.law, (cost.get(e.law) ?? 0) - e.total);
+    for (const [id] of [...cost].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))) {
+      const l = live().find((x) => x.id === id && !x.asleep); if (l && spared(l)) return l; }
+    return null;
+  }
+  const spared = (l) => { const a = applyChange(changeFromShort(`exempt id=${l.id} scope.who=landlord`), [{ id: l.id, rules: l.rules }]);
+    return a.ok && a.book[0].rules.every((r) => runs(r).ok) ? a.book[0].rules : null; };
+  function excuse(l, at) {
+    const old = { ...l }; pending.push(undone(l, 'amend')); put(l, spared(l), l.facts, l.untils);
+    l.history = [...l.history, { week, op: 'exempt', oldText: wordsOf(old), newText: wordsOf(l), oldRules: old.rules, newRules: l.rules,
+      text: '' }];
+    lawRecord(l, 'exempt', { do: kinds(l), oldText: wordsOf(old), newText: wordsOf(l), ...at });
   }
   /** sheet: { typed, toWit, rules, changes, via, keepBoth }, as the clerk gives it. Throws before anything is changed. */
   function check(sheet) {
@@ -251,31 +332,90 @@ export function createTerm({ code, history = [], without = [] }) {
       if (!runs(r).ok) bad(`cannot run yet: ${runs(r).missing.join(' ')}`); }
     for (const c of changes) { const E = validateChange(c); if (E.length) bad(E[0]); }
   }
-  function* sealing(sheet) {
+  /** saved: this week as history() gave it, when a save is replayed. What Ottilie did is then done again, not thought of again. */
+  function* sealing(sheet, saved = null) {
     if (over) throw new Error('seal: the term is over'); if (!week) throw new Error('seal: the prologue has not run');
       if (busy) throw new Error('seal: a week is running');
-    check(sheet); const p = sheet && plan(sheet), day = town.day, days = [day, day + 6], start = now; busy = true;
+    check(sheet); const p = sheet && plan(sheet), day = town.day, days = [day, day + 6], start = now; settle(); busy = true;
     before = forkTown(town); mended.clear();
     if (p) { book = p.list; if (sheet.rules?.length) next++; for (const w of p.write) w();
       // a ready-made law was written for whoever stood at the desk, so it is an answer to them
       if (sheet.via === 'ticket') rec.set(desk.petition, { answeredBy: sheet.rules?.length ? `L${next - 1}` : p.changed[0].law }); }
-    enact([...pending.splice(0), ...(p ? p.changed : [])]); lived = standing();
+    const changed = [...pending.splice(0), ...(p ? p.changed : [])], stood = told(book, changed); enact(changed); lived = standing();
+    if (!p) unheard(town);
     const tape = createPlayback(town), daily = { purse: new Float32Array(7), bread: new Float32Array(7), trust: new Float32Array(7) };
     for (let s = 1; s <= SLOTS; s++) { tape.step();
       if (s % 12 === 0) { const i = s / 12 - 1; daily.purse[i] = town.treasury; daily.bread[i] = breadDays(town);
         daily.trust[i] = town.trust(); }
+      if (s === 12 * TUESDAY) {
+        const known = saved?.heard || saved?.schemes?.length, all = known ? saved.schemes
+          : [(yield* study(town, { week, sold: deals, proposals: ideas })).deal];
+        for (const d of all) if (d && sell(town, d)) deals.push({ ...d, week }); }
       yield s % 12 === 0; }
     const play = tape.finish(), hash = town.hash(), how = judge({ purse: town.treasury, bread: daily.bread[6], trust: daily.trust[6] });
     if (how) rec.end({ how, week, breadDays: daily.bread[6], trust: town.trust(), purse: town.treasury });
-    const slice = rec.week(week); log.add(slice); now = counters(days); if (how) over = { how, week, counters: structuredClone(now) };
+    let slice = rec.week(week); log.add(slice); now = counters(days); const after = structuredClone(now); mail = [];
+    if (how) over = { how, week, counters: after };
     const cards = tell({ log, week, book, play, guilt: guilty, seen: results.flatMap((r) => r.stops.map((s) => s.dodge)) });
     for (const s of cards) if (s.guilt) book.find((l) => l.id === s.law).guilty.push({ stop: s.id, ...s.guilt, text: sheet?.typed ?? '',
       week });
-    const result = { week, days, hash, play, log: slice, book: book.map(clean), stops: cards, before: start, after: structuredClone(now),
-      daily, over, ms: 0 };
-    results.push({ ...result, play: null, sheet }); busy = false; if (!over) openWeek();
+    const were = book.map(clean); if (!over) slice = sunday(days, start, were, !!p, desk.who) ?? slice;
+    const result = { week, days, hash, play, log: slice, book: were, stops: cards, before: start, after, daily, over, ms: 0 };
+    again = { week, days, slice, changed: stood, laws: lived,
+      then: { rec, R: town.R.map(({ id, money }) => ({ id, money })) },              // purses on Sunday, before Monday touches one
+      due: trials ? aside(cards, were) : [], events: [] };
+    results.push({ ...result, play: null, log: null, sheet, reruns: again.events, excused: loan?.week === week ? loan.law : null });
+      busy = false; if (!over) openWeek();
     return result;
   }
+
+  // ---- the week without the law --------------------------------------------------------------------------------------------------
+  /** The laws whose cards want an UP and a PAID FOR BY: three at most, each with whoever is first on a card because of it. */
+  const aside = (cards, stood) => [...new Set(cards.filter((s) => s.law && !s.change).map((s) => s.law))].filter((id) => stood.some((l) =>
+    l.id === id && l.laws.length && l.via !== 'crown')).slice(0, 3).map((law) => ({ law, who: cards.find((s) => s.law === law).who }));
+  const unheard = (t) => { for (const r of t.R) t.feel(r, -UNHEARD[first ? 0 : 1], 'unheard'); };
+  /** What was done to the town from outside in that week, for a copy that is to live it: Ottilie's calls, and a Monday without a word. */
+  const visits = (w) => { const all = deals.filter((d) => d.week === w), idle = !results.find((r) => r.week === w)?.sheet;
+    return (copy, day) => { if (day === 1 && idle) unheard(copy); if (day === TUESDAY + 1) for (const d of all) sell(copy, d); }; };
+  /** Lives last week once more without the next law on the list, writes what differed, and returns the cards that can now say more. */
+  function* trying() {
+    const x = again, job = x?.due[0]; if (!job) return [];
+    const it = rerun({ town: x.then, copy: forkTown(before), slice: x.slice, law: job.law, who: job.who, onDay: visits(x.week),
+      laws: x.laws.filter((l) => l.statute !== job.law), changed: x.changed.map((c) => ({ ...c,
+        laws: c.laws.filter((l) => l.statute !== job.law) })) });
+    for (;;) { const step = it.next(); if (again !== x) return []; if (!step.done) { yield step.value; continue; } x.due.shift();
+      return written(step.value); }
+  }
+  /** New RERUN records are part of the log from here on. */
+  function written(refs) {
+    log.add(rec.week(again.week)); again.events.push(...refs.map((r) => log.get(r)));
+    const r = results.at(-1), better = []; r.stops = r.stops.map((s) => { const card = s.change ? null : balance(s, r); if (!card) return s;
+      const n = { ...s, card }; better.push(n); return n; });
+    return better;
+  }
+  /** UP and PAID FOR BY from the two weeks, or null if they say nothing worth a line. */
+  function balance(stop, r) {
+    const at = { law: stop.law, d: r.days[1] }, c = binder(log, { law: r.book.find((l) => l.id === stop.law), days: r.days });
+    const its = (where, of) => ({ k: 'RERUN', where: { ...at, ...where }, get: 'first', of }), rows = log.list('RERUN', at);
+      if (!rows.length) return null;
+    const gain = minus(its({ who: stop.who }, 'with'), its({ who: stop.who }, 'without')), mine = rows.filter((e) => e.who === stop.who);
+    const up = mine.length && !stop.card.up ? c.make('card.up', { fills: { sum: c.money(gain) }, when: [c.is(gain, '>=', CHANCE.purse)],
+      refs: mine },
+      '{sum} more than in the same week without it') : null;
+    const worst = rows.filter((e) => e.street).map((e) => ({ e, lost: (e.without - e.with) / CHANCE[e.measure] })).sort((a,
+      b) => b.lost - a.lost || a.e.id - b.e.id)[0];
+    let paid = null; if (worst?.lost >= 1) { const { e } = worst, one = { street: e.street, measure: e.measure }, less = minus(its(one,
+      'without'), its(one, 'with'));
+      paid = c.make('card.paid', { fills: { street: c.street(e, 'street'), n: e.measure === 'sleep' ? c.count(less,
+        { unit: 'hour' }) : c.money(less) },
+        when: [c.is(less, '>', 0)], refs: [e] }, e.measure === 'sleep' ? '{street}, {n} of sleep' : '{street}, {n}'); }
+    return up || paid ? { ...stop.card, up: up ?? stop.card.up, paidBy: paid ?? stop.card.paidBy } : null;
+  }
+  /** Whoever asks for Monday, for the end or for the next seal gets a log that holds every record it will ever hold. */
+  function settle() { while (again?.due.length) drain(trying()); }
+  /** The records written after the week went out, for the page's own log. */
+  const late = () => (again?.events.length ? { week: again.week, events: structuredClone(again.events),
+    stops: structuredClone(results.at(-1).stops) } : null);
 
   // ---- before the player came ------------------------------------------------------------------------------------------------
   function* starting() {
@@ -297,8 +437,19 @@ export function createTerm({ code, history = [], without = [] }) {
   function* booting() {
     yield* starting(); const weeks = [];
     for (const h of history) { if (over) break; let sheet = h.sheet ?? null; try { check(sheet); if (sheet) plan(sheet);
-      } catch { sheet = null; } weeks.push(yield* sealing(sheet)); }
+      } catch { sheet = null; }
+      const r = yield* sealing(sheet, h); weeks.push(r);
+      // Only the last week is still tried without its laws, and only if the save does not say how that went.
+      if (h.reruns || weeks.length < history.length) again.due = []; if (h.reruns?.length) r.log = saidAgain(h.reruns); }
     return { simVersion: SIM_VERSION, have: [...HAVE], prologue, weeks };
+  }
+  /** RERUN records out of a save. Anything may be in there, so only their own fields are taken. */
+  function saidAgain(events) {
+    const refs = events.slice(0, 48).filter((e) => e && typeof e === 'object' && /^L\d+$/.test(e.law) && Number.isFinite(e.with) &&
+      Number.isFinite(e.without))
+      .map(({ law, who = null, street = null, measure, with: a,
+        without }) => `E${rec.rerun({ law, who, street, measure, with: a, without, d: again.days[1], s: 11 })}`);
+    written(refs); return rec.week(again.week);
   }
   const drain = (g, onDay) => { let n = 0; for (;;) { const x = g.next(); if (x.done) return x.value; if (x.value) onDay?.(++n); } };
 
@@ -307,19 +458,34 @@ export function createTerm({ code, history = [], without = [] }) {
     if (mended.has(stopId)) return mended.get(stopId);
     const last = results.at(-1), stop = last?.stops.find((x) => x.id === stopId); if (!stop) throw new Error('patches: no such stop');
     const event = stop.card.did.refs.map((r) => log.get(r)).find((e) => e?.k === 'WHY'), l = last.book.find((x) => x.id === stop.law);
-    const out = !stop.guilt || !event || !l || over ? [] : mending(before, event, l, { book: lived }).map((m) => ({ ...m, stop: stopId }));
+    const out = !stop.guilt || !event || !l || over ? [] : mending(before, event, l, { book: lived,
+      onDay: visits(last.week) }).map((m) => ({ ...m, stop: stopId }));
     mended.set(stopId, out); return out;
   }
-  const ending = () => { if (!over) throw new Error('ending: the term is not over'); return structuredClone(over); };
+  const ending = () => { if (!over) throw new Error('ending: the term is not over'); settle(); return { ...structuredClone(over),
+    late: late() }; };
+  /** Would Ottilie take up these pairs of Claude's under this sheet? If so she tries them first on Tuesday. */
+  function* scheme({ pairs, sheet = null }) {
+    check(sheet); const p = sheet && plan(sheet), list = p ? p.list : book, w = week;
+    const x = yield* hear(town, { week, sold: deals, pairs, laws: standing(list), changed: told(list, [...pending, ...(p ?
+      p.changed : [])]) });
+    if (x.adopted && w === week && ideas.length < 2) ideas.push(structuredClone(pairs)); return x;
+  }
   return {
     start: (onDay) => drain(booting(), onDay), monday, seal: (sheet = null) => drain(sealing(sheet)), patches, ending,
     resign() { if (over) return ending(); if (!week || busy) throw new Error('resign: not in the middle of a week');
-      over = { how: 'resigned', week, counters: structuredClone(now) }; return ending(); },
-    /** The bank, the ship and the warnings before a loss are wave 2. Until then nobody writes. */
-    letters: () => [],
+      settle(); rec.end({ how: 'resigned', week, breadDays: now.bread, trust: now.trust, purse: now.purse, d: town.day, s: 3 });
+      // that Monday never becomes a week, so the page gets its few records with the ending
+      const slice = rec.week(week); log.add(slice); over = { how: 'resigned', week, counters: structuredClone(now), log: slice };
+        return ending(); },
+    /** Sunday's post, in the order it should be read. */
+    letters: () => structuredClone(mail),
     // for the worker, which wants to breathe between two days
-    booting, sealing, days: (first ? 21 : 7) + 7 * history.length,
-    history: () => results.map((r) => ({ sheet: r.sheet, schemes: [], excused: null })),
+    // outside(week): what came to the town that week from outside its own rules, as onDay(copy, day), for a copy that is to live it again
+    outside: visits, booting, sealing, trying, scheme, get due() { return again?.due.length ?? 0; }, get late() { return late(); },
+    days: (first ? 21 : 7) + 7 * history.length,
+    history: () => results.map((r) => ({ sheet: r.sheet, schemes: deals.filter((d) => d.week === r.week), heard: true,
+      excused: r.excused, reruns: structuredClone(r.reruns) })),
     /** The book as the clerk reads it, without what the player may not touch. */
     ctx: () => ({ book: live(), problem: desk?.p.id ?? (first ? 'rats' : null), week: Math.max(1, week) }),
     get town() { return town; }, get before() { return before; }, get log() { return log; }, get book() { return book;

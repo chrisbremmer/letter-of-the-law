@@ -6,7 +6,7 @@ import { addFrames, binder, check, claim, failed, fill, rows, tooLong, weekly } 
 import { print } from '../../game/story/text.js';
 import { LINES } from '../../game/story/lines.js';
 import { GOODS } from '../../game/sim/data.js';
-import { lawRecord, logSlice, startOfTerm } from '../fixtures/week.mjs';
+import { lawRecord, logSlice, startOfTerm } from '../fixtures/small.mjs';
 
 const WEEK = [21, 27], RATS = { k: 'RELEASE', where: { good: 'rat', d: WEEK } };
 const term = (...more) => { const s = logSlice(); s.events.push(...more); return createLog([...startOfTerm().prologue, s]); };

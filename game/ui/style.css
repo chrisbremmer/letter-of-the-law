@@ -246,9 +246,9 @@ button.ring:after{content:"";position:absolute;inset:-.6rem}
   #bill .folk span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .leaf.main,.leaf.case,.leaf.side{left:8px;right:8px;top:auto;bottom:var(--foot);width:auto;max-width:none;transform:translateY(120%)}
   .leaf.main.down,.leaf.case.down,.leaf.side.down{transform:none}
-  .leaf.main{max-height:min(27.5rem,76dvh)}
-  .leaf.case,.leaf.side{max-height:min(27rem,76dvh)}
-  .leaf.sunday{max-height:min(30rem,80dvh)}
+  .leaf.main,.leaf.side{max-height:min(27.5rem,76dvh)}
+  .leaf.main[data-screen=reading],.leaf.main[data-screen=change],.leaf.case{max-height:min(30rem,64dvh)}
+  .leaf.sunday{max-height:min(32rem,76dvh)}
   [data-screen=writing] .force{display:none}
   .leaf .body{padding:.9rem min(1.1rem,20px) .4rem}
   .leaf .body>*+*{margin-top:.55rem}

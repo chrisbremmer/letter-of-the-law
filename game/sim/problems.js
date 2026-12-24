@@ -4,6 +4,7 @@
 // crisis: dials  values that replace those in data.DIALS while it lasts      loose  so many more of a wild good outdoors, once
 //         ship   so many of a good on every call of the ship           duty   the Crown's laws; bill: its share of what is dodged
 // first: what replaces parts of the crisis in the five-week term. null: the prologue has already begun it.
+// long: the same for the ten-week term, where a crisis is shorter and milder, because two or three of them always overlap.
 import { CAST } from '../data/roster.js';
 
 /**
@@ -31,91 +32,131 @@ const tenant = (town, r) => (r.house >= 0 && town.H[r.house].owner >= 0 && town.
 
 // ---- the problems ----------------------------------------------------------------------------------------------------
 /**
+ * tickets: the three that are offered. spare: what takes the place of one that has no meaning under today's book.
+ * lines: what is said instead, while a law such as `law` stands, or where `when(town, who)` holds.
  * petitioner(town, log) -> id. line: at most twelve words, and true whoever says it. spot: where the camera goes.
  * signer: who wants that law.
  */
 export const PROBLEMS = [
   { id: 'rats', title: 'Rats in the granary', weeks: 6, spot: 12, petitioner: baker, first: null,
+    long: { weeks: 3, loose: { rat: 700 }, dials: { room: { rat: 3 } } },
     crisis: { loose: { rat: 1400 }, dials: { room: { rat: 5 } } },
-    line: 'We pay for rats. I have never seen so many rats.',
+    line: 'There are rats in the flour. I sell the flour.',
+    lines: [{ law: 'bounty surrender rat amt=2c', line: 'We pay for rats. I have never seen so many rats.' }],
     tickets: [
       { text: 'Stop paying for rats.', short: ['repeal obj=rat'], signer: CAST.ODO },
       { text: 'Pay one shilling, not two.', short: ['amend obj=rat set.amt=1c'], signer: CAST.HECTOR },
       { text: 'Stop paying. Every house must keep a cat.', short: ['repeal obj=rat', 'require own cat amt=1i#household'],
-        signer: CAST.LETTICE }] },
+        signer: CAST.LETTICE }],
+    spare: [
+      { text: 'Every house must keep a cat.', short: ['require own cat amt=1i#household'], signer: CAST.LETTICE },
+      { text: 'Sixpence for every rat.', short: ['bounty surrender rat amt=1s'], signer: CAST.NESSA },
+      { text: 'Nobody may breed a rat.', short: ['ban breed rat pen=fine:10'], signer: CAST.HECTOR }] },
   { id: 'noise', title: 'Nobody can sleep', weeks: 6, spot: 9, petitioner: (town) => worst(town, (r) => r.fatigue),
-    crisis: { dials: { revel: 1, din: 1 } },
+    crisis: { dials: { revel: 1, din: 1 } }, first: { dials: { revel: 1, din: 0.8 } }, long: { weeks: 2, dials: { revel: 1, din: 0.5 } },
     line: 'I have not slept. I know all the songs now.',
     tickets: [
       { text: 'No noise after eight at night. Fine: 100 shillings.', short: ['ban noise h=20-0 pen=fine:100'], signer: CAST.HECTOR },
       { text: 'No tavern may open on the quay.', short: ['ban open who=tavernkeeper at=docks'], signer: CAST.LUSK },
-      { text: 'Taverns pay 10 shillings to open after eight.', short: ['tax open who=tavernkeeper h=20-0 amt=10c'], signer: CAST.WILF }] },
+      { text: 'Taverns pay 10 shillings to open after eight.', short: ['tax open who=tavernkeeper h=20-0 amt=10c'], signer: CAST.WILF }],
+    spare: [
+      { text: 'Nobody may sell drink after ten at night.', short: ['ban sell drink h=22-0'], signer: CAST.RUTH },
+      { text: 'No smith may open before eight in the morning.', short: ['ban open who=smith h=0-8'], signer: CAST.MAGDA }] },
   { id: 'blaze', title: 'A dry, windy month', weeks: 4, spot: 3,
     petitioner: (town) => worst(town, (r) => (r.house >= 0 && stock(town, r, 'bucket') < 1 ? 1 + stock(town, r, 'wood') : 0)),
-    crisis: { dials: { dry: 1 } },
+    crisis: { dials: { dry: 1 } }, long: { weeks: 2 },
     line: 'Everything is dry. I have a house and no bucket.',
+    lines: [{ when: (town, who) => stock(town, town.R[who], 'bucket') >= 1, line: 'Everything is dry. I have a house and one bucket.' },
+      { law: 'require own bucket amt=1i#household', line: 'Everything is dry. The law says that I have a bucket.' }],
     tickets: [
       { text: 'Every house must own a bucket.', short: ['require own bucket amt=1i#household'], signer: CAST.RUTH },
       { text: 'Four shillings for every bucket brought to the courthouse.', short: ['bounty surrender bucket amt=4c'], signer: CAST.JORY },
-      { text: 'No house may keep more than one log.', short: ['cap own wood amt=1i#household'], signer: CAST.HECTOR }] },
+      { text: 'No house may keep more than one log.', short: ['cap own wood amt=1i#household'], signer: CAST.HECTOR }],
+    spare: [
+      { text: 'Nobody may buy more than one log a day.', short: ['cap buy wood amt=1i/day'], signer: CAST.RUTH },
+      { text: 'Two shillings for every bucket sold.', short: ['bounty sell bucket amt=2c'], signer: CAST.JORY }] },
   { id: 'bread', title: 'The harvest has failed', weeks: 4, spot: 10, petitioner: baker,
     crisis: { dials: { luck: { field: 0.15 }, world: { grain: 3.2 } } }, first: { weeks: 2, dials: { luck: { field: 0.5 },
-      world: { grain: 1.8 } } },
+      world: { grain: 1.8 } } }, long: { weeks: 2, dials: { luck: { field: 0.5 }, world: { grain: 1.8 } } },
     line: 'The harvest has failed. I would charge less if you made me.',
     tickets: [
       { text: 'A loaf may not cost more than a shilling.', short: ['cap sell bread amt=1c'], signer: CAST.RUTH },
       { text: 'Pay sixpence for every loaf sold.', short: ['bounty sell bread amt=1s'], signer: CAST.ODO },
-      { text: 'Nobody may sell cake.', short: ['ban sell cake'], signer: CAST.LUSK }] },
+      { text: 'Nobody may sell cake.', short: ['ban sell cake'], signer: CAST.LUSK }],
+    spare: [
+      { text: 'No grain may leave the town.', short: ['ban export grain'], signer: CAST.RUTH },
+      { text: 'Sixpence for every sack of grain landed.', short: ['bounty import grain amt=1s'], signer: CAST.IVO }] },
   { id: 'sailors', title: 'Two crews ashore', weeks: 3, spot: 14, petitioner: (town) => worst(town, (r) => quarter(0)(r) * (100 - r.trust)),
-    crisis: { dials: { crowd: 60, purse: 60 } },
+    crisis: { dials: { crowd: 60, purse: 60 } }, long: { weeks: 2 },
     line: 'Two crews are ashore. They have wages and one idea.',
     tickets: [
       { text: 'Nobody may sell ale or gin.', short: ['ban sell ale,gin'], signer: CAST.LUSK },
       { text: 'One licence to sell drink, at 20 shillings.', short: ['license sell drink amt=20c'], signer: CAST.MAGDA },
-      { text: 'Sixpence tax on every drink.', short: ['tax sell drink amt=1s'], signer: CAST.WILF }] },
+      { text: 'Sixpence tax on every drink.', short: ['tax sell drink amt=1s'], signer: CAST.WILF }],
+    spare: [
+      { text: 'Nobody may sell drink after eight at night.', short: ['ban sell drink h=20-0'], signer: CAST.RUTH },
+      { text: 'No tavern may open on the quay.', short: ['ban open who=tavernkeeper at=docks'], signer: CAST.HECTOR }] },
 
   // The other five are for the ten-week term.
   { id: 'rents', title: 'Rents are doubling', weeks: 7, spot: 1, petitioner: (town) => worst(town,
     (r) => tenant(town, r) / (20 + Math.max(0, r.money))),
-    crisis: { dials: { rentPush: 3 } },
+    crisis: { dials: { rentPush: 3 } }, long: { weeks: 3, dials: { rentPush: 2.2 } },
     line: 'My rent is going up. The room is staying where it is.',
     tickets: [
       { text: 'No rent above 12 shillings.', short: ['cap rent house amt=12c'], signer: CAST.JORY },
       { text: 'Every house pays 5 shillings.', short: ['tax - amt=5c#household'], signer: CAST.HECTOR },
-      { text: 'Half of every rent goes to the town.', short: ['tax rent house amt=50%'], signer: CAST.WILF }] },
+      { text: 'Half of every rent goes to the town.', short: ['tax rent house amt=50%'], signer: CAST.WILF }],
+    spare: [
+      { text: 'No rent above 8 shillings.', short: ['cap rent house amt=8c'], signer: CAST.RUTH },
+      { text: 'Nobody may be put out of a house.', short: ['ban evict'], signer: CAST.NESSA }] },
   { id: 'cove', title: 'Lights in the cove', weeks: 5, spot: 15, petitioner: () => CAST.WILF,
     crisis: { ship: { gin: 160 }, dials: { world: { gin: 0.7 } }, bill: 0.16,
       duty: [{ id: 'C1.1', statute: 'C1', effect: 'tax', on: { verb: ['import'], good: ['gin'] }, amount: 5, fine: 20 }] },
+        long: { weeks: 3, bill: 0.05 },
     // what the Crown's duty says, for the statute book
     crown: { typed: 'Every glass of gin landed pays the Crown half a crown.', short: 'tax import gin amt=5s pen=fine:10' },
     line: 'There are lights in the cove. None of them are fishing.',
     tickets: [
       { text: 'Half a crown for reporting a smuggler.', short: ['bounty report amt=5s'], signer: CAST.RUTH },
       { text: 'Nobody may sell gin.', short: ['ban sell gin'], signer: CAST.LUSK },
-      { text: 'Nothing may be landed after dark.', short: ['ban import goods h=20-6'], signer: CAST.HECTOR }] },
+      { text: 'Nothing may be landed after dark.', short: ['ban import goods h=20-6'], signer: CAST.HECTOR }],
+    spare: [
+      { text: 'A shilling tax on every glass of gin.', short: ['tax sell gin amt=1c'], signer: CAST.WILF },
+      { text: 'No gin may be landed.', short: ['ban import gin pen=fine:40'], signer: CAST.LUSK }] },
   { id: 'geese', title: 'Stray geese', weeks: 5, spot: 8, petitioner: (town) => worst(town,
     (r) => (r.id === CAST.LETTICE ? 0 : 100 - r.trust)),
-    crisis: { loose: { goose: 260 }, dials: { room: { goose: 6 } } },
+    crisis: { loose: { goose: 260 }, dials: { room: { goose: 6 } } }, long: { weeks: 2, loose: { goose: 160 },
+      dials: { room: { goose: 3.5 } } },
     line: 'There are more geese than people. They know it.',
     tickets: [
       { text: 'Every house must keep a goose.', short: ['require own goose amt=1i#household'], signer: CAST.LETTICE },
       { text: 'Nobody may keep a goose.', short: ['ban own goose'], signer: CAST.HECTOR },
-      { text: 'Six shillings for every goose.', short: ['bounty surrender goose amt=6c'], signer: CAST.NESSA }] },
+      { text: 'Six shillings for every goose.', short: ['bounty surrender goose amt=6c'], signer: CAST.NESSA }],
+    spare: [
+      { text: 'Nobody may let a goose loose.', short: ['ban release goose'], signer: CAST.HECTOR },
+      { text: 'Two shillings for every goose.', short: ['bounty surrender goose amt=2c'], signer: CAST.JORY }] },
   { id: 'hoarding', title: 'A rumour of empty shelves', weeks: 3, spot: 7, petitioner: () => CAST.RUTH,
-    crisis: { dials: { fear: 0.9, luck: { oven: 0.4, trawl: 0.4 } } },
+    crisis: { dials: { fear: 0.9, luck: { oven: 0.4, trawl: 0.4 } } }, long: { weeks: 2, dials: { fear: 0.6, luck: { oven: 0.65,
+      trawl: 0.65 } } },
     line: 'They say the shelves will be empty. I have heard it twice.',
     tickets: [
       { text: 'Nobody may keep more than two loaves.', short: ['cap own bread amt=2i'], signer: CAST.LUSK },
       { text: 'Pay sixpence for every loaf sold.', short: ['bounty sell bread amt=1s'], signer: CAST.ODO },
-      { text: 'A loaf may not cost more than a shilling.', short: ['cap sell bread amt=1c'], signer: CAST.RUTH }] },
+      { text: 'A loaf may not cost more than a shilling.', short: ['cap sell bread amt=1c'], signer: CAST.RUTH }],
+    spare: [
+      { text: 'No grain may leave the town.', short: ['ban export grain'], signer: CAST.ODO },
+      { text: 'Nobody may sell cake.', short: ['ban sell cake'], signer: CAST.LUSK }] },
   { id: 'unpaid', title: 'Work without wages', weeks: 8, spot: 16, petitioner: (town) => worst(town,
     (r) => (r.job >= 0 ? 100 / (10 + Math.max(0, r.money)) : 0)),
-    crisis: { dials: { bargain: 0.35 } },
+    crisis: { dials: { bargain: 0.35 } }, long: { weeks: 2, dials: { bargain: 0.7 } },
     line: 'There is work. There are no wages. I have counted both.',
     tickets: [
       { text: 'Firms pay 5 shillings for each worker over four.', short: ['tax hire who=employer amt=5c if=qty>4'], signer: CAST.JORY },
       { text: 'Five shillings for every new hire.', short: ['bounty hire amt=5c'], signer: CAST.IVO },
-      { text: 'Three shillings a week to every labourer.', short: ['subsidise live who=labourer amt=3c/week'], signer: CAST.NESSA }] },
+      { text: 'Three shillings a week to every labourer.', short: ['subsidise live who=labourer amt=3c/week'], signer: CAST.NESSA }],
+    spare: [
+      { text: 'Nobody may be dismissed.', short: ['ban dismiss'], signer: CAST.JORY },
+      { text: 'No grain may leave the town.', short: ['ban export grain'], signer: CAST.RUTH }] },
 ];
 export const problemOf = (id) => PROBLEMS.find((p) => p.id === id);
 export const isFirstTerm = (code) => code < 5000;
@@ -123,7 +164,7 @@ export const isFirstTerm = (code) => code < 5000;
 /** The crisis this problem starts, as the engine takes it, or null if the prologue has begun it already. */
 export function crisisOf(p, code) {
   if (isFirstTerm(code) && p.first === null) return null;
-  const soft = isFirstTerm(code) ? p.first ?? {} : {};
+  const soft = (isFirstTerm(code) ? p.first : p.long) ?? {};
   return { id: p.id, weeks: p.weeks, ...p.crisis, ...soft };
 }
 

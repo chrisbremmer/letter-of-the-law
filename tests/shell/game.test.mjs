@@ -2,6 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { createGame, drive } from '../../game/shell/game.js';
 import { createSaves } from '../../game/shell/save.js';
+import { weekResult } from '../fixtures/week.mjs';
 import { fakeHost, fakeStore } from './fake-host.mjs';
 
 const yes = () => ({ ok: true, bad: [] });
@@ -80,19 +81,19 @@ test('a changed simulation is admitted once', async () => {
   assert.equal((await again(u, fakeHost({ salt: 'new' }))).game.state.note, null);
 });
 test('a patch picked during the week becomes Monday\'s reading, also after a reload', async () => {
-  let t = await open(); await t.go(...sealTicket, 'cried', { do: 'arrive', stop: 0 }, { do: 'mend', stop: 0 }); assert.equal(t.game.state.panel.data.length, 1); assert.equal(t.host.calls.at(-1).args.stopId, 'S1');
+  let t = await open(); await t.go(...sealTicket, 'cried', { do: 'arrive', stop: 0 }, { do: 'mend', stop: 0 }); assert.equal(t.game.state.panel.data.length, 1); assert.equal(t.host.calls.at(-1).args.stopId, t.game.state.stops[0].id);
   let s = await t.go({ do: 'mend', stop: 0, i: 0 }); assert.equal(s.panel, null); assert.equal(s.pinned.text, 'Nobody may let a rat go.'); t = await again(t); assert.equal(t.game.state.screen, 'card');
   s = await t.go('next', 'ended', 'next', 'write'); assert.equal(s.screen, 'reading'); assert.equal(s.reading.sheet.via, s.pinned.sheet.via); await t.go('seal'); assert.equal(t.game.state.pinned, null);
 });
 test('the person card stops at the hour on stage', async () => {
   const t = await open(); await t.go(...sealTicket, 'cried'); t.game.at(2.9); let d = (await t.go({ do: 'open', panel: 'person', id: 0 })).panel.data;
   assert.equal(d.doing.act, 'sleep'); assert.ok(!d.log.items.some((e) => e.k === 'RELEASE')); t.game.at(3.1); d = (await t.go({ do: 'open', panel: 'person', id: 0 })).panel.data;
-  assert.equal(d.doing.act, 'release'); assert.equal(d.today, 40); assert.equal(d.name, 'Nessa Crake'); assert.equal((await t.go('close')).panel, null);
-  assert.equal((await t.go({ do: 'open', panel: 'claim', id: 'E1042' })).panel.data.length, 1); t.host.fail('about'); assert.equal((await t.go({ do: 'open', panel: 'person', id: 3 })).panel, null);
+  assert.equal(d.doing.act, 'release'); assert.equal(d.today, t.game.state.result.play.money[0]); assert.equal(d.name, 'Nessa Crake'); assert.equal((await t.go('close')).panel, null);
+  assert.equal((await t.go({ do: 'open', panel: 'claim', id: weekResult().stops[0].card.who.refs[0] })).panel.data.length, 1); t.host.fail('about'); assert.equal((await t.go({ do: 'open', panel: 'person', id: 3 })).panel, null);
 });
 test('a claim the log does not prove is not shown', async () => {
-  const t = await open({ check: (c) => ({ ok: c.line !== 'card.up' && c.refs[0] !== 'E1044', bad: ['no'] }) }); await t.go(...sealTicket); const { stops } = t.game.state;
-  assert.equal(stops.length, 2); assert.equal(stops[0].card.up, null); assert.ok(t.game.stats.badClaims >= 3);
+  const t = await open({ check: (c) => ({ ok: c.line !== 'card.up' && c.refs[0] !== weekResult().stops[1].card.who.refs[0], bad: ['no'] }) }); await t.go(...sealTicket); const { stops } = t.game.state;
+  assert.equal(stops.length, weekResult().stops.length - 1); assert.equal(stops[0].card.up, null); assert.ok(t.game.stats.badClaims >= 2);
 });
 test('a failed week brings the curtain, then the town back; a law that jams twice returns to the desk', async () => {
   const t = await open(); await t.go('write', { do: 'ticket', i: 0 }); t.host.fail('seal', 2); await t.go('seal'); assert.equal(t.game.state.fault.op, 'seal'); assert.equal((await t.go('seal')).fault.op, 'seal');

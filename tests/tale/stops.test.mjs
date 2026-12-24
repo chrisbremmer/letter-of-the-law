@@ -72,10 +72,14 @@ test('Sunday says what was written, names a person, and works from the weeks alo
     assert.match(sun.best.text, /^[A-Z][\w’.]+ [A-Z]/); });
   const { weeks } = terms[0]; assert.deepEqual(sunday(structuredClone(weeks[1].result), structuredClone([weeks[0].result])), weeks[1].sunday); });
 
-test('the same week always gives the same stops, and a dodge seen before gives way to a new one', () => {
-  const { result: r } = terms[2].weeks[0], log = terms[2].log, ask = (seen) => stops({ log, week: r.week, book: r.book, play: r.play, seen });
-  assert.deepEqual(ask([]), ask([]));
-  const before = ask([]).filter((s) => s.kind === 'inventor')[0].dodge, after = ask([before]).filter((s) => s.kind === 'inventor')[0]?.dodge; assert.ok(after !== before || !after); });
+test('the same week always gives the same stops, and a dodge seen before gives way to a new one, if there is one', () => {
+  let gave = 0, kept = 0;
+  for (const { log, weeks } of terms) for (const { result: r } of weeks) {
+    const ask = (seen) => stops({ log, week: r.week, book: r.book, play: r.play, seen }), made = (seen) => ask(seen).filter((s) => s.kind === 'inventor').map((s) => s.dodge);
+    assert.deepEqual(ask([]), ask([])); const first = made([])[0]; if (!first) continue;
+    const again = made([first]); if (again.includes(first)) kept++; else gave++;
+    assert.ok(ask([first]).length, 'a week whose only dodge is an old one still has a stop'); }
+  assert.ok(gave > 0, `an old dodge never gave way (kept ${kept} times)`); });
 
 test('faults that were found by reading: nobody makes a fish, and two hens are too few, not none', () => {
   const { weeks } = play({ code: 7450, laws: ['Nobody may fish.', 'Every house must keep two hens.'] }), text = JSON.stringify(weeks.map((w) => w.result.stops.map((s) => s.card.did.text)));

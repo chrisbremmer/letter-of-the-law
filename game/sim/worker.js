@@ -80,12 +80,13 @@ export function createHost(post, { page = false } = {}) {
   }
 
   // ---- jobs that take their time ---------------------------------------------------------------------------------------------
-  function* boot({ code: c, history = [] }) {
+  /** trials: the page can take the late records of a week, so each week is tried again without its laws. Bots do without. */
+  function* boot({ code: c, history = [], trials = false }) {
     let days = 0;
     try {
       need(Number.isInteger(c) && c >= 1000 && c <= 9999, 'no town code');
         need(Array.isArray(history) && history.length <= 10, 'no history');
-      term = createTerm({ code: c, history }); code = c; replaying = history.length > 0; sunday = false;
+      term = createTerm({ code: c, history, trials: trials === true }); code = c; replaying = history.length > 0; sunday = false;
       const it = term.booting();
       for (let x = it.next(); ; x = it.next()) { if (x.done) { post({ push: 'progress', done: 1 }); return x.value; }
         if (x.value) post({ push: 'progress', done: Math.min(0.99, ++days / term.days) }); yield x.value; }
@@ -95,11 +96,26 @@ export function createHost(post, { page = false } = {}) {
     let ms = 0; const it = term.sealing(sheet);
     for (;;) { const t = now(), x = it.next(); ms += now() - t; if (!x.done) { yield x.value; continue; }
       sunday = true; x.value.ms = Math.round(ms);
-      // the holes in this week's law are looked into before anybody asks, the first stop's first
+      // The week without each of its laws comes first, for UP and PAID FOR BY on the cards. Then the holes in this week's law are looked
+      // into before anybody asks, the first stop's first.
+      if (term.due) longs.push({ op: 'again', args: {} });
       for (const s of x.value.stops) if (s.guilt) longs.push({ op: 'patches', args: { stopId: s.id }, first: !longs.some((j) => j.first) });
       return x.value; }
   }
+  /**
+   * Last week once more without each law on its cards. A card that can now say more is sent to the page, with the records that prove it.
+   * Those that changed no card come with Monday or with the ending, as `late`.
+   */
+  function* again() {
+    while (term.due) { const mine = term, seen = new Set(term.late?.events.map((e) => e.id)), better = yield* term.trying();
+      if (term !== mine) return;
+      const x = term.late, events = x ? x.events.filter((e) => !seen.has(e.id)) : [];
+      for (const stop of better) post({ push: 'stop', week: x.week, stop, events }); }
+  }
+  /** Before anything that speaks of the week as a whole, its records have to be complete: the paper must not depend on a quick machine. */
+  function* whole(get) { yield* again(); return get(); }
   function* monday() {
+    yield* again();
     // The clerk's better laws lie on the desk on Monday, so the first of them has to be ready.
     for (let i = longs.findIndex((j) => j.first); i >= 0; i = longs.findIndex((j) => j.first)) { const [j] = longs.splice(i, 1);
       try { term.patches(j.args.stopId); } catch { /* it is offered without */ } yield true; }
@@ -108,9 +124,11 @@ export function createHost(post, { page = false } = {}) {
   function* warm() { clerk.warm(); yield true; const town = makeTown({ seed: 1 }); for (let s = 1; s <= 24; s++) { town.stepSlot();
     yield s % 12 === 0; } }
   const JOBS = { boot, seal, monday, warm,
-    *letters() { return term.letters(); }, *ending() { return term.ending(); }, *resign() { return term.resign(); },
+    again, *letters() { return term.letters(); }, *ending() { return yield* whole(term.ending); },
+      *resign() { return yield* whole(term.resign); },
     *patches({ stopId }) { need(isText(stopId), 'no stop'); return term.patches(stopId); },
-    *scheme() { throw new Error('scheme: not built yet'); } };
+    *scheme({ pairs, sheet = null }) { need(Array.isArray(pairs) && pairs.length <= 3, 'no scheme'); return yield* term.scheme({ pairs,
+      sheet }); } };
 
   // ---- whose turn it is --------------------------------------------------------------------------------------------------------
   const next = () => (turns.length ? turns : longs.length ? longs : null);
@@ -138,7 +156,8 @@ export function createHost(post, { page = false } = {}) {
 
   function handle(m) {
     const { id, op, args = {} } = m ?? {}, job = { id, op, args: args ?? {} };
-    if (typeof op !== 'string' || !(Object.hasOwn(OPS, op) || Object.hasOwn(JOBS, op)) || typeof job.args !== 'object') { refuse(id,
+    if (typeof op !== 'string' || op === 'again' || !(Object.hasOwn(OPS, op) || Object.hasOwn(JOBS, op)) ||
+      typeof job.args !== 'object') { refuse(id,
       `the worker does not know ${op}`); return; }
     if (op === 'boot') {                                          // a new town: nothing that was asked of the old one matters now
       for (const l of [quick, turns, longs]) for (const j of l.splice(0)) refuse(j.id, 'cancelled'); booting = true; replaying = false;

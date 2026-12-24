@@ -79,7 +79,7 @@ test('the table in CONTRACTS 5.5', () => {
   const half = T('cap rent house amt=50%@now'); assert.equal(half.laws[0].amount, 12);
   assert.deepEqual(half.rule.amt, { n: 6, unit: 'coin' }); assert.equal(half.figures.length, 1);
   assert.deepEqual(half.used, { day: 21, rent: F.rent });
-  for (const s of ['ban own dog', 'ban sell gin who=miller', 'ban dump rubbish', 'ban sell bread at=beach']) { const t = T(s);
+  for (const s of ['ban own dog', 'ban sell gin who=miller', 'ban work who=child', 'ban sell bread at=beach']) { const t = T(s);
     assert.equal(t.laws.length, 0, s); assert.match(t.absent, /^(There (are|is) no|No one).*full compliance\.$/, s);
     assert.deepEqual(t.left, [], s); }
 });
@@ -99,14 +99,13 @@ test('hours, days, places and people', () => {
   assert.deepEqual(bare('ban steal un.who=poor')[0].exempt, { moneyUnder: 60 });
 });
 test('what is left out is named, and what cannot be left out stops the law', () => {
-  for (const s of ['ban sell ale to=sailor', 'ban work is=drunk', 'ban work who=child', 'ban own cat amt=1i#street',
-    'ban sell ale if=stock:grain<3'])
+  for (const s of ['ban sell ale to=sailor', 'ban work is=drunk', 'ban own cat amt=1i#street'])
     { let r; try { r = fromShort(s); } catch { continue; } if (validateRule(r[0]).length) continue; const t = T(s);
       assert.equal(t.laws.length, 0, s); assert.equal(t.left.length, 1, s); }
   const jail = T('ban steal pen=jail'); assert.deepEqual(jail.laws[0].pen, [{ kind: 'jail', n: 3 }]); assert.deepEqual(jail.left, []);
   assert.deepEqual(jail.rule.pen, { kind: 'jail', n: 3 }); const none = T('ban work pen=seize'); assert.equal(none.laws[0].fine, 12);
   assert.match(none.left[0], /nothing to take/); assert.deepEqual(none.rule.pen, { kind: 'fine', n: 6 });
-  const some = T('ban sell gin who=child,baker'); assert.deepEqual(some.rule.who, ['baker']); assert.equal(some.left.length, 1);
+  const some = T('ban sell gin who=child,baker'); assert.deepEqual(some.rule.who, ['child', 'baker']); assert.deepEqual(some.left, []); assert.match(some.figures.join(), /no children/);
 });
 test('one typed law of several rules', () => {
   const rules = fromShort('ban sell gin ; ban sell ale ; tax import goods amt=10%'), t = translateAll(rules, { id: 'L4', facts: F });

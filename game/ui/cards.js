@@ -174,7 +174,7 @@ function words(stop, game) {
   const ring = (t) => (mendable ? h('button', { class: 'ring', onclick: open,
       'aria-label': `${t}. This is the word they went round. Mend it` }, t) : h('mark', { class: 'ring' }, t));
   if (omitted) { const at = to ?? text.length;
-    return [typed(text.slice(0, at)), ring('‸'), typed(text.slice(at)), h('em', { class: 'missing' }, `did not say ${omitted}`)]; }
+    return [typed(text.slice(0, at)), ring('‸'), typed(text.slice(at).replace(/^\s*/, ' '))]; }
   return Number.isInteger(from) && to > from ? [text.slice(0, from), ring(text.slice(from, to)),
       text.slice(to)].map((t) => (typeof t === 'string' ? typed(t) : t)) : [typed(text)];
 }
@@ -207,7 +207,8 @@ export function mount(root, game, stage) {
       stop.spreadCount?.length ? h('p', { class: 'flips', 'aria-label': `First ${stop.spreadCount.join(', then ')}` },
           stop.spreadCount.map((n, i) => h('b', { style: `--i:${i}` }, String(n)))) : null,
       h('dl', { class: 'facts' }, line(offered ? 'The clerk’s words, your seal' : 'Your words', h('q',
-          { class: w.text.length > 90 ? 'long' : null }, words(stop, game))),
+          { class: w.text.length > 90 ? 'long' : null }, words(stop, game)),
+          w.omitted && h('em', { class: 'missing' }, `did not say ${w.omitted}`)),
         line(many ? 'What they did' : `What ${pronouns(id).he} did`, proof(did, game)), h('div', { class: up && paidBy ? 'pair' : 'solo' },
             line('Up', proof(up, game)), line('Paid for by', proof(paidBy, game))))],
     foot: [stamp ? h('p', { class: `stamp ${stop.legal ? '' : 'against'}` }, stop.legal ? 'Perfectly legal' : 'Against the law') : h('span',

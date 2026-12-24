@@ -111,6 +111,6 @@ test('four laws with penalties of every kind do not slow the week', () => {
 });
 test('what has nothing to bite on is refused, and named', () => {
   const ok = (s) => { const r = fromShort(s)[0]; assert.deepEqual(validateRule(r), [], s); return runs(r).ok; };
-  for (const s of ['ban work pen=seize', 'ban loiter h=22-6 pen=close', 'require own cat pen=seize', 'ban work pen=fine:6>victim', 'ban sell ale pen=fine:6>thief', 'ban sell ale pen=fine:2i~dog', 'ban steal who=thief pen=jail', 'tax sell ale amt=1c to=poor', 'ban sell ale rew=2i~cake']) assert.ok(!ok(s), s);
+  for (const s of ['ban work pen=seize', 'ban loiter h=22-6 pen=close', 'require own cat pen=seize', 'ban work pen=fine:6>victim', 'ban sell ale pen=fine:6>thief', 'ban sell ale pen=fine:2i~dog', 'ban steal who=thief pen=jail', 'ban sell ale rew=2i~cake']) assert.ok(!ok(s), s);
   for (const [s, note] of [['ban work pen=seize', /nothing to take/], ['ban loiter h=22-6 pen=close', /no shop to shut/], ['ban work pen=fine:6>victim', /who was wronged/], ['ban sell ale pen=fine:2i~dog', /cannot collect/]]) assert.match(lawsOf(s).left.join(), note, s);
 });

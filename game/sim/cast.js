@@ -72,6 +72,7 @@ function households(T) {
   const people = shuffled(T, T.R.map(r => r.id).filter(i => !placed.has(i))), sizes = rest.map(() => 1 + ((T.rnd() * 4) | 0)); let sum = sizes.reduce((a, b) => a + b, 0);
   while (sum !== people.length) { const i = (T.rnd() * sizes.length) | 0, d = sum < people.length ? 1 : -1; if (sizes[i] + d >= 1 && sizes[i] + d <= 5) { sizes[i] += d; sum += d; } }
   rest.forEach((x, i) => groups.push([x, people.splice(0, sizes[i])]));
+  arch.stone = true;                                                                              // it is a vault under a street: it does not burn
   const let_ = []; for (const [x, ids] of groups) { x.beds = Math.max(2, ids.length); for (const i of ids) { const r = T.R[i]; r.house = r.left = x.id; r.home = x.at; r.street = x.street; x.folk.push(i); } if (x === arch || x === theirs || T.rnd() >= L.share) x.owner = ids[0]; else let_.push(x); }
   for (const x of empty) x.beds = 2 + ((T.rnd() * 3) | 0);
   // Dorcas lives in one of her nine; the other landlords share what is left, and the empty rooms

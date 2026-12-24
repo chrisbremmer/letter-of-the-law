@@ -97,9 +97,9 @@ function beside(before, record) {
  * book: every engine law that was in force in the week that happened, if the caller knows it. Without it the book is worked out from
  * the town before and this law alone, so a second change on the same sheet would be missed.
  */
-export function patches(before, event, record, { book = null } = {}) {
+export function patches(before, event, record, { book = null, onDay = null } = {}) {
   const g = guilty(event, record); if (!g) return []; const others = book ? book.filter((l) => l.statute !== record.id) : beside(before, record), facts = factsOf(before), old = record.rules[g.ruleIndex];
-  const week = (laws) => { const t = forkTown(before); t.enact(laws); t.run(1); return count(t, event); };
+  const week = (laws) => { const t = forkTown(before); t.enact(laws); if (onDay === null) t.run(1); else for (let k = 0; k < 84; k++) { if (k % 12 === 0) onDay(t, k / 12 + 1); t.stepSlot(); } return count(t, event); };
   const was = week([...others, ...record.laws]); if (!was) return [];
   const tried = [];
   for (const idea of ideas(event, old, g)) {

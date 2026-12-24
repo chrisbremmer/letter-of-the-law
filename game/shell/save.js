@@ -58,7 +58,8 @@ export function createSaves({ store = () => globalThis.localStorage, hot = () =>
     put(save) {
       clearTimeout(timer); due = null;
       let r = { ...save, v: 1, n: ++n }, s = encode(r);
-      if (s.length > MAX) { r = { ...r, reruns: [] }; s = encode(r); }            // reruns only save time
+      if (s.length > MAX) {                                                       // reruns only save time
+        r = { ...r, reruns: [], history: r.history.map(({ reruns, ...h }) => h) }; s = encode(r); }
       mem.clear(); mem.set(r.code, r); raw = s; now = r.code;
       const key = PREFIX + r.code, write = () => ls((st) => (st.setItem(key, s), true)) === true;
       if (!write()) { for (const k of keys()) if (k !== key) ls((st) => st.removeItem(k)); return (api.persistent = write()); }

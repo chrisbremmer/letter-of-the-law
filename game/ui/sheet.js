@@ -5,6 +5,9 @@ import { applyChange, findLaws } from '../clerk/rules.js';
 import { act, art, caption, h, leaf, link, reduced, say, typed } from './access.js';
 import { picture, portrait, proof, tiles } from './cards.js';
 
+/** The words of a law as it stands: a law that was changed is known by its new words (as in the statute book). */
+const wording = (law) => law.history?.findLast((x) => x.newText)?.newText || law.typed;
+
 const ALL = 400, TENCH = 'Mr Tench';
 const NTH = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
 // Red wax, lit from the left like the rest of the stage. The filter is drawn once in the page and used by reference.
@@ -38,7 +41,7 @@ export function mount(root, game, stage) {
   function inForce(state) {
     const book = standing(state); if (!book.length) return h('p', { class: 'force' }, 'No laws yet. The town is running on habit.');
     return h('div', { class: 'force' }, h('h3', {}, book.length === 1 ? 'The law today' : 'The laws today'), h('ul', {},
-        book.map((l) => h('li', {}, typed(l.typed), l.asleep && h('i', {}, ' (set aside)')))));
+        book.map((l) => h('li', {}, typed(wording(l)), l.asleep && h('i', {}, ' (set aside)')))));
   }
   const ticket = (o, onclick, { wide, tag, book } = {}) => h('button', { class: `ticket ${wide ? 'wide' : ''}`, onclick },
       tiles(picture(o.sheet, book)), tag && h('em', {}, tag), h('b', {}, o.text),
@@ -54,7 +57,7 @@ export function mount(root, game, stage) {
       state.pinned && h('p', { class: 'small' }, `Pinned for today: “${state.pinned.text}”`)],
     foot: [act(state.pinned ? 'See the mended law' : 'Write a law', () => go('write'))] });
     say(`Week ${spell(state.week)}. ${p.title}.`, `${introduce(p.petitioner)} says: ${p.line}`,
-        standing(state).length && `The law today: ${standing(state).map((l) => l.typed).join(' ')}`,
+        standing(state).length && `The law today: ${standing(state).map((l) => wording(l)).join(' ')}`,
         first && 'You write the law. The town does what it says.');
   }
 
@@ -84,7 +87,7 @@ export function mount(root, game, stage) {
       h('div', { class: 'write' }, h('label', { for: 'draft', class: 'title' }, 'Write a law'), box, h('p', { class: 'left',
           id: 'draft-left', hidden: true })),
       h('h3', { class: 'or' }, 'or take one of these'), tickets, inForce(state),
-      h('p', { class: 'idle' }, 'No law this week? ', link('Leave it alone', () => { hush(); go('leave'); }))],
+      h('p', { class: 'idle' }, 'No law this week? ', link('Leave it alone', () => { hush(); go('leave'); }), ' People will notice.')],
     foot: [act('Read it to the clerk', read, { id: 'read' })] });
     sizeUp(); say('Write a law, or take one of these:', p.tickets.map((t) => t.text));
     hush(); if (state.week === 1 && !state.draft && !touched) hints(p.tickets[0]);
@@ -117,7 +120,7 @@ export function mount(root, game, stage) {
     const many = spared.size > 1, out = [...spared.values()].filter((l) => !hits.some((x) => x.law.id === l.id));
     const what = { repeal: 'Struck out', amend: 'Changed', exempt: 'With an exception', suspend: 'Set aside' };
     const block = (l, x) => h('div', { class: `old ${x ? x.op : 'kept'}` }, h('p', {}, x && x.whole && ['repeal',
-        'amend'].includes(x.op) ? h('del', {}, typed(l.typed)) : typed(l.typed)),
+        'amend'].includes(x.op) ? h('del', {}, typed(wording(l))) : typed(wording(l))),
       h('p', { class: 'fate' }, x
           ? `${what[x.op]}${x.op === 'suspend' ? ` for ${count(x.weeks, 'week')}` : ''}${x.whole ? '' : ' in part'}` : 'Stays as it is',
           many && (x ? hits.length > 1 : true) ? link(x ? 'Spare it' : 'Do not spare it', () => go('spare', { law: l.id,
@@ -144,7 +147,7 @@ export function mount(root, game, stage) {
       own && h('p', { class: `yours ${r.typed.length > 90 ? 'long' : ''}` }, h('q', {}, typed(r.typed))), wish && h('p', { class: 'wit' },
           'to wit:'),
       change && markup(state), laws.map(law), r.figures.length ? h('p', { class: 'sum' }, capital(stop(r.figures.join(', ')))) : null,
-      h('div', { class: 'not' }, tiles(r.pictures.length ? r.pictures : picture(s, standing(state))) ?? h('span', {}), ask), did,
+      h('div', { class: 'not' }, tiles(r.pictures) ?? tiles(picture(s, standing(state))) ?? h('span', {}), ask), did,
           remark(remarkText),
       r.guesses.length ? h('div', { class: 'guess' }, r.guesses.map((g) => h('p', {}, g))) : null,
       r.left.length ? h('div', { class: 'out' }, h('h3', {}, 'Left out'), r.left.map((t) => h('p', {},

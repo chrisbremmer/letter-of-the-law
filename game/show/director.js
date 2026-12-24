@@ -19,6 +19,8 @@ const LONGEST = 30, FIRST_MS = 9000, GOAL = [30000, 38000, 46000, 52000];
 // by spot
 const SHOT = ['wide', 'quay', 'lane', 'lane', 'lane', 'lane', 'lane', 'stalls', 'stalls', 'close', 'lane', 'lane', 'granary', 'court',
   'quay', 'quay', 'lane', 'lane', 'arch', 'court'];
+// what a pixel of dragging does to the camera: stage/camera.js
+const DRAG = [0.0032, 0.0026];
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = (x) => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
 
 /** How dark it is, 0..1, at an hour of the day: golden by seven, dark by nine. */
@@ -70,6 +72,36 @@ export function vantage(x, z, people, who) {
     for (let d = 0.2; d <= far + 0.01 && free; d += 0.2) {
       const ok = routes.walkable(x + Math.sin(a) * d, z + Math.cos(a) * d); out ||= ok; free = ok || (!out && d < 1.3); }
     if (free && out && c < cost && inView(X - 0.25, Z) && inView(X + 0.25, Z)) { cost = c; best = { x: X, z: Z }; } }
+  if (best) return best;
+  // a garden behind a tall house: the nearest spot that the camera can see into from somewhere else
+  const seen = angleFor('face', x, z); if (seen[2] < 5) return null;
+  for (let ring = 1; ring < 5; ring++) for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4, X = x + Math.sin(a) * ring, Z = z + Math.cos(a) * ring; let free = Math.abs(ground(X, Z) - y) <= 0.3;
+    for (let d = 0.5; d <= ring && free; d += 0.5) free = routes.walkable(x + Math.sin(a) * d, z + Math.cos(a) * d);
+    if (!free) continue; const c = angleFor('face', X, Z)[2]; if (c < 5 && c + ring * 0.3 < cost) { cost = c + ring * 0.3; best = { x: X, z: Z }; } }
+  return best;
+}
+
+// Shots that go all the way to their subject, as stage/camera.js has them: turn, height, distance, and how much higher they stand behind
+// other houses. Roofs and trees stand in the way of some, so the camera walks round until it can see.
+const ANGLES = { lane: [[-0.22, 0.42, 17, 0.36], [-0.18, 0.5, 31, 0.3]], face: [[-0.14, 0.26, 7.6, 0.2], [-0.14, 0.3, 14.2, 0.2]] };
+const TURNS = [0, 0.14, -0.14, 0.28, -0.28, 0.42, -0.42, 0.56, -0.56], LIFTS = [0, 0.12, 0.24, 0.36, 0.5, 0.6];
+/** How far to turn and lift the camera so that it sees whoever stands here: [turn, lift], in radians. The least that will do.
+ * Third comes what is still in the way: under 5, face and hands are seen. */
+export function angleFor(name, x, z, phone = false) {
+  const shot = ANGLES[name]?.[phone ? 1 : 0]; if (!shot) return null;
+  const y0 = ground(x, z), hid = z < -6 && y0 < 8.4 ? 1 : z < -12 ? 0.8 : 0, [az0, base, far, steep] = shot, el0 = base + steep * hid;
+  let best = null, cost = Infinity;
+  for (const lift of LIFTS) for (const turn of TURNS) {
+    const az = az0 + turn, el = el0 + lift; let c = Math.abs(turn) * 1.6 + lift * 2; if (c >= cost || az > 0.42 || az < -0.7 || el > 1.021) continue;
+    const dx = Math.sin(az) * Math.cos(el), dy = Math.sin(el), dz = Math.cos(az) * Math.cos(el);
+    // the face and the hands must be seen; what stands beside them ought to be
+    for (const [side, up, price] of [[0, 1.15, 9], [0, 0.45, 5], [-0.7, 0.9, 1.2], [0.7, 0.9, 1.2], [-1.5, 0.7, 0.5], [1.5, 0.7, 0.5]]) {
+      const X0 = x + side * Math.cos(az), Z0 = z - side * Math.sin(az);
+      for (let d = 0.5; d <= far; d += 0.45) { const X = X0 + dx * d, Y = y0 + up + dy * d, Z = Z0 + dz * d; if (Y > y0 + 14) break;
+        if (Y < ground(X, Z) || inBlock(X, Y, Z)) { c += price * (d > far - 3 ? 1.5 : 1); break; } }
+      if (c >= cost) break; }
+    if (c < cost) { cost = c; best = [turn, lift, cost]; } }
   return best;
 }
 
@@ -206,6 +238,8 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
   // state: dark rest play card over
   let snap = null, segs = [], at = 0, ms = 0, slot = 0, state = 'dark', fresh = false, cut = false, quick = 1, hurry = false, day = -1;
   // tells staging where this segment is going
+  // how the camera has been turned out of its shot to see past a roof, where that was worked out, and where it is going
+  const lean = { az: 0, el: 0, x: NaN, z: NaN, to: [0, 0], name: '' };
   let crew = null, gags = null, play = null, stops = [], about = null, shown = '', week = 0, light = -1; const ahead = { to: 0, left: 0 };
 
   /** Everything that belongs to one week's playback. */
@@ -227,7 +261,17 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
   const seg = () => segs[at];
   function aim(name, focus, time, now) {
     const key = `${name} ${focus?.who} ${focus?.spot}`; if (key === shown && !now) return;
-    shown = key; stage.shot(name, { focus, ms: time, cut: now || ask(reduced) }); }
+    shown = key; stage.shot(name, { focus, ms: time, cut: now || ask(reduced) });
+    Object.assign(lean, { az: 0, el: 0, x: NaN, z: NaN, to: [0, 0], name }); look(0); }
+  /** Keeps the subject in sight. It moves the camera as a finger would, so whoever drags the stage still has the last word. */
+  function look(dt) {
+    if (!ANGLES[lean.name]) return; const f = seg()?.focus, p = snap?.people, who = f?.who ?? -1; if (!f) return;
+    const there = who >= 0 && p && !(p.marks[who] & HIDDEN), x = there ? p.x[who] : f.x, z = there ? p.z[who] : f.z; if (x === undefined) return;
+    const fresh = Number.isNaN(lean.x);
+    if (fresh || Math.hypot(x - lean.x, z - lean.z) > 0.8 && !(there && p.speed[who] > 2.5)) { lean.x = x; lean.z = z;
+      lean.to = angleFor(lean.name, x, z, ask(phone)) ?? [0, 0]; }
+    const k = fresh || cut || ask(reduced) ? 1 : Math.min(1, dt * 1.8), az = (lean.to[0] - lean.az) * k, el = (lean.to[1] - lean.el) * k;
+    if (Math.abs(az) + Math.abs(el) < 1e-4) return; lean.az += az; lean.el += el; stage.drag?.(-az / DRAG[0], el / DRAG[1]); }
   function begin(i) {
     at = i; ms = 0; const s = seg(); if (!s) { finish(); return; }
     if (s.cut) cut = true;
@@ -263,7 +307,7 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
   function star(who, on, dt) {
     const p = snap.people, i = Math.max(0, Math.min(SLOTS - 1, state === 'card' ? Math.ceil(slot) - 1 : Math.floor(slot)));
     let a = aside.get(who); if (!on && !a) return;
-    if (!a) aside.set(who, a = { x: 0, z: 0, tx: 0, tz: 0, bx: NaN, bz: NaN });
+    if (!a) aside.set(who, a = { x: 0, z: 0, tx: 0, tz: 0, bx: NaN, bz: NaN, turn: 0 });
     if (p.marks[who] & HIDDEN) {
       const site = siteAt(play, i, who), d = on && site >= 0 ? SITES[site].door : null; if (!d && !(Math.hypot(a.x, a.z) > 0.1)) return;
       p.x[who] = d ? d.x : a.bx; p.z[who] = d ? d.z : a.bz; p.yaw[who] = d ? d.yaw : 0; p.speed[who] = 0; p.marks[who] &= ~HIDDEN; }
@@ -278,11 +322,17 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     p.x[who] += a.x; p.z[who] += a.z;
     if (still && far > 0.05 && !cut) { p.yaw[who] = Math.atan2(dx, dz); p.speed[who] = pace; }
     else if (still && a.x * a.x + a.z * a.z > 0.05) p.yaw[who] = -0.15;            // towards the audience
-    if (!on && far <= 0.01) aside.delete(who);
+    // for the card they turn round, three quarters to the audience: a face says more than the back of a hat
+    const shown = on && still && far <= 0.05 && (state === 'card' || seg()?.shot === 'face'); a.turn += ((shown ? 1 : 0) - a.turn) * (cut ? 1 : Math.min(1, dt * 4));
+    if (a.turn > 0.02 && p.speed[who] < 0.2) { const front = lean.az - 0.14, off = Math.atan2(Math.sin(p.yaw[who] - front), Math.cos(p.yaw[who] - front));
+      if (Math.abs(off) > 0.5) p.yaw[who] = front + off + (Math.sign(off) * 0.5 - off) * a.turn; }
+    if (!on && far <= 0.01 && a.turn <= 0.02) aside.delete(who);
   }
   /** Everybody already seen getting round a law keeps the mark. */
   function point(dt) {
     const p = snap.people, who = about?.who ?? -1;
+    // 1: the arch stands wide open while its hutches are what the card is about (stage/fixtures.js)
+    if (who >= 0 && gags.at(Math.floor(Math.min(END, slot))).some((f) => f.gag === 'hutches' && f.site === 39 && f.who.includes(who))) snap.sites.shutters[39] = 1;
     if (state === 'play' || state === 'card') {
       for (const s of stops) if (s.who >= 0 && s.who < p.n && shownYet(s)) p.marks[s.who] |= CULPRIT; }
     for (const s of stops) if (s.who >= 0 && s.who < p.n && s.who !== who) star(s.who, false, dt);
@@ -309,7 +359,7 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     if (state === 'play') { let j = at, time = s.ms - ms;
       if (s.kind === 'hold') while (segs[j + 1]?.kind === 'hold' && segs[j + 1].from === segs[j].to) time += segs[++j].ms;
       ahead.to = segs[j].to; ahead.left = time / quick; }
-    crew.fill(snap, slot, dt, mode, ahead); gags.fill(snap, slot, dt, state === 'card' ? 'card' : mode); point(dt); cut = false;
+    crew.fill(snap, slot, dt, mode, ahead); gags.fill(snap, slot, dt, state === 'card' ? 'card' : mode); point(dt); if (state === 'play' || state === 'card') look(dt); cut = false;
     stage.apply(snap);
   }
 

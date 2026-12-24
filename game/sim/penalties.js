@@ -19,6 +19,7 @@ const SHOPS = list('sell make open work hire dismiss noise pay swap raise'), WRO
 const LETS = list('house shop boat land');
 /** Has this penalty anything to take hold of? If not, translate.js puts six shillings and says so. */
 export function suits(r, p) {
+  if (p.kind === 'seize' && r.act !== 'rent' && [].concat(r.obj).some((o) => LETS.has(o))) return false;
   if (p.kind === 'seize') return r.do === 'ration' || (r.do !== 'require' && IN_HAND.has(r.act));
   if (p.kind === 'close') return SHOPS.has(r.act) && !(r.act === 'raise' && [].concat(r.obj).some((o) => LETS.has(o)));
   return p.unit !== 'item' || (OBJ[p.good].goods?.length > 0 && !OBJ[p.good].goods.includes('*'));
@@ -126,7 +127,7 @@ function wronged(T, r, p, c) {
   const f = T.F.find((x) => x.place === c.place); return f === undefined ? [] : [T.R[f.purse]];
 }
 /** Whoever is to have it: who was wronged, who told, the constable, or all of a kind. Nobody: null, and the town has it. */
-function heirs(T, to, r, p, c, by) {
+export function heirs(T, to, r, p, c, by) {
   if (to === undefined) return null; const B = T.book;
   const l = to === 'constable' ? [T.R[T.constable]] : to === 'informer' ? (by >= 0 ? [T.R[by]] : [])
     : to === 'victim' ? wronged(T, r, p, c) : T.R.filter((x) => to.some((f) => B.fits(f, x, B.home(x))));

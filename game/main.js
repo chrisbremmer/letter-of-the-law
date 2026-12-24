@@ -10,7 +10,8 @@ import { createStats, install } from './shell/hooks.js';
 const $ = (id) => document.getElementById(id), nap = (ms) => new Promise((r) => setTimeout(r, ms));
 const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname),
   { code: linked, flags } = parseTown(location.hash, local ? location.search : '');
-const tier = flags.tier ?? (Math.min(innerWidth, innerHeight) < 600 ? 'phone' : 'high'), stats = (window.__stats = createStats(tier));
+const tier = flags.tier ?? (Math.min(innerWidth, innerHeight) < 600 ? 'phone'
+  : (navigator.deviceMemory ?? 8) <= 4 || (navigator.hardwareConcurrency ?? 8) <= 4 ? 'medium' : 'high'), stats = (window.__stats = createStats(tier));
 stats.mark('script');
 // the crier's limit; the sealing scene while he has no voice; a week in which nothing at all is reported
 const SEAL_MS = 6000, MUTE_MS = 2600, STUCK_MS = 40000;
@@ -22,7 +23,7 @@ addEventListener('unhandledrejection', (e) => { stats.slip(e.reason); });
 
 let whole = false, stage = null, director = null, papers = [], up = false, lostAt = 0, wrong = 0;
 const host = createHostClient(), saves = createSaves({ fixed: flags.still ? { motion: false } : {} });
-const game = createGame({ host, saves, claude: null });
+const game = createGame({ host, saves, claude: null, trials: true });
 stats.watch(game);
 const still = () => !game.state.settings.motion || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const report = (action) => game.do(action).catch((e) => stats.slip(e));
@@ -174,13 +175,16 @@ function touch(x, y) {
 }
 
 // ---- frames ----------------------------------------------------------------------------------------------------------------
-let before = 0, bad = 0, limp = 0, load = 0, heavy = 0; const spans = [];
+let before = 0, bad = 0, limp = 0, load = 0, heavy = 0, first = 0; const spans = [];
 /** Section 15.1: the load on the machine only ever goes down during a term, and is not judged while anything else is being built. */
 function weigh(ms) {
   if (!up || load >= 3 || document.hidden || game.state.busy || game.state.screen === 'sealing' || !whole) { spans.length = 0; return; }
   spans.push(ms); if (spans.length < 90) return;
   spans.sort((a, b) => a - b); const mid = spans[45]; spans.length = 0; heavy = mid > 21 && mid < 250 ? heavy + 1 : 0;
-  if (heavy >= 2) { heavy = 0; stage.setLoad(++load); }
+  if (heavy < 2) return; heavy = 0; if (!load) first = mid;
+  // a phone that saves its battery draws thirty times a second whatever it is given: give the quality back, and stop judging
+  if (load === 2 && mid > first * 0.94 && mid > 31 && mid < 35) { load = 0; heavy = -1e9; stage.setLoad(0); return; }
+  stage.setLoad(++load);
 }
 function frame(t) {
   requestAnimationFrame(frame); const ms = Math.max(0, t - before); before = t; if (!stage || lostAt) return;

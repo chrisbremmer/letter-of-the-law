@@ -6,12 +6,15 @@ const sum = (s) => { let h = 7; for (const c of s) h = (Math.imul(h, 31) + c.cha
 
 export function fakeHost({ of = 5, salt = '', gate = null, overAt = of } = {}) {
   const hears = new Set(), calls = []; let sheets = [], code = 0, fail = {};
-  const week = (sheet) => { sheets.push(structuredClone(sheet)); const w = weekResult(), n = sheets.length, shift = (n - 1) * 1000;
-    w.log.events.forEach((e) => { e.id += shift; }); w.week = w.log.week = n; w.hash = sum(`${code}${salt}${JSON.stringify(sheets)}`); w.over = n >= overAt ? endingOf() : null;
-    w.stops.forEach((s) => { for (const c of Object.values(s.card)) if (c?.refs) c.refs = c.refs.map((x) => x.replace(/^E(\d+)$/, (_, i) => `E${+i + shift}`)); }); return w; };
+  /** The same real week again and again, with ids and days of its own each time, as the log of a term has them. */
+  const week = (sheet) => { sheets.push(structuredClone(sheet)); const n = sheets.length, ids = (n - 1) * 1e6, days = (n - 1) * 7;
+    const later = (x) => { if (Array.isArray(x)) return x.map(later); if (typeof x === 'string') return x.replace(/^E(\d+)$/, (_, i) => `E${+i + ids}`).replace(/^([A-Z]+):1:/, `$1:${n}:`);
+      if (!x || typeof x !== 'object' || ArrayBuffer.isView(x)) return x; const o = {}; for (const [k, v] of Object.entries(x)) o[k] = k === 'id' && Number.isInteger(v) && !('text' in x) ? v + ids : k === 'd' || k === 'day' ? (Array.isArray(v) ? v.map((y) => y + days) : Number.isInteger(v) ? v + days : later(v)) : later(v); return o; };
+    const w = weekResult(), play = w.play; if (n > 1) { w.log.events = later(w.log.events); w.stops = later(w.stops); play.firstDay += days; w.days = w.days?.map?.((d) => d + days) ?? w.days; }
+    w.week = w.log.week = n; w.hash = sum(`${code}${salt}${JSON.stringify(sheets)}`); w.over = n >= overAt ? endingOf() : null; return w; };
   const OPS = {
     boot: ({ code: c, history = [] }) => { code = c; sheets = []; return { ...startOfTerm(), simVersion: `fake${salt}`, weeks: history.map((h) => week(h.sheet)) }; },
-    monday: () => ({ ...monday(), week: sheets.length + 1, of }), seal: ({ sheet }) => week(sheet), about: ({ who }) => about(who), letters: () => [], patches: () => [{ stop: 'S1', text: 'Nobody may let a rat go.', was: 13, now: 0,
+    monday: () => ({ ...monday(), week: sheets.length + 1, of }), seal: ({ sheet }) => week(sheet), about: ({ who }) => about(who), letters: () => [], patches: () => [{ stop: 'W1S1', text: 'Nobody may let a rat go.', was: 13, now: 0,
       sheet: readings().most.sheet }], ending: () => endingOf(), resign: () => endingOf('resigned'), warm: () => null, history: () => null,
     read: ({ text }) => { const r = readings(), key = /nice/.test(text) ? 'wish' : /shilling$/.test(text) ? 'change' : text ? 'law' : 'nothing'; const v = { ...r[key], typed: text }; if (v.sheet) v.sheet = { ...v.sheet, typed: text }; return v; },
     rules: ({ rules, changes, text, via }) => ({ ...(changes.length ? readings().change : readings().law), did: [], typed: text, source: via, sheet: { typed: text, toWit: null, rules, changes, via, keepBoth: false } }) };

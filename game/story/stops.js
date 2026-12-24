@@ -585,8 +585,10 @@ function bestOf(log, week, days) {
   for (const e of log.list('INCOME', { d: days, source: 'takings' })) if (isPerson(e.who))
     tills.set(e.who, { ...e, sum: (tills.get(e.who)?.sum ?? 0) + e.sum });
   const till = (e, where) => ({ k: 'INCOME', where: { who: e.who, source: 'takings', d: days, ...where }, get: 'sum', of: 'sum' });
-  const grown = [...tills.values()].map((e) => ({ ...e, more: e.sum - (log.ask(till(e, before)) ?? 0) }));
-  const traded = (e) => log.ask(till(e, before)) >= 2;
+  // read once: a question for each till takes a tenth of a second on a phone
+  const last = new Map(); for (const e of log.list('INCOME', before)) last.set(e.who, (last.get(e.who) ?? 0) + e.sum);
+  const grown = [...tills.values()].map((e) => ({ ...e, more: e.sum - (last.get(e.who) ?? 0) }));
+  const traded = (e) => (last.get(e.who) ?? 0) >= 2;
   add(top(grown.filter((e) => e.more >= 20 && traded(e)), 'more'),
     (x, e) => [line('{who}. Took in {sum}, against {old} the week before.', { who: x.c.introduce(e.who), sum: x.c.money(till(e)),
     old: x.c.money(till(e, before)) }, [], [e])]);

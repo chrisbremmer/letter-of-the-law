@@ -2,6 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../game/sim/worker.js';
+import { createLog } from '../../game/sim/records.js';
+import { check } from '../../game/story/claims.js';
 
 function open(options) {
   const seen = [], waits = new Map(); let ids = 0;
@@ -31,7 +33,8 @@ test('what is sent is checked', async () => {
   const w = open(); await assert.rejects(w.send('monday'), /no town/); await assert.rejects(w.send('explode'), /does not know/);
     await assert.rejects(w.send('boot', { code: 7 }), /town code/);
   await assert.rejects(w.send('read', { text: 'x' }), /no town/); await w.send('boot', { code: 2500 });
-    await assert.rejects(w.send('about', { who: 'me' })); await assert.rejects(w.send('scheme', {}), /not built/);
+    await assert.rejects(w.send('about', { who: 'me' })); await assert.rejects(w.send('scheme', {}), /no scheme/);
+    await assert.rejects(w.send('again'), /does not know/);
 });
 test('a law without figures is read while the prologue still runs', async () => {
   const w = open(); let booted = false; w.send('boot', { code: 1500 }).then(() => { booted = true; });
@@ -42,4 +45,15 @@ test('a second boot throws the first town away', async () => {
   const w = open(), a = w.send('boot', { code: 1500 }); await new Promise((go) => setTimeout(go, 60));
     const b = w.send('boot', { code: 1600 }); await assert.rejects(a, /cancelled/); await b;
   assert.equal((await w.send('debug', { what: 'state' })).code, 1600);
+});
+test('a card gets its reason after the week, with the records that prove it, and Monday waits for all of them', async () => {
+  const w = open(), boot = await w.send('boot', { code: 1234, trials: true }), log = createLog(boot.prologue), m = await w.send('monday');
+  const r = await w.send('seal', { sheet: m.problem.tickets[1].sheet }), next = await w.send('monday'), late = next.late;
+  assert.equal(late.week, 1); assert.ok(late.events.length > 6 && late.events.every((e) => e.k === 'RERUN' && e.law === 'L0'));
+  const seen = new Set(r.log.events.map((e) => e.id)); assert.ok(late.events.every((e) => !seen.has(e.id)));
+  log.add({ ...r.log, events: [...r.log.events, ...late.events] });
+  for (const { stop, events } of w.seen.filter((x) => x.push === 'stop')) { assert.ok(events.length); assert.ok(r.stops.some((s) => s.id === stop.id));
+    for (const c of [stop.card.up, stop.card.paidBy]) if (c) assert.deepEqual(check(c, log).bad, []); }
+  const quiet = open(); await quiet.send('boot', { code: 1234 }); const q = await quiet.send('seal', { sheet: m.problem.tickets[1].sheet });
+  assert.equal(q.hash, r.hash, 'the town is the same without the trials'); assert.equal((await quiet.send('monday')).late, null);
 });

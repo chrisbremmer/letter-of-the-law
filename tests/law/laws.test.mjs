@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import data from '../../lab/economy/data.mjs';
-import { LawBook as LabBook } from '../../lab/economy/laws.mjs';
+import { LawBook as LabBook, VERBS as SHARED } from '../../lab/economy/laws.mjs';
 import { LawBook, validate, where, errand, MAX_LAWS, VERBS, EFFECTS } from '../../game/sim/laws.js';
 import { H, runs, HAVE } from '../../game/sim/features.js';
 import { SPOTS, spotMask } from '../../game/sim/data.js';
@@ -20,13 +20,13 @@ test('agrees with the lab book on 30,000 random questions', () => {
   const rnd = random(12345), pick = (a) => a[rnd(a.length)]; let touched = 0;
   for (let k = 0; k < 60; k++) {
     const laws = Array.from({ length: 1 + rnd(12) }, (_, i) => {
-      const l = { id: 'f' + i, effect: pick(EFFECTS), on: { verb: [pick(VERBS), pick(VERBS)] }, amount: pick([0, 1, 5, 20, 500]), limit: rnd(5), over: rnd(3), fine: pick([0, 10, 100, 500]) };
+      const l = { id: 'f' + i, effect: pick(EFFECTS), on: { verb: [pick(SHARED), pick(SHARED)] }, amount: pick([0, 1, 5, 20, 500]), limit: rnd(5), over: rnd(3), fine: pick([0, 10, 100, 500]) };
       if (rnd(3)) l.on.good = [pick(goods), pick(goods)]; if (!rnd(4)) l.place = pick(data.PLACES).name; if (!rnd(4)) l.when = { from: rnd(12) * 2, to: 24 }; if (!rnd(5)) l.days = [rnd(7), rnd(7)];
       if (!rnd(4)) l.who = { trade: [pick(['baker', 'fisher'])] }; if (!rnd(4)) l.exempt = { moneyUnder: 50 }; if (!rnd(4)) l.period = pick(['day', 'week']); return l;
     });
     const A = new LabBook(data), B = new LawBook(data), base = rnd(3); for (const x of [A, B]) { x.set(laws, base, 0); x.newDay(k % 7); }
     for (let i = 0; i < 500; i++) {
-      const m = pick(laws), verb = rnd(4) ? pick(m.on.verb) : pick(VERBS), g = rnd(4) && m.on.good ? G(pick(m.on.good)) : rnd(goods.length), who = person({ id: rnd(4), trade: pick(['baker', 'fisher', 'smith']), money: rnd(100), honesty: rnd(10) / 10 });
+      const m = pick(laws), verb = rnd(4) ? pick(m.on.verb) : pick(SHARED), g = rnd(4) && m.on.good ? G(pick(m.on.good)) : rnd(goods.length), who = person({ id: rnd(4), trade: pick(['baker', 'fisher', 'smith']), money: rnd(100), honesty: rnd(10) / 10 });
       const off = pick([-1, -1, -2, -3, base + rnd(laws.length)]), only = base + rnd(laws.length), a = [verb, who, g, rnd(6), rnd(20), rnd(13) - 1, rnd(4), rnd(2), rnd(5), who, rnd(2)];
       const [x, y] = [A, B].map((b) => { b.off = off < base && off >= 0 ? -1 : off; b.only = only; b.bits = 0; const r = b.assess(...a); if (i % 3 === 0) b.use(verb, who, g, 1, a[5], a[6]); return [r.money, r.illegal, r.penalty, r.push, r.cap, r.floor, r.maxQty, r.touched, r.main, b.bits, b.owing(who, a[6]), b.marks(verb, g), b.near(verb, g)]; });
       if (x[7]) touched++; assert.deepEqual(y, x);
@@ -119,7 +119,7 @@ test('runs answers for the whole rule, and lists what is missing', () => {
 
 test('the code names no good, tool, trade or place, and uses only arithmetic every browser agrees on', () => {
   const words = [...goods.filter((g) => g !== 'coin'), ...data.RECIPES.map((r) => r.tool), ...data.FIRMS.flatMap((f) => [f.kind, f.trade]), data.LETTING.trade, data.IDLE_TRADE, data.VISITOR, ...data.PLACES.map((p) => p.name), ...SPOTS.map((s) => s.key)];
-  for (const f of ['laws.js', 'features.js', 'penalties.js']) {
+  for (const f of ['laws.js', 'features.js', 'penalties.js', 'habits.js', 'whereabouts.js', 'dealings.js']) {
     const src = readFileSync(new URL('../../game/sim/' + f, import.meta.url), 'utf8').replace(/list\('[^']*'\)|\.lockup\b/g, '');         // the clerk's acts, some of which are things as well, and what a day in the cells is worth
     assert.deepEqual([...new Set(words.filter((w) => new RegExp(`\\b${w}s?\\b`, 'i').test(src)))], [], f);
     assert.ok(!/Math\.(sin|cos|tan|exp|log|pow|hypot|cbrt|random)|\bDate\b|\bperformance\b/.test(src), f);

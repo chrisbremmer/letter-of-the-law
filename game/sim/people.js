@@ -388,7 +388,8 @@ export default {
         put('register', t, v); } as.trade = r.trade;
       for (const l of B.laws) if (l.effect === 'license' && !B.asleep(l) && !r.permits.has(l.key) && (l.limit === undefined || l.issued < l.limit) && r.money > l.amount) { B.bits |= 1 << l.bit; as.permits = new Set([...r.permits, l.key]); put('permit', l.key, this.replay(r, as, size, door) - here - l.amount / 4 + wish(l.statute)); as.permits = r.permits; }
       if (live && B.dole && (r.job >= 0 || r.leisure)) { const f = r.job >= 0 ? this.F[r.job] : null, pay = (f ? f.wage * Math.min(5, f.open.reduce((a, b) => a + b, 0)) : this.wage * 5) * 7 * (0.85 - 0.45 * r.sloth); as.job = r.job >= 0 ? -1 : 0; const v = this.replay(r, as, size, door) - here; if (f) put('quit', f.id, v - pay); else put('return', 0, v + pay); as.job = r.job; }
-      if (r.firm < 0 || !mine) {
+      // somebody with a calling stays in a house of their own: Nessa keeps the arch, and the Garrows their lane
+      if ((r.firm < 0 || !mine) && !(r.post && r.house >= 0 && homes[r.house].owner === r.id)) {
         for (const j of r.friends) { const f = this.R[j]; if (f.house >= 0 && f.house !== r.house && !(this.bond(f, r) < 0.3)) { const h = homes[f.house], n = h.folk.length + 1; if (n <= h.beds + 2) put('rehouse', f.house, this.replay(r, r, n, this.doorOf(h)) - homeCost(h, n) - 2); } }
         for (let i = 0; i < 4; i++) { const h = homes[(r.id * 7 + this.day * 3 + i * 11) % homes.length]; if (h.folk.length || h.burnt || h.owner < 0 || (h.owner !== r.id && (h.shut || h.ask * 1.5 > r.money))) continue; put('rehouse', h.id, this.replay(r, r, 1, this.doorOf(h)) - homeCost(h, 1) - 2); }
       }

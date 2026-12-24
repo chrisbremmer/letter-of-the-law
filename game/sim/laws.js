@@ -12,19 +12,23 @@
 import { SPOTS } from './data.js';
 import { H, ROLE_NAMES, plays, household } from './features.js';
 import { PENALTIES } from './penalties.js';
+import { HABITS, riteOf, rites } from './habits.js';
+import { heads } from './whereabouts.js';
 
 export const VERBS = ['work', 'make', 'sell', 'swap', 'buy', 'gift', 'lend', 'gather', 'breed', 'release', 'surrender', 'report',
-  'hire', 'dismiss', 'operate', 'export', 'import', 'steal', 'queue', 'hold', 'dwell', 'reside', 'employ', 'let', 'evict', 'roam'];
+  'hire', 'dismiss', 'operate', 'export', 'import', 'steal', 'queue', 'hold', 'dwell', 'reside', 'employ', 'let', 'evict', 'roam', 'attend', 'sleep', 'dole', ...HABITS];
 export const EFFECTS = ['ban', 'tax', 'subsidy', 'cap', 'floor', 'ration', 'license', 'require'];
 export const MAX_LAWS = 128, MAX_STATUTES = 30, MAX_PARTS = 8;        // MAX_PARTS: engine laws from one typed law; translate.js keeps to it
 const STATES = new Set(['hold', 'dwell', 'reside', 'employ']), DEALS = { sell: ['sell', 'swap', 'buy'], let: ['let', 'swap', 'buy'] };
 const SEIZED = new Set(['import', 'export']);        // caught at the gangway, the goods are forfeit as well
 const PAID = new Set(['work']);                      // the other party sets the price, so the other party answers for it
-const FACTS = { trade: 'names', place: 'names', moneyOver: 'number', moneyUnder: 'number', jobless: 'flag', homeless: 'flag' };
+const FACTS = { trade: 'names', place: 'names', moneyOver: 'number', moneyUnder: 'number', jobless: 'flag', homeless: 'flag', ageOver: 'number', ageUnder: 'number', workedOver: 'number', workedUnder: 'number', owns: 'owns' };
 const WHOM = { ...FACTS, role: 'roles' }, EXCEPT = { ...WHOM, good: 'goods', spots: 'spots', when: 'when', days: 'days' }, NARROW = ['good', 'spots', 'when', 'days'];
-const KEYS = ['id', 'statute', 'text', 'effect', 'on', 'who', 'exempt', 'when', 'days', 'place', 'spots', 'each', 'amount', 'percent', 'over', 'limit', 'period', 'fine', 'pen', 'reward', 'enforce', 'flat'];
-const NUMBERS = { amount: [0, 2000], percent: [0, 100], over: [0, 1e5], limit: [0, 1e5], fine: [0, 2000], enforce: [0, 1] };
+const KEYS = ['id', 'statute', 'text', 'effect', 'on', 'who', 'exempt', 'when', 'days', 'place', 'spots', 'each', 'amount', 'percent', 'over', 'limit', 'period', 'fine', 'pen', 'reward', 'enforce', 'flat', 'habit', 'door', 'crowd', 'gate', 'gives', 'kind', 'heirs'];
+const NUMBERS = { amount: [0, 2000], percent: [0, 100], over: [0, 1e5], limit: [0, 1e5], crowd: [1, 999], gives: [1, 999], fine: [0, 2000], enforce: [0, 1] };
 const STEP = ['kind', 'sum', 'pct', 'n', 'goods', 'to'], SHARES = ['victim', 'informer', 'constable'];           // one step of `pen`, and who may be paid out of it
+/** Comparisons, for what somebody keeps and for what the town holds or pays. */
+const OPS = { lt: (a, b) => a < b, lte: (a, b) => a <= b, gt: (a, b) => a > b, gte: (a, b) => a >= b };
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const plain = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const some = (a, test) => Array.isArray(a) && a.length > 0 && a.every(test);
@@ -65,7 +69,8 @@ const isDays = d => some(d, x => Number.isInteger(x) && x >= 0 && x <= 6), isSpo
 export function validate(l, data) {
   if (!plain(l)) return ['not a rule'];
   const bad = [], places = data.PLACES.map(p => p.name), isGoods = a => some(a, g => typeof g === 'string' && own(data.GOODS, g));
-  const kinds = { names: v => some(v, x => typeof x === 'string'), number: v => Number.isFinite(v), flag: v => typeof v === 'boolean', roles: v => some(v, x => ROLE_NAMES.includes(x)), goods: isGoods, spots: isSpots, when: isWhen, days: isDays };
+  const kinds = { names: v => some(v, x => typeof x === 'string'), number: v => Number.isFinite(v), flag: v => typeof v === 'boolean', roles: v => some(v, x => ROLE_NAMES.includes(x)), goods: isGoods, spots: isSpots, when: isWhen, days: isDays, owns: v => some(v, compares) };
+  const compares = x => plain(x) && isGoods(x.goods) && own(OPS, x.op) && Number.isFinite(x.n);
   const facts = (x, name, table) => {
     if (!plain(x) || !Object.keys(x).length) return void bad.push(name);
     for (const [k, v] of Object.entries(x)) if (!own(table, k) || !kinds[table[k]](v)) bad.push(name + '.' + k.slice(0, 20));
@@ -75,9 +80,13 @@ export function validate(l, data) {
   if (!EFFECTS.includes(l.effect)) bad.push('effect');
   if (!plain(l.on) || !some(l.on.verb, v => VERBS.includes(v))) bad.push('verb');
   else {
-    for (const k of Object.keys(l.on)) if (!['verb', 'good', 'noise'].includes(k)) bad.push('unknown on.' + k.slice(0, 20));
+    for (const k of Object.keys(l.on)) if (!['verb', 'good', 'noise', 'covert', 'above', 'below', 'about'].includes(k)) bad.push('unknown on.' + k.slice(0, 20));
     if (l.on.good !== undefined && !isGoods(l.on.good)) bad.push('good');
     if (l.on.noise !== undefined && !(Number.isFinite(l.on.noise) && l.on.noise >= 0 && l.on.noise <= 10)) bad.push('noise');
+    if ((l.habit !== undefined) !== l.on.verb.some(v => HABITS.includes(v)) || (l.habit !== undefined && !(typeof l.habit === 'string' && l.habit.length < 81 && l.on.verb.length === 1)) || (l.door !== undefined && l.door !== true)) bad.push('habit');
+    if (l.crowd !== undefined && !(l.effect === 'ban' && l.on.verb.join() === 'roam')) bad.push('crowd');
+    if (l.on.covert !== undefined && l.on.covert !== true) bad.push('covert');
+    for (const k of ['above', 'below']) if (l.on[k] !== undefined && !(Number.isFinite(l.on[k]) && l.on[k] >= 0)) bad.push(k);
     if (l.each !== undefined && !(l.each === 'household' && l.on.verb.every(v => v === 'hold'))) bad.push('each');          // built for what a house holds, and nothing else yet
   }
   if (l.who !== undefined) facts(l.who, 'who', WHOM);
@@ -88,12 +97,17 @@ export function validate(l, data) {
   if (l.when !== undefined && !isWhen(l.when)) bad.push('when');
   if (l.days !== undefined && !isDays(l.days)) bad.push('days');
   if (l.period !== undefined && !['day', 'week'].includes(l.period)) bad.push('period');
+  if ((l.gives !== undefined) !== (plain(l.on) && l.on.verb?.[0] === 'dole') || (l.gives !== undefined && !(l.effect === 'subsidy' && l.on.good && l.period !== undefined))) bad.push('gives');
+  if (l.kind !== undefined && !(l.effect === 'subsidy' && plain(l.kind) && isGoods([l.kind.good]) && l.kind.n >= 1)) bad.push('kind');
+  if (l.heirs !== undefined && !(l.effect === 'tax' && Array.isArray(l.heirs))) bad.push('heirs');
+  if (plain(l.on) && l.on.about !== undefined && !some(l.on.about, v => VERBS.includes(v))) bad.push('about');
+  if (l.gate !== undefined && !some(l.gate, x => compares(x) && ['stock', 'price'].includes(x.k))) bad.push('gate');
   const upTo = (v, hi) => v === undefined || (typeof v === 'number' && v >= 0 && v <= hi), paid = to => to === undefined || SHARES.includes(to) || (Array.isArray(to) && to.length > 0);
   const step = s => plain(s) && PENALTIES.includes(s.kind) && Object.keys(s).every(k => STEP.includes(k)) && upTo(s.sum, 2000) && upTo(s.pct, 1000) && upTo(s.n, 999) && (s.goods === undefined || isGoods(s.goods)) && paid(s.to);
   if (l.pen !== undefined) { if (!(some(l.pen, step) && l.pen.length <= 3)) bad.push('pen'); else for (const s of l.pen) if (Array.isArray(s.to)) s.to.forEach(f => { if (Object.keys(plain(f) ? f : { x: 1 }).length) facts(f, 'to', WHOM); }); }
   if (l.reward !== undefined && !(plain(l.reward) && Object.keys(l.reward).length === 1 && ((l.reward.sum !== undefined && upTo(l.reward.sum, 2000)) || (l.reward.pct !== undefined && upTo(l.reward.pct, 100))))) bad.push('reward');
   for (const [k, [lo, hi]] of Object.entries(NUMBERS)) if (l[k] !== undefined && !(typeof l[k] === 'number' && l[k] >= lo && l[k] <= hi)) bad.push(k);
-  if (['tax', 'subsidy'].includes(l.effect) && l.amount === undefined && l.percent === undefined) bad.push('amount');
+  if (['tax', 'subsidy'].includes(l.effect) && l.amount === undefined && l.percent === undefined && l.gives === undefined) bad.push('amount');
   if (['cap', 'floor', 'license'].includes(l.effect) && l.amount === undefined) bad.push('amount');
   if (['ration', 'require'].includes(l.effect) && l.limit === undefined) bad.push('limit');
   return bad;
@@ -105,7 +119,7 @@ const blank = () => ({ seize: false, money: 0, illegal: false, penalty: 0, risk:
 const NOTHING = Object.freeze(blank()), NONE = Object.freeze([]);
 /** What somebody who tells on another may hope for from this law. */
 const tipOf = l => (l.reward === undefined ? 0 : l.reward.sum ?? l.reward.pct / 100 * (l.fine || 20)) + (l.pen?.some(s => s.to === 'informer') ? 0.5 * (l.fine || 20) : 0);
-const subject = l => JSON.stringify([l.effect, l.on, l.period, l.each]);
+const subject = l => JSON.stringify([l.effect, l.on, l.period, l.each, l.habit, l.door, l.crowd]);
 export class LawBook {
   constructor(data) {
     this.data = data; this.goods = Object.keys(data.GOODS); this.laws = []; this.statutes = []; this.by = {}; this.close = {}; this.timed = {}; this.doors = {};
@@ -126,6 +140,7 @@ export class LawBook {
     this.teller = -9;      // who last told the constable something
     this.asked = null;     // the law somebody was last asked about by name
     this.full = false;     // no bed left in the lock-up, as everybody can see. Renewed every two hours
+    this.heads = new Map(); // how many have been seen in each place since the block began. Only while `crowds`
     this.ctx = { book: this, place: 0, good: -1, slot: -1 }; this.index();
   }
   /**
@@ -144,10 +159,19 @@ export class LawBook {
       return { fine: 12, enforce: 1, ...l, key, i, statute, bit: n ? first + fresh.get(statute) : share ? 0 : old.get(statute), subject: subject(l), ...this.hours(l), goodSet: this.numbers(l.on.good),
         placeIx: l.place ? this.data.PLACES.findIndex(q => q.name === l.place) : -1, spots: l.spots || 0, quarters: quartersOf(l.spots || 0),
         exempt: list ? null : l.exempt, lets: list ? l.exempt.map(e => ({ ...e, ...this.hours(e), goodSet: this.numbers(e.good), spots: e.spots || 0, quarters: quartersOf(e.spots || 0), narrow: NARROW.some(k => e[k] !== undefined) })) : null,
-        counts: acts && (l.effect === 'ration' || l.effect === 'require' || l.period !== undefined), daily: l.period === 'day',
-        tip: tipOf(l), cases: was ? was.cases : new Map(), used: kept ? kept.used : new Map(), last: kept ? kept.last : new Map(), issued: this.sold.get(key) || 0, since: kept ? kept.since : day };
+        rite: l.habit === undefined ? 0 : riteOf(l), counts: l.habit !== undefined || l.on.verb[0] === 'sleep' ? l.period !== undefined : acts && (l.effect === 'ration' || l.effect === 'require' || l.period !== undefined), daily: l.period === 'day',
+        tip: tipOf(l), cases: was ? was.cases : new Map(), used: kept ? kept.used : new Map(), last: kept ? kept.last : new Map(), issued: this.sold.get(key) || 0, ...(l.heirs && { pot: was?.pot ?? 0, seen: was?.seen ?? 0 }), since: kept ? kept.since : day };
     });
-    this.base = base; this.index();
+    this.base = base; this.index(); this.look();
+  }
+  /**
+   * A law may hold only while the town has too little of something, or while it is too dear: its `gate`. Looked at every two hours, by
+   * everybody at once. The town holds what is in its store and on the shelves of the shops; nobody counts private cupboards.
+   */
+  look() {
+    const T = this.town; for (const l of this.laws) if (l.gate !== undefined) l.shut = T !== null && !l.gate.every(x => {
+      const goods = x.goods.map(k => this.goods.indexOf(k)); if (x.k === 'stock') return OPS[x.op](goods.reduce((s, g) => s + T.store[g] + T.F.reduce((n, f) => n + f.stock[g], 0), 0), x.n);
+      const ask = goods.map(g => { const m = T.F.filter(f => f.mine.some(c => c.out === g)); return m.length ? m.reduce((s, f) => s + f.price[g], 0) / m.length : T.street[g]; }); return OPS[x.op](ask.reduce((a, b) => a + b, 0) / ask.length, x.n); });
   }
   numbers(goods) { return goods ? new Set(goods.map(g => this.goods.indexOf(g))) : null; }
   hours(l) { const w = l.when ? hoursRead(l.when) : { from: 0, to: 24 }; return { from: w.from / 2, to: w.to / 2, clock: !!(l.when || l.days) }; }
@@ -165,6 +189,10 @@ export class LawBook {
     this.shared = orNull(states.filter(l => l.each));                                                          // laws that count by the house, not by the head
     this.premises = orNull((this.by.hold || []).filter(l => l.who?.trade && !l.each));                         // a law about what named trades keep reaches their shops as well
     for (const l of this.laws) l.byTrade = trades(l).some(w => w.trade);                                       // would another trade in the register change what it does?
+    this.rites = rites(this.laws); if (this.rites !== null) this.by.roam ??= [];                                // to be seen out of doors is to be seen with one's habits
+    this.kinds = this.laws.some(l => l.kind !== undefined); this.heirs = [...new Map(this.laws.filter(l => l.heirs !== undefined).reverse().map(l => [l.statute, l])).values()];          // one for each typed law
+    this.limits = this.laws.some(l => l.effect === 'ban' && l.counts && l.over > 0 && l.on.verb.some(v => ['sell', 'swap', 'operate', 'make'].includes(v)));
+    this.crowds = this.laws.some(l => l.crowd !== undefined);
     this.penal = this.laws.some(l => l.pen !== undefined || l.reward !== undefined);                             // is any penalty more than a plain fine?
     this.dole = this.laws.some(l => trades(l).some(w => w.jobless !== undefined));
   }
@@ -190,7 +218,7 @@ export class LawBook {
   /** A book of the laws as they would be without this Monday's change, for asking why. It is never charged for, and never counts. */
   past(laws, base) { const B = new LawBook(this.data); B.follow(this); B.sold = new Map(this.sold); B.set(laws, base, this.day); return B; }
   /** Bring an old book up to this one's day before asking it anything. */
-  follow(book) { this.day = book.day; this.wd = book.wd; this.load = book.load; this.broke = book.broke; this.full = book.full; this.town = book.town; return this; }
+  follow(book) { this.day = book.day; this.wd = book.wd; this.load = book.load; this.broke = book.broke; this.full = book.full; this.town = book.town; this.look(); return this; }
   any(verb) { return this.by[verb] !== undefined; }
   /** Could a law touch this kind of dealing in this good, by whatever name or in whatever form? */
   near(verb, g) { const c = this.close[verb]; return c !== undefined && c[g] === 1; }
@@ -202,6 +230,11 @@ export class LawBook {
     if (w.moneyUnder !== undefined && !(who.money < w.moneyUnder)) return false;
     if (w.jobless !== undefined && w.jobless !== (who.job < 0 && who.firm < 0 && !(who.lets > 2))) return false;
     if (w.homeless !== undefined && w.homeless !== (who.house < 0)) return false;
+    if (w.ageOver !== undefined && !(who.age > w.ageOver)) return false;
+    if (w.ageUnder !== undefined && !(who.age < w.ageUnder)) return false;
+    if (w.workedOver !== undefined && !(who.worked > w.workedOver)) return false;
+    if (w.workedUnder !== undefined && !(who.worked < w.workedUnder)) return false;
+    if (w.owns !== undefined && !w.owns.every(x => { let q = 0; if (this.town !== null && who.stock !== undefined) for (const k of x.goods) q += this.town.held(who, this.goods.indexOf(k)) || 0; return OPS[x.op](q, x.n); })) return false;
     if (w.role && !plays(this.town, who, w.role)) return false;
     return true;
   }
@@ -215,10 +248,13 @@ export class LawBook {
   /** Is this slot, today, among its hours and days? */
   inTime(l, slot) { return !(l.days && !l.days.includes(this.wd)) && !(l.when && slot >= 0 && !(l.from < l.to ? slot >= l.from && slot < l.to : slot >= l.from || slot < l.to)); }
   list(verb, g) { return (verb === 'make' || verb === 'gather') && this.wild[g] ? this.harvest : this.by[verb]; }
-  asleep(l) { return l.i >= this.base && (l.bit === this.off || this.off === -2 || (this.off === -3 && l.bit !== this.only)); }
+  asleep(l) { return l.shut === true || l.i >= this.base && (l.bit === this.off || this.off === -2 || (this.off === -3 && l.bit !== this.only)); }
   hits(l, verb, who, g, slot, place, noise) {
     if (l.goodSet !== null && !l.goodSet.has(g)) return false;
     if (l.on.noise && !(noise >= l.on.noise)) return false;
+    if (l.rite && l.rite !== noise) return false;
+    if (l.on.about !== undefined && !this.asked?.on.verb.some(v => l.on.about.includes(v))) return false;
+    if (l.crowd !== undefined && heads(this, place) < l.crowd) return false;
     if (l.placeIx >= 0 && l.placeIx !== (place & 3)) return false;
     if (l.spots && !this.within(l, place)) return false;
     if (l.clock && !this.anytime && !STATES.has(verb) && !this.inTime(l, slot)) return false;
@@ -236,6 +272,7 @@ export class LawBook {
     if (this.penal) { this.verb = verb; this.good = g; this.qty = mine; this.price = price; this.slot = slot; this.side = side; if (this.telling) this.now = null; }
     for (let j = 0; j < a.length; j++) {
       const l = a[j], stake = SEIZED.has(verb) ? mine * price : 0; if ((mask && !errand.has(mask, l)) || this.asleep(l) || !this.hits(l, verb, who, g, slot, place, noise)) continue;
+      if (l.on.covert && !covert) continue; if ((l.on.above !== undefined && !(price > l.on.above)) || (l.on.below !== undefined && !(price < l.on.below))) { if (l.effect === 'subsidy' && l.on.below > 1) { if (out === null) out = blank(); out.touched |= 1 << l.bit; this.bits |= 1 << l.bit; out.cap = Math.min(out.cap, l.on.below - 0.5); } continue; }
       const other = PAID.has(verb), priced = l.effect === 'cap' || l.effect === 'floor'; if (side === 1 && !priced) continue;
       if (out === null) out = blank(); out.touched |= 1 << l.bit; this.bits |= 1 << l.bit;
       const qty = l.each ? mine + household(this.town, who, g) : mine, over = l.over || 0, had = l.counts ? l.used.get(who.id) || 0 : 0;

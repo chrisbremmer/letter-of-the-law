@@ -91,8 +91,8 @@ export default {
   blaze() {
     const dry = this.dial.dry, lostGoods = this.Z(), held = (x, k) => { let s = 0; for (let g = 1; g < this.NG; g++) if (this.G[g][k]) for (const i of x.folk) s += this.R[i].stock[g] * this.G[g][k]; return s; };
     for (const x of this.H) {
-      if (x.burnt || !x.folk.length || this.rnd() >= dry * 0.006 * (0.4 + Math.min(4, held(x, 'burns') / 4))) continue; const row = this.H.filter(h => h.at === x.at && h.street === x.street), lost = [], line = [x]; x.burnt = 14;
-      while (line.length && lost.length < 12) { const h = line.pop(), k = row.indexOf(h), water = held(h, 'douses') + [row[k - 1], row[k + 1]].reduce((s, y) => s + (y ? held(y, 'douses') * 0.5 : 0), 0); lost.push(h); h.burnt = 14; for (const y of [row[k - 1], row[k + 1]]) if (y && !y.burnt && this.rnd() < 0.8 * dry / (1 + water)) { y.burnt = 14; line.push(y); } }
+      if (x.burnt || !x.folk.length || this.rnd() >= dry * 0.006 * (0.4 + Math.min(4, held(x, 'burns') / 4)) || x.stone) continue; const row = this.H.filter(h => h.at === x.at && h.street === x.street), lost = [], line = [x]; x.burnt = 14;
+      while (line.length && lost.length < 12) { const h = line.pop(), k = row.indexOf(h), water = held(h, 'douses') + [row[k - 1], row[k + 1]].reduce((s, y) => s + (y ? held(y, 'douses') * 0.5 : 0), 0); lost.push(h); h.burnt = 14; for (const y of [row[k - 1], row[k + 1]]) if (y && !y.burnt && !y.stone && this.rnd() < 0.8 * dry / (1 + water)) { y.burnt = 14; line.push(y); } }
       for (const h of lost) { this.tally(AX.burnt, this.R[Math.max(0, h.owner)], this.service, 1); this.notes.fate.set(h.id, 'fire'); if (h.owner >= 0) this.R[h.owner].money -= Math.min(30, Math.max(0, this.R[h.owner].money)); for (const i of h.folk.slice()) { const r = this.R[i]; for (let g = 1; g < this.NG; g++) { const n = Math.floor(r.stock[g] * 0.3); lostGoods[g] += r.stock[g] - n; r.stock[g] = n; } this.moveTo(r, -1); this.feel(r, -8, 'fire'); } }
       for (const r of this.R) if (r.home === x.at) this.feel(r, -0.4 * lost.length, 'fire');
     }

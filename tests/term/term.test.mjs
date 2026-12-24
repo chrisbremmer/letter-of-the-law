@@ -71,14 +71,16 @@ test('a save replays to the same town, and the hash does not depend on being wat
   const { t } = begun(1777), a = [t.seal(REPEAL), t.seal(null)], again = begun(1777, { history: t.history() });
   assert.deepEqual(again.start.weeks.map((w) => w.hash), a.map((w) => w.hash));
     assert.deepEqual(again.start.weeks[1].log.events.length, a[1].log.events.length); assert.equal(again.t.week, 3);
-  const f = forkTown(t.town); f.run(1); assert.equal(t.seal(null).hash, f.hash());
+  // a Monday without a word costs everybody's good opinion, and that is all the term does to a first week
+  const u = begun(1777).t, f = forkTown(u.town); for (const r of f.R) f.feel(r, -2.5, 'unheard'); f.run(1); assert.equal(u.seal(null).hash, f.hash());
 });
 
 test('the ways it can end', () => {
-  const { t } = begun(); t.seal(null); const r = t.seal(null); assert.equal(r.over.how, 'bankrupt'); assert.equal(t.ending().week, 2);
-    assert.throws(() => t.seal(null)); assert.throws(() => t.monday());
-  assert.equal(t.log.list('END', {})[0].how, 'bankrupt'); const u = begun().t; assert.throws(() => u.ending());
-    assert.equal(u.resign().how, 'resigned');
+  const { t } = begun(); assert.equal(t.seal(null).over, null, 'Dorcas lends once'); assert.equal(t.seal(null).over, null, 'and one Sunday is a warning');
+  const r = t.seal(null); assert.equal(r.over.how, 'bankrupt'); assert.equal(t.ending().week, 3); assert.throws(() => t.seal(null)); assert.throws(() => t.monday());
+  assert.deepEqual(t.log.list('END', {}).map((e) => [e.how, e.week, e.d]), [['bankrupt', 3, 41]]); assert.deepEqual(t.letters(), []);
+  const u = begun().t; assert.throws(() => u.ending()); const e = u.resign(); assert.equal(e.how, 'resigned'); assert.deepEqual(u.resign(), e, 'once is enough');
+  const page = createLog([e.log]); assert.deepEqual(page.list('END', {}).map((x) => [x.how, x.week, x.trust > 50]), [['resigned', 1, true]]);
   const v = begun().t; let w; for (const s of [REPEAL, null, null, null, null]) w = v.seal(s); assert.equal(w.week, 5);
     assert.ok(['below', 'survived', 'tolerated', 'missed'].includes(w.over.how));
 });

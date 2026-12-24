@@ -23,8 +23,10 @@ const EMPTY = { screen: 'curtain', code: null, week: 1, of: 5, monday: null, dra
 /**
  * host: createHostClient(). saves: createSaves(). claude is not used before week two and arrives with wave 2.
  * check and opening are for tests, and for the film of wave 2. Nothing happens until begin().
+ * trials: the worker also lives each week without its laws, for UP and PAID FOR BY. Bots do without: it costs up to three weeks a week.
  */
-export function createGame({ host, saves, claude = null, now = () => performance.now(), check = checkClaim, opening = false }) {
+export function createGame({ host, saves, claude = null, now = () => performance.now(), check = checkClaim, opening = false,
+  trials = false }) {
   let S = Object.freeze({ ...EMPTY, settings: saves.settings });
   let log = createLog([]), older = null, prologue = [], weeks = [], history = [], hashes = [], sim = '', live = null, printed = [];
   let life = 0, asked = 0, opened = 0, loaded = false, waiting = null, cried = false, typed = false, spared = null, jams = 0;
@@ -75,14 +77,14 @@ export function createGame({ host, saves, claude = null, now = () => performance
     // patches all come back.
     const again = past.length > 0 && !resigned && [...WEEK, 'letters', 'ending'].includes(back);
     try {
-      const start = await host.send('boot', { code, history: again ? past.slice(0, -1) : past }); if (mine !== life) return S;
+      const start = await host.send('boot', { code, history: again ? past.slice(0, -1) : past, trials }); if (mine !== life) return S;
       sim = start.simVersion; prologue = start.prologue; weeks = [...start.weeks]; history = past.slice(0, weeks.length);
       hashes = weeks.map((w) => w.hash);
       log = createLog([...prologue, ...weeks.map((w) => w.log)]);
       let to = { screen: opening && !save ? 'opening' : 'problem' };
       if (weeks.at(-1)?.over) to = await finish();
       else {
-        const monday = vetMonday(await host.send('monday')); if (mine !== life) return S;
+        const monday = await newWeek(); if (mine !== life) return S;
         S = Object.freeze({ ...S, monday, week: monday.week, of: monday.of });
         if (resigned) to = { screen: 'ending', ending: await closing('resign') };
         else if (again) to = await relive(past.at(-1), back, save.stop);
@@ -133,6 +135,18 @@ export function createGame({ host, saves, claude = null, now = () => performance
   }
 
   // ---- the week ------------------------------------------------------------------------------------------
+  /** Records that came after their week: what the same week looked like without a law. They must be in the log before a card quotes them. */
+  function later(late) {
+    const w = late?.events?.length ? weeks.find((x) => x.week === late.week) : null; if (!w) return;
+    const have = new Set(w.log.events.map((e) => e.id)), more = late.events.filter((e) => !have.has(e.id)); if (!more.length) return;
+    w.log = { ...w.log, events: [...w.log.events, ...more] }; log.add(w.log);
+  }
+  /** Asks for Monday, and takes in what comes with it. */
+  async function newWeek() {
+    const mine = life, m = await host.send('monday'), past = await host.send('history');
+    if (mine === life) { later(m.late); if (Array.isArray(past) && past.length === weeks.length) history = past; }
+    return vetMonday(m);
+  }
   function take(result, past) {
     log.add(result.log); result = { ...result, before: vetCounters(result.before), after: vetCounters(result.after) }; older = null;
     weeks.push(result); hashes.push(result.hash); history.push(past);
@@ -154,11 +168,12 @@ export function createGame({ host, saves, claude = null, now = () => performance
     return { ...s, got: vet(s.got), best: vet(s.best), person: vet(s.person) };
   }
   const post = async () => (await host.send('letters')).filter((l) => !l.claim || vet(l.claim));
-  const closing = async (op) => { const e = await host.send(op); return { ...e, counters: vetCounters(e.counters) }; };
+  const closing = async (op) => { const mine = life, e = await host.send(op); if (mine === life) { later(e.late); if (e.log) log.add(e.log); }
+    return { ...e, counters: vetCounters(e.counters) }; };
   const finish = async () => ({ screen: 'ending', ending: await closing('ending') });
   async function onwards() {
     if (weeks.at(-1)?.over) return finish();
-    const monday = vetMonday(await host.send('monday'));
+    const monday = await newWeek();
     return { screen: 'problem', monday, week: monday.week, of: monday.of, result: null, stops: [], stop: 0, sunday: null, letters: [],
       slot: null };
   }
@@ -306,8 +321,9 @@ export function createGame({ host, saves, claude = null, now = () => performance
   host.on((m) => {
     if (m.push === 'progress' && S.busy === 'boot') set({ progress: Math.max(S.progress, Math.min(1, Number(m.done) || 0)) });
     if (m.push === 'crashed' && !S.busy && !S.fault) fail('worker', m.text);
-    // wave 2: a card improved after the week was sent. An open card does not change
+    // a card improved after the week was sent. An open card does not change
     if (m.push === 'stop') {
+      later(m);
       const i = S.stops.findIndex((s) => s.id === m.stop?.id); if (i < 0 || m.week !== S.result?.week
         || (S.screen === 'card' && S.stop === i) || i < S.stop) return;
       const [better] = vetStops([m.stop]); if (better) set({ stops: S.stops.map((s, k) => (k === i ? better : s)) });
