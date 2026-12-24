@@ -27,7 +27,7 @@ const either = (w, m) => { const v = one(w); if (!v) return null; if (FINED.incl
   const p = doneFor(v, m, w.who); return ['kill', 'catch', 'surrender', 'report', 'make', 'fish', 'clean'].includes(v.act) ? p : [p, pays(w.dos, w.who, m)].flat().filter(Boolean); };
 const spare = (t) => (all(t.obj, BEASTS) || t.obj === 'fish' ? { mode: 'ban', rules: [{ act: 'kill', obj: t.obj }] } : null);
 const custom = (h, mode, who = {}, more = {}) => ({ mode, rules: [{ act: 'custom', ...omit(who, 'no', 'only', 'every', 'each', 'shop'), words: h.words }],
-  subject: true, custom: true, ...(h.known && { known: true }), ...(h.guess && { guess: true }), ...(((h.ours && !h.known) || h.guess) && { soft: true }), ...more });
+  subject: true, custom: true, said: { mode, who }, ...(h.known && { known: true }), ...(h.guess && { guess: true }), ...(((h.ours && !h.known) || h.guess) && { soft: true }), ...more });
 const WEEK = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], NAME = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const rest = (who, days) => ({ mode: 'ban', rules: [{ act: 'work', ...omit(who, 'every', 'each', 'shop'), ...(days && { when: { days } }) }], ...(days ? { whole: true } : { span: true }), subject: true });
 const between = (x, a, b0, bare) => { const b = bare && a.p < 12 ? { p: b0.p / 12 } : b0; const lo = price(x, 'least', a), hi = price(x, 'most', b); return lo && hi && a.p < b.p ? { ...lo, rules: [...lo.rules, ...hi.rules] } : null; };
@@ -362,7 +362,9 @@ export const MORE = [
   [`(anyone|whoever|those|people) (who)? {habits} ,? ${YOU}? (will|shall|must)? {pen}`, ({ habits: h, pen: p }) => ({ ...custom(h, 'ban'), pen: p.pen })], [`if (you|anyone|people|someone) {habits} ,? ${YOU}? (will|shall|must)? {pen}`, ({ habits: h, pen: p }) => ({ ...custom(h, 'ban'), pen: p.pen })],
   [`{subj} (is|are) (banned|forbidden|barred|prohibited) from {habiting}`, ({ subj: s, habiting: h }) => (s.no || s.only ? null : custom(h, 'ban', s))], ['no {folk} {habiting}', ({ folk: f, habiting: h }) => custom(h, 'ban', f)],
   [`${ILLEGAL} to {habit}`, ({ habit: h }) => (h.known || !h.ours ? custom(h, 'ban') : null)], [`it (is|shall be) ${ILLEGAL} to {habit}`, ({ habit: h }) => custom(h, 'ban')], [`it (is|shall be) ${DUTY} to {habit}`, ({ habit: h }) => custom(h, 'must')],
-  ['(do not|never) {habit}', ({ habit: h }) => custom(h, 'ban')], ['{habit}', ({ habit: h }) => (h.known ? custom(h, 'must', {}, { alone: true }) : null)], ['{subj} (now)? {habits}', ({ subj: s, habits: h }) => (s.no ? custom(h, 'ban', s) : s.every ? custom(h, 'must', s) : null)],
+  ['(do not|never) {habit}', ({ habit: h }) => custom(h, 'ban')], ['{habit}', ({ habit: h }) => (h.known ? custom(h, 'must', {}, { alone: true }) : null)],
+  ['{habit}', ({ habit: h }) => ({ bare: true, follows: (d) => (d.said && !d.alone && h.known && !(d.said.who?.only) ? custom(h, d.said.mode, d.said.who) : null) })],
+  ['{subj} (now)? {habits}', ({ subj: s, habits: h }) => (s.no ? custom(h, 'ban', s) : s.every ? custom(h, 'must', s) : null)],
   ['only {folk} (may|can|should|must) {habit}', ({ folk: f, habit: h }) => ({ ...custom(h, 'ban'), rules: custom(h, 'ban').rules.map((r) => ({ ...r, unless: [omit(f, 'age')] })) })],
   ['(no|ban|no more|ban on|forbid|outlaw|cancel|scrap|abolish|stop) (all|any|the)? {trap}', ({ trap: h }) => custom(h, 'ban')], [`{trap} ${BE}? (now)? ${ILLEGAL}`, ({ trap: h }) => custom(h, 'ban')], [`{subj} {mode} (wear|have on) {trap}`, ({ subj: s, mode: m, trap: h }) => (h.head !== 'wear' || s.only || (m.m === 'may' && !s.no) || m.m === 'only' ? null :
     custom(h, (s.no ? m.m !== 'ban' : m.m === 'ban') ? 'ban' : 'must', s))],

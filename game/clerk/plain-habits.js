@@ -60,7 +60,7 @@ export function habitSlots(at, ours, verbs, doings, own = new Set()) {
   const run = (i, head, more, least = 0) => { const T = at(), o = []; let mine = false;
     const words = [head]; if (!least) o.push([i + 1, { words: head, ...more, ours: false }]);
     for (let j = i + 1; j < T.length && words.length < 8 && !T[j].stop; j++) { const w = T[j].w;
-      if (/^#(?:money|pct|hour)/.test(w) || (STOPS.has(w) && !(w === 'everyone' && /^(?:to|at|with|for|of|by)$/.test(T[j - 1].w)))) break; words.push(write(T[j])); if (ours.has(w) && !own.has(w)) mine = true;
+      if (/^#(?:money|pct|hour)/.test(w) || (STOPS.has(w) && !(w === 'everyone' && /^(?:to|at|with|for|of|by)$/.test(T[j - 1].w)))) break; words.push(more.bend && /^(?:and|or|nor)$/.test(T[j - 1].w) && DOING.has(w) ? DOING.get(w) : write(T[j])); if (ours.has(w) && !own.has(w)) mine = true;
       if (!LIGHT.has(w) || (/^(?:by|up|down|in|on|over|off|out|your|her|them)$/.test(w) && (!T[j + 1] || T[j + 1].stop))) o.push([j + 1, { words: words.join(' '), ...more, ours: mine }]); }
     return o; };
   const bare = (i) => { const T = at(), w = T[i]?.w; if (!w || !/^[a-z]/.test(w) || LIGHT.has(w) || STOPS.has(w) || /^(?:stop|start|keep|continue|begin|cease|refuse|try|need|want|fail|have|has|had|do|does|be|being|are|is|own|sell|buy)$|^(?:ban|forbid|outlaw|prohibit|tax|fine|punish|jail|arrest|allow|permit|legali[sz]e|repeal|abolish|enforce|unban|spend)(?:ning|ding|ing|e?s)?$|^(?:taxing|fining|legali[sz]ing|enforcing)$/.test(w) || ['shall', 'must', 'may', 'can', 'will', 'should'].includes(w)) return []; return w; };
@@ -68,7 +68,7 @@ export function habitSlots(at, ours, verbs, doings, own = new Set()) {
     habit: (i) => { const w = bare(i); if (!w.length) return []; const known = BASE.has(w); if (verbs.has(w) && !known) return [];
       return run(i, w, { known, clash: verbs.has(w) }); },
     habits: (i) => { const w = bare(i); if (!w.length) return []; const v = DOES.get(w) ?? (BASE.has(w) ? w : null); return v ? run(i, v, { known: true, clash: verbs.has(v) }) : []; },
-    habiting: (i) => { const w = bare(i); if (!w.length) return []; const v = DOING.get(w); if (v) return run(i, v, { known: true, clash: verbs.has(v) });
+    habiting: (i) => { const w = bare(i); if (!w.length) return []; const v = DOING.get(w); if (v) return run(i, v, { known: true, clash: verbs.has(v), bend: true });
       return /[a-z]{2}ing$/.test(w) && !NOT_DOING.has(w) && !ours.has(w) && !doings.has(w) ? run(i, w, { known: false }) : []; },
     /** "chimneys must be swept", "the bell shall not be rung": sweep chimneys. Their own things, or the town's bells and boats. */
     passive: (i) => { const T = at(), o = [], from = /^(?:all|every|each|any|no)$/.test(T[i]?.w) ? i + 1 : i;

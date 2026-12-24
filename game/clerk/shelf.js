@@ -332,8 +332,8 @@ higher bounty / bigger reward
   = amend do=bounty obj=rat set.amt=TWICE || bounty surrender rat amt=4c
 house must keep cat / house must have cat / house must own cat / household must keep cat / household must have cat /
 household must own cat / home must have cat / home must keep cat / home must own cat / house need cat / household need cat /
-house get cat / house has cat / everyone must keep cat / everyone must have cat / everyone must own cat / everybody must have cat /
-everybody must own cat / everybody must keep cat / everyone need cat / everyone get cat / everybody get cat / everyone has to have cat /
+everyone must keep cat / everyone must have cat / everyone must own cat / everybody must have cat /
+everybody must own cat / everybody must keep cat / everyone need cat / everyone has to have cat /
 everyone has to own cat / everyone should have cat / everyone should own cat / you must have cat / you must own cat / must own cat /
 must have cat / must keep cat / mandatory cat / compulsory cat / cat are mandatory / cat are compulsory / family must have cat /
 family must own cat / family must keep cat
@@ -344,8 +344,7 @@ no more bounty get cat / cat instead of bounty / replace bounty with cat
   = repeal do=bounty obj=rat ; require own cat amt=1i#household
 get cat / get more cat / get some cat / buy cat / buy more cat / bring cat / bring in cat / bring more cat / more cat / use cat /
 release cat / let cat loose / let cat out / send in cat / send cat / hire cat / we need cat / we need more cat / cat catch rat /
-cat eat rat / cat should eat rat / cat must eat rat / cat must catch rat / cat in granary / put cat in granary / put cat granary /
-free cat / free cat for everyone / everyone free cat / give everyone cat / give house cat / give household cat
+cat eat rat / cat should eat rat / cat must eat rat / cat must catch rat / cat in granary / put cat in granary / put cat granary
   = require own cat amt=1i#household >> I cannot give orders to a cat. I can order somebody to keep one.
 kill rat / kill all rat / kill rats now / get rid of rat / get rid of all rat / exterminate rat / exterminate all rat / eliminate rat /
 eliminate all rat / destroy rat / destroy all rat / remove rat / remove all rat / catch rat / catch all rat / everyone must kill rat /
@@ -493,7 +492,9 @@ function relative(short, book) {
 export function pocket(text, problemId, book = []) {
   if (NO_LAWS.test(text)) return { ...open('repeal all'), left: [], say: '', or: null };
   // "get rid of the rats" is no word against the reward for them
-  const p = page(problemId), k0 = squash(text.replace(/\b(?:pls|plz|plse)\b/gi, '')), k = /^get rid (?:of )?(?:all )?rat$/.test(k0) && !/\b(?:law|rule|order)s?\b/i.test(text) ? 'kill all rat' : k0; if (!k) return null;
+  const p = page(problemId), k0 = squash(text.replace(/\b(?:pls|plz|plse)\b/gi, '')),
+    vermin = /^get rid (?:of )?(?:all )?rat$/.test(k0) && !/\b(?:law|rule|order)s?\b/i.test(text), k = vermin ? key('kill rat') : k0;
+  if (!k) return null;
   let hit = p.get(k), n = null;
   if (!hit) { n = Number(k.match(/\d+/)?.[0]); if (n >= 1 && n <= 999) hit = p.get(k.replace(/\d+/, '#')); }
   if (!hit) return null;

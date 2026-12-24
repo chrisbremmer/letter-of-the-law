@@ -174,7 +174,9 @@ test('the mend for what a card circles', () => {
   const two = town.read('Stop paying for rats and nobody may breed them.', ctx); assert.deepEqual([two.sheet.changes.length, two.sheet.rules.length], [1, 1]);
 });
 test('what he leaves out he says, and a sum never changes in silence', () => {
-  const r = town.read('no selling stale bread', ctx); assert.equal(r.sheet, null); assert.match(r.offers[0].left.join(), /stale/);
+  const r = town.read('no selling stale bread', ctx); assert.equal(r.sheet, null);
+  // his own words first, with the word in them; the ban on all bread says that it has lost it
+  assert.match(r.offers[0].text, /stale/); assert.match(r.offers.find((o) => /sell bread/.test(o.text)).left.join(), /stale/);
   for (const t of ['fish cant cost more than 2 pence', 'The price of bread shall not exceed four pence a loaf.']) { const q = town.read(t, ctx); assert.equal(q.sheet, null, t); assert.match(q.say, /sixpences/, t); }
   const cat = town.read('Get rid of the cat law', ctx); assert.ok(cat.offers.every((o) => o.sheet.changes[0]?.op === 'repeal'));
 });
@@ -191,5 +193,7 @@ test('the check does not turn away what the grammar read right: days off, tolls,
 });
 test('who is fined, or paid, or how often, is not changed without asking', () => {
   assert.equal(town.read('Landlords may not raise rents more than once a year.', ctx).sheet, null);
-  for (const t of ['no selling gin to kids', 'give every widow 2 shillings a week', 'Give the homeless 2 shillings a week']) { const r = town.read(t, ctx); assert.equal(r.sheet, null, t); assert.ok(r.offers[0].left.length, t); }
+  for (const t of ['no selling gin to kids', 'give every widow 2 shillings a week']) { const r = town.read(t, ctx); assert.equal(r.sheet, null, t); assert.ok(r.offers[0].left.length, t); }
+  // the engine can see who has no home, since
+  assert.deepEqual(town.read('Give the homeless 2 shillings a week', ctx).sheet?.rules[0].is, ['homeless']);
 });

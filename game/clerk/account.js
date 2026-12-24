@@ -83,7 +83,7 @@ export function account(typed, rules, told, standard) {
   // what nobody typed
   const span = T.some((t) => SPANS.test(t.w) || OFTEN.has(t.w) || PARTS.has(t.w) || DAYS.has(t.w)), pay = rules.find((r) => r.amt?.per && ['day', 'week', 'month', 'year'].includes(r.amt.per) && !span);
   if (pay && !/how often/.test(told)) added.push(`You did not say how often. I have made it every ${pay.amt.per}.`);
-  if (scopes.some((s) => s.when?.hours) && !T.some((t) => t.w[0] === '#' || PARTS.has(t.w) || MEALS.has(t.w) || /^(?:day|allday|light|hours?|sleep|night\w*|sun\w*|noon|while)$/.test(t.w))) added.push('You gave no hours. I have put them.');
+  if (scopes.some((s) => s.when?.hours) && !/I have put two hours|I chose|The night is left alone/.test(told) && !T.some((t) => t.w[0] === '#' || PARTS.has(t.w) || MEALS.has(t.w) || /^(?:day|allday|light|hours?|sleep|night\w*|sun\w*|noon|while)$/.test(t.w))) added.push('You gave no hours. I have put them.');
   const meant = T.filter((t) => !t.stop && !FRAME.has(t.w)).length;
   return { lost, added, share: meant ? bad.filter((k, i) => k && !FRAME.has(T[i].w)).length / meant : 0, grave: lost.some((x) => ['penalty', 'person', 'condition', 'exception'].includes(x.kind)) };
 }

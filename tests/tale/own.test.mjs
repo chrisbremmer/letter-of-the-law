@@ -3,6 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { play } from './weeks.mjs';
 import { bend } from '../../game/story/verbs.js';
+import { check } from '../../game/story/claims.js';
+import { stops } from '../../game/story/stops.js';
+import { DEEDS, scene, tell } from '../../game/story/deeds.js';
 
 test('where the old law begins on the same Monday, the week is still about what the player typed', () => {
   const { result: r, sunday: sun } = play({ code: 7402, laws: ['the vicar has to dance on the quay every morning'] }).weeks[0]; assert.equal(r.book.find((l) => l.id === 'L0').start.day, r.days[0], 'this town no longer shows it');
@@ -30,5 +33,16 @@ test('a law that pays in ale is told in pints, and only as many as were handed o
   const { weeks: [{ result: r, sunday: sun }], log } = play({ code: 3105, laws: [{ text: 'A pint for every rat.',
     rules: [{ do: 'bounty', act: 'surrender', obj: 'rat', amt: { n: 1, unit: 'item', good: 'ale' }, at: ['granary', 'tavern'] }] }] });
   const given = log.list('GIFT', { d: r.days, from: -1, good: 'ale' }).reduce((n, g) => n + g.n, 0); assert.ok(given > 5, 'no ale was given');
-  const own = r.stops.filter((s) => s.law === 'L1'), told = [sun.got.text, ...own.flatMap((s) => [s.card.did.text, s.card.up?.text ?? ''])];
-  assert.ok(told.some((t) => /pints? of ale/.test(t)), told.join()); for (const t of told) assert.doesNotMatch(t, /paid|bought/); });
+  // the busiest deed of the week may be another, so the lines are asked for by name
+  const law = r.book.find((l) => l.id === 'L1'), e = log.list('CLAIM', { d: r.days, law: 'L1' })[0], x = scene(log, law, r.days, { ...e, act: 'surrender' });
+  const got = tell(x, 'sunday.got', DEEDS.surrender.got(x), [e]), did = tell(x, 'card.did', DEEDS.surrender.one(x), [e]);
+  assert.match(got.text, /^The town gave .+ pints of ale for .+ rats/); assert.match(did.text, /^Handed in .+ The town gave .+ of ale\.$|^Handed in [^.]+\.$/);
+  for (const c of [got, did]) assert.deepEqual(check(c, log).bad ?? [], []);
+  for (const t of [sun.got.text, ...r.stops.filter((s) => s.law === 'L1').flatMap((s) => [s.card.did.text, s.card.up?.text ?? ''])]) assert.doesNotMatch(t, /paid|bought/); });
+
+test('the ring is drawn on a changed law too, in the words now in force, and never on words that are gone', () => {
+  const { weeks: [{ result: r }], log } = play({ code: 1234, laws: ['Pay three shillings for every rat.'] }), law = r.book.find((l) => l.id === 'L0');
+  const now = law?.history.findLast((h) => h.week === r.week && h.text)?.text ?? law?.text ?? law?.typed, base = { ruleIndex: 0, field: 'obj', omitted: 'wild', from: null, to: null };
+  const ring = (text) => stops({ log, week: r.week, book: r.book, play: r.play, guilt: () => ({ ...base, now: { text, from: 2, to: 6 } }) }).filter((s) => s.guilt && !s.change);
+  assert.ok(ring(now).some((s) => s.card.words.from === 2 && s.card.words.text === now), 'no ring was drawn');
+  for (const s of ring('Some older words.')) if (s.law === 'L0') assert.equal(s.card.words.from, null); });

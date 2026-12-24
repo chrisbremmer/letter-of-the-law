@@ -26,6 +26,8 @@ function form(r0) {
   const r = canon(r0); for (const s of [r, ...(r.unless ?? [])]) {
     if (s.at?.length === 1 && KEEPER[s.at[0]] && (s !== r || DEEDS.has(r.act))) { s.who = [KEEPER[s.at[0]]]; delete s.at; }
     if (s.who?.join() === 'household' || s.who?.join() === 'everyone') delete s.who; }
+  // a child is whoever is under twelve, in this office
+  if (r.if?.length === 1 && r.if[0].k === 'age' && r.if[0].op === 'lt' && r.if[0].n === 12 && (!r.who || r.who.join() === 'child')) { r.who = ['child']; delete r.if; }
   if (r.act === 'open' && r.obj === 'shop') delete r.obj;
   if (r.act === 'open' && r.who?.join() === 'shopkeeper') delete r.who;
   if (r.act === 'open' && r.who?.join() === 'baker' && r.obj) delete r.obj;

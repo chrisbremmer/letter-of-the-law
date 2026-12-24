@@ -18,6 +18,9 @@
 ## The Mac's lid (24 December)
 Closed at 06:42; since then the machine sleeps and wakes for seconds at a time, and a keep-awake hold cannot prevent that. Running times and time-outs from 06:42 on mean nothing until it is open again; a test that "took" eight minutes slept. A phone notification could not be sent (Remote Control is off), so the owner reads it in the session. All agents' work up to 07:01 is pushed.
 
+## Consequences, checked independently (08:27)
+40 laws, half of them drawn from the held-now set: a card about this law 40 of 40, no untrue card 40 of 40, Sunday names the true cause 40 of 40 (after mending 36, 37 and 33). Ten of the 40 get only plain cards. Not seen in a browser yet.
+
 ## Round one of repairs
 `w1-fix-view-1` and `w1-fix-shell-1` are done (05:38, 06:04): newspaper with a picture to keep, why you lost, text that fits on phones, a "Faster" button, live Claude offered where the clerk refuses, `PAGE` filled in. `w1-fix-sim-1` is done (07:20): no more "perfectly legal" on crimes, no figures from the future, "Stop paying for rats" offered first while the law drains the chest (8 of 8 such towns live). Still open: mending the rat law only in week 2 or 3 ends bankrupt (with `w2-balance`), the last freeze is taken apart (`term.mending`, 07:33), untested in a page; story for the vicar with `w3-consequences-check`. `w1-check-1` runs. Known: `NAIL.x` cut on phones and two empty cards in town 3333, both with `w3-camera`.
 

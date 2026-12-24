@@ -5,6 +5,7 @@ import { habitOk } from './rules.js';
 import { PEOPLE, THINGS } from './plain-words.js';
 import { BASE, CLOTHES, DOES, DOING, DONE, does } from './plain-habits.js';
 import { BEASTS } from './plain-verbs.js';
+import { OBJ } from './words.js';
 
 const table = (l) => new Map(l.flatMap(([key, names]) => names.map((n) => [n, key])));
 const FOLK = table(PEOPLE), THING = table(THINGS), KIN = new Set(`man woman boy girl husband wife mother mum mom father dad son daughter brother sister uncle
@@ -20,7 +21,7 @@ const single = (w) => ODD[w] ?? (/(?:ss|us)$/.test(w) ? w : w.replace(/ies$/, 'y
 const OURS = `sell buy make bake brew keep own have get hire employ sack fire work open close shut light clean repair mend fix build feed teach show serve swap trade steal rob
   borrow lend give donate share fight fish catch hunt kill report evict import export smuggle hide sleep eat drink enter visit attend go be do find start finish try learn obey help
   free read write hear show sign vote win bet gamble spend dig water knit brush comb polish sweep cuddle tickle replace recruit train promote remove review submit display pollute litter smoke swim turn cover fill empty lock let set hold send marry respect love ban split spend pass waste burn pay treat greet share throw carry wear`.split(/\s+/), VERB = new Set([...BASE, ...OURS]);
-const PAST0 = new Map([...DONE, ...OURS.map((v) => [`${v}ed`.replace(/eed$/, 'ed'), v]), ...Object.entries({ given: 'give', made: 'make', built: 'build', sold: 'sell', bought: 'buy', sent: 'send', found: 'find', left: 'leave', caught: 'catch', read: 'read', said: 'say', worn: 'wear', sung: 'sing', written: 'write', eaten: 'eat', thrown: 'throw', heard: 'hear', cut: 'cut', hung: 'hang', shown: 'show', paid: 'pay', told: 'tell', put: 'put', fed: 'feed', kept: 'keep', signed: 'sign', won: 'win', held: 'hold', lit: 'light',
+const PAST0 = new Map([...DONE, ...OURS.map((v) => [`${v}ed`.replace(/eed$/, 'ed'), v]), ...Object.entries({ given: 'give', made: 'make', built: 'build', sold: 'sell', bought: 'buy', sent: 'send', found: 'find', left: 'leave', caught: 'catch', read: 'read', said: 'say', worn: 'wear', sung: 'sing', written: 'write', eaten: 'eat', thrown: 'throw', heard: 'hear', cut: 'cut', hung: 'hang', shown: 'show', paid: 'pay', told: 'tell', put: 'put', fed: 'feed', kept: 'keep', signed: 'sign', won: 'win', held: 'hold', lit: 'light', let: 'let', hit: 'hit', hurt: 'hurt', shut: 'shut', set: 'set',
   taught: 'teach', shot: 'shoot', beaten: 'beat', bitten: 'bite', forgiven: 'forgive', broken: 'break', chosen: 'choose', stolen: 'steal', locked: 'lock', served: 'serve', cleaned: 'clean', repaired: 'repair',
   invited: 'invite', taken: 'take', done: 'do', run: 'run', driven: 'drive', frozen: 'freeze', shaken: 'shake', washed: 'wash', shaved: 'shave', painted: 'paint', buried: 'bury', married: 'marry', cooked: 'cook', forced: 'force', allowed: 'allow', helped: 'help', called: 'call', treated: 'treat', shared: 'share' })]);
 /** What somebody does to a thing that is "removed", "allocated", "submitted": known, or made from the ending. */
@@ -32,10 +33,12 @@ const NOBODY = /^(?:no ?body|no[ -]?one|none(?: of you)?|noone|not one person|no
 const LEAD = /^(?:please|pls|ok(?:ay)?|right|so|and|also|but|hey|oi|dear|mr|tench|clerk|then|now|well|plus|from (?:now|today|this day)(?: on(?:wards?)?)?|starting (?:today|now|tomorrow)|as of (?:today|now)|effective (?:immediately|today|tomorrow|(?:next |this |from |on )?(?:mon|tues|wednes|thurs|fri|satur|sun)day)|henceforth|hereafter|by order(?: of (?:me|the (?:magistrate|town|mayor|court)))?|i (?:hereby |also )?(?:declare|decree|order|command|demand|say|insist|propose|think|want|wish|would like)(?: that)?(?= (?:every|all|no|any|people|we|you|the|each|it))|it is (?:hereby )?(?:decreed|ordered|declared|the law|law)(?: that)?|there (?:should|must|shall|will|has to|ought to) be a (?:law|rule) (?:that(?: says)?|where|saying)|make it (?:so(?: that)?|(?:a|the) (?:law|rule)(?: that)?)|let it be known(?: that)?|(?:new )?(?:law|rule)(?: \d+)?:|the law is(?: that)?|be it (?:enacted|known|resolved)(?: that)?|in this town|for the love of god|make sure(?: that)?|see (?:to it )?that)(?= |:|,|$)[ ,:]*/;
 const TRAIL = /[ ,]+(?:please|pls|thanks|thank you|ok(?:ay)?|obviously|lol|haha|mate|immediately|from now on|forever|innit|or else|by law|and that is final|no exceptions|full stop|period|at once|right away|no matter what|end of|amen|cheers|ever|ever again|at all|sharp)$/;
 const REASON = /,? (?:because|cos|cuz|coz|since) (?:it|its|it's|they|theyre|they're|that|i|we|he|she|you|this|there)\b.+$|(?<!\b(?:when|if|while|until|till|after|before|because|unless|whenever|as|and|or|but|that|who|in|on|of)),? (?:its|it's|it is|they are|they're|theyre|thats|that's) (?:so |very |really |too |just |our |my |not )*(?:\w+)$/;
+const PHONE = { ur: 'your', u: 'you', r: 'are', ppl: 'people', every1: 'everyone', any1: 'anyone', some1: 'someone', no1: 'no one', b4: 'before', pls: 'please', plz: 'please', n: 'and', thru: 'through', cuz: 'because' };
 /** Lower case, one kind of apostrophe, without the opening and the closing words. */
 export function bareOf(text) {
   let s = String(text).toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”"*_()[\]]/g, ' ').replace(/[!?;]+/g, '.').replace(/\s+/g, ' ').replace(/^[\s.,:-]+|[\s.,:-]+$/g, '');
   s = s.replace(/\b(?:aloud|alowed|allowd) (?=to |in )/, 'allowed ');
+  s = s.replace(/\b(?:ur|u|r|ppl|every1|any1|some1|no1|b4|pls|plz|n|w\/|thru|tho|cuz)\b(?!')/g, (w) => PHONE[w] ?? w).replace(/\b(do|does|is|are|did|must|should|would|has|have)nt\b/g, "$1n't");
   // a label before it, and a reason after it, order nothing
   s = s.replace(/^(?:[a-z]+ ){0,2}(?:code|policy|rule|notice|law|reminder|announcement|memo|note|update|attention|warning): (?=\S+ \S+)/, '').replace(REASON, '');
   for (let k = 0; k < 6; k++) { const was = s; if (/\bsay (?:please|thank you|thanks|sorry)$/.test(s)) break; s = s.replace(LEAD, '').replace(TRAIL, '').replace(/[\s.,]+$/, ''); if (s === was) break; } return s;
@@ -44,7 +47,7 @@ const NOT = String.raw`(?:(?:must|shall|should|may|can|could|will|is|are|do|does
 const DUTY = String.raw`(?:(?:must|shall|should|will)(?: all| always| now| each| at least)?|has got to|have got to|has to|have to|hav to|had to|(?:has|have) gotta|gotta|got to|needs? to|ought to|better|(?:is|are) (?:required|obliged|forced|expected|ordered|supposed|made|going|now|legally required) to|is to|are to|agrees? to)`;
 const MAY = String.raw`(?:can|may|could|gets? to|(?:is|are) (?:now |always )?(?:allowed|permitted|free|welcome) to)`;
 const MODAL = /\b(?:must|may|shall|should|cannot|cant|can|has to|have to|is|are)\b/;
-const COND = /^(.+?)[ ,]+((?:if|when|whenever|every time|each time|any time|while|whilst|until|till|unless|after|before|because) .+)$/, FIRST = /^((?:if|when|whenever|every time|each time|any time|while|whilst|until|unless|after|before|once) .+?)(?:,| then | they (?=must|have|should|shall|are|get|pay|lose|cannot|can|cant)| (?:he|she) (?=must |has to |should |shall |cannot |can't |may not )| you (?=must|have to|should|shall|get to|pay|lose|cannot|can not|cant|can't|owe)| (?=everyone|everybody|nobody|no one|people must)) ?(.+)$/;
+const COND = /^(.+?)[ ,]+((?:if|when|whenever|every time|each time|any time|while|whilst|until|till|unless|after|before|because) .+)$/, FIRST = /^((?:if|when|whenever|every time|each time|any time|while|whilst|until|unless|after|before|once) .+?)(?:,| then | they (?=must|have|should|shall|are|get|pay|lose|cannot|can|cant)| (?:he|she) (?=must |has to |should |shall |cannot |can't |may not )| you (?=must|have to|should|shall|get to|pay|lose|cannot|can not|cant|can't|can |may |owe)| (?=everyone|everybody|nobody|no one|people must)) ?(.+)$/;
 
 /** Who has to: { who } | { beast } | { cond: "if a man" } | { thing } | {}. */
 export function subject(s0) {
@@ -55,6 +58,8 @@ function whoIs(s0) {
   const key = FOLK.get(s) ?? FOLK.get(s.replace(/ (?:people|person|folk|ones|men|women)$/, '')); if (key === 'child') return { who: ['child'] }; if (key && key !== 'magistrate') return { who: [key] };
   if (SHOPS[s]) return { who: [SHOPS[s]] }; if (BEASTS.has(THING.get(s))) return { beast: THING.get(s) };
   let m = /^(?:every ?one|every ?body|any ?one|any ?body|people|persons?|those|whoever|folks?|(?:the )?ones?|citizens?|\w+)? ?(?:who|that|which) (?:is|are) (.+)$/.exec(s); if (m) return { cond: `if ${m[1]}` };
+  // "the last one to the tavern"
+  m = /^((?:very )?(?:last|first|second|third|slowest|fastest|quickest|loudest)) (?:(?:one|person|man|woman|people|ones) )?((?:to|in|at|on|out|up|down|through) .+)$/.exec(s); if (m) return { cond: `if ${m[1]} ${m[2]}` };
   m = /^(whoever|(?:.+ )?(?:who|that|which)) (.+)$/.exec(s); if (m) { const f = m[1].replace(/ ?(?:who|that|which)$/, ''), k = FOLK.get(f), has = /^(?:owns?|keeps?|has|have) (?:a |an |any |at least one )?([a-z]+)$/.exec(m[2]), pet = has && THING.get(has[1]); if (pet && pet !== 'coin' && pet !== 'goods') return { ...(k && k !== 'child' && { who: [k] }), owns: pet, deed: plural(m[2]) }; return { ...(k && k !== 'child' && { who: [k] }), cond: `if they ${plural(m[2])}`, deed: plural(m[2]) }; }
   m = /^(\w+) (with|without) (.+)$/.exec(s); const lot = m && (FOLK.get(m[1]) ?? SHOPS[m[1]] ?? (/^households?$/.test(m[1]) ? 'household' : null)); if (lot && lot !== 'child') return { who: [lot], cond: m[2] === 'with' ? `if they have ${m[3]}` : `if they have no ${m[3].replace(/^an? /, '')}` };
   m = /^(?:people|persons?|everyone|anyone|anybody|those|folks?|men|women) (with|from|in|on|at|over|under|called|named|without|of|aged?|wearing|holding|carrying) (.+)$/.exec(s); if (m) return { cond: m[1] === 'with' ? `if they have ${m[2]}` : `if ${m[1]} ${m[2]}` };
@@ -68,15 +73,43 @@ function whoIs(s0) {
 const plural = (s) => s.replace(/^(\S+)/, (w) => ({ is: 'are', was: 'were', has: 'have', does: 'do', "doesn't": "don't", doesnt: "don't", "isn't": "aren't", goes: 'go' })[w] ?? DOES.get(w) ?? (/[^s]s$/.test(w) && VERB.has(single(w)) ? single(w) : VERB.has(w) || !/[a-z]{3}s$/.test(w) || /(?:ss|us|ways)$/.test(w) ? w : w.replace(/(ss|sh|ch|x|zz)es$/, '$1').replace(/([^s])s$/, '$1')));
 const NUMBER = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, ten: 10, twenty: 20 }, TOLL = /^(?:a fine of |the town )?(\d+|an?|one|two|three|four|five|six|ten|twenty) (?:coins?|shillings?|bob|quid|pounds?)$/;
 const SMALL = /^(?:the|a|an|their|his|her|your|my|its|our|some|all|very|really)$/;
-/** At most eight words and sixty letters: the little words go first, then the last phrase, which he owns up to. */
+/** The same in fewer words, when there are too many for the sheet. The sense must be the same to the letter. */
+const SHORTER = [
+  [/\b(?:any|some)?things? (?:that |which )?(?:belongs?|belonging) to (?:another|any other|some other|other) (?:person|people|man|citizen)\b|\b(?:any|some)thing (?:that |which )?(?:belongs?|belonging) to (?:someone|somebody|anyone) else\b/g, "another person's things"],
+  [/\bsome(?:one|body) who (?:has (?:none|nothing|no \w+)|does(?:n't| not)(?: have (?:any|one|it))?)\b/g, 'someone without'], [/\b(?:each and every|every single)\b/g, 'every'], [/\bin order to\b/g, 'to'],
+  [/\bat all times\b/g, 'always'], [/\bin the event of\b/g, 'during'], [/\bat least one\b/g, 'one'], [/\bdo not have\b/g, 'have no'], [/\bwho (?:is|are) (?=\w+ing\b)/g, ''], [/\b(?:any|some)(one|body) else's\b/g, "someone's"],
+  // "hit, kick, push or otherwise hurt": the last has the others in it
+  [/^(?:\w+, )+\w+,? or (?:otherwise |in any (?:other )?way )(?=\w+ )/, ''], [/\b(\w+), (\w+),? or \w+ (?=in any way)/g, '$1 '],
+];
+const JOINT = /^(?:at|in|on|to|for|from|with|by|of|so|until|till|because|and|or|nor|without|during|as|like|that|which|who|whose|except|unless|if|when|whenever|but|while|after|before|within|near|over|under|into|including|between)$/, OPEN = /^(?:a|an|the|any|every|each|no|not|their|his|her|its|your|my|our|some|then|be|is|are|there|has|have|it|they|he|she|you)$/;
+/** Where a phrase may be cut off, and what stands before it still be English: never inside "between ten and noon", nor after "except". */
+function seams(w) {
+  const o = []; let span = false; for (let i = 0; i < w.length; i++) { const x = w[i].replace(/,$/, ''), was = (w[i - 1] ?? '').replace(/,$/, ''), and = span && x === 'and'; if (x === 'between') span = true; else if (and) span = false;
+    if (i > 1 && JOINT.test(x) && !and && !JOINT.test(was) && !OPEN.test(was)) o.push(i); }
+  return o;
+}
+/** At most eight words and sixty letters: said shorter, then without the little words, then without a phrase, which he owns up to in full. */
 export function squeeze(words, cond = '', left = []) {
-  words = words.replace(/\b(in|into) the (?:sea|ocean|water)\b/, '$1 the harbour');
-  const tidy = (l) => l.join(' ').replace(/[^A-Za-z0-9 ,'-]/g, '').replace(/ ,/g, ',').trim(); let w = words.split(' ').filter(Boolean), c = cond.split(' ').filter(Boolean);
-  const ok = () => habitOk(tidy([...w, ...c])); if (ok()) return { words: tidy([...w, ...c]), left };
-  for (const l of [c, w]) for (let i = l.length - 1; i > 0; i--) if (SMALL.test(l[i]) && !(l === w && i === l.length - 1) && !(/^an?$/.test(l[i]) && /^(?:day|week|month|year|night|time)$/.test(l[i + 1])) && !(l[i] === 'the' && /^(?:old|rich|poor|sick|elderly|homeless|hungry|same|first|last|only)$/.test(l[i + 1]))) { l.splice(i, 1); if (ok()) return { words: tidy([...w, ...c]), left }; }
-  const cut = /^(.{4,}?) ((?:at|in|on|to|for|from|with|by|of|so|until|because|and|or|without|during|as|like|that) .+)$/; const m = cut.exec(w.join(' '));
-  if (m) { const parts = []; let s = w.join(' '); for (let i = w.length - 1; i > 1; i--) if (/^(?:at|in|on|to|for|from|with|by|so|until|because|and|or|without|during|as|like|that|which)$/.test(w[i])) { parts.unshift(s = w.slice(i).join(' ')); w = w.slice(0, i); if (ok()) return { words: tidy([...w, ...c]), left: [...left, `It leaves out “${s}”.`] }; } }
-  if (c.length) { const s = c.join(' '); c = []; if (ok()) return { words: tidy(w), left: [...left, `It leaves out “${s}”.`] }; } return null;
+  words = words.replace(/\b(in|into) the (?:sea|ocean|water)\b/, '$1 the harbour'); const typed = [words, cond];
+  const tidy = (s) => s.replace(/[^A-Za-z0-9 ,'-]/g, '').replace(/ ,/g, ',').replace(/\s+/g, ' ').trim().replace(/(?:,| (?:and|or|but|nor))+$/, ''), split = (s) => s.split(' ').filter(Boolean);
+  const small = (l, i, end) => SMALL.test(l[i]) && !(end && i === l.length - 1) && !(/^an?$/.test(l[i]) && /^(?:day|week|month|year|night|time),?$/.test(l[i + 1])) && !(l[i] === 'the' && /^(?:old|rich|poor|sick|elderly|homeless|hungry|same|first|last|only)$/.test(l[i + 1]));
+  /** The two together, without as many little words as it takes; or null. */
+  const fit = (w0, c0) => { const w = [...w0], c = [...c0], now = () => tidy([...w, ...c].join(' ')); if (habitOk(now())) return now();
+    for (const l of [c, w]) for (let i = l.length - 1; i > 0; i--) if (small(l, i, l === w)) { l.splice(i, 1); if (habitOk(now())) return now(); } return null; };
+  const all = (a, b) => tidy(`${a} ${b}`), raw = [words, cond]; if (habitOk(all(...raw))) return { words: all(...raw), left };
+  for (const [cue, to] of SHORTER) { words = words.replace(cue, to); cond = cond.replace(cue, to); if (habitOk(all(words, cond))) return { words: all(words, cond), left }; }
+  const w = split(words), c = split(cond), hit = fit(split(raw[0]), split(raw[1])) ?? fit(w, c); if (hit) return { words: hit, left };
+  // what is left out he names as it was typed
+  let best = null; const gone = (l, i, typed) => { const g = tidy(l.slice(i).join(' ')).replace(/^, ?/, ''), at = g && !typed.includes(g) ? typed.lastIndexOf(` ${g.split(' ').slice(0, 2).join(' ')}`) : -1; return at < 0 ? g : tidy(typed.slice(at + 1)); };
+  for (const i of [...seams(w), w.length]) for (const j of [...(c.length ? [0] : []), ...seams(c).filter((x) => x > 2), c.length]) { const cost = w.length - i + c.length - j + (c.length && !j ? 2 : 0); if (best && best.cost <= cost) continue;
+    const q = fit(w.slice(0, i), c.slice(0, j)); if (q) best = { cost, words: q, left: [gone(w, i, typed[0]), gone(c, j, typed[1])].filter(Boolean).map((x) => `It leaves out “${x}”.`) }; }
+  return best ? { words: best.words, left: [...left, ...best.left] } : null;
+}
+/** A long order in two halves that share the deed: "sell bread to anyone who can pay" and "sell bread at the price on the door". Or null. */
+export function twain(words) {
+  const w = words.split(' ').filter(Boolean), s = seams(w), head = s[0]; if (!head || head > 4) return null; const lead = w.slice(0, head).join(' ').replace(/,$/, '');
+  for (const k of [...s.filter((i) => i > head && w[i - 1].endsWith(',')), ...s.filter((i) => i > head && /^(?:at|in|on|with|without|before|after|until|by|from)$/.test(w[i]))]) { const a = squeeze(w.slice(0, k).join(' ')), b = squeeze(`${lead} ${w.slice(k).join(' ')}`); if (a && b && !a.left.length && !b.left.length) return [a.words, b.words]; }
+  return null;
 }
 /** Nobody chooses these, or nobody can see them: no fine will help. */
 const FATE = /^(?:be|go|get|feel|become|grow|have to be) (?:hungry|cold|poor|homeless|sad|lonely|thirsty|ill|sick|old|unhappy|happy|bored|tired|tall|short|ugly|beautiful|bald|unlucky|lucky|dead|born|forgotten|well|better|alive|rich|jealous|angry)\b|^(?:bring back|die|exist|age|lose|win|matter|know|think|understand|starve|suffer)\b/;
@@ -92,7 +125,9 @@ const VERBOF = { football: 'play', games: 'play', cards: 'play', chess: 'play', 
   tv: 'watch', television: 'watch', homework: 'do', karaoke: 'do', yoga: 'do', sport: 'do', sports: 'do', exercise: 'do', washing: 'do', moaning: 'do', kissing: 'do', manners: 'have', haircuts: 'have', baths: 'have', bath: 'have', shower: 'have', wash: 'have', nap: 'have', haircut: 'have', party: 'hold', quiz: 'hold', breakfast: 'eat', lunch: 'eat', dinner: 'eat', supper: 'eat' };
 /** "no pineapple on pizza": eat it. Clothes are worn, and what he does not know is only had. */
 const using = (noun) => { const w = noun.split(' '), k = w.find((x) => VERBOF[x]), c = w.slice(0, 2).some((x) => CLOTHES.has(x)); return `${c ? 'wear' : VERBOF[k] ?? 'have'} ${noun}`; };
-const doing = (s) => { const [w, ...rest] = s.split(' '), v = DOING.get(w) ?? (/ing$/.test(w) ? [...VERB].find((x) => w === `${x}ing` || w === `${x.replace(/e$/, '')}ing` || w === `${x}${x.at(-1)}ing`) : null); return v ? [v, ...rest].join(' ') : null; };
+const doing = (s) => { const [w1, ...rest] = s.split(' '), comma = /,$/.test(w1), w = w1.replace(/,$/, ''), v = DOING.get(w) ?? (/ing$/.test(w) ? [...VERB].find((x) => w === `${x}ing` || w === `${x.replace(/e$/, '')}ing` || w === `${x}${x.at(-1)}ing`) : null); if (!v) return null;
+  // "hopping, skipping or jumping"
+  return [comma ? `${v},` : v, ...rest.map((x, i) => { const y = /^(?:or|and|nor)$/.test(rest[i - 1] ?? '') || (i ? /,$/.test(rest[i - 1]) : comma) ? DOING.get(x.replace(/,$/, '')) : null; return y ? x.replace(/^\w+/, y) : x; })].join(' '); };
 
 /** "no poo in the harbour": the deed itself. */
 const verbed = (s0) => { const s = s0.replace(/^(?:the )?(export|import|sale|theft|purchase|killing|eating|use|consumption) of /, (a, w) => `${{ sale: 'sell', theft: 'steal', purchase: 'buy', killing: 'kill', eating: 'eat', consumption: 'eat' }[w] ?? w} `); return doing(s) ?? (BASE.has(s.split(' ')[0]) && !THING.has(s.split(' ')[0]) && !VERBOF[s.split(' ')[0]] && !CLOTHES.has(s.split(' ')[0]) || s !== s0 ? s : null); };
@@ -100,8 +135,17 @@ const verbed = (s0) => { const s = s0.replace(/^(?:the )?(export|import|sale|the
 const TURNS = [
   // "if someone is sick their neighbour brings them soup"
   [/^(?:if|when|whenever) (?:someone|somebody|anyone|a person) is (sick|ill|sad|lonely|old|poor|hungry|cold|hurt) ,? ?(?:then )?(?:their|the|his|her) (neighbou?r|friend|family|landlord|boss)s? (?:must |has to |have to |should |shall )?(\w+?)s? (?:them|him|her) (.+)$/, (a, is, who, v, x) => `${/^(?:landlord|boss)$/.test(who) ? `every ${who}` : 'everyone'} must ${v} ${x} to a ${is} ${/^(?:landlord|boss)$/.test(who) ? 'person' : who}`],
+  // "if you find something that isn't yours you must give it back"
+  [/^(?:(?:if|when|whenever) (?:you|someone|anyone|people|they)|whoever|any ?one who|people who) (?:finds?|picks? up) (?:some|any)?things?(?: (?:(?:that|which) )?(?:is not|isn't|isnt|are not|aren't) (?:yours|theirs)| (?:that |which )?(?:does|do)(?: not|n't|nt) belong to (?:you|them))? ?,? ?(?:then )?(?:you |they )?(?:must |should |shall |have to |has to )?(?:(?:give|hand|take|bring|send) (?:it|them) (?:back|in|over)|returns? (?:it|them))( .+)?$/, (a, r) => `everyone must return what they find${r ?? ''}`],
   // "whoever finds lost property must return it"
   [/^(?:whoever|any ?one who|any ?body who|people who|those who|if you|if someone) (?:finds?) (.+?) ,? ?(?:then )?(?:you )?(must|shall|has to|have to|should) (\w+) it\b(.*)$/, (a, x, m, v, r) => `everyone must ${v} ${x}${r}`],
+  // "if your neighbour is hungry feed them"
+  [/^(?:if|when|whenever) (?:your|their|the|a|an|any|his|her|someone's) (\w+) is (\w+) ?,? ?(?:then )?(?:you |they )?(?:must |has to |have to |should |shall )?(\w+) (?:them|him|her)( .+)?$/, (a, who, is, v, r) => (VERB.has(v) ? `everyone must ${v} ${an(`${is} ${who}`)}${r ?? ''}` : a)],
+  // "those who have two coats must give one to someone who has none", "if you have extra food give it to the poor"
+  [/^(?:those|any ?one|whoever|every ?one|people|all) (?:who |that )?(?:has|have|owns?|with) (?:two|more than one|extra|spare) (\w+?)s? (?:must|should|shall|has to|have to) give (?:one|some|it|them)(?: away)?( to .+)?$/, 'everyone must give a spare $1$2'],
+  [/^(?:if|when|whenever) (?:you|someone|anyone|people|they) (?:have|has|got|have got) (?:some |any )?(extra|spare|leftover|too much|too many) (\w+) ?,? ?(?:then )?(?:you |they )?(?:must |should |shall |have to |has to )?(give|bring|take) (?:it|some|them|one)( .+)?$/, (a, how, x, v, r) => `everyone must ${v} ${how.replace(/^too.*/, 'spare')} ${x}${r ?? ' away'}`],
+  // "if you hit someone they get to hit you back"
+  [/^(?:if|when) (?:you|someone|anyone|somebody) (\w+) (?:someone|somebody|anyone|people|another person|a person)(?: else)? ?,? ?(?:then )?(?:they|he|she|that person) (?:gets? to|can|may|(?:is|are) allowed to) (\w+) (?:you|them|him)(?: back)?$/, (a, v, w) => (VERB.has(w) ? `people may ${w} back if someone ${DOESOF(plural(v))} them` : a)],
   // "there must be music in the tavern"
   [/^there (?:must|shall|should|has to|have to) be (?:a |an |some )?(\w+)( .+)?$/, (a, x, r) => `everyone must ${VERBOF[x] ?? 'have'} ${x}${r ?? ''}`],
   [/ as (\w+) as (?:they|you|we|he|she|i) (?:want|like|please|wish|can)\b/, ' $1'],
@@ -130,7 +174,7 @@ const TURNS = [
   [/^(if|when|whenever) (you|they) ((?:\S+ ){1,6}?)(you|they) (\w+) /, (a, i, w, x, y, v) => { const b = VERB.has(v) ? v : PAST.get(v); return b ? `${i} ${w} ${x.trim()}, you must ${b} ` : a; }],
 ];
 const DOESOF = (v) => { const [w, ...r] = v.split(' '); return [/(?:[sxz]|ch|sh)$/.test(w) ? `${w}es` : /[^aeiou]y$/.test(w) ? w.replace(/y$/, 'ies') : `${w}s`, ...r].join(' '); };
-const turn = (s) => TURNS.reduce((t, [cue, to]) => t.replace(cue, to), s.replace(/\byour (?=late|drunk|sick|ill|rich|poor|old|young|caught|a |an |the |not |too |in |at |from |hungry|sad|rude|going)/, "you're ").replace(/\b(you|they)'re /g, '$1 are '));
+export const turn = (s) => TURNS.reduce((t, [cue, to]) => t.replace(cue, to), s.replace(/\byour (?=late|drunk|sick|ill|rich|poor|old|young|caught|a |an |the |not |too |in |at |from |hungry|sad|rude|going)/, "you're ").replace(/\b(you|they)'re /g, '$1 are '));
 /** What the text orders: { do, words, cond, who, beast, thing, ... } in the order of likelihood. */
 function heardIn(s) {
   // "need not" orders nothing. "Make the landlords clean" is an order to the landlords
@@ -180,7 +224,7 @@ function heardIn(s) {
   const l = s.split(' '); if (VERB.has(l[0]) && l.length > 1 && !/^(?:is|are|must|may|can|should|shall)$/.test(l[1])) { add('require', s, {}); return o; }
   if (cond && VERB.has(l[0])) { add('require', s, {}); return o; }
   // "weavers make everyone a jumper", "wives do no washing"
-  for (let i = 1; i < Math.min(l.length, 5); i++) { const v = VERB.has(l[i]) ? l[i] : DOES.get(l[i]) ?? (/s$/.test(l[i]) && VERB.has(single(l[i])) ? single(l[i]) : null); if (!v) continue; const sub = subject(l.slice(0, i).join(' ')); if (sub.thing || (THING.has(l[i]) && i === l.length - 1)) continue; add('require', [v, ...l.slice(i + 1)].join(' '), sub); return o; }
+  for (let i = 1; i < Math.min(l.length, /^(?:the )?(?:last|first|slowest|fastest)\b/.test(s) ? 9 : 5); i++) { const v = VERB.has(l[i]) ? l[i] : DOES.get(l[i]) ?? (/s$/.test(l[i]) && VERB.has(single(l[i])) ? single(l[i]) : null); if (!v) continue; const sub = subject(l.slice(0, i).join(' ')); if (sub.thing || (THING.has(l[i]) && i === l.length - 1)) continue; add('require', [v, ...l.slice(i + 1)].join(' '), sub); return o; }
   if (!/ (?:is|are) /.test(s) && (m = doing(s))) add('require', m, {}); return o;
 }
 /**
@@ -197,10 +241,13 @@ export function literal(text, hours = () => null) {
     // "geese must be respected": respect geese
     const done = /^be (?:\w+ly )?(\S+)(.*)$/.exec(words); if (done && PAST.has(done[1]) && (x.beast || x.thing || x.who || x.said)) { x.cond = (x.cond ?? '').replace(x.own ?? '\0', '').trim(); words = `${PAST.get(done[1])} ${(x.said ?? x.thing).replace(/^(?:all|every|each|any) /, '')}${done[2]}`; more = {}; x.beast = x.thing = null; }
     if (x.owns) more = { ...more, if: [{ k: 'owns', obj: x.owns }] };
-    if (x.beast) { more = { if: [{ k: 'owns', obj: x.beast }] }; if (!/^give it /.test(words)) words = no ? `let it ${words}` : `make it ${words}`; }
-    if (x.thing) { const p = /^be (\S+)(.*)$/.exec(words), t = x.thing.replace(/^(?:all|every|each|any) /, ''); words = p && PAST.has(p[1]) ? `${PAST.get(p[1])} ${t}${p[2]}` : p ? (no ? `let ${t} be ${p[1]}${p[2]}` : `keep ${t} ${p[1]}${p[2]}`) : no ? `let ${t} ${words}` : `see that ${t} ${words}`; }
+    // nobody owns a rat, or a gull
+    if (x.beast) { const herd = OBJ[x.beast]?.many ?? 'animals'; more = /^(?:rat|gull)$/.test(x.beast) ? {} : { if: [{ k: 'owns', obj: x.beast }] }; if (!/^give it /.test(words)) words = `${no ? 'let' : 'make'} ${herd} ${words}`; else if (!more.if) words = words.replace(/^give it /, `give ${herd} `); }
+    if (x.thing) { const p = /^be (\S+)(.*)$/.exec(words), t0 = x.thing.replace(/^(?:all|every|each|any) /, ''), key = THING.get(t0), t = !/s$/.test(t0) && /^(?:boat|cart|house|shop|bucket|candle|lamp|bell)$/.test(key) ? an(t0) : t0;
+      // who sails the ship leaves the harbour
+      if (key === 'boat' && !p) list.splice(list.indexOf(x) + 1, 0, { do: x.do, words: x.words, cond: x.cond }); words = p && PAST.has(p[1]) ? `${PAST.get(p[1])} ${t}${p[2]}` : p ? (no ? `let ${t} be ${p[1]}${p[2]}` : `keep ${t} ${p[1]}${p[2]}`) : no ? `let ${t} ${words}` : `see that ${t} ${words}`; }
     const q = squeeze(words, x.cond ?? ''); if (!q || fated(q.words)) continue; const r = { ...rule, do: x.do, act: 'custom', words: q.words, ...more, ...(x.pen && { pen: x.pen }), ...(x.but && { unless: [{ who: x.but }] }) };
-    if (!out.some((y) => y.words === q.words)) out.push({ rules: [r], changes: [], left: [...q.left, ...(x.may ? ['It makes them do it. You said only that they may.'] : []), COUNTED], guesses: [], literal: true, may: Boolean(x.may), plainly: !q.left.length && !x.may && !x.thing && !x.beast && !x.cond && !x.deed && MODALS.test(s), words: q.words, ...(x.deed && { deed: true }) }); }
+    if (!out.some((y) => y.words === q.words)) out.push({ rules: [r], changes: [], left: [...q.left, ...(x.may ? ['It makes them do it. You said only that they may.'] : []), COUNTED], guesses: [], literal: true, may: Boolean(x.may), plainly: !q.left.length && !x.may && !x.thing && !x.beast && !x.cond && !x.deed && MODALS.test(s), words: q.words, said: x.cond ? '' : words, ...(x.deed && { deed: true }) }); }
   return out.slice(0, 3);
 }
 export { does, doing, plural, undo };

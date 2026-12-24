@@ -16,7 +16,7 @@ const { HIDDEN } = MARKS, REACH = 4, TOWER = GAG_IDS.indexOf('barrows'), PUSHED 
 // how far each shot stands off, best first
 const FAR = { act: [10.5, 8.5, 12.5], hero: [6.5, 7] };
 // places that have been chosen by eye: by site, where to stand, and from where it looks best. The arch: beside the way the animals take
-const CHOSEN = { 39: { x: 16.9, z: -1, az: -0.48, el: 0.24, far: [8.5, 9.5, 7.5], room: 1.15 } };
+const CHOSEN = { 39: { x: 16.9, z: -1, az: -0.48, el: 0.1, far: [8.5, 9.5, 7.5], room: 1.15 } };
 const LENS = { act: 30, hero: 28 };
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const turnTo = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));

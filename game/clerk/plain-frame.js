@@ -18,6 +18,20 @@ const FRAMES = [
   [/^(?:a |an |the )?(\S+(?: percent| per cent)?|\w+ percent) (tariff|duty|levy) on (?:all )?(.+)$/i, 'a tax of $1 on $3'], [/^(?:a )?(?:universal|basic|universal basic|guaranteed|guaranteed basic) (?:basic )?income(?: for (?:all|everyone))?(?: of|:|,)? (.+)$/i, 'the town pays everyone $1'],
   [/^(?:a )?curfew$/i, 'nobody may be in the street at night'], [/^((?:mon|tues|wednes|thurs|fri|satur|sun)days?) (?:is|are) (?:cancell?ed|abolished|a day off|off|a holiday|holidays)$/i, 'nobody may work on $1'],
   [/^happy hour(?:,| is| from| between)* (\d+)(?: ?pm)?(?: ?- ?| to | and )(\d+)(?: ?pm)?[,: ]+(.+)$/i, '$3 from $1pm to $2pm'], [/^(who(?:ever)?|any ?one who|any ?body who|every ?one who|people who) (.+?) (must|has to|have to|shall|should) also /i, '$1 $2 $3 '],
+  // the town pays every week, so once is one week
+  [/^(.*\b(?:gets?|gives?|pays?|receives?)\b.*\b(?:coins?|shillings?|pence|bob|quid)\b.*?),? (?:just |only )?(?:once|one time|as a one-off|one-off)(?: only)?$/i, '$1 for one week'],
+  // "close at ten and not reopen before noon" is one night
+  [/^(.+?) (?:must|shall|should|has to|have to|will|must all)? ?(?:closes?|shuts?|be closed|be shut) (?:at|by|from) (.+?),? (?:and|but) (?:(?:they|it) )?(?:may|must|shall|should|can|will|do|does)(?: not|n't|not) (?:re-?)?open(?: again)? (?:before|until|till) (.+)$/i, '$1 may not open from $2 to $3'],
+  // "on sunday tavern no open"
+  [/^((?:on \w+ )?)((?:the |all |every )?\w+) no (open|sell|work|drink|eat|fish|buy|sing|dance|shout|smoke|gamble|fight|play|enter|pay|sleep|talk)\b(.*)$/i, (a, on, who, v, rest) => `${who} may not ${v}${rest}${on ? ` ${on.trim()}` : ''}`],
+  // so many each morning are so many a day
+  [/\b(one|two|three|four|five|a|an|\d+) ([a-z]+)( .+?)? (?:each|every) (morning|evening|afternoon)$/i, '$1 $2$3 a day in the $4'],
+  // a nap is a noun as often as a verb
+  [/^(?:it is )?(?:nap|siesta)[- ]?time[a-z :]*? (\d+) ?(?:pm)?(?: ?- ?| to | and | till? )(\d+) ?(?:pm)?$/i, 'everyone must sleep from $1pm to $2pm'],
+  [/^(?:mandatory |compulsory |daily |afternoon )*(?:naps?|siestas?)(?: (?:is|are|must be|should be)(?: now)? (?:mandatory|compulsory|required|obligatory))? for (?:all |every )?([a-z]+)$/i, '$1 must take a nap'],
+  [/^(?:it is )?(?:nap|siesta)[- ]?time(?: is| are)?(?: now| at| from| between|:)*(?= ?\d)/i, 'everyone must take a nap at '], [/^(?:it is )?(?:nap|siesta)[- ]?time$/i, 'everyone must take a nap'], [/^(?:no|ban|stop|end)(?: more| all)* (?:naps?|siestas?)\b/i, 'nobody may nap'],
+  [/^(?:mandatory|compulsory|daily|afternoon)? ?(?:afternoon |daily )?(?:naps?|siestas?)(?: (?:is|are|must be|should be)(?: now)? (?:mandatory|compulsory|required|obligatory|the law))\b/i, 'everyone must take a nap'],
+  [/^(everyone|everybody|people|workers|children|kids) (?:gets?|has|have) (?:to have |to take )?(?:an? )?(?:(?:afternoon|daily|short|little) )?(?:nap|siesta)s?\b/i, '$1 must take a nap'],
   // "kill 10 rats, get 5 shillings": so much for one
   [/^((?:kill|catch|bring(?: in| me)?|hand in) )(\d+) ([a-z]+)[,:]? (?:and |to |then )?(?:you )?(?:get|earn|win|receive) (\d+) (?:shillings?|coins?|bob)$/i, (a, v, n, x, m) => { const six = Math.round(m * 2 / n); return six < 1 ? a : `the town pays ${six % 2 ? `${six * 6} pence` : `${six / 2} shillings`} for every ${x.replace(/s$/, '')}`; }],
   [/\b(gives?|pays?|owes?) me (?=(?:\d|an? |one |two |three |five |ten |half )(?:\S+ )?(?:coins?|shillings?|pence|percent|bob|quid)\b)/gi, (a, v) => `${/s$/.test(v) ? 'pays' : 'must pay'} the town `],

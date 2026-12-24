@@ -1,7 +1,7 @@
 // node tools/heavy.mjs node --test "tests/clerk/*.test.mjs"
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { overlaps } from '../../game/clerk/clerk.js';
 import { nounsIn } from '../../game/clerk/offline/nouns.js';
 import { NOUNS, open, pocket, POCKET_PROBLEMS, shelf, speaksOf, THEMES, wish, wordings } from '../../game/clerk/shelf.js';
@@ -114,5 +114,8 @@ test('a rule the translator refuses is passed over', () => {
 });
 test('with the real engine’s features and translator', () => { const c = clerkWith(realRuns, realTranslate); for (const t of [...JUNK, 'every house must keep a cat', 'no noise after 8 at night', 'bread may not cost more than a shilling', 'nobody may sell ale or gin']) sound(c.read(t, ctx), t, realRuns); });
 test('what ships names no local path and no exam', () => {
-  for (const f of ['clerk', 'shelf', 'offline/index', 'offline/nouns', 'offline/reader', 'offline/builder', 'offline/hear', 'offline/lex', 'offline/match', 'offline/model', 'offline/offer', 'offline/weights', 'offline/audit', 'check', 'plain', 'plain-laws', 'plain-parts', 'plain-spelling', 'plain-tails', 'plain-verbs', 'plain-words']) assert.ok(!/\/Users\/|from 'node:|held-final|STUB\(/.test(readFileSync(new URL(`../../game/clerk/${f}.js`, import.meta.url), 'utf8')), f);
+  // every file there is, so that a new one cannot be forgotten: tools/release.mjs sends the whole folder
+  const files = readdirSync(new URL('../../game/clerk/', import.meta.url), { recursive: true }).filter((f) => f.endsWith('.js')); assert.ok(files.length > 30);
+  for (const f of ['account.js', 'penalty.js', 'plain-frame.js']) assert.ok(files.includes(f), f);
+  for (const f of files) assert.ok(!/\/Users\/|from 'node:|held-final|STUB\(/.test(readFileSync(new URL(`../../game/clerk/${f}`, import.meta.url), 'utf8')), f);
 });

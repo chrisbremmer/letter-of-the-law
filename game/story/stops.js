@@ -94,6 +94,8 @@ function up(x, deed) {
   const k = inKind(x, own);
   return tell(x, 'card.up', [k && line('{lot}, from the town', { lot: k.lot }, [k.some, k.all],
     c.all('GIFT', { from: -1, to: x.who, d: x.w }).slice(0, 12)),
+    !k && claims.length > 0 && line('{sum} paid, {owed} owed', { sum: c.money(sum), owed: c.money(owed) }, [c.is(sum, '>=', 0.5),
+      c.is(owed, '>=', 1)], claims.slice(0, 6)),
     !k && line('{sum}, paid by the town', { sum: c.money(sum) }, [c.is(sum, '>=', 0.5), c.is(shut('sum'), '>=', 0.5)],
     c.all('CLAIM', { ...own, d: x.w }).slice(0, 12)),
     claims.length > 0 && line('{sum}, which the town still owes', { sum: c.money(owed) }, [c.is(owed, '>=', 1)],
@@ -105,6 +107,10 @@ function up(x, deed) {
 /** The player's own words, with the guilty part marked. A change prints the words that made it, and a ticket the clerk's. */
 function wordsOf(law, change, week, guilt) {
   const plain = (text) => ({ text, from: null, to: null, omitted: null }), last = law.history.findLast((h) => h.week === week && h.text);
+  // where the words were changed, guilty() gives the places in the words in force
+  const now = last?.text ?? law.text ?? law.typed, there = guilt?.now ?? null,
+    mark = change || !guilt ? null : there ? there.text === now && there : now === law.typed && guilt;
+  if (mark && mark.from !== null) return { text: now, from: mark.from, to: mark.to, omitted: guilt.omitted ?? null };
   if (change || last) return plain(last?.text ?? law.text ?? law.typed);
   if (law.text && law.text !== law.typed) return plain(law.text);                  // changed in an earlier week
   if (law.via === 'offer' && law.toWit) return plain(law.toWit);

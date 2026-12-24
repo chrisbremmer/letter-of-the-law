@@ -40,7 +40,7 @@ export const examplesFor = have => EXAMPLES.map(([law, r], i) => {
 const ruled = r => [r, ...(r.offers ?? [])].flatMap(x => x.rules ?? []), runs = (rules, have) => !have || rules.every(r => needs(r).every(f => have.has(f)));
 
 /** In the language, but no law with them runs in sim/features.js, whatever it needs: Claude is not told of them. tests/clerk/prompt.test.mjs asks the engine. */
-export const UNRUN = new Set(['borrow', 'accept', 'leave', 'hide', 'mislabel']);
+export const UNRUN = new Set(['borrow', 'accept', 'leave', 'hide']);
 export function makePrompt(built = null) {
   const have = setOf(built);
   const w = (f, t) => !have || f.split(' ').every(x => have.has(x)) ? t : '', can = need => !have || need.every(f => have.has(f));

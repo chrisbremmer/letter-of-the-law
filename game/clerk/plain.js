@@ -2,7 +2,7 @@
 // clerk.js asks it before the statistical reader. It is right or it is silent: every word of the text has a place in the reading, or is
 // handed back as not used, or there is no reading at all. Two readings that both fit are both returned, and the player is asked.
 // The patterns are in plain-laws.js, the words in plain-words.js. This file matches them, and turns what was heard into rules.
-import { canon, findLaws, validateChange, validateRule } from './rules.js';
+import { habitOk, canon, findLaws, validateChange, validateRule } from './rules.js';
 import { learn, PEOPLE, PLACES, STATES, THINGS, tokens, UNITS } from './plain-words.js';
 import { DAYLIST, dayOf, FILL, FREES, LAWS, PARTS, PEN, PRICED, SCOPES, TAILS, TIMES, VERBS } from './plain-laws.js';
 import { MORE, MOREPARTS } from './plain-more.js';
@@ -275,6 +275,9 @@ function settleOn(d, tails, notes) {
   // a nap is two hours
   if (g.time?.from && !g.time.to && d.rules.some((x) => x.short)) { const { h, sure } = g.time.from, a = sure || (h > 6 && h < 12) ? h : (h % 12) + 12;
     g.time = { set: [a, (a + 2) % 24] }; notes.add('You did not say for how long. I have put two hours.'); }
+  // "naps are mandatory" is no order to go to bed at night, and "no naps" does not keep anybody up
+  if (!g.time && d.rules.some((x) => x.short)) { g.time = { set: d.mode === 'must' ? [14, 16] : [6, 20] };
+    notes.add(d.mode === 'must' ? 'A nap is sleep by day. I have put two hours after noon.' : 'A nap is sleep by day. The night is left alone.'); }
     if (g.time?.from?.point || (g.time?.point && !d.closing)) return [];
   if (g.time?.all && only) return [];
   // "the tavern shall never close"
@@ -408,15 +411,20 @@ function lawsAt(i, last, but) {
     if (!last) return l.filter(([, d]) => !d.follows);
   // "at most five rats", after a reward for rats, is about the reward
   const paid = last.rules?.[0]?.do === 'bounty' && last.rules[0].obj;
-  return l.flatMap(([j, d]) => { if (!d.follows) return paid && d.rules?.[0]?.do === 'cap' && d.rules[0].act === 'own' && d.rules[0].obj === paid ? [] : [[j, d]]; if (but && d.bare) return []; const v = d.follows(last);
-    return v ? [[j, v]] : []; });
+  // "nobody may shout or spit" never orders anybody to spit
+  // "Shout, run or spit" is one row. "Do not shout, sing" is not
+  const row = !is(i - 1, ',') || T.slice(i, i + 6).some((t) => t.w === 'or' || t.w === 'nor' || t.w === 'and'), banned = last.mode === 'ban' && row && is(i - 1, 'or', 'nor', 'and', ',');
+  return l.flatMap(([j, d]) => { if (banned && !d.follows && d.alone && d.mode === 'must') return []; if (!row && d.bare && last.custom !== undefined) return []; if (!d.follows) return paid && d.rules?.[0]?.do === 'cap' && d.rules[0].act === 'own' && d.rules[0].obj === paid ? [] : [[j, d]]; if (but && d.bare) return []; const v = d.follows(last);
+    return v ? [[j, Array.isArray(v) || !d.bare ? v : { ...v, row: true }]] : []; });
 }
 /** "No noise and no drinking after ten": is the noise forbidden all day? Both ways are kept, and the player is asked. */
 function shared(list) {
   const last = list.at(-1), own = last.tails.filter((t) => t.time || t.days || t.season || t.at);
-    if (list.length < 2 || !own.length || list.some((c) => c.d.change || c.d.mode !== 'ban' || c.d.subject)) return [list];
+    if (list.length < 2 || !own.length || list.some((c, i) => c.d.change || c.d.mode !== 'ban' || (c.d.subject && !(i ? c.d.row : list[1].d.row)))) return [list];
   if (list.slice(0, -1).some((c) => c.tails.some((t) => !t.fill && !t.why))) return [list];
-    return [list.map((c) => (c === last ? c : { ...c, tails: [...c.tails, ...own] })), list];
+  const wide = list.map((c) => (c === last ? c : { ...c, tails: [...c.tails, ...own] }));
+  // "run or spit in the tavern": nobody would take the running to be forbidden everywhere
+  return last.d.row && list.every((c) => c.d.custom || c.d.rules.every((r) => r.act === 'noise')) ? [wide] : [wide, list];
 }
 const same = (a, b) => J(a.rules.map(canon)) === J(b.rules.map(canon)) && J(a.changes) === J(b.changes);
 
@@ -491,6 +499,12 @@ function parse(text, t, { book = [], down = false }, most = 6) {
   const said = options.map((o) => o.own && o.rules.length === 1 && o.rules[0].words);
     if (options.length > 1 && said.every(Boolean)) { const least = said.reduce((a, b) => (b.length < a.length ? b : a));
     if (said.every((w) => w.startsWith(least))) for (let k = options.length; k--;) if (said[k] !== least) options.splice(k, 1); }
+  // the same in a row of deeds: "run, or spit" in the tavern
+  const longer = (x, y) => x !== y && x.rules.length > 1 && x.rules.length === y.rules.length && x.rules.every((r, i) => r.act === y.rules[i].act && (r.words ?? '').startsWith(y.rules[i].words ?? '')) && x.rules.some((r, i) => (r.words ?? '') !== (y.rules[i].words ?? ''));
+  for (let k = options.length; k--;) if (options.some((y) => longer(options[k], y))) options.splice(k, 1);
+  // deeds of the player's own, for the same people, at the same place: one law
+  for (const o of options) { const [a, ...l] = o.rules, bare1 = (r) => J(omit(r, 'words', 'at', 'when')), end = l.at(-1); if (!l.length || !o.rules.every((r) => r.act === 'custom' && bare1(r) === bare1(a)) || !o.rules.every((r) => (J(r.at) === J(end.at) && J(r.when) === J(end.when)))) continue;
+    const w = o.rules.map((r) => r.words), words = `${w.slice(0, -1).join(', ')} ${a.do === 'ban' ? 'or' : 'and'} ${w.at(-1)}`; if (habitOk(words)) o.rules = [{ ...end, words }]; }
   // "jail for a week": the week is the prisoner's, not the law's
   const days = (r) => [].concat(r.pen ?? []).some((p) => p.kind === 'jail' && p.n), open = (r) => r.weeks && [].concat(r.pen ?? []).some((p) => p.kind === 'jail' && !p.n);
   if (options.some((o) => o.rules.some(days))) for (let k = options.length; k--;) if (options[k].rules.some(open)) options.splice(k, 1);

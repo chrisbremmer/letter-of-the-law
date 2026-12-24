@@ -105,6 +105,9 @@ const help = (t, n, who = {}) => (all(t.obj, new Set([...WARES, ...HELD])) ?
 const EATEN = new Set(['bread', 'fish', 'ale', 'food', 'meat', 'cheese', 'cake', 'grain', 'eggs', 'egg', 'soup', 'drink', 'wood', 'coal']);
 const gift = (t, n, who) => ({ ...(BEASTS.has(t.obj) && { soft: 'I have none to hand out. The town can pay for one.' }), mode: 'fix', rules: [{ do: 'subsidise', obj: t.obj, ...omit(who, 'each'), amt:
   { ...LIMIT(n), ...(who.each && { each: 'household' }) } }] });
+/** One of two readings, so that he asks which. */
+const hard = ({ soft, ...c }) => c;
+const mustKeep = (t, n) => ({ mode: 'fix', rules: [{ do: 'require', act: 'own', obj: t.obj, amt: { ...LIMIT(n ?? 1), each: 'household' } }] });
 /** A price, a rent or a wage, held to a figure. x: { obj } | { rent } | { wage, who? } */
 export function price(x, op, m, sure = true) {
   if (m.p === 0 && op !== 'is' && op !== 'most') return null;
@@ -249,11 +252,12 @@ export const LAWS = [
   [`(a|one|{n}) {thing} (per|for each|in each) ${HOUSE} (maximum|at most|max|at the most|tops|and no more)`, ({ n, thing }) =>
     clause('ban', { ...each }, [{ act: 'own', obj: thing.obj, lim: { op: 'more', n: n ?? 1, unit: 'item' } }])],
   [`(a|one|{n}) {thing} (in|for|at|per) (every|each) ${HOUSE}`,
-    ({ n, thing }) => (thing.obj === 'goods' || Array.isArray(thing.obj) ? null :
-    { mode: 'fix', rules: [{ do: 'require', act: 'own', obj: thing.obj, amt: { ...LIMIT(n ?? 1), ...each } }] })],
+    ({ n, thing }, i, j, T) => (thing.obj === 'goods' || Array.isArray(thing.obj) ? null : BEASTS.has(thing.obj) && T.slice(i, j).some((x) => x.w === 'for') ?
+    [mustKeep(thing, n), hard(gift(thing, n ?? 1, each))] : mustKeep(thing, n))],
   [`{homes} (gets|get|receives|receive|needs|need|has|have|with|:)? (a|one|its own|{n}) {thing}`,
-    ({ n, thing }, i, j, T) => (thing.obj === 'goods' ? null : EATEN.has(thing.obj) && T.slice(i, j).some((x) => /^(?:gets?|receives?)$/.test(x.w)) ? gift(thing, n ?? 1, each) : { mode: 'fix', rules:
-    [{ do: 'require', act: 'own', obj: thing.obj, amt: { ...LIMIT(n ?? 1), ...each } }] })],
+    // whoever gets a loaf is given one. Of a cat or a bucket he asks: is it given, or must they see to it?
+    ({ n, thing }, i, j, T) => (thing.obj === 'goods' ? null : !T.slice(i, j).some((x) => /^(?:gets?|receives?)$/.test(x.w)) ? mustKeep(thing, n) :
+      EATEN.has(thing.obj) ? gift(thing, n ?? 1, each) : [hard(gift(thing, n ?? 1, each)), mustKeep(thing, n)])],
   ['(everyone|{folk}) (needs|need) (a|one|{n}) {thing}', ({ folk: f, n, thing }) =>
     ({ mode: 'fix', rules: [{ do: 'require', act: 'own', obj: thing.obj, ...f, ...(n && { amt: LIMIT(n) }) }] })],
   // shops, taverns, the market
@@ -525,7 +529,7 @@ export const LAWS = [
   ['{it} (is|are) (legal|allowed|permitted) again', ({ it }) => strike({ do: ['ban'], obj: it.obj })],
   // a habit in the player's own words, when they hold nothing that is ours
   ['{subj} {mode} {habit}', ({ subj: s, mode: m, habit: h }) => (s.only || m.m === 'only' || (m.m === 'may' && !s.no) ? null :
-    { mode: s.no || m.m === 'ban' ? (s.no && (m.m === 'ban' || m.soft) ? 'no' : 'ban') : 'must', rules:
+    { mode: s.no || m.m === 'ban' ? (s.no && (m.m === 'ban' || m.soft) ? 'no' : 'ban') : 'must', said: { mode: s.no || m.m === 'ban' ? 'ban' : 'must', who: s }, rules:
     [{ act: 'custom', ...omit(s, 'no', 'only', 'every', 'each', 'shop'), words: h.words }], subject: true, custom: true, ...(h.known && { known: true }),
     ...(h.ours && !h.known && { soft: true }) })],
 ];

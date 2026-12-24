@@ -16,7 +16,8 @@ const list = (x) => (x === undefined ? [] : [].concat(x));
 const VERB = Object.fromEntries(`light|Lit|lit|lighting|a lamp|many;clean|Cleaned|cleaned|cleaning|the place|the
 repair|Mended|mended|mending|something|the;build|Built|built|building|something|a;dump|Threw out|thrown out|throwing out|rubbish|many
 feed|Fed|fed|feeding|the animals|many;wear|Wore|worn|wearing|it|a;carry|Carried|carried|carrying|it|a;show|Showed|shown|showing|the price|
-teach|Taught|taught|teaching|somebody|;beg|Begged|begged|begging||;gamble|Gambled|gambled|gambling||;insult|Insulted|insulted|insulting|somebody|
+teach|Taught|taught|teaching|somebody|;beg|Begged|begged|begging||;gamble|Gambled|gambled|gambling||;\
+insult|Insulted|insulted|insulting|somebody|
 gossip|Gossiped|gossiped|gossiping||;pray|Prayed|prayed|praying||;petition|Petitioned|petitioned|petitioning|the magistrate|
 fight|Fought|fought|fighting||;custom|Did|done|doing|it|`.split(/[;\n]/).map((l) => { const [k, ...v] = l.split('|'); return [k, v]; }));
 export const isHabit = (act) => Object.hasOwn(VERB, act);
@@ -119,7 +120,8 @@ const taken = (act) => ({ charm: 6, gag: null, at: (x) => x.e, tally: (x) => (x.
     return [x.pays && line(`The town paid {n} {sum} for ${h.ing}.`, { n: x.people('CLAIM', { ...mine(x), act }, 'who'),
       sum: x.coins('CLAIM',
       { ...mine(x), act }, 'paid') }), x.c.ask(x.q('WHY', x.same, 'distinct', 'who')) === 1 &&
-      line(`{who}, ${h.past[0].toLowerCase()}${h.past.slice(1)}, and would not have without the law.${end}`, { who: x.c.introduce(x.who), ...more }, when),
+      line(`{who}, ${h.past[0].toLowerCase()}${h.past.slice(1)}, and would not have without the law.${end}`,
+        { who: x.c.introduce(x.who), ...more }, when),
       line(`{n} ${h.many}, and would not have without the law.${end}`, { n: x.crowd(), ...more },
         when)]; } });
 /** Somebody left it alone because of the law. The record says what it would have been. */

@@ -1,13 +1,15 @@
 // The last readings before the clerk gives up, for clerk.js. Nothing from here is ever sealed without being asked about.
 // In order: a jest; the law without a condition that the engine can hold in another way; two orders in one sentence, each read by itself; and
 // the player's own words as a habit. lean() says which way a text points, so that nobody who wants more geese is offered fewer.
-import { literal, bareOf, doing, fated, isVerb, plural, squeeze } from './literal.js';
+import { literal, bareOf, doing, fated, isVerb, plural, squeeze, twain, undo } from './literal.js';
+import { unframe } from './plain-frame.js';
 import { friendIn, jest, ROUNDS } from './jests.js';
 import { plain } from './plain.js';
 import { nounsIn } from './offline/nouns.js';
 import { open } from './shelf.js';
 import { validateRule } from './rules.js';
 import { BEASTS } from './plain-verbs.js';
+import { OBJ } from './words.js';
 
 const law = (l) => { const [short, left] = l.split(' >> '); return { ...open(short), left: left ? [left] : [], guesses: [], read: true, shelved: true }; };
 const FINED = new Set(['ban', 'require', 'cap', 'floor', 'ration', 'schedule', 'license']);
@@ -34,7 +36,8 @@ export const against = (c, text, keys) => { if (astray(c, text)) return true; co
 // ---- reading a part ----------------------------------------------------------------------------------------------------------------
 const WORDY = (r) => r.act === 'custom';
 /** The first reading the grammar has of it, or null. */
-const reading = (text, book) => { const o = plain(text, { book })?.options ?? [], r = o.find((c) => c.rules.length && !(c.rules.some(WORDY) && c.guess)); if (r) return r; const [t, left] = reworded(text); if (t === text) return null;
+const reading = (text, book) => { const sure = (t) => (plain(t, { book })?.options ?? []).find((c) => c.rules.length && !(c.rules.some(WORDY) && c.guess)), inner = unframe(text), r = sure(text) ?? (inner === text ? null : sure(inner));
+  if (r) return r; const [t, left] = reworded(text); if (t === text) return null;
   const q = plain(t, { book })?.options?.find((c) => c.rules.length && !(c.rules.some(WORDY) && c.guess)); return q ? { ...q, left: [...q.left, ...left] } : null; };
 const hoursOf = (book) => (tail, no) => { const o = plain(`${no ? 'nobody may' : 'everyone must'} whistle ${tail}`, { book })?.options ?? [], r = o.length === 1 && o[0].rules.length === 1 && o[0].rules[0];
   if (!r || r.words !== 'whistle' || r.do !== (no ? 'ban' : 'require') || !(r.when || r.amt || r.pen || r.unless || r.weeks || r.at)) return null; const { do: d, act, words, ...rest } = r; return rest; };
@@ -64,17 +67,44 @@ function conditioned(text, book) {
 
 // ---- two orders in one sentence ------------------------------------------------------------------------------------------------------
 const SPLIT = /\s*(?:[,;.]\s*(?:and|but|then|also|plus)?|\s(?:and|but|then|plus|while)(?: also)?)\s+/gi;
+/** "Nor anyone buying for them", "and spit in the street": the second clause shares the verb, or the ban, of the first. It never becomes an order. */
+function shared(a, b0, how, x) {
+  const m = /^(.+?) (?:(?:must|may|can|shall|should|will|do|does) not|cannot|can't|won't|don't|mustn't|cant|dont|may never|must never) (?:be )?(\S+)/i.exec(a) ?? /^(nobody|no ?one|no \w+) (?:may|can|must|shall|should|will) (\S+)/i.exec(a);
+  const no = /^(?:nobody|no\b)/i.test(m?.[1] ?? 'nobody') ? 'nobody may' : `${m[1]} may not`, ban = x.rules.length > 0 && x.rules.every((r) => r.do === 'ban'), nor = /^(?:nor|neither|or)\b/i.test(b0) || /nor$/i.test(how.trim()), b = b0.replace(/^(?:nor|neither|or) /i, '');
+  if (!ban && !nor) return null; if (/^(?:no|ban|stop) \w+ing\b/i.test(a) && /^\w+ing\b/i.test(b)) return `no ${b}`; if (isVerb(b.split(' ')[0].toLowerCase())) return /[.;]|but|then/i.test(how) || /\b(?:must|has to|have to|should|shall)\b/i.test(b) ? null : `${no} ${b}`;
+  return nor && m && !/\b(?:must|may|can|shall|should|is|are)\b/i.test(b) ? `${no} ${m[2]} ${b}` : null;
+}
+/** "No whispering, no shouting, no singing": as many laws as he has said no. */
+function row(text, book) {
+  const l = text.split(/\s*(?:[,;.]\s*(?:and )?|\sand\s)(?=no |ban )/i).map((t) => t.trim()).filter(Boolean); if (l.length < 2 || l.length > 4 || !l.every((t) => /^(?:no|ban) \w/i.test(t))) return [];
+  const o = l.map((t) => reading(t, book) ?? literal(t, hoursOf(book))[0]); if (o.some((x) => !x || x.rules.length !== 1)) return [];
+  return [{ rules: o.map((x) => x.rules[0]), changes: [], left: o.flatMap((x) => x.left.filter((y) => !/^I count who/.test(y))), guesses: o.flatMap((x) => x.guesses), read: true, both: true }];
+}
 function halves(text, book) {
+  const all = row(text, book); if (all.length) return all;
   const out = []; for (const m of text.matchAll(SPLIT)) { const a = text.slice(0, m.index).trim(), b0 = text.slice(m.index + m[0].length).trim(); if (a.split(' ').length < 2 || b0.split(' ').length < 2) continue;
     const x = reading(a, book); if (!x || x.rules.some((r) => WORDY(r) && x.guess)) continue; const head = /^(.+?) (?:must|may|can|shall|should|have to|has to|cannot|will|pay|pays)\b/i.exec(a)?.[1];
     // "and give the money to the bakers": the same tax, paid to them
     const to = x.rules.length === 1 && x.rules[0].do === 'tax' && !x.rules[0].to && /\b(?:money|proceeds|it|takings|rest|coins|income)\b.*\b(?:to|for|on|among|with) (.+)$/i.exec(b0), key = to && nounsIn(to[1]).find((n) => /^(?:baker|fisher|farmer|tavernkeeper|weaver|smith|woodcutter|landlord|labourer|docker|sailor|guard|worker|tenant|poor|rich|elder|child|widow|unemployed)$/.test(n.key))?.key;
     if (key) { const r = { ...x.rules[0], to: [key] }; if (!validateRule(r).length) { out.push({ ...x, rules: [r], guesses: [...x.guesses], read: true, both: true }); continue; } }
-    let y = null; for (const t of [b0, head && `${head} ${b0}`, head && `${head} must ${b0}`].filter(Boolean)) { y = reading(t, book); if (y) break; }
-    if (!y) { const l = literal(b0, hoursOf(book))[0]; if (l && !l.left.some((s) => /leaves out/.test(s))) y = l; }
+    const same = shared(a, b0, m[0], x), tries = same ? [same] : [b0, head && `${head} ${b0}`, head && !/^no/i.test(head) && `${head} must ${b0}`].filter(Boolean);
+    let y = null; for (const t of tries) { y = reading(t, book); if (y) break; }
+    if (!y) { const l = literal(tries[0], hoursOf(book))[0]; if (l && !l.left.some((s) => /leaves out/.test(s))) y = l; }
+    // after a ban, only what says so is an order
+    if (y?.rules.some((r) => r.do === 'require') && x.rules.every((r) => r.do === 'ban') && !/[.;]|but|then/i.test(m[0]) && !/\b(?:must|has to|have to|needs? to|should|shall|every\w*|all|instead|only)\b/i.test(b0)) y = null;
     const alone = { ...x, left: [...x.left, `I have left out “${b0.replace(/[\s.,;!]+$/, '')}”.`], read: true, both: Boolean(y) }; if (!y) { if (x.rules.length && !x.rules.some(WORDY)) out.push(alone); continue; }
-    if (y && x.rules.length + y.rules.length <= 4) out.push({ rules: [...x.rules, ...y.rules], changes: [...x.changes, ...y.changes].slice(0, 2), left: [...x.left, ...y.left], guesses: [...x.guesses, ...y.guesses], read: true, both: true }, ...(x.rules.length ? [alone] : [])); }
+    if (x.rules.length + y.rules.length <= 4) out.push({ rules: [...x.rules, ...y.rules], changes: [...x.changes, ...(y.changes ?? [])].slice(0, 2), left: [...x.left, ...y.left], guesses: [...x.guesses, ...y.guesses], read: true, both: true }, ...(x.rules.length ? [alone] : [])); }
   return out.some((c) => c.both) ? out.filter((c) => c.both).slice(0, 2) : out.slice(0, 1);
+}
+/** "... or no rent", "or the tenant pays no rent until it is fixed": what the landlord loses is a second law, on him. */
+function rentless(text, book) {
+  const m = /^(.+?)[,.]? (?:or|or else|otherwise|if not,?)(?: then)? (?:(?:the |their |his |your |a )?(?:tenants?|people|you|they) )?(?:(?:pays?|owes?|needs? to pay|has to pay|have to pay|gets?|must pay) )?(?:no|zero) rent\b ?((?:until|till|while|for|that) .+)?$/i.exec(bareOf(text)); if (!m) return [];
+  const own = literal(m[1], hoursOf(book))[0], town = reading(m[1], book), first = own && !own.left.some((x) => /leaves out/.test(x)) ? own : town; if (!first || first.rules.length !== 1) return [];
+  const deed = /\b(fix|repair|mend|clean|paint|heat|replace)\w* (?:a |an |the |any |their |every )?(?:\w+ing )?(\w+)/i.exec(m[1]), it = deed && `the ${deed[2]}`, done = deed && { fix: 'fixed', repair: 'repaired', mend: 'mended', clean: 'clean', paint: 'painted', heat: 'warm', replace: 'replaced' }[deed[1].toLowerCase()];
+  const till = m[2]?.replace(/\bit\b/, it || 'it') ?? (deed ? `until ${it} is ${done}` : ''), q = squeeze(`charge rent ${till}`.trim()); if (!q) return [];
+  const rent = { do: 'ban', act: 'custom', words: q.words, who: ['landlord'] }, tail = 'I count who does it. It changes nothing else.';
+  return [{ rules: [first.rules[0], rent], changes: [], left: [...first.left.filter((x) => x !== tail), ...q.left, tail], guesses: [], read: true, both: true, rest: m[1] },
+    ...(town && !town.rules.some(WORDY) && own ? [{ rules: [town.rules[0], rent], changes: [], left: [...town.left, tail], guesses: [], read: true, both: true, rest: m[1] }] : [])];
 }
 
 // ---- in other words ------------------------------------------------------------------------------------------------------------------
@@ -104,11 +134,19 @@ function forfeit(text, facts, book) {
   const m = /,? (?:or|or else) (?:they )?(?:lose|forfeit|pay|give up) (a|one|two|three|\d+) weeks?['’]?s? (rent|wages?|pay)\b/i.exec(text), six = m && (/rent/i.test(m[2]) ? facts?.rent?.now : (facts?.wage ?? 0) * 7); if (!m || !(six > 0)) return [];
   const r = reading(text.replace(m[0], ''), book); if (!r) return []; const n = Math.max(1, Math.round(six * count(m[1].toLowerCase()) / 2)); return [{ ...r, rules: r.rules.map((x) => (FINED.has(x.do) ? { ...x, pen: { kind: 'fine', n: Math.min(999, n) } } : x)), guesses: [...r.guesses, `I have worked out the fine as it stands today: ${n} shillings.`], read: true }];
 }
-/** "One free pint for everyone who catches a rat": he pays in coin. */
-function inKind(text, book) {
-  const m = /^(?:give )?(?:an?|one|two|three|\d+|free|half) (.+?) (?:for|to) (?:every ?one|any ?one|every ?body|any ?body|whoever|people|those|the person|each person)(?: who| that)? (.+)$/i.exec(bareOf(text)); if (!m || /\b(?:coins?|shillings?|pence|sixpence|penny|bob|quid|tax|fine|licen[cs]e)\b/.test(m[1])) return [];
-  const r = reading(`one shilling to anyone who ${m[2]}`, book); return r && r.rules.every((x) => x.do === 'bounty') ? [{ ...r, left: [...r.left, `I pay in coin. I have put a shilling. It does not say “${m[1]}”.`], read: true }] : [];
+/** "One pint of ale for every rat handed in", "a free pint for everyone who catches a rat": the reward for it, paid in goods. */
+const KIND = new RegExp(`^(?:the town (?:will |shall |must )?(?:gives?|pays?|hands? out) |(?:i|we) (?:will )?(?:give|pay) |give |pay )?(?:out )?${N.replace(')', '|an?)')}? ?(?:free |whole |full )?`
+  + '([a-z]+(?: of [a-z]+)?),? (?:for|to|in return for) (.+)$', 'i');
+export function inKind(text, book) {
+  const m = KIND.exec(bareOf(text)); if (!m || /\b(?:coins?|shillings?|pence|sixpences?|penny|bob|quid|tax|fine|licen[cs]e|day|week|percent)\b/.test(m[2])) return null;
+  const good = PAID_IN[m[2]] ?? nounsIn(m[2]).at(-1)?.key; if (!OBJ[good]?.goods || BEASTS.has(good)) return null;
+  const to = m[3].replace(/^(?:every ?one|any ?one|every ?body|any ?body|whoever|people|those|the person|each person)(?: who| that)? /, 'anyone who ');
+  const n = m[1] ? count(m[1].toLowerCase()) : 1, tries = to === m[3] ? [`one shilling for ${to}`] : [`one shilling to ${to}`, `the town pays ${to} one shilling`, `${to} gets one shilling`],
+    r = tries.map((t) => plain(t, { book })?.options ?? []).find((l) => l.length === 1 && !l[0].soft && !l[0].guess)?.[0];
+  if (!r || !n || r.rules.length !== 1 || r.rules[0].do !== 'bounty' || r.rules[0].act === 'custom') return null;
+  const rules = [{ ...r.rules[0], amt: { n, unit: 'item', good } }]; return validateRule(rules[0]).length ? null : { ...r, rules, read: true };
 }
+const PAID_IN = { pint: 'ale', pints: 'ale', beer: 'ale', loaf: 'bread', loaves: 'bread', drink: 'ale', meal: 'food', meals: 'food' };
 /** "Dont let the baker overcharge": what he sells, at a figure. */
 const SELLS = { baker: 'bread', fisher: 'fish', tavernkeeper: 'ale', landlord: 'house', weaver: 'cloth', farmer: 'grain', woodcutter: 'wood', smith: 'buckets' };
 function dear(text) {
@@ -158,13 +196,18 @@ export function guess(text, { book = [], facts = null } = {}) {
   }
   // "anyone who owns a rat must also own a cat": the condition is his, and the order may be one of the town's own
   for (const w of words) if (!w.deed && !w.may && w.rules[0].if && !w.rules[0].unless) { const r = reading(`${w.rules[0].do === 'ban' ? 'nobody may' : 'everyone must'} ${w.words}`, book); if (r?.rules.length === 1 && !WORDY(r.rules[0]) && !r.rules[0].if) near.push({ ...r, rules: [{ ...r.rules[0], if: w.rules[0].if }], read: true }); }
-  // "anyone who owns more than one house must give one away": the deed may be one of the town's own
-  for (const w of words) if (w.deed) { const r = reading(`nobody may ${w.words}`, book); if (r && !r.rules.some(WORDY)) near.push({ ...r, left: [...r.left, 'It forbids it. What you would have them do about it is not in it.'], read: true }); }
-  near.push(...inKind(text, book), ...dear(text), ...cheap(text), ...rested(text));
-  near.push(...forfeit(text, facts, book), ...conditioned(text, book), ...again(text, book), ...halves(text, book)); if (!near.length) near.push(...deeds(text));
+  // "anyone who owns more than one house must give one away": the deed may be one of the town's own, but what is to be done about it comes first
+  const late = []; for (const w of words) if (w.deed) { const r = reading(`nobody may ${w.words}`, book); if (r && !r.rules.some(WORDY)) (words.some((y) => !y.deed) ? late : near).push({ ...r, left: [...r.left, 'It forbids it. What you would have them do about it is not in it.'], read: true }); }
+  near.push(...[inKind(text, book)].filter(Boolean), ...dear(text), ...cheap(text), ...rested(text));
+  const rent = rentless(text, book); near.push(...rent, ...forfeit(text, facts, book), ...conditioned(text, book), ...again(text, book), ...(rent.length ? [] : halves(text, book))); if (!near.length) near.push(...deeds(text));
+  // an order too long for one line, in two that share the deed
+  const long = words[0]; if (long && !long.may && long.left.some((x) => /leaves out/.test(x))) { const two = twain(long.said); if (two) words.unshift({ ...long, rules: two.map((w) => ({ ...long.rules[0], words: w })), left: long.left.filter((x) => !/leaves out/.test(x)), both: true, words: two.join(' ') }); }
+  if (!near.length) near.push(...late);
   if (fun) {
     const everyone = fun.everyone ? literal(text.replace(/\b(?:i|me|myself|the (?:magistrate|mayor))\b/i, 'everyone')) : [];
-    return { say: fun.say, list: [...near, ...everyone.map((x) => ({ ...x, read: true })), ...(fun.words ? words : []), ...fun.laws.map(law), ...(fun.words ? [] : words)], first: near.length === 0, near: near.length, fun: near.length === 0, topic: fun.topic };
+    // his own words, when they are whole, are never left off for the sake of the joke
+    const whole = words.filter((w) => !w.left.some((x) => /leaves out/.test(x))).slice(0, 1), jokes = fun.laws.map(law), rest = words.filter((w) => !whole.includes(w));
+    return { say: fun.say, list: [...near, ...everyone.map((x) => ({ ...x, read: true })), ...(fun.words ? words : []), ...jokes.slice(0, 1), ...(fun.words ? [] : whole), ...jokes.slice(1), ...(fun.words ? [] : rest)], first: near.length === 0, near: near.length, fun: near.length === 0, topic: fun.topic };
   }
   return near.length || words.length ? { say: words[0]?.may && !near.length && !LIMIT.test(text) ? 'No law in the book forbids that, so it is allowed already. I can go further than that.' : '', list: [...near, ...words.map((x) => (LIMIT.test(text) ? { ...x, may: false } : x))], near: near.length, first: false } : null;
 }
