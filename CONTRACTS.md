@@ -1814,6 +1814,8 @@ Several agents are working in `game/` at the same time as the wave 1 joiner. Thi
 | `show/opening.js`, `data/prologue.json`, `tools/bake-prologue.mjs` | `w2-opening` |
 | `stage/{people,cast,props,beasts,sets}.js` | `w2-motion`, then `w2-speed`, then `w2-art-critic` |
 | the rest of `stage/` (new: `effects.js`) | `w2-speed`, then `w2-art-critic` |
+| `story/{stops,claims,text}.js` (from 04:00) | `w3-consequences`, then `w3-consequences-check`; the round 1 fixers ask it |
+| `show/{director,staging,routes,snapshot}.js`, `stage/camera.js` (from 04:00) | `w3-camera`, then `w3-camera-check`; `w2-plug` and the round 1 fixers ask it |
 | everything else: `index.html`, `main.js`, `shell/`, `ui/`, `story/`, `show/{director,staging,routes,snapshot}.js`, `sim/{engine,people,firms,homes,talk,cast,data}.js`, `sound/`, `clerk/builder.js` | `w1-join`, and its fixers after it |
 
 **For the joiner.** The clerk's wrong readings are being mended by `w2-plain`: list them, do not mend them. New file `clerk/plain.js`: a precise grammar that runs before the offline reader. A reading the clerk doubts is shown as two or three choices, never as settled law, so the sheet needs a clear place for those choices. Superseded reads and cancelled jobs reject with `superseded` and `cancelled`: neither is an error. On the page thread one stop's patches can block for 0.7 s. `tickets` can be shorter than three, and each has a `signer`. A resignation writes no END record. `state.night` must change gradually (a jump above 0.1 counts as a cut), with `snap.hour` correct.

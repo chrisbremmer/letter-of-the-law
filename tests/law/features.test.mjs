@@ -133,5 +133,5 @@ test('runs() says no to what was tried and only brought fines, and to what trans
     'ban custom words="walk on the left"', 'cap hire amt=3p', 'require open who=tavernkeeper h=6-10', 'require attend at=home h=20-6',
     'ban buy bread if=qty>2/day', 'ban work who=elder', 'cap sell bread amt=75%@usual', 'ban own chicken at=hook_street', 'ban own chicken at=docks']) assert.ok(ok(s), s);
   for (const s of ['cap own bucket amt=3i#street', 'ration - bread amt=2i/day#household', 'require breed cat', 'require hire', 'ban enter at=home', 'require gather at=square',
-    'ban raise goods', 'ban release rat un.that=loose', 'ban sell ale is=drunk', 'ban noise at=home', 'require own cat at=shop', 'require give food at=courthouse d=fri', 'require sell grain at=granary', 'require give coin who=employer d=fri', 'require work who=guard at=docks', 'ban work is=drunk']) assert.ok(!ok(s), s);
+    'ban raise goods', 'ban release rat un.that=loose', 'ban sell ale is=drunk', 'ban noise at=home', 'require own cat at=shop', 'require own food', 'require give house', 'require give food at=courthouse d=fri', 'require sell grain at=granary', 'require give coin who=employer d=fri', 'require work who=guard at=docks', 'ban work is=drunk']) assert.ok(!ok(s), s);
 });

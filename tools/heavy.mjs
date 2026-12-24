@@ -11,7 +11,7 @@ import os from 'node:os';
 const DIR = process.env.LOTL_QUEUE_DIR || os.tmpdir();
 const SLOTS = [0, 1].map((i) => path.join(DIR, `lotl-heavy-${i}.lock`)), LINE = path.join(DIR, 'lotl-heavy-line');
 // Work on the playable week goes first: it counts as having asked HEAD_START earlier. Everybody else still gets a turn.
-const HEAD_START = 180000, FIRST = /w1-|live-check|w2-plug|town-port|tests\/(town|law|record|tale|term|stage|cast|show|shell|gates|players)\b|\bgame\/(index|sim|stage|show|shell)/;
+const HEAD_START = 180000, FIRST = /w1-|live-check|w2-plug|w3-|town-port|tests\/(town|law|record|tale|term|stage|cast|show|shell|gates|players)\b|\bgame\/(index|sim|stage|show|shell)/;
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 async function myTurn(me, free) { // true if fewer live jobs stand ahead of me than there are free slots
   let ahead = 0;

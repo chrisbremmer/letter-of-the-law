@@ -16,6 +16,9 @@
 // Goods may be names or the engine's numbers. The engine's own stranger ids (-10 and below) become 203 to 262.
 // Laws are LawRecord ids ('L3'), acts are ACTIONS names, spots are numbers.
 //
+// SENTENCE is every punishment but a plain fine, which is FINE; a fine paid in goods is both. kind: fine warn jail seize banish shame
+// labour close dismiss. It says what was imposed. Whoever got it is shown serving it by sim/playback.js, from the resident's own state.
+//
 // LAW carries `do`, the kinds of rule in it (['bounty']). Give it with every start and amend. A repeal, or any other change that leaves it
 // out, takes what the law last had, so the record of an ending still says what ended.
 //
@@ -55,7 +58,7 @@ const EVENTS = {
   TAX: 'who@ law good n sum', WOKEN: 'who@ home firm', LICENCE: 'who@ law price left', TRADE: 'who@ from to law',
   THEFT: 'who@ owner@ good n back', GIFT: 'from@ to@ good n', SAW: 'who@ about@ act law forgone', BOND: 'a@ b@ now turned why',
   LOAN: 'lender@ sum law', END: 'how week breadDays trust purse', BOAT: 'who@ order slot arrangedDay',
-  RERUN: 'law who@ street measure with without' };
+  SENTENCE: 'who@ law act good kind n worth spot by@ payer@', RERUN: 'law who@ street measure with without' };
 
 // Tables: bulky facts in columns. word: a string or null, stored as a number into a list. who: a person, -9 if none.
 // slot and spot: -1 if none. The others are numbers, 0 if none. true and false are kept as 1 and 0.

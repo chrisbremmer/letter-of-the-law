@@ -28,6 +28,9 @@ const set = (words) => new Set(words.split(' ').map((w) => AX[w]));
 const SEEN = { gather: 'gather', surrender: 'surrender', export: 'export', steal: 'steal', queue: 'queue', make: 'make' };
 // What people do all day. A reason for one of these is a reason for that hour alone.
 const PASSIVE = set('sleep idle work buy visit queue home'), SPARE = set('sleep idle home'), HARD = set('hungry soup burnt ruin rough');
+// Sentences served out of doors: in the stocks, before the courthouse, and on town work, whose yield goes to the Granary. The hours are
+// those of STAND and GANG in sim/penalties.js. An exile without a bed is past the boundary stone by day.
+const COURT = 13, GRANARY = 12, BEYOND = 0, within = (h, a, b) => h >= a && h <= b;
 const QUIET = set('caught covert nightrun steal');
 const AT_HOME = set('sleep idle home make hide breed release hungry gift share circle let');
 const AT_SHOP = set('buy resell visit covert queue steal');
@@ -59,6 +62,7 @@ export function createPlayback(town) {
     loose: new Uint16Array(SLOTS * BEASTS.length), town: new Float32Array(SLOTS * 4), wilf: new Uint8Array(SLOTS), cues: [] };
   // shops: a row for each slot, { open, site, sign } of every firm. bred: who has ever bred what, for homes with hutches.
   const cues = [], adding = new Map(), whys = [], wrongs = [], shops = [], bred = new Set(), ruled = new Set(), strangers = new Map();
+  const fined = new Set(), turnout = new Map();          // turnout: whom a law had come to a place in these two hours, and where
   const beasts = BEASTS.map((b) => T.names.indexOf(b)), pending = { chest: [], trust: [], loose: BEASTS.map(() => []) };
   let slot = 0, acting = null, place = -1, shopping = null, visits = new Map(), went = new Map(), did = new Map(), larder = new Map();
   let slept = T.R.map((r) => r.house), stood = T.F.map((f) => f.site);
@@ -112,7 +116,13 @@ export function createPlayback(town) {
     THEFT(e, ref, d, s) {
       if (e.back || !(e.n > 0)) return; const f = firmOf(e.owner), where = went.get(e.who) ?? (f ? atFirm(f) : out(ROUGH));
       cue(AX.steal, e.who, d, s, ref, { ...where, good: numberOf(e.good), other: e.owner, n: e.n }); },
-    FINE(e, ref, d, s) { cue(AX.caught, e.who, d, s, ref, { at: -1, spot: e.spot, good: numberOf(e.good), other: e.by }); },
+    FINE(e, ref, d, s) {
+      fined.add(`${(d - firstDay) * 12 + s} caught ${e.who} ${e.law} ${e.act}`);
+      cue(AX.caught, e.who, d, s, ref, { at: -1, spot: e.spot, good: numberOf(e.good), other: e.by }); },
+    // A fine for the same breach has shown the hand on the shoulder already.
+    SENTENCE(e, ref, d, s) {
+      const key = `caught ${e.who} ${e.law} ${e.act}`; if (fined.has(`${(d - firstDay) * 12 + s} ${key}`)) return;
+      cue(AX.caught, e.who, d, s, ref, { at: -1, spot: e.spot, good: numberOf(e.good), other: e.by }, key); },
     REPORT(e, ref, d, s) {
       cue(e.true ? AX.report : AX.falseReport, e.who, d, s, ref, { ...whereabouts(AX.report), other: e.about }); },
     JOB(e, ref, d, s) { const f = T.F[e.firm]; if (!e.op || !f) return; const quit = e.op === 'quit';
@@ -187,7 +197,8 @@ export function createPlayback(town) {
   const called = (who, firm) => { if (!visits.has(who)) visits.set(who, new Set()); visits.get(who).add(firm); };
   const seen = (r, verb) => (r.act === AX.nightrun ? verb === 'import' || verb === 'export' : verb === SEEN[ACTIONS[r.act]]);
   watch('commit', (f, a) => {
-    const [verb, r, good, , , , where, covert] = a, was = place; place = where; const paid = f.apply(T, a); place = was;
+    const [verb, r, good, , , , where, covert] = a, was = place; if (verb === 'attend') turnout.set(r.id, T.spotOf(where));
+    place = where; const paid = f.apply(T, a); place = was;
     if (acting !== r || r.id < 0 || !seen(r, verb)) return paid;
     const old = did.get(r.id); if (!old || paid > old.paid) did.set(r.id, { place: where, good, paid, covert }); return paid; });
   T.rec.listen((k, e, ref, d, s) => { const f = HEAR[k]; if (f !== undefined) f(e, ref, d, s); });
@@ -198,7 +209,8 @@ export function createPlayback(town) {
   const later = (list) => {
     while (list.length && list[0][0] < slot) list.shift(); return list.reduce((sum, [t, x]) => (t > slot ? sum + x : sum), 0); };
   function step() {
-    const h = T.slot, day = (slot - h) / 12; went = new Map(); did = new Map(); larder = new Map(); strangers.clear(); visits.clear();
+    const h = T.slot, day = (slot - h) / 12; went = new Map(); did = new Map(); larder = new Map();
+    for (const m of [strangers, visits, turnout]) m.clear();
     if (h === 0) { slept = T.R.map((r) => r.house); stood = T.F.map((f) => f.site); }
     T.stepSlot();
     for (const [who, x] of larder) if (x.n > 3) cue(AX.hoard, who, firstDay + day, h, x.ref, { ...x.more, n: x.n });
@@ -225,8 +237,12 @@ export function createPlayback(town) {
     for (const [who, x] of went) if (x.at >= 256 && !visits.has(who)) called(who, x.at - 256);
     const was = (slot - 1) * P, from = (who) => (slot && (who < LOCALS || p.act[was + who] !== AX.sleep) ? p.spot[was + who] : -1);
     for (const [who, firms] of visits) for (const firm of firms) T.rec.visit({ who, firm, d, slot: h, fromSpot: from(who) });
-    for (const r of T.R) if (r.act === AX.sleep) T.rec.sleep({ who: r.id, d, slot: h, spot: spotOfHome(h < 3 ? slept[r.id] : r.house) });
+    for (const r of T.R) if (r.act === AX.sleep && !serving(r, h)) T.rec.sleep({ who: r.id, d, slot: h, spot: spotOfHome(h < 3 ? slept[r.id] : r.house) });
   }
+  /** The sentence somebody is serving in these two hours, or the place where a law wants them, if that leaves them nothing else to do. */
+  const serving = (r, h) => (!SPARE.has(r.act) || r.jail > 0 ? null : turnout.has(r.id) ? [AX.idle, turnout.get(r.id)]
+    : r.stocks === T.day && within(h, 3, 8) ? [AX.idle, COURT]
+    : r.toil >= T.day && within(h, 3, 7) ? [AX.work, GRANARY] : null);
   /** What one resident was doing, before any cue. */
   function cell(r, h, watched) {
     const i = slot * P + r.id, a = r.act, house = h < 3 ? slept[r.id] : r.house, seen = did.get(r.id), shop = went.get(r.id);
@@ -240,8 +256,10 @@ export function createPlayback(town) {
       good = seen.good; if (seen.covert) bits |= F.COVERT;
       const f = a !== AX.queue ? null : T.F.find((x) => x.place === seen.place && x.mine[0].out === T.daily);
       if (!AT_HOME.has(a)) spot = f ? atFirm(f) : out(T.spotOf(seen.place, r)); }
-    if (a === AX.sleep) { if (house < 0) act = AX.rough; else bits |= F.INSIDE; bits |= F.ASLEEP; }
+    const held = serving(r, h); if (held !== null) { act = held[0]; spot = out(held[1]); }
+    else if (a === AX.sleep) { if (house < 0) act = AX.rough; else bits |= F.INSIDE; bits |= F.ASLEEP; }
     // By day people idle on the doorstep. Where a law watches the streets, they do it indoors.
+    else if (house < 0 && r.exile && AT_HOME.has(a)) spot = out(BEYOND);
     else if (AT_HOME.has(a) && house >= 0 && (a !== AX.idle || NIGHT(h) || watched)) bits |= F.INSIDE;
     if (LINES.has(a)) bits |= F.QUEUE; if (LADEN.has(a)) bits |= F.CARRYING; if (a === AX.nightrun) bits |= F.COVERT;
     p.act[i] = act; p.spot[i] = spot.spot; p.at[i] = spot.at; p.good[i] = good; p.flags[i] = bits;

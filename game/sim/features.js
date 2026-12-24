@@ -77,9 +77,12 @@ export const HAVE = Object.freeze(Object.keys(BUILT));
 const INSIDE = list('granary tavern bakery courthouse church shop market square'), AT_DOOR = list('own hoard live breed release evict rent'), KEPT = list('own hoard live'), BROAD = new Set(['town', 'home', ...PLACES.map((p) => p.name), SPOTS[DOORS.ship[1]].key]);
 /** What the one constable does like anybody else. He makes, sells and breeds nothing, and his work is his beat. */
 const BYSTANDER = list('drink buy own hoard live rent enter loiter gather attend sleep leave steal');
+/** Asked of people, but not one thing they could keep or hand over: a sort of goods to keep ("have food"), or something the town holds no stock of. */
+const vague = (r) => r.do === 'require' && !!r.act && [].concat(r.obj ?? []).some((o) => { const g = OBJ[o]?.goods; return (HOLDING.has(r.act) && (o === 'goods' || g?.length > 1)) || (r.act === 'give' && o !== 'goods' && g === null); });
 /** What needs() does not know: the town's constable is one man with a post, and some acts have no whereabouts. */
 function astray(r) {
   const o = []; if (r.who?.includes('guard') && r.act && !habits.HABITS.includes(r.act) && !BYSTANDER.has(r.act) && !(r.do === 'require' && r.act === 'work' && H.eye !== null)) o.push('patrol'); if (curfew(r) || !r.act || habits.HABITS.includes(r.act)) return o;
+  if (vague(r)) o.push('duty');
   if (HOLDING.has(r.act) && ['ban', 'cap', 'tax', 'schedule', 'license'].includes(r.do) && scopes(r).every((s) => !s.at || s.at.every((w) => w === 'street' || INSIDE.has(w)) || s.at.every((w) => BROAD.has(w) || w.includes('_')))) return o;
   for (const s of scopes(r)) for (const w of s.at ?? []) if (AT_DOOR.has(r.act) ? !(BROAD.has(w) || w.includes('_') || (w === 'street' && !KEPT.has(r.act))) : w === 'home') { o.push('be'); return o; } return o;
 }
