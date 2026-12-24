@@ -106,9 +106,9 @@ function tail(x, act) {
 
 /** Somebody took a habit up because the law asks for it, or is paid for it. */
 const taken = (act) => ({ charm: 6, gag: null, at: (x) => x.e, tally: (x) => (x.pays ? x.c.all('CLAIM', { d: x.w, ...his(x), act }) : []),
-  size: (x) => (NIGHT.has(x.e.s) ? 9 : x.e.d === x.w[1] ? 4 : 0),
+  size: (x) => (NIGHT.has(x.e.s) ? 9 : x.e.d === x.week[1] ? 4 : 0),
   one: (x) => { const r = ruleOf(x.c.law, act), h = habit(r, act), f = { hour: x.c.hour(x.e, 's') }, day = { day: x.c.day(x.e, 'd') };
-    const late = x.sets('require') && !r.when && x.e.d === x.w[1] && !(r.amt?.per === 'day'), own = x.q('CLAIM', { ...his(x), act });
+    const late = x.sets('require') && !r.when && x.e.d === x.week[1] && !(r.amt?.per === 'day'), own = x.q('CLAIM', { ...his(x), act });
     return [x.pays && line(`${h.past} {times}. The town paid {sum}.`, { times: x.c.times(own), sum: x.coins('CLAIM', { ...his(x), act },
       'paid') },
       [x.c.is(own, '>=', 1)]), late && line(`Left it until {day}. ${h.past} at {hour}.`, { ...f, ...day }),
@@ -166,7 +166,7 @@ export const OWN = {
 };
 
 // ---- groups read from other records ---------------------------------------------------------------------------------------------
-/** How the town got even: by fines, by other punishments, or only by a constable who saw. A report may bring a fine that nobody saw coming. */
+/** How the town got even: by fines, by other punishments, or only by a constable who saw. A report may bring a fine that nobody saw. */
 function caught(x, who, d = x.w) {
   const act = who === undefined ? { d } : { who, d }, fines = x.q('FINE', { ...mine(x), d, ...(who !== undefined && { payer: who }) });
   const ways = [['fined', fines, 'payer'], ['punished', x.q('SENTENCE', { ...mine(x), ...act }), 'who'], ['caught', x.q('OFFENCE',
@@ -191,7 +191,8 @@ const BROKE = { charm: 7, gag: null, at: (x) => x.e, share: 0.75, tally: (x) => 
       line(`Broke it {times}.${end}`, { times: x.c.times(n), ...last }, when)];
     return [w && x.e.act !== 'keep' && line(`${put} on {n}.${end}`, { ...f, n: x.c.count(days, { unit: night ? 'night' : 'day' }),
       ...last },
-      [...when, x.c.is(days, '>=', 2)]), !k.word && w && line(`${w.past} on {day}.${m ? end : ' Was not caught.'}`, { ...f, day, ...last }, when),
+      [...when, x.c.is(days, '>=', 2)]), !k.word && w &&
+        line(`${w.past} on {day}.${m ? end : ' Was not caught.'}`, { ...f, day, ...last }, when),
     !k.word && line(`Broke it on {day}.${m ? end : ' Was not caught.'}`, { day, ...last }, when)]; },
   many: (x) => { const k = caught(x), n = x.people('OFFENCE', mine(x), 'who');
     return [line(k.word ? `{n} broke it. {k} ${were(x.c.ask(k.people))} ${k.word}.` : '{n} broke it. Nobody was caught.', { n,
@@ -199,7 +200,8 @@ const BROKE = { charm: 7, gag: null, at: (x) => x.e, share: 0.75, tally: (x) => 
       k.word ? [] : k.none)]; },
   got: (x) => { const all = x.q('OFFENCE', mine(x)), folk = x.q('OFFENCE', mine(x), 'distinct', 'who'), k = caught(x),
     often = !STEADY.has(x.e.act) && x.c.ask(all) > x.c.ask(folk);
-    return [line(`{n} broke the law${often ? ', {times} in all' : ''}. ${k.word ? `{k} ${were(x.c.ask(k.people))} ${k.word}.` : 'Nobody was caught.'}`,
+    return [line(`{n} broke the law${often ? ', {times} in all' : ''}. ${
+      k.word ? `{k} ${were(x.c.ask(k.people))} ${k.word}.` : 'Nobody was caught.'}`,
       { n: x.c.count(folk, { unit: 'person' }), ...(often && { times: x.c.times(all) }), ...(k.word && { k: x.c.count(k.people) }) },
         k.word ? [] : k.none)]; } };
 /** Punishments other than money, as they are borne. */
@@ -313,13 +315,16 @@ const REASONS = [
     card: (x) => line('Is {n}, and the youngest here. There are no children.', { n: age(x) }),
       got: (x) => line('The youngest person in town is {n}. The law is obeyed.', { n: age(x) }) },
   // the engine knows him by his trade in the register, which is not the Church
-  { of: (law) => !law.laws.length && missing(law) === 'priest', who: () => VICAR, card: (x) => line(`Is ${LISTED} in the register. The law missed him.`,
+  { of: (law) => !law.laws.length && missing(law) === 'priest', who: () => VICAR,
+    card: (x) => line(`Is ${LISTED} in the register. The law missed him.`,
     {}, [sworn(x)]), got: (x) => line(`The register has the vicar down as ${LISTED}. The law touched nobody.`, {}, [sworn(x)]) },
-  { of: (law) => !law.laws.length && missing(law), card: (x) => line(`Had nobody to fine. The register lists no ${WHO[missing(x.c.law)].many}.`,
+  { of: (law) => !law.laws.length && missing(law),
+    card: (x) => line(`Had nobody to fine. The register lists no ${WHO[missing(x.c.law)].many}.`,
     {}), got: (x) => line(`The register lists no ${WHO[missing(x.c.law)].many}. The law is obeyed.`, {}) },
   { of: (law) => !law.laws.length && gone(law), card: (x) => line(`Had nobody to fine. There ${gone(x.c.law)} in town.`, {}),
     got: (x) => line(`There ${gone(x.c.law)} in town. The law is obeyed.`, {}) },
-  { of: (law) => !law.laws.length && hoarded(law), card: (x) => line(`Had nobody to fine. Nobody here has more than one ${hoarded(x.c.law)}.`,
+  { of: (law) => !law.laws.length && hoarded(law),
+    card: (x) => line(`Had nobody to fine. Nobody here has more than one ${hoarded(x.c.law)}.`,
     {}), got: (x) => line(`Nobody here has more than one ${hoarded(x.c.law)}. The law is obeyed.`, {}) },
   { of: (law) => !law.laws.length, card: () => line('Had nobody to fine. The law fits nobody in this town.', {}),
     got: () => line('The law fits nobody in this town. It is obeyed.', {}) },
@@ -346,6 +351,10 @@ const REASONS = [
     who: (x) => x.first('INSPECT', { ...mine(x), who: STARS })?.who, got: (x) => { const v = x.q('INSPECT', mine(x));
       return line('The inspector asked {n} about it. Everybody passed.', { n: x.people('INSPECT', mine(x), 'who') },
       [x.c.is(v, '>=', 10), x.c.is(x.q('INSPECT', { ...mine(x), passed: false }), '==', 0)]); } },
+  // to hand something in is an act, and the log would have it: "everybody obeyed" is not true of a law that nobody took up
+  { of: (law) => law.rules.some((r) => r.do === 'require' && r.act === 'surrender'),
+    card: (x) => line('Nobody handed anything in. Nobody was fined.', {}, still(x).concat(x.c.is(x.q('CLAIM', mine(x)), '==', 0))),
+    got: (x) => line('Nobody handed anything in. Nobody was fined.', {}, still(x).concat(x.c.is(x.q('CLAIM', mine(x)), '==', 0))) },
   { of: () => true, who: (x) => covered(x), card: (x) => line('Obeyed it all week. So did everybody else.', {}),
     got: (x) => line('Nobody broke the law, and nobody had to change a thing.', {}, [idle(x)]) },
   { of: () => true, card: (x) => line('Had nobody to fine. Nobody had to change a thing.', {}, [idle(x)]),
@@ -358,7 +367,8 @@ const hoarded = (law) => law.rules.flatMap((r) => (r.do === 'cap' && r.act === '
 const capped = (law) => law.laws.find((l) => l.effect === 'cap' && l.on.verb.includes('sell') && l.on.good?.length === 1 && l.amount > 0);
 const dearest = (x) => x.c.all('SALE', { d: x.w, made: capped(x.c.law).on.good[0] }).filter((s) => isPerson(s.seller))
   .reduce((a, s) => (!a || s.price > a.price + 1e-6 ? s : a), null);
-const under = (x, s) => x.c.is({ k: 'SALE', where: { d: x.w, made: s.made }, get: 'max', of: 'price' }, '<=', capped(x.c.law).amount + 1e-6);
+const under = (x, s) =>
+  x.c.is({ k: 'SALE', where: { d: x.w, made: s.made }, get: 'max', of: 'price' }, '<=', capped(x.c.law).amount + 1e-6);
 /** The first trade a law names that the register does not have. */
 const missing = (law) => (law.rules.every((r) => list(r.who).length) ? law.rules.flatMap((r) => list(r.who)).find((w) => WHO[w] &&
   WHO[w].trade === null && w !== 'child') : undefined);
@@ -456,7 +466,7 @@ function sales(log, law, days) {
     if (hit.length) out.push({ dodge: `stopped ${hit[0].e.made}`, act: 'stopped', deed: STOPPED, list: hit.map(as), score: 67 }); }
   return out;
 }
-/** For a hungry Sunday: how many were fined under the law just sealed. x.e is one of the fines. Two facts, and no word on what joins them. */
+/** For a hungry Sunday: how many were fined under the law just sealed. x.e is one of the fines. Two facts, and no word to join them. */
 export function besideHunger(x, n) {
   const w = wrong(x, x.e), q = x.q('FINE', mine(x), 'distinct', 'payer');
   return w && line(`{k} ${were(x.c.ask(q))} fined for ${w.ing}. {n} went without supper at least once.`, { ...w.fills,

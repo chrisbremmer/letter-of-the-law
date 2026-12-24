@@ -129,3 +129,6 @@ test('the words of a custom are bent, or left alone', () => {
     ['Hugged a stranger', 'Cried', 'Was nice', 'Sang at noon', 'Ate with their mouth open', 'Queued']);
   assert.deepEqual(['say', 'point at', 'carts in the middle', 'drink on the job or take bribes', 'say sorry if you bump', '', null].map(past), Array(7).fill(null));
   assert.equal(bend('whistle').ing, 'whistling'); assert.equal(bend('lie').ing, 'lying'); assert.equal(bend('be nice').many, 'were nice'); });
+
+test('a habit taken up on Monday was not left until Monday', () => {
+  each((r) => { for (const s of r.stops) if (/^Left it until /.test(s.card.did.text)) assert.equal(s.day, r.days[1], s.card.did.text); }); });

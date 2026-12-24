@@ -9,7 +9,7 @@ const read = (rec, ...weeks) => createLog(weeks.map((w) => rec.week(w)));
 test('every kind of section 7.3 can be called on both recorders, with every field it lists', async () => {
   const doc = await readFile(new URL('../../CONTRACTS.md', import.meta.url), 'utf8'), part = doc.slice(doc.indexOf('### 7.3'), doc.indexOf('### 7.4'));
   const kinds = [...part.matchAll(/^\| ([A-Z]+) \|/gm)].map((m) => m[1]).filter((k) => k !== 'HEAR');
-  assert.equal(kinds.length, 54); assert.deepEqual([...kinds].sort(), Object.keys(FIELDS).sort());
+  assert.equal(kinds.length, 55); assert.deepEqual([...kinds].sort(), Object.keys(FIELDS).sort());
   const none = nullRecorder(), rec = createRecords(clock(21, 4), { strict: true });
   assert.equal(none.on, false); assert.equal(rec.on, true); none.when('dawn'); assert.equal(none.set(1, {}), 0);
   assert.deepEqual(none.week(3), { week: 3, events: [], tables: {} });

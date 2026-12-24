@@ -847,7 +847,7 @@ Records are written inside the simulation where the thing happens, never worked 
 
 ### 7.3 Every record
 
-`FACTS.md` speaks of 49 record types, but its table lists 53. All 53 are below, with two the counters need, LOSS and LARDER. **Lines** counts the script lines that need each. **W** is the wave, with its group in wave 2.
+`FACTS.md` speaks of 49 record types, but its table lists 53. All 53 are below, with two the counters need, LOSS and LARDER, and SENTENCE, added in wave 2. **Lines** counts the script lines that need each. **W** is the wave, with its group in wave 2.
 
 | Kind | Fields | Written by | W | Lines |
 |---|---|---|---|---|
@@ -880,6 +880,7 @@ Records are written inside the simulation where the thing happens, never worked 
 | MOVE | `who from to fromSpot toSpot cost already` (who lived there) | homes | A | 26 |
 | OFFENCE | `who law act good seen` | engine, `sin()` | B | 44 |
 | FINE | `who law act good sum paid spot by payer days` | engine, `punish()` | B | 82 |
+| SENTENCE | `who law act good kind n worth spot by payer`: every punishment but a plain fine (warn, jail, seize, banish, shame, labour) | penalties | B | 0 |
 | PATROL | `spot checked`, each slot | constable | B | 7 |
 | INSPECT | `home who law items: { good, n, shownAs }[] passed` | people | B | 25 |
 | REPORT | `who about act law paid true` | talk | B | 38 |

@@ -73,7 +73,7 @@ test('a week plays to its end, waiting at each card until told', () => {
   const { d, told, run, result } = theatre(); d.play(result, result.stops); run(30);
   assert.deepEqual(told.stops, ['S1']); assert.equal(told.ends, 0); const stood = d.slot; run(5); assert.equal(d.slot, stood, 'the clock stands during a card');
   d.resume(); run(30); assert.deepEqual(told.stops, ['S1', 'S2']); d.resume(); run(30); d.resume(); run(60);
-  assert.deepEqual(told.stops, ['S1', 'S2', 'S3']); assert.equal(told.ends, 1); assert.deepEqual(told.days, [0, 1, 2, 3, 4, 5, 6]); assert.equal(told.captures, 3);
+  assert.deepEqual(told.stops, ['S1', 'S2', 'S3']); assert.equal(told.ends, 1); assert.deepEqual(told.days, [0, 1, 2, 3, 4, 5, 6]);
   assert.ok(told.modes.includes('sweep') && told.modes.includes('hold'));
 });
 test('the one it is about is in sight, ringed and looked at', () => {

@@ -91,7 +91,7 @@ function lookBetween(play, gags, lo, hi, mid, seen, told) {
 
 /**
  * plan(week, stops) -> Segment[]. A pure function, so that tests can read the whole week without a stage.
- * Beyond the contract, a segment may have `cut` (jump there, no journey) and `still` (take the newspaper's picture when it ends).
+ * Beyond the contract, a segment may have `cut` (jump there, no journey) and `still` (what somebody does, just before the card about it).
  * One stop: the camera arrives, the act happens, the camera goes to the face, the card lands. The act of the spread is a street of doors.
  * Shots: `act` and `hero` stand wherever show/lead.js finds a clear view; the others are places in stage/camera.js.
  * look: { gag, who, ref } on a hold between stops, what somebody is seen doing there and the record of it.
@@ -193,7 +193,7 @@ function quietWeek(log, code) {
  */
 export function createDirector({ stage, staging = makeStaging, reduced = false, phone = false, log = () => null, code = () => 0,
     problem = () => null, onStop = () => {}, onDay = () => {}, onEnd = () => {}, onLook = () => {} }) {
-  const ask = (x) => (typeof x === 'function' ? x() : x), stills = new Map();
+  const ask = (x) => (typeof x === 'function' ? x() : x);
   let told = new Set(), town = null;                                         // looks round already had, in this town
   // state: dark rest play card over
   let snap = null, segs = [], at = 0, ms = 0, slot = 0, state = 'dark', fresh = false, cut = false, quick = 1, hurry = false, day = -1;
@@ -269,24 +269,15 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     about = next && s.kind !== 'sweep' && next.focus.who === s.focus.who ? next.stop : null;
     aim(s.shot, s.focus, s.shot === 'hero' ? 1900 : s.kind === 'sweep' ? s.ms + 700 : 2300, s.cut === true);
     if (s.look && state === 'play') onLook({ ...s.look, slot: s.from, ms: s.ms });
-    if (s.kind === 'card') { state = 'card'; slot = Math.min(END, s.from); picture(s.stop); fresh = true; onStop(s.stop); }
+    if (s.kind === 'card') { state = 'card'; slot = Math.min(END, s.from); fresh = true; onStop(s.stop); }
   }
   function finish() { if (state === 'over') return; state = 'over'; about = null; slot = END; onEnd(); }
-  /** The newspaper's picture of a stop, kept as a small file. If the stage cannot give one, the paper has the scene set again. */
-  function picture(stop) {
-    const key = `${week} ${stop.id}`; if (stills.has(key)) return; stills.set(key, null);
-    Promise.resolve(stage.capture(640, 400)).then(async (bitmap) => {
-      if (!bitmap) return; const c = new OffscreenCanvas(bitmap.width, bitmap.height); c.getContext('2d').drawImage(bitmap, 0, 0);
-      bitmap.close?.(); stills.set(key, await c.convertToBlob({ type: 'image/jpeg', quality: 0.82 }));
-    }).catch(() => stills.delete(key));
-  }
 
   function advance(dt) {
     fresh = false; quick += ((hurry ? 3.2 : 1) - quick) * Math.min(1, dt * 6); let left = dt * 1000 * quick;
     while (state === 'play' && left > 0) {
       const s = seg(), rest = s.ms - ms; if (left < rest) { ms += left; break; }
       left -= rest; slot = Math.min(END, s.to);
-      if (s.still) { const next = segs.slice(at).find((x) => x.kind === 'card'); if (next) picture(next.stop); }
       begin(at + 1); }
     if (state === 'play') { const s = seg(), k = s.cut ? 1 : s.ms ? ms / s.ms : 1; slot = Math.min(END, s.from + (s.to - s.from) * k); }
     const today = Math.floor(slot / 12); if (state !== 'rest' && today !== day) { day = today; onDay(today); }
@@ -392,8 +383,6 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
 
   return {
     get slot() { return slot; }, get snapshot() { return snap; }, get segments() { return segs; }, get state() { return state; },
-    /** 'week stopId' -> Blob, the pictures taken so far. Null while one is being made. */
-    stills,
     /**
      * The record behind the trick this person is in the middle of, or null. A queue or a face is no trick: there the person matters more.
      */

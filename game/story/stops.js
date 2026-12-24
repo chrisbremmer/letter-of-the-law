@@ -1,7 +1,7 @@
 // What a week was about: up to three stops with their case cards, and the three lines of Sunday (CONTRACTS 8.6).
 // stops() is called by sim/term.js in the worker at the end of seal(), sunday() by shell/game.js on the page. Both only read the log.
 // The law sealed this week is told first: by a dodge (deeds.js) or by what else it did (own.js). Older laws get the stops that are left.
-import { DEEDS, line, loan, moment, scene, tell } from './deeds.js';
+import { DEEDS, inKind, line, loan, moment, scene, tell } from './deeds.js';
 import { BORNE, FINED, OWN, besideHunger, finedLines, ownGroups } from './own.js';
 import { isPerson } from './text.js';
 import { createLog } from '../sim/records.js';
@@ -91,7 +91,9 @@ function up(x, deed) {
   const gain = { k: 'WHY', where: { id: x.e.id }, get: 'first', of: 'gain' };
   const PER = { day: 'a day', week: 'a week' }[x.e.per], sums = ['shift', 'relocate', 'split', 'front', 'register', 'pay', 'underpay',
     'hire', 'dismiss'].includes(deed);
-  return tell(x, 'card.up', [line('{sum}, paid by the town', { sum: c.money(sum) }, [c.is(sum, '>=', 0.5), c.is(shut('sum'), '>=', 0.5)],
+  const k = inKind(x, own);
+  return tell(x, 'card.up', [k && line('{lot}, from the town', { lot: k.lot }, [k.some, k.all]),
+    !k && line('{sum}, paid by the town', { sum: c.money(sum) }, [c.is(sum, '>=', 0.5), c.is(shut('sum'), '>=', 0.5)],
     c.all('CLAIM', { ...own, d: x.w }).slice(0, 12)),
     claims.length > 0 && line('{sum}, which the town still owes', { sum: c.money(owed) }, [c.is(owed, '>=', 1)],
     claims.slice(0, 6)), l && line('{sum}, the price of {a}', { sum: c.money(price), a: c.good(x.e, 'good', { a: true }) },
@@ -129,7 +131,8 @@ export function stops({ log, week, book, play, guilt = () => null, seen = [] }) 
     sins({ who: e.who, law, d: at.d, s: at.s });
   /** A shop that moved its hours into hours that are forbidden too has not got round anything. */
   const late = (g, e, at) => g.act === 'shift' &&
-    log.list('OFFENCE', { d: [e.d, days[1]], who: e.who, law: g.law.id, act: ['open', 'work'] }).some((o) => o.s === at.s || !ruled(g.law).some((l) => l.when || l.days));
+    log.list('OFFENCE', { d: [e.d, days[1]], who: e.who, law: g.law.id, act: ['open', 'work'] })
+      .some((o) => o.s === at.s || !ruled(g.law).some((l) => l.when || l.days));
   const add = (kind, g, e, x, card, more = {}) => {
     const deed = g.deed, at = more.at ?? deed?.at(x) ?? e, found = e.k === 'WHY' && DEEDS[g.act] ? blame(e, g.law) : null;
     used.add(e.who);
@@ -309,6 +312,8 @@ function bestOf(log, week, days) {
   const add = (e, make) => e && lines.push([e, make]);
   const paid = (of, start, end) => (x, e) => {
     const own = { who: e.who, law: e.law, d: [0, days[1]] }, f = { who: x.c.introduce(e.who), sum: x.c.money(e, of) };
+    const k = of === 'sum' && x.kind && inKind(x, { who: e.who, law: e.law });
+    if (x.kind) return [k && line(`{who}. The town gave ${x.p.him} {lot}.`, { who: f.who, lot: k.lot }, [k.some, k.all], [e])];
     return [line(`{who}. ${start} ${x.p.him} {sum} for {good}${end}.`, { ...f, good: x.c.good(x.q('CLAIM', own, 'last', 'good')) },
       [x.c.is(x.q('CLAIM', own, 'distinct', 'good'), '==', 1)], [e]), line(`{who}. ${start} ${x.p.him} {sum}${end}.`, f, [], [e])]; };
   const town = paid('sum', 'The town paid', ''), old = paid('total', 'The old law paid', ' before it ended');
@@ -344,8 +349,10 @@ const REASON = {
   fined: (x, he) => { const f = x.first('FINE', { payer: x.who }); if (!f) return null;
     const own = { payer: x.who };
     return x.c.ask(x.q('FINE', own, 'sum', 'paid')) > 0 ?
-      [`${he} paid {sum} in fines.`, { sum: x.coins('FINE', own, 'paid') }, f] : [`${he} was fined {n}, and paid nothing.`, { n: x.c.times(x.q('FINE', own)) }, f]; },
-  punished: (x, he) => { const s = x.first('SENTENCE', { who: x.who }); return s && BORNE[s.kind] && [`${he} ${BORNE[s.kind][0]}.`, {}, s]; },
+      [`${he} paid {sum} in fines.`, { sum: x.coins('FINE', own, 'paid') }, f] :
+      [`${he} was fined {n}, and paid nothing.`, { n: x.c.times(x.q('FINE', own)) }, f]; },
+  punished: (x, he) => { const s = x.first('SENTENCE', { who: x.who });
+    return s && BORNE[s.kind] && [`${he} ${BORNE[s.kind][0]}.`, {}, s]; },
   taxed: (x, he) => { const t = x.first('TAX', { who: x.who }); return t && [`${he} paid {sum} in tax.`,
     { sum: x.coins('TAX', { who: x.who }, 'sum') }, t]; },
   'paid by the town': (x, he) => { const l = x.first('CLAIM', { who: x.who }); return l && [`The town paid ${x.p.him} {sum}.`,

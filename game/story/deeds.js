@@ -17,7 +17,7 @@ export function scene(log, law, days, e, week = days) {
     { unit: 'person' }), coins: (k, where, of) => c.money(q(k, where, 'sum', of)), lot: (k, where, of) => c.count(q(k, where, 'sum', of),
     { good }), first: (k, where) => c.all(k, { d: w, ...where })[0] ?? null, sets: (effect,
     verb) => does.some((l) => l.effect === effect && (!verb || l.on.verb.includes(verb))),
-    pays: does.some((l) => l.effect === 'subsidy'),
+    pays: does.some((l) => l.effect === 'subsidy'), kind: does.find((l) => l.kind)?.kind ?? null,
     free: does.some((l) => l.effect === 'subsidy' && l.percent >= 100) };
 }
 /**
@@ -70,10 +70,21 @@ function doors(x) {
     return { now, old, twelve, f: { now: x.c.hour(now, 'startSlot'), old: x.c.hour(old, 'startSlot', twelve ? {} : { short: true }) } }; }
   return null;
 }
+/**
+ * A law may pay in pints. The CLAIM has only what they are worth, so the pints are counted from the town's gifts (GIFT, from -1). When the
+ * shops run dry the town pays in coins, and then no line may say that it was all ale.
+ */
+export function inKind(x, own) {
+  if (!x.kind) return null; const who = own.who === undefined ? {} : { to: own.who }, brought = x.q('CLAIM', own, 'sum', 'n');
+  const q = x.q('GIFT', { from: -1, good: x.kind.good, ...who }, 'sum', 'n'), due = x.c.ask(brought) * x.kind.n;
+  return { lot: x.c.count(q, { good: x.kind.good }), some: x.c.is(q, '>=', 1), all: x.c.is(q, '>=', due - 0.01), ran: x.c.is(q, '<', due - 0.01),
+    good: x.c.good({ get: 'first', k: 'GIFT', where: { d: x.w, from: -1, good: x.kind.good }, of: 'good' }) }; }
 /** What the town did with what was brought to it. Half of it may be owed still: then the sum that was paid is no price for the lot. */
 const settled = (x, own, tail = '', more = {}, when = []) => {
   const n = x.lot('CLAIM', own, 'n'), sum = x.coins('CLAIM', own, 'paid'), owed = x.coins('CLAIM', own, 'owed'),
     has = (of, op, v) => x.c.is(x.q('CLAIM', own, 'sum', of), op, v), two = has('n', '>=', 2);
+  const k = inKind(x, own); if (k) return [line(`The town gave {lot} for {n}.${tail}`, { lot: k.lot, n, ...more }, [two, k.some, k.all, ...when]),
+    line(`The town gave {lot} for {n}, and coins when it ran out.${tail}`, { lot: k.lot, n, ...more }, [two, k.some, k.ran, ...when])];
   return [line(`The town took {n}, paid {sum} and owes {owed}.${tail}`, { n, sum, owed, ...more }, [two, has('owed', '>=', 1),
     has('paid', '>=', 1), ...when]), line(`The town took {n}, and owes {owed} for them.${tail}`, { n, owed, ...more }, [two,
     has('owed', '>=', 1), has('paid', '<', 1), ...when]), line(`The town paid {sum} for {n}.${tail}`, { n, sum, ...more }, [two,
@@ -118,7 +129,9 @@ export const DEEDS = {
       const own = { who: x.who, good: x.good }, born = x.q('SOURCE', own, 'sum', 'born'), n = x.q('CLAIM', { ...own, act: 'surrender' },
         'sum', 'n');
       const cut = x.q('LAW', { law: x.e.law, op: 'amend' }), f = { born: x.c.count(born, { good: x.good }), n: x.c.count(n) };
+      const k = inKind(x, { ...own, law: x.e.law });
       return [line('Bred {born} anyway. The town bought {n}.', f, [x.c.is(cut, '>=', 1), x.c.is(n, '>=', 1), x.c.is(born, '>=', 1)]),
+        k && line('Bred {born} at home. The town gave {lot}.', { born: f.born, lot: k.lot }, [k.some, k.all, x.c.is(born, '>=', 1)]),
         line('Bred {born} at home. The town bought {n}.', f, [x.c.is(n, '>=', 1), x.c.is(born, '>=', 1)]), line('Bred {born} at home.',
         { born: f.born }, [x.c.is(born, '>=', 1)])]; },
     many: (x) => [line('By {day}, {n} had bred {good} for the town.', { day: x.c.day(x.q('WHY', x.same, 'last', 'd')), n: x.crowd(),
@@ -141,6 +154,8 @@ export const DEEDS = {
     one: (x) => { const own = { who: x.who, good: x.good, law: x.e.law }, n = x.q('CLAIM', own, 'sum', 'n');
       const f = { n: x.c.count(n, { good: x.good, a: true }) }, sum = x.coins('CLAIM', own, 'paid'), owed = x.coins('CLAIM', own, 'owed');
       const all = x.c.is(n, '>=', 1), due = x.q('CLAIM', own, 'sum', 'owed'), paid = x.q('CLAIM', own, 'sum', 'paid');
+      const k = inKind(x, own); if (k) return [line('Handed in {n}. The town gave {lot}.', { ...f, lot: k.lot }, [all, k.some, k.all]),
+        line('Handed in {n}.', f, [all])];
       return [line('Handed in {n}. The town paid {sum}.', { ...f, sum }, [all, x.c.is(due, '<', 1), x.c.is(paid, '>', 0)]),
         line('Handed in {n}. Was paid {sum}. Is owed {owed}.', { ...f, sum, owed }, [all, x.c.is(due, '>=', 1), x.c.is(paid, '>=', 1)]),
         line('Handed in {n}. The town owes {owed}.', { ...f, owed }, [all, x.c.is(due, '>=', 1)])]; },
@@ -210,8 +225,9 @@ export const DEEDS = {
         line('{n} bought {good}, and the town paid {sum}.', { n: x.people('CLAIM', { good: x.good, law: x.e.law, act: 'buy' }, 'who'),
         good: x.c.good(x.e, 'good'), sum: x.coins('CLAIM', { good: x.good, law: x.e.law, act: 'buy' }, 'paid') })]; } },
   lend: { charm: 10, gag: 'lend', at: (x) => loan(x), one: (x) => {
-      const l = loan(x); if (!l) return []; const mine = l.to === x.who, it = back(l), f = { n: x.c.count(l, 'n', { good: x.good,
-        a: true }), who: x.c.name(l, mine ? 'from' : 'to') };
+      const l = loan(x); if (!l) return []; const mine = l.to === x.who, cash = (l.good ?? 'coin') === 'coin';
+      const it = back(l) && (cash ? 'it' : back(l));
+      const f = { n: cash ? x.c.money(l, 'n') : x.c.count(l, 'n', { good: x.good, a: true }), who: x.c.name(l, mine ? 'from' : 'to') };
       const passed = [x.c.is(x.q('INSPECT', { who: x.who, law: x.e.law, d: l.d, passed: true }), '>=', 1)], had = it ?
         [x.c.is({ k: 'LEND', where: { id: l.id }, get: 'first', of: 'backDay' }, '>=', l.d)] : [];
       return mine ? [it && line(`Borrowed {n} from {who}. Passed inspection. Gave ${it} back.`, f, [...passed, ...had], [l]), it &&
@@ -333,7 +349,8 @@ export const DEEDS = {
   register: { charm: 10, gag: null, at: (x) => x.first('TRADE', { who: x.who }),
     one: (x) => { const t = trade(x); return [t && line(`Went to the courthouse, and came out ${t.a}.`, {}, t.when, [t.e])]; },
     many: (x) => [became(x), line('{n} changed trade at the courthouse.', { n: x.crowd() })], got: (x) => { const t = trade(x);
-      return [became(x), t && line(`{who}, went to the courthouse and came out ${t.a}.`, { who: x.c.introduce(x.who) }, t.when, [t.e])]; } },
+      return [became(x), t && line(`{who}, went to the courthouse and came out ${t.a}.`,
+        { who: x.c.introduce(x.who) }, t.when, [t.e])]; } },
   /** A landlord who may not let, or not for enough. The people in the room are in the TRUST records, with who turned them out. */
   vacate: { charm: 8, gag: null, at: (x) => x.first('TRUST', { why: 'eviction', other: x.who, law: x.e.law }),
     size: (x) => x.c.ask(out(x, { other: x.who })),
