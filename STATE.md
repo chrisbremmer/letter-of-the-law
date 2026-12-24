@@ -34,5 +34,7 @@ Start no new round after 90% of the weekly allowance, or after 18:00 on 24 Decem
 ## Notes from the simulation port
 `run(n)` counts weeks. `forkTown` works only at block 0. Heavy taxes on going out, working or keeping things still cause famine; tenants are fined for paying rent; fines start on day one: all tuning for `term`. One prompt-wording test in `tests/shell/claude.test.mjs` fails until the tuned clerk is copied in.
 
+- Reviewed by a second agent on 24 December, no changes needed. Prologue chest corrected to 3,400 (CONTRACTS 6.5). Firm owners can go into debt: say "owes". Lettice was in debt by week 8 in 5 of 8 towns: tuning for `term`.
+
 ## Known weak spots
 Ten-week terms are too hard (careful play survived 0 of 5). The clerk without Claude misses its target. Phone start-up (5.4 s against 5) and night rain (16.6 ms) need a quiet machine. Motion has hardly been watched. Live Claude, real phones and the final sound need the owner.

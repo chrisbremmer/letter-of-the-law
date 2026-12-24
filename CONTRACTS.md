@@ -742,8 +742,10 @@ inheritedFor(code) -> { typed, short }
 **The prologue's own settings.** With the rats problem as `crises.mjs` has it, 1,400 loose rats empty the chest on the first morning. The town then ends at its credit limit, bankrupt, with 0 to 5 breeders in four seeds: no film. These starting values were tried on ten seeds (*measured*):
 
 ```js
-PROLOGUE = { code: null, seed, chest: 2800, credit: 0, loose: { rat: 200 }, room: { rat: 2 }, bounty: 4 }
+PROLOGUE = { code: null, seed, chest: 3400, credit: 0, loose: { rat: 200 }, room: { rat: 2 }, bounty: 4 }
 ```
+
+**Corrected on 24 December with the real cast (*measured*):** at a chest of 2,800 the money ran out or breeding collapsed mid-prologue in 89 of 160 seeds. At 3,400 it held in 39 of 40, with 29 to 79 breeders. So `term` starts from 3,400 and confirms it (`tests/town/prologue.mjs from to chest`). The baker of the opening film imports `PROLOGUE` from `sim/problems.js` and does not keep its own copy, so film and game show the same town. Good towns so far, where Nessa breeds first: seed 6 at 3,400, seed 53 at either. `term` must pass `changed` to `enact`, or a repeal gets no reasons. The figures below are from the lab, at 2,800.
 
 All ten ended solvent, at 28 to 255 coins, with 16 to 33 breeders and Trust at 59 or 60. Repealing the bounty then made 28 to 45 people let rats go. Halving it made nobody, because breeding still paid. **term** must repeat this with the real cast, then search seeds for one where Nessa breeds first.
 
