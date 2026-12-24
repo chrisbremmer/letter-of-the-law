@@ -1,7 +1,7 @@
 {
  "repo": "https://github.com/chrisbremmer/letter-of-the-law",
  "headline": "The town simulation is in. The playable week is being connected to it, and the opening film has started",
- "runAgents": 217,
+ "runAgents": 221,
  "steps": [
   {
    "name": "Prototypes and contests",
@@ -405,7 +405,11 @@
   "w2:see-critic": "Critic of the gags",
   "w2:punishments": "Punishments beyond fines",
   "w2:customs": "Customs, places and limits",
-  "w2:any-law-critic": "120 fresh laws, typed like friends would"
+  "w2:any-law-critic": "120 fresh laws, typed like friends would",
+  "w2:plain": "Reading everyday laws right",
+  "w2:typist-phone": "Twenty friends typing on phones",
+  "w2:typist-lawyer": "Careful and clever typists",
+  "w2:plain-2": "Mending what the typists found"
  },
  "stageStart": 0,
  "phases": {
@@ -437,7 +441,8 @@
   "Opening and foes": "Full game: opening film and rivals",
   "Art finish": "Full game: motion, light and speed",
   "More to see": "Full game: sight gags and records",
-  "Any law": "Full game: more laws the town can act out"
+  "Any law": "Full game: more laws the town can act out",
+  "Plain English": "Full game: reading everyday laws right"
  },
  "paused": {
   "wf_179c9c57-ce3": 1798065393159,

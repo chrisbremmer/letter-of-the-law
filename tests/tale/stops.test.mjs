@@ -1,0 +1,82 @@
+// The three stops, their cards and Sunday, on whole terms played with the real clerk and engine. node --test tests/tale/stops.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { play } from './weeks.mjs';
+import { check } from '../../game/story/claims.js';
+import { stops, sunday } from '../../game/story/stops.js';
+import { readFileSync } from 'node:fs';
+
+// gags.js needs three.js, which only the page has, so its list is read as text
+const GAGS = readFileSync(new URL('../../game/show/gags.js', import.meta.url), 'utf8');
+const GAG_IDS = /GAG_IDS = \[([^\]]*)/.exec(GAGS)[1].match(/[a-z][a-z ]+/g);
+
+const terms = [
+  play({ code: 1234, laws: ['Stop paying for rats.', 'No noise after eight at night. Fine: 100 shillings.', 'Every house must own a bucket.'] }),
+  play({ code: 2210, laws: ['Stop paying. Every house must keep a cat.', 'No tavern may open after eight at night.', 'Pay one shilling for every rat.', 'Nobody may sell cake.'] }),
+  play({ code: 4021, laws: ['Nobody may keep rats.', null, 'Nobody may keep more than one cat.'] })];
+const each = (f) => { for (const { log, weeks } of terms) for (const w of weeks) f(w.result, w.sunday, log, w); };
+const cards = (r) => r.stops.flatMap((s) => [s.card.who, s.card.did, s.card.up, s.card.paidBy]).filter(Boolean);
+const words = (text) => text.split(/\s+/).length, time = (s) => s.day * 12 + s.slot;
+
+test('every line on a card and on Sunday is true by the log, and short enough to read', () => {
+  let n = 0;
+  each((r, sun, log) => { for (const c of [...cards(r), sun.got, sun.best, sun.person].filter(Boolean)) {
+    n++; assert.deepEqual(check(c, log).bad ?? [], [], c.text); assert.ok(words(c.text) <= (c.line.startsWith('card') ? 12 : 25), c.text);
+    assert.doesNotMatch(c.text, /undefined|null|NaN|\{|\}|!|  | ,|\.\./, c.text); } });
+  assert.ok(n > 50, `only ${n} lines were looked at`); });
+
+test('a stop has every field of the contract, and a week has at most three, in the order they happen', () => {
+  each((r) => { assert.ok(r.stops.length <= 3);
+    for (const s of r.stops) {
+      assert.ok(['inventor', 'spread', 'payer', 'oddity', 'relief'].includes(s.kind)); assert.ok(s.gag === null || GAG_IDS.includes(s.gag), s.gag);
+      assert.ok(s.day >= r.days[0] && s.day <= r.days[1] && s.slot >= 0 && s.slot < 12, `${s.day} ${s.slot}`);
+      assert.ok(Number.isInteger(s.spot) && s.spot >= 0 && s.spot <= 30, `spot ${s.spot}`); assert.ok(r.book.some((l) => l.id === s.law));
+      assert.ok(['red', 'green', 'grey'].includes(s.thread)); assert.equal(typeof s.legal, 'boolean'); assert.equal(typeof s.card.words.text, 'string'); }
+    assert.deepEqual(r.stops.map(time), r.stops.map(time).sort((a, b) => a - b));
+    assert.equal(new Set(r.stops.map((s) => s.who)).size, r.stops.length, 'the same person twice'); }); });
+
+test('no dodge is told twice in a week, except by the crowd that followed', () => {
+  each((r) => { const told = r.stops.filter((s) => s.kind !== 'spread').map((s) => s.dodge); assert.equal(new Set(told).size, told.length, told.join());
+    for (const s of r.stops.filter((x) => x.kind === 'spread')) { const by = r.stops.find((x) => x.kind !== 'spread' && x.dodge === s.dodge);
+      assert.ok(by && time(by) <= time(s), 'the crowd comes after whoever began it'); } }); });
+
+test('the count on a spread ends at the number the card says', () => {
+  each((r) => { for (const s of r.stops) if (s.kind === 'spread') { const n = Object.values(s.card.did.fills).find((f) => f.form?.unit === 'person').value;
+    assert.equal(s.spreadCount.at(-1), n); assert.equal(s.spreadCount[0], 1); } else assert.equal(s.spreadCount, null); }); });
+
+test('a repeal is told in the words that struck the law out, with nothing ringed', () => {
+  const { stops: list } = terms[0].weeks[0].result, let_ = list.filter((s) => s.change); assert.ok(let_.length >= 1, 'nobody let a rat go');
+  for (const s of let_) { assert.equal(s.card.words.text, 'Stop paying for rats.'); assert.equal(s.card.words.from, null); assert.equal(s.guilt, null); }
+  assert.match(list[0].card.did.text, /go at daybreak\.$/); });
+
+test('what the law forbids is never stamped legal', () => {
+  each((r) => { for (const s of r.stops) if (s.dodge === 'breed rat' && r.book.some((l) => l.typed === 'Nobody may keep rats.' && !l.end)) assert.equal(s.legal, false);
+    for (const s of r.stops) if (s.kind === 'payer' && s.dodge.startsWith('fined')) assert.equal(s.legal, false); }); });
+
+test('the fault is asked of the reader of the law, and its words are marked', () => {
+  const { result: r } = terms[1].weeks[0]; let asked = 0;
+  const guilt = (e, l) => { asked++; assert.equal(e.k, 'WHY'); assert.equal(e.change, null); assert.ok(l.typed); return { ruleIndex: 0, field: 'verb', from: 2, to: 6, omitted: 'own' }; };
+  const list = stops({ log: terms[1].log, week: r.week, book: r.book, play: r.play, guilt }), found = list.filter((s) => s.guilt); assert.ok(asked && found.length, 'nobody was asked');
+  for (const s of found) assert.deepEqual([s.card.words.from, s.card.words.to, s.card.words.omitted], [2, 6, 'own']); });
+
+test('in a week of hunger the hunger is told, and nothing beside it is a joke', () => {
+  const { log, weeks } = play({ code: 3105, laws: ['Nobody may sell food.'] }), [{ result: r, sunday: sun }] = weeks;
+  assert.ok(log.ask({ k: 'SUPPER', where: { d: r.days, ate: 0 }, get: 'count' }) > 50, 'nobody went hungry, so this test shows nothing');
+  assert.equal(r.stops.length, 1); const [s] = r.stops; assert.equal(s.kind, 'payer'); assert.equal(s.gag, null);
+  assert.match(s.card.did.text, /^Went without supper on /); assert.equal(s.card.up, null);
+  assert.equal(sun.plain, true); assert.match(sun.got.text, /went without supper/); assert.equal(sun.best, null);
+  for (const c of [s.card.who, s.card.did, sun.got, sun.person]) assert.deepEqual(check(c, log).bad ?? [], []); });
+
+test('Sunday says what was written, names a person, and works from the weeks alone', () => {
+  each((r, sun, log, w) => { assert.equal(sun.wrote, w.sheet?.typed ?? null); assert.equal(sun.plain, false); assert.ok(sun.got?.text && sun.best?.text && sun.person?.text, `week ${r.week}`);
+    assert.match(sun.best.text, /^[A-Z][\w’.]+ [A-Z]/); });
+  const { weeks } = terms[0]; assert.deepEqual(sunday(structuredClone(weeks[1].result), structuredClone([weeks[0].result])), weeks[1].sunday); });
+
+test('the same week always gives the same stops, and a dodge seen before gives way to a new one', () => {
+  const { result: r } = terms[2].weeks[0], log = terms[2].log, ask = (seen) => stops({ log, week: r.week, book: r.book, play: r.play, seen });
+  assert.deepEqual(ask([]), ask([]));
+  const before = ask([]).filter((s) => s.kind === 'inventor')[0].dodge, after = ask([before]).filter((s) => s.kind === 'inventor')[0]?.dodge; assert.ok(after !== before || !after); });
+
+test('faults that were found by reading: nobody makes a fish, and two hens are too few, not none', () => {
+  const { weeks } = play({ code: 7450, laws: ['Nobody may fish.', 'Every house must keep two hens.'] }), text = JSON.stringify(weeks.map((w) => w.result.stops.map((s) => s.card.did.text)));
+  assert.doesNotMatch(text, /making fish|having no hen/); assert.ok(weeks.every((w) => !/, moved the business to the boundary/.test(w.sunday.got?.text ?? ''))); });

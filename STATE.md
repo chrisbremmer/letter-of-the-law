@@ -7,9 +7,10 @@
 |---|---|---|
 | `wf_e4393a0e-abe` | Wave 1, the playable week: 22 builders, joiner, up to three rounds of testers and fixes | Review, commit, start wave 2 |
 | `lotl-film-foes-finish` | Early wave 2: opening film, constable, schemer, motion, light, then speed and an art critic | Commit; pass the plug-in notes to the wave 2 joiner |
+| `lotl-plain-english` | A precise grammar in front of the statistical reader; honest doubt; two fresh typists. Also brings the tuned `lab/clerk` into `game/clerk` | Commit |
 | `lotl-any-law` | Punishments, then customs and places, then 120 fresh laws. Also makes the constable's four edits. Only 126 of 304 practice laws ran before it | Commit; `term` runs `tests/term/version.mjs --write` before release |
 | `lotl-records-gags-thread` | Remaining records, more gags (`stage/sets-more.js`), the thread, a critic | Commit; wave 2 joiner adds the import and the director's calls |
-| `wf_418f131f-c09` | Last step: `clerk:fix` in `lab/clerk` | Copy newer reader, rules and prompt into `game/clerk`, run `tests/clerk`, mend the read-back faults of CONTRACTS 5.2 |
+| `wf_418f131f-c09` | Last step: `clerk:fix` in `lab/clerk`, writes `NOTES.md` | `w2:plain` or `w2:plain-2` copies it into `game/clerk`; check that it happened |
 | `wf_6662ea49-329` | Real instruments into `lab/audio/best`, tunes locked | Move the new instruments into `game/sound`, but keep that folder's own `audio.js` change (a sleeping context holds only the newest sound) and `cues.js`. Update the private listening page `b9208711-d9e6-4a28-bc5b-29c59f0a7d80` from `lab/audio/listen` |
 
 ## Order of work until morning

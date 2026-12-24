@@ -1781,3 +1781,5 @@ Each piece works on its bench page and has passed a critic. None is in the game 
 **How Claude built this** (`ui/built.js`). Link `ui/built.css` after `style.css`, mount it, pass it every state. Open with `game.do({ do: 'open', panel: 'built' })`, also when the address ends in `#built`. After editing `making-of/story.json`: `node tools/heavy.mjs node tests/sheet/story.test.mjs --write`. Its last stop is dated 23 December and must be brought up to date before release.
 
 **All of them** were tested in browsers without a real simulated week, a real phone or a real screen reader. Test the first of those here.
+
+**Who edits the clerk.** From 01:00 on 24 December, `w2:plain` and then `w2:plain-2` own `game/clerk/` (except `builder.js`). The wave 1 joiner does not mend readings there: it lists wrong ones in its report. New file: `clerk/plain.js`, a precise grammar that runs before the offline reader. A reading the clerk doubts is shown as two or three choices, never as settled law.
