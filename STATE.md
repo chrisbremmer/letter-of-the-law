@@ -13,6 +13,9 @@
 | `lotl-records-gags-thread` | Remaining records, more gags (`stage/sets-more.js`), the thread, a critic | Commit; wave 2 joiner adds the import and the director's calls |
 | `wf_6662ea49-329` | Real instruments into `lab/audio/best`, tunes locked | Move the new instruments into `game/sound`, but keep that folder's own `audio.js` change (a sleeping context holds only the newest sound) and `cues.js`. Update the private listening page `b9208711-d9e6-4a28-bc5b-29c59f0a7d80` from `lab/audio/listen` |
 
+## The game online (private)
+https://claude.ai/artifact/4yTcee9BAezhYrh43gWYWX, slug `202d780d-4ea0-47eb-9140-b5b182f86304`, version `1798100737-6478` (first playable week, 03:25). To update: `node tmp/closure.mjs game` lists the files the page needs; copy them to `tmp/live`, check with `node tools/heavy.mjs node tmp/live-check.mjs desk` and `phone`, then send only the changed files with `publish_files`. No capabilities are declared yet: `sample`, `tts` and `ui` come with live Claude and a share button of our own. Only the owner can share it.
+
 ## Order of work until morning (updated 03:15, allowance at 50%)
 1. **`w1:join` ends:** look at the game myself on desktop and phone, commit all of `game/`, then create the game PRIVATELY as an artifact (`publish_files`, every file under `game/`, title "Letter of the Law", then `declare_capabilities` with `sample`, `tts`, `ui` only, after reading `describe_capabilities`). Open the live page and check it. Update it after each check step. Put the link in this file.
 2. **While testers play:** `w2:plug` connects the pieces; `w2:term` and `w2:balance` finish five weeks; `w2:customs` and `w2:any-law-critic` widen the laws; `w2:plain`, two typists and `w2:plain-2` finish the clerk; `w2:speed` and `w2:art-critic` finish the stage; `w2:see-critic` the gags; `instruments:best` and `instruments:check` the band (then into `game/sound`, and update the listening page `b9208711-d9e6-4a28-bc5b-29c59f0a7d80`).

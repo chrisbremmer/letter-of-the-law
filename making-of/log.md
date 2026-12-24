@@ -18,3 +18,4 @@ Facts only. One entry per phase or round.
 - **2026-12-24, 01:10, the lawyer reads your law.** Ottilie Marsh now searches the player's own statute book for gaps, tries each idea in a copy of the town and sells what pays. Best line so far: "Your law pays for a report. It does not ask for a true one."
 - **2026-12-24, 03:10, the first whole week.** The parts fitted. "Stop paying for rats." Thirty-two people let 216 rats go. Stamped: PERFECTLY LEGAL.
 - **2026-12-24, 03:18, the clerk learns grammar.** The old clerk was wrong but sure on 38% of everyday laws. The new one reads by hand-written rules, checks direction and amounts, and asks when in doubt: 0 of the last 56 were wrong but sure.
+- **2026-12-24, 03:25, online.** The first week can be played from a private link. "Every household must keep a cat." Frances Crumpler borrowed one for the inspector and gave it back.
