@@ -6,12 +6,16 @@
 | Run | What | When it ends |
 |---|---|---|
 | `lotl-join-and-play` | Join the week; then testers on a frozen copy (`tmp/play-<n>`) while `w2:plug` connects the wave 2 pieces; fixes; up to three rounds. Replaces the end of `wf_e4393a0e-abe`, stopped at 02:28 because its last builder kept retesting code that others were changing. All builders' reports: `tmp/join/REPORTS.md` | Look at it, commit, make a private artifact |
+| `wf_0d434aa8-9b9` lotl-laws-matter-and-camera | `w3:consequences` and `w3:camera`, each with an independent checker. The first testers' two biggest complaints: typed laws leave no trace, and the camera hides the hero | Merge into the online version, then test with fresh players |
 | `lotl-film-foes-finish` | Early wave 2: opening film, constable, schemer, motion, light, then speed and an art critic | Commit; pass the plug-in notes to the wave 2 joiner |
 | `lotl-plain-english` | A precise grammar in front of the statistical reader; honest doubt; two fresh typists. Also brings the tuned `lab/clerk` into `game/clerk` | Commit |
 | `lotl-five-weeks` | Loan, letters, mercy, weeks 2 to 5, schemer wired in, then a balance tester | Commit |
 | `lotl-any-law` | Punishments, then customs and places, then 120 fresh laws. Also makes the constable's four edits. Only 126 of 304 practice laws ran before it | Commit; `term` runs `tests/term/version.mjs --write` before release |
 | `lotl-records-gags-thread` | Remaining records, more gags (`stage/sets-more.js`), the thread, a critic | Commit; wave 2 joiner adds the import and the director's calls |
 | `wf_6662ea49-329` | Real instruments into `lab/audio/best`, tunes locked | Move the new instruments into `game/sound`, but keep that folder's own `audio.js` change (a sleeping context holds only the newest sound) and `cues.js`. Update the private listening page `b9208711-d9e6-4a28-bc5b-29c59f0a7d80` from `lab/audio/listen` |
+
+## First testers (round 1, 03:40 to 03:50, frozen copy of 03:19)
+Friend on a phone: playable, fun 6.5, looks 9, clarity 5.5; would send it on "to two or three friends". Art director: fun 5, looks 6.5, clarity 6. Worst: mends the game itself hints at ("wild rat") are refused by the clerk; silly laws leave no trace; Sunday joins unrelated things; bankrupt in week 3 without warning; the ending gives nothing to share; the camera hides the hero; shadow hatching. Tester with three browsers still running.
 
 ## The game online (private)
 https://claude.ai/artifact/4yTcee9BAezhYrh43gWYWX, slug `202d780d-4ea0-47eb-9140-b5b182f86304`, version `1798100737-6478` (first playable week, 03:25). To update: `node tmp/closure.mjs game` lists the files the page needs; copy them to `tmp/live`, check with `node tools/heavy.mjs node tmp/live-check.mjs desk` and `phone`, then send only the changed files with `publish_files`. No capabilities are declared yet: `sample`, `tts` and `ui` come with live Claude and a share button of our own. Only the owner can share it.
