@@ -44,7 +44,8 @@ test('sums: one shilling, pence, half, and what they were before', () => {
   let r = read('Pay one shilling, not two.'); assert.deepEqual(r.sheet.changes[0].set.amt, { n: 1, unit: 'coin' }); assert.deepEqual(r.figures, ['from 2 shillings to 1']);
   assert.deepEqual(read('pay half').sheet.changes[0].set.amt, { n: 1, unit: 'coin' }); assert.deepEqual(read('pay 3 shillings per rat').sheet.changes[0].set.amt, { n: 3, unit: 'coin' });
   const gone = { ...ctx, book: [] }; r = read('pay 3 shillings per rat', gone); assert.equal(r.sheet.changes.length, 0); assert.equal(r.sheet.rules[0].amt.n, 3);
-  r = read('sixpence tax on every drink sold'); assert.deepEqual([r.sheet.rules[0].do, r.sheet.rules[0].amt.n, r.sheet.rules[0].amt.unit], ['tax', 1, 'sixpence']); assert.match(r.guesses.join(), /sixpence/);
+  r = read('sixpence tax on every drink sold'); assert.deepEqual([r.sheet.rules[0].do, r.sheet.rules[0].amt.n, r.sheet.rules[0].amt.unit], ['tax', 1, 'sixpence']); assert.deepEqual(r.guesses, [], 'sixpence is a sum the books can hold');
+  r = read('a tax of 4 pence on every ale sold'); assert.deepEqual([r.sheet.rules[0].amt.n, r.sheet.rules[0].amt.unit], [1, 'sixpence']); assert.match(r.guesses.join(), /sixpence/);
 });
 test('the third ticket holds a change and a law', () => {
   const t = M.problem.tickets[2].sheet, r = clerk.fromRules(t.rules, t.changes, t.typed, 'ticket', ctx); sound(r, t.typed, wave1);
@@ -90,7 +91,7 @@ test('a change is tested by its result', () => {
   const miss = read('cancel the law about pigs'); assert.equal(miss.status, 'wish'); assert.match(miss.say, /no law like that/);
   assert.equal(JSON.stringify(noise[0].rules), JSON.stringify([one('ban noise h=20-6')]), 'the book is never touched');
 });
-test('halving a rent is a sum, not a wish', () => { const r = read('halve the rents'); assert.deepEqual([r.sheet.rules[0].do, r.sheet.rules[0].act, r.sheet.rules[0].amt.n], ['cap', 'rent', 6]); assert.match(r.guesses.join(), /six shillings/); });
+test('halving a rent is a sum, not a wish', () => { const r = read('halve the rents'); assert.deepEqual([r.sheet.rules[0].do, r.sheet.rules[0].act, r.sheet.rules[0].amt.n], ['cap', 'rent', 5], 'half of the ten shillings it is today'); assert.match(r.guesses.join(), /today: five shillings/); });
 test('ended laws are not in the book; a new law names the one it replaces', () => {
   const r = read('pay 3 shillings for every rat handed in', { ...ctx, book: [] }); assert.equal(r.same, null);
   const law = clerk.fromRules(fromShort('bounty kill rat amt=3c'), [], 'x', 'builder', ctx); assert.equal(law.same.id, 'L0'); assert.equal(law.source, 'builder');
@@ -113,5 +114,5 @@ test('a rule the translator refuses is passed over', () => {
 });
 test('with the real engine’s features and translator', () => { const c = clerkWith(realRuns, realTranslate); for (const t of [...JUNK, 'every house must keep a cat', 'no noise after 8 at night', 'bread may not cost more than a shilling', 'nobody may sell ale or gin']) sound(c.read(t, ctx), t, realRuns); });
 test('what ships names no local path and no exam', () => {
-  for (const f of ['clerk', 'shelf', 'offline/index', 'offline/nouns', 'offline/reader', 'offline/builder', 'offline/hear', 'offline/lex', 'offline/match', 'offline/model', 'offline/offer', 'offline/weights']) assert.ok(!/\/Users\/|from 'node:|held-final|STUB\(/.test(readFileSync(new URL(`../../game/clerk/${f}.js`, import.meta.url), 'utf8')), f);
+  for (const f of ['clerk', 'shelf', 'offline/index', 'offline/nouns', 'offline/reader', 'offline/builder', 'offline/hear', 'offline/lex', 'offline/match', 'offline/model', 'offline/offer', 'offline/weights', 'offline/audit', 'check', 'plain', 'plain-laws', 'plain-parts', 'plain-spelling', 'plain-tails', 'plain-verbs', 'plain-words']) assert.ok(!/\/Users\/|from 'node:|held-final|STUB\(/.test(readFileSync(new URL(`../../game/clerk/${f}.js`, import.meta.url), 'utf8')), f);
 });

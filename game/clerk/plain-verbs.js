@@ -1,0 +1,118 @@
+// What people do, for the grammar of everyday laws: every verb it knows, what may follow it, and which act of the rule language that is.
+// plain.js makes the four forms of each verb from this ("sell", "sells", "selling", "sold"). The sentences they stand in are in
+// plain-laws.js.
+export const BEASTS = new Set('rat cat dog pig chicken goose duck gull goat horse animal'.split(' ')),
+  CATCH = new Set([...BEASTS, 'fish']);
+export const POURED = new Set('ale gin wine drink cordial'.split(' ')),
+  HELD = new Set([...BEASTS, 'weapon', 'bucket', 'bell', 'net', 'tool', 'candle', 'lamp', 'hat']);
+export const WARES = new Set(('bread cake flour grain fish meat pie egg milk cheese salt food ale gin cordial wine drink cloth luxury ' +
+  'medicine water wood rope').split(' '));
+export const all = (o, set) => [].concat(o).every((x) => set.has(x)),
+  TRADES = new Set('baker fisher farmer tavernkeeper weaver smith woodcutter labourer docker sailor guard worker'.split(' '));
+
+/** More and less, as people say them. */
+export const OVER = '(more than|over|above|greater than|higher than|exceeding)',
+  UNDER = '(less than|under|below|lower than|cheaper than|fewer than)',
+  MOST = '(at most|no more than|not more than|never more than|up to|a maximum of|maximum|no higher than|not over)',
+  LEAST = '(at least|no less than|not less than|no fewer than|a minimum of|minimum|no lower than)';
+
+// ---- what is done: [verbs, the rest, what it is, forms]. A verb is its plain form, or plain:does/doing/done -----------------------
+const V = (act, more = {}) => ({ it, q }) => { const o = q ?? it; if (!o) return { act, ...more };
+  return { act, obj: o.obj, ...(o.or && { or: true }), ...(o.that && { that: o.that }), ...(o.lim && { lim: o.lim }),
+  ...(o.one && { one: true }), ...more }; };
+const only = (set, make) => (c, i, j) => { const o = (c.q ?? c.it)?.obj; return o && all(o, set) ? make(c, i, j) : null; };
+const MAKE = 'make:makes/making/made', GO = 'go:goes/going/gone', BEING = 'be:is/being/been', KEEP = 'keep:keeps/keeping/kept';
+export const GOODS = new Set([...WARES, ...HELD, 'goods', 'boat', 'cart', 'stone', 'rubbish']), DRINKS = POURED;
+const place = (s) => ({ act: 'goto', at: s });
+export const VERBS = [
+  ['sell:sells/selling/sold', '{q}', V('sell')], ['sell:sells/selling/sold', '', V('sell', { bare: true })],
+  ['buy:buys/buying/bought purchase', '{q}', V('buy')], ['buy:buys/buying/bought', '', V('buy', { bare: true })],
+  ['swap barter', '{q}?', V('swap')],
+  [MAKE + ' produce', '{q}', only(new Set([...WARES, 'bucket', 'hat', 'net', 'tool', 'candle', 'weapon']), V('make'))],
+  ['bake', '{q}', only(new Set(['bread', 'cake', 'pie', 'food']), V('make'))], ['bake', '', V('make', { obj: 'bread' })],
+  ['brew', '{q}', only(DRINKS, V('make'))], ['brew', '', V('make', { obj: 'ale' })],
+  [KEEP + ' own have:has/having/had possess hold:holds/holding/held', '{q}', V('own')],
+  ['get:gets/getting/got receive', '{q}', (c) => (c.q.lim ? V('buy')(c) : null)], ['hoard stockpile', '{q}', V('hoard')],
+    ['hoard stockpile', '', V('hoard', { obj: 'goods' })],
+  ['breed:breeds/breeding/bred farm rear raise', '{q}', only(BEASTS, V('breed'))],
+  ['kill slaughter', '{q}', only(CATCH, V('kill'))], ['catch:catches/catching/caught trap', '{q}', only(BEASTS, V('catch'))],
+  ['hand:hands/handing/handed turn', 'in {q}', V('surrender')], ['hand:hands/handing/handed turn', '{q} in', V('surrender')],
+  ['bring:brings/bringing/brought', '(me|us) {q}', V('surrender')],
+    ['bring:brings/bringing/brought deliver', '{q} (to (me|us|the (courthouse|town|town hall|magistrate|clerk)))', V('surrender')],
+  ['bring:brings/bringing/brought', '(in {q}|{q} in)', V('surrender', { landed: true })],
+    ['give:gives/giving/given', '{q} to the town', V('surrender')],
+  ['let:lets/letting/let', '{q} (loose|run loose|run free|roam|roam free|wander|run wild|out)', only(BEASTS, V('release'))],
+    ['let:lets/letting/let', '(loose|out) {q}', only(BEASTS, V('release'))],
+  ['release', '{q}', only(BEASTS, V('release'))], ['set:sets/setting/set', '{q} (free|loose)', only(BEASTS, V('release'))],
+  ['import', '{q}', V('import')], ['bring:brings/bringing/brought', '{q} in by (sea|ship|boat)', V('import')],
+    ['bring:brings/bringing/brought', '(in {q} by (sea|ship|boat)|{q} (into|to) (the)? (island|harbour))', V('import')],
+  ['export', '{q}', V('export')], ['ship', '(out {q}|{q} out|{q} away|{q} abroad)', V('export')],
+  ['send:sends/sending/sent take:takes/taking/taken', '{q} (away|abroad|(out of|off) (the)? (town|island)|out by (sea|ship|boat))',
+    V('export')],
+  ['smuggle', '{q}?', V('smuggle')], ['steal:steals/stealing/stolen', '{q}?', V('steal')],
+    ['steal:steals/stealing/stolen', 'from (anyone|people|eachother)', V('steal')],
+  ['rent', 'out {it}', ({ it }) => (it.obj === 'house' ? { act: 'rent', obj: 'house' } : null)],
+  ['raise increase', '(the|their|any)? (rent|rents)', V('raise', { obj: 'house' })],
+    ['put:puts/putting/put', '(up)? (the|their)? (rent|rents) (up)?', V('raise', { obj: 'house' })],
+  ['raise increase put:puts/putting/put', '(up)? (the|their|any)? (price|prices) (of {it})? (up)?',
+    ({ it }) => ({ act: 'raise', obj: it?.obj ?? 'goods' })],
+  ['raise increase', '(the)? {it} prices', V('raise')],
+  ['hire employ', '(anyone|people|workers|staff)?', V('hire')], ['take:takes/taking/taken', 'on (workers|staff|people)', V('hire')],
+  ['hire employ', '(at least {n}|{n}) (people|workers|staff)', ({ n }) => ({ act: 'hire', lim: { op: 'least', n, unit: 'person' } })],
+    ['hire employ', `${OVER} {n} (people|workers|staff)`, ({ n }) => ({ act: 'hire', lim: { op: 'more', n, unit: 'person' } })],
+  ['sack fire dismiss', '(anyone|people|workers|a worker|their workers|staff|their staff)', V('dismiss')],
+  ['work', '', V('work')], [GO, 'to work', V('work')], ['do:does/doing/done', '(any)? work', V('work')],
+  ['work', `(for)? ${OVER} {n} hours`, ({ n }) => ({ act: 'work', lim: { op: 'more', n, unit: 'hour' } })],
+    ['work', `(for)? ${LEAST} {n} hours`, ({ n }) => ({ act: 'work', lim: { op: 'least', n, unit: 'hour' } })],
+  ['work', `(for)? ${MOST} {n} hours`, ({ n }) => ({ act: 'work', lim: { op: 'most', n, unit: 'hour' } })],
+    ['work', '(for)? {n} hours', ({ n }) => ({ act: 'work', lim: { op: 'is', n, unit: 'hour' } })],
+  ['open', '(for business|their (shops|shop|doors)|(a|the)? (shop|shops))?', V('open')],
+    ['close shut:shuts/shutting/shut', '(their (shops|shop|doors))?', V('open', { flip: true })],
+  [MAKE, '(any|a|loud|too much|a loud|any loud)? (noise|noises|racket|din)', V('noise')], ['shout yell scream', '', V('noise')],
+    [BEING, '(noisy|loud)', V('noise')],
+  [BEING + ' keep:keeps/keeping/kept stay remain', '(quiet|silent)', V('noise', { quiet: true })],
+  ['play', '(any|loud)? music', V('music')], ['sing:sings/singing/sung', '', V('music')],
+    ['sing:sings/singing/sung', 'songs', V('music')],
+  ['report', '(a|any)? {folk1}', ({ folk1: f }) => (f.who?.length === 1 ? { act: 'report', about: f.who[0] } : null)],
+  ['evict', '(anyone|people|(a|their|any|the)? (tenant|tenants|family|families))?', V('evict')],
+    ['kick throw:throws/throwing/thrown turn put:puts/putting/put', 'out (anyone|(a|their|any)? (tenant|tenants|family|families))',
+    V('evict')],
+  ['give:gives/giving/given', '(away {it}|{it} away)', V('give')], ['donate', '{it}', V('give')],
+    ['give:gives/giving/given', '{it} to {folk}', ({ it, folk: f }) => (f.who ? { act: 'give', obj: it.obj, to: f.who } : null)],
+  ['lend:lends/lending/lent loan', '{it}', V('lend')], ['lend:lends/lending/lent', '', V('lend')], ['borrow', '{it}?', V('borrow')],
+  ['gather meet:meets/meeting/met', 'in (groups|a group|crowds) (of)? (over|more than) {n} (people)?',
+    ({ n }) => ({ act: 'gather', lim: { op: 'more', n, unit: 'person' } })], ['gather', '(in (groups|a group|crowds))?', V('gather')],
+  ['enter', '{where}', ({ where }) => place(where)], [GO, '(to|into|in|on|onto) {where}', ({ where }) => place(where)],
+    [`visit come:comes/coming/come`, '(to|into|in)? {where}', ({ where }) => place(where)],
+  [BEING, '(in|at|on) {where}', ({ where }) => place(where)], ['attend', '{where}', ({ where }) => place(where)],
+  [`${BEING} ${GO} stay wander walk`,
+    '(out|outside|outdoors|out of doors|out and about|out (in|on) (the)? (street|streets)|out of (the|their) (house|houses))',
+    () => ({ act: 'loiter', at: ['street'] })], ['walk wander', '(in|on)? the streets', () => ({ act: 'loiter', at: ['street'] })],
+  ['leave:leaves/leaving/left', '{where}', ({ where }) => ({ act: 'goto', at: where, out: true })],
+    ['leave:leaves/leaving/left', '(home|the house|their (house|houses|home|homes))', () => ({ act: 'loiter', at: ['street'] })],
+    ['leave:leaves/leaving/left', '(the)? (town|island)', V('leave')],
+  [`${BEING} stay remain`, '(at home|home|indoors|inside|in|off (the)? streets|in (the|their) (house|houses|home|homes))',
+    () => ({ act: 'home' })], [GO, '(home|inside|indoors)', () => ({ act: 'home' })],
+  ['loiter', '', V('loiter')], ['sleep:sleeps/sleeping/slept', '', V('sleep')],
+    [`${BEING} ${GO}`, '(asleep|in bed|to (bed|sleep))', V('sleep', { closing: true })],
+  ['drink:drinks/drinking/drunk', '{q}', only(DRINKS, (c) => { const v = V('drink')(c); return v.obj === 'drink' ? omit(v, 'obj') : v;
+    })], ['drink:drinks/drinking/drunk', '', V('drink')], ['serve', '{q}', only(DRINKS, V('sell'))],
+  ['fish:fishes/fishing/fished', '', V('fish')], [GO, 'fishing', V('fish')],
+    ['catch:catches/catching/caught', '{q}', only(new Set(['fish']), V('fish'))],
+  ['carry', '{q}', V('carry')], ['hide:hides/hiding/hidden', '{it}', V('hide')], ['cheat', '(anyone|people|customers)?', V('cheat')],
+  ['fight:fights/fighting/fought brawl', '(eachother|anyone|people)?', V('fight')], ['start', '(a fight|fights)', V('fight')],
+  ['light:lights/lighting/lit', '{it}', only(new Set(['fire', 'lamp', 'candle']), V('light'))],
+    ['burn have:has/having/had', '{it}', only(new Set(['fire']), V('light'))],
+  ['clean sweep:sweeps/sweeping/swept', '{it}', only(new Set(['street', 'house', 'shop', 'well', 'boat']), V('clean'))],
+  ['repair mend fix', '{it}', only(new Set(['house', 'shop', 'boat', 'street', 'net', 'well', 'tool', 'roof']), V('repair'))],
+  ['build:builds/building/built', '{it}', only(new Set(['house', 'shop', 'boat', 'street', 'well', 'roof']), V('build'))],
+  ['dump throw:throws/throwing/thrown drop leave:leaves/leaving/left', '{it} (away)?', only(new Set(['rubbish']), V('dump'))],
+    ['serve', '{folk}', ({ folk: f }) => (f.if || f.age || (f.who && f.is) ? null : { act: 'sell', obj: 'drink', to: f.who ?? f.is })],
+    ['litter', '', V('dump', { obj: 'rubbish' })],
+  ['feed:feeds/feeding/fed', '{it}', only(BEASTS, V('feed'))],
+    ['wear:wears/wearing/worn', '{it}', only(new Set(['hat', 'bell', 'luxury', 'weapon']), V('wear'))],
+  ['patrol guard watch', '(the)? {where}', ({ where }) => ({ act: 'patrol', at: where })], ['beg', '(in the street)?', V('beg')],
+    ['gamble bet', '', V('gamble')], ['gossip', '', V('gossip')], ['pray', '', V('pray')], ['marry', '(anyone)?', V('marry')],
+  ['insult', '(anyone|people|eachother)', V('insult')], ['swear:swears/swearing/sworn curse', '', V('insult')],
+    [BEING, 'rude', V('insult')],
+];

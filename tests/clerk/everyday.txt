@@ -1,0 +1,212 @@
+# 210 everyday laws, written on 24 December before clerk/plain.js existed. One a line: what somebody types | readings that are right, split by ||.
+# Shorthand as in rules.js. ? means that no single law may be shown as sure. The book holds one law: two shillings for every rat handed in.
+Every shop must close on Sunday | ban open shop d=sun || ban open d=sun
+A shilling for every fish | bounty catch fish amt=1c || bounty sell fish amt=1c || bounty surrender fish amt=1c || bounty fish fish amt=1c
+Stop paying for rats | repeal obj=rat
+Pay two shillings for every rat | bounty surrender rat amt=2c || amend obj=rat set.amt=2c || bounty kill rat amt=2c || bounty catch rat amt=2c
+A loaf may not cost more than a shilling | cap sell bread amt=1c
+Nobody may own a goose | ban own goose
+no geese allowed | ban own goose
+Geese are banned | ban own goose
+Geese are not allowed in the market | ban own goose at=market || ban release goose at=market || ban enter at=market
+ban gin | ban sell gin || ban drink gin || ban sell gin ; ban buy gin
+Ban the sale of gin | ban sell gin
+nobody can sell gin after 9pm | ban sell gin h=21-6
+No ale before noon | ban sell ale h=6-12 || ban drink ale h=6-12 || ban buy ale h=6-12
+Taverns must close at ten | ban open who=tavernkeeper h=22-6
+the pub shuts at 10pm every night | ban open who=tavernkeeper h=22-6
+Pubs can only open after 5pm | schedule open who=tavernkeeper h=17-0 || ban open who=tavernkeeper h=6-17
+Shops may only open between 9 and 5 | schedule open shop h=9-17
+All shops must be open on Sundays | require open shop d=sun
+Shops shall not open before eight in the morning | ban open shop h=0-8 || ban open shop h=20-8 || ban open shop h=6-8
+No work on Sundays | ban work d=sun
+nobody works on fridays | ban work d=fri
+Nobody has to work on Mondays | ?
+Everyone must work on Saturday | require work d=sat
+Bakers must work on Sundays | require work who=baker d=sun
+Nobody may work more than eight hours a day | cap work amt=8h/day
+max 8 hours work a day | cap work amt=8h/day
+Kids can't work | ban work who=child
+Children under 12 may not work | ban work who=child || ban work if=age<12
+No noise after 10 at night | ban noise h=22-6
+quiet after 9pm | ban noise h=21-6
+no shouting at night | ban noise h=20-6
+No music in the tavern after midnight | ban music at=tavern h=0-6 || ban music who=tavernkeeper h=0-6
+There is a curfew at nine | ban loiter at=street h=21-6
+curfew 10pm to 6am | ban loiter at=street h=22-6
+Everyone must be home by 9 | ban loiter at=street h=21-6 || require attend at=home h=21-6
+nobody is allowed out after dark | ban loiter at=street h=20-6
+Everybody has to be indoors before midnight | ban loiter at=street h=0-6 || require attend at=home h=0-6
+tax the rich | tax live who=rich amt=*c/week || tax earn who=rich amt=*%
+Tax the rich 10 shillings a week | tax live who=rich amt=10c/week
+the rich must pay five shillings a week | tax live who=rich amt=5c/week
+Tax cats at a shilling a week | tax own cat amt=1c/week
+a tax of 2 shillings on every goose | tax own goose amt=2c
+goose tax: sixpence | tax own goose amt=1s
+put a 10% tax on gin | tax sell gin amt=10%
+10% tax on everything sold | tax sell goods amt=10%
+Anyone who sells cake must pay the town a shilling | tax sell cake amt=1c
+tax beer 2s a pint | tax sell ale amt=2c
+Landlords must pay a tax of half their rent | tax rent amt=50% || tax rent house amt=50% || tax rent house amt=50% who=landlord
+No tax on bread | ?
+free bread | subsidise buy bread amt=100% || cap sell bread amt=0c
+free bread for the poor | subsidise buy bread amt=100% who=poor
+Free ale on Fridays | subsidise buy ale amt=100% d=fri || cap sell ale amt=0c d=fri
+half price bread | subsidise buy bread amt=50% || cap sell bread amt=50%@now || cap sell bread amt=50%@usual
+Bread must cost one shilling | cap sell bread amt=1c || cap sell bread amt=1c ; floor sell bread amt=1c || floor sell bread amt=1c ; cap sell bread amt=1c
+bread costs 6 pence | cap sell bread amt=1s || cap sell bread amt=1s ; floor sell bread amt=1s
+the price of ale may not go above 2 shillings | cap sell ale amt=2c
+Nobody may charge more than three shillings for a fish | cap sell fish amt=3c
+max price for bread is 2s | cap sell bread amt=2c
+Gin must cost at least five shillings | floor sell gin amt=5c
+gin cant be sold for less than 5 shillings | floor sell gin amt=5c
+Bakers may not charge more than half a crown for a cake | cap sell cake amt=5s || cap sell cake amt=5s who=baker
+halve the price of bread | cap sell bread amt=50%@now
+double the price of gin | floor sell gin amt=200%@now
+Freeze the price of bread | cap sell bread amt=100%@now || ban raise bread
+Prices may not go up | ban raise goods || cap sell goods amt=100%@now
+Rent may not be more than six shillings a week | cap rent house amt=6c || cap rent house amt=6c/week
+cap rent at 5 shillings | cap rent house amt=5c
+no landlord may raise the rent | ban raise house || cap rent house amt=100%@now
+rent freeze | ban raise house || cap rent house amt=100%@now
+halve the rents | cap rent house amt=50%@now
+Landlords cannot evict anyone | ban evict
+no evictions in winter | ban evict s=winter
+no more evictions | ban evict
+minimum wage 3 shillings a day | floor pay amt=3c/day
+Workers must be paid at least 2 shillings a day | floor pay amt=2c/day || floor pay amt=2c/day who=worker || floor earn amt=2c/day
+bosses must pay at least four shillings a day | floor pay amt=4c/day
+Nobody may be paid more than ten shillings a day | cap pay amt=10c/day || cap earn amt=10c/day
+Fishermen must earn at least 3 shillings a day | floor earn amt=3c/day who=fisher || floor pay amt=3c/day to=fisher
+Every house must keep a cat | require own cat amt=1i#household || require own cat
+every household must have at least 2 buckets | require own bucket amt=2i#household
+everyone must own a bucket | require own bucket || require own bucket amt=1i
+A cat in every house | require own cat amt=1i#household || require own cat
+No house may keep more than two cats | cap own cat amt=2i#household
+Nobody can own more than 3 hens | cap own chicken amt=3i
+max two pigs per household | cap own pig amt=2i#household
+only one goose each | cap own goose amt=1i
+Two loaves of bread a day per person | ration - bread amt=2i/day
+nobody may buy more than 2 loaves a day | ration - bread amt=2i/day || cap buy bread amt=2i/day
+limit ale to three pints a day | ration - ale amt=3i/day || cap buy ale amt=3i/day || cap drink ale amt=3i/day
+One bucket of water each per day | ration - water amt=1i/day || ration - bucket amt=1i/day
+No hoarding bread | ban hoard bread
+hoarding is illegal | ban hoard goods || ban hoard food
+Anyone who hoards food will be fined 20 shillings | ban hoard food pen=fine:20
+Stealing is punishable by a fine of 50 shillings | ban steal pen=fine:50
+thieves go to jail for 3 days | ban steal pen=jail:3
+if you steal you go to jail | ban steal pen=jail
+Anyone caught stealing pays 10 shillings | ban steal pen=fine:10
+no fishing on sundays, fine 5 shillings | ban fish d=sun pen=fine:5
+No fishing before dawn | ban fish h=0-6 || ban fish h=20-6 || ban fish h=22-6
+nobody may fish except on fridays | ban fish un.d=fri || schedule fish d=fri
+Only fishermen may sell fish | ban sell fish un.who=fisher
+nobody but bakers may sell bread | ban sell bread un.who=baker
+only the baker can bake bread | ban make bread un.who=baker
+No one may sell bread except bakers | ban sell bread un.who=baker
+Bakers may only sell bread | ban sell goods who=baker un.obj=bread
+Fish may only be sold at the market | ban sell fish un.at=market
+fish can only be sold on fridays | schedule sell fish d=fri || ban sell fish un.d=fri
+You need a licence to sell ale | license sell ale
+Nobody may sell gin without a licence costing 10 shillings | license sell gin amt=10c
+A licence to open a tavern costs 20 shillings | license open who=tavernkeeper amt=20c
+no grain may leave the island | ban export grain
+Stop exporting grain | ban export grain
+No one may bring gin in by sea | ban import gin
+ban smuggling | ban smuggle
+smugglers get fined 100 shillings | ban smuggle pen=fine:100
+reward of 5 shillings for reporting smugglers | bounty report about=smuggler amt=5c || ban smuggle rew=5
+Pay a shilling to anyone who hands in a rat | bounty surrender rat amt=1c || amend obj=rat set.amt=1c
+anyone who kills a rat gets a shilling | bounty kill rat amt=1c || bounty surrender rat amt=1c || amend obj=rat set.amt=1c
+whoever brings me a goose gets 5 shillings | bounty surrender goose amt=5c
+sixpence for every dead rat | bounty kill rat amt=1s || bounty surrender rat amt=1s || amend obj=rat set.amt=1s
+The town will pay three shillings for every pig | bounty surrender pig amt=3c || bounty own pig amt=3c
+give people a shilling for every loaf they sell | bounty sell bread amt=1c
+Pay bakers a shilling for every loaf they bake | bounty make bread amt=1c who=baker
+pay people to have cats | ?
+Pay the poor 2 shillings a week | subsidise who=poor amt=2c/week
+give the poor money | subsidise who=poor amt=*c/week || subsidise who=poor amt=*c || bounty give coin amt=*c
+everyone gets 5 shillings a week | subsidise amt=5c/week || subsidise who=everyone amt=5c/week
+stop the rat bounty | repeal obj=rat
+Repeal the law about rats | repeal obj=rat
+make the bounty one shilling | amend obj=rat set.amt=1c
+double the reward for rats | amend obj=rat set.amt=4c || bounty surrender rat amt=4c
+only pay for rats on Mondays | ?
+nobody may breed rats | ban breed rat
+rat farming is banned | ban breed rat
+no keeping rats | ban own rat
+Do not feed the gulls | ban feed gull
+No dogs in the tavern | ban own dog at=tavern || ban enter at=tavern || ban carry dog at=tavern
+nobody may let their geese loose | ban release goose
+geese must be kept at home | ban release goose || require own goose at=home || ban own goose un.at=home
+Fires are banned at night | ban light fire h=20-6
+No drinking on Sundays | ban drink d=sun
+Nobody may get drunk | ?
+sailors cant drink after 10 | ban drink who=sailor h=22-6
+No selling ale to sailors | ban sell ale to=sailor
+dont sell drink to drunk people | ban sell drink to=drunk
+Sailors may not enter the market | ban enter who=sailor at=market
+Nobody may go to the docks at night | ban enter at=docks h=20-6
+close the docks | ban open at=docks || ban enter at=docks || ban work at=docks
+Close the market on Mondays | ban open at=market d=mon
+open the granary | ?
+No buying or selling on Sunday | ban buy goods d=sun ; ban sell goods d=sun
+no cats or dogs | ban own cat,dog || ban own cat ; ban own dog
+No one may sell bread or cake after six in the evening | ban sell bread,cake h=18-6
+No selling fish in the square or on Net Lane | ban sell fish at=square,net_lane
+Bakers must bake bread every day and may not sell cake | require make bread amt=1t/day who=baker ; ban sell cake who=baker || require make bread who=baker ; ban sell cake who=baker
+No noise after eight and no geese in the street | ban noise h=20-6 ; ban own goose at=street || ban noise h=20-6 ; ban release goose at=street
+Every house must keep a cat. Fine: 5 shillings | require own cat amt=1i#household pen=fine:5 || require own cat pen=fine:5
+Everyone must keep a bucket or pay a fine of 2 shillings | require own bucket pen=fine:2 || require own bucket amt=1i pen=fine:2
+no gin for a month | ban sell gin exp=4 || ban drink gin exp=4
+No noise at night for two weeks | ban noise h=20-6 exp=2
+for one week nobody may sell cake | ban sell cake exp=1
+Nobody may gamble | ban gamble
+no gambling in the taverns | ban gamble at=tavern || ban gamble who=tavernkeeper
+fighting in the street is illegal | ban fight at=street
+No begging | ban beg
+Everyone must wear a hat | require wear hat
+hats are compulsory | require wear hat || require own hat
+everybody must go to church on sunday | require attend at=church d=sun
+Nobody may wear hats in church | ban wear hat at=church
+Everyone must sweep the street on Monday | require clean street d=mon
+bakers must sell bread for a shilling or less | cap sell bread amt=1c || cap sell bread amt=1c who=baker
+Nobody may lend money | ban lend coin
+no loans | ban lend || ban lend coin || ban borrow || ban borrow coin
+no swapping | ban swap
+Bosses can't sack anyone | ban dismiss
+No firing workers without a weeks notice | ?
+every shop must hire two people | floor hire amt=2p who=shopkeeper || require hire amt=2p who=shopkeeper
+Everyone must have a job | require work
+the unemployed must work at the docks | require work is=idle at=docks || require work who=unemployed at=docks
+Noone may steal | ban steal
+evry house must hav a cat | require own cat amt=1i#household || require own cat
+shops must be shut on sundys | ban open shop d=sun
+nobdy may sell bred after 6pm | ban sell bread h=18-6
+the baker must not sell bread for more then a shiling | cap sell bread amt=1c || cap sell bread amt=1c who=baker
+every1 has to keep a bucket | require own bucket || require own bucket amt=1i
+u cant sell gin | ban sell gin
+please can we ban cake | ban sell cake
+I want everyone to have a cat | require own cat || require own cat amt=1i || require own cat amt=1i#household
+let's have no noise at night please | ban noise h=20-6
+it should be illegal to sell gin | ban sell gin
+From now on no one may keep pigs | ban own pig
+By order of the magistrate, no person shall sell ale on a Sunday | ban sell ale d=sun
+It is forbidden to steal bread | ban steal bread
+There shall be no music after eight in the evening | ban music h=20-6
+No pigs in the street because they smell | ban own pig at=street || ban release pig at=street
+Bread must not be sold on Sundays, except by the poor | ban sell bread d=sun un.who=poor
+Nobody may be out after ten unless they are a fisherman | ban loiter at=street h=22-6 un.who=fisher
+Shops shut on Sunday except the bakery | ban open shop d=sun un.who=baker || ban open shop d=sun un.at=bakery || ban open d=sun un.who=baker
+everyone must pay a shilling a week except the poor | tax live amt=1c/week un.who=poor
+fine anyone who sells gin | ban sell gin
+Fine people 5 shillings for shouting | ban noise pen=fine:5
+make everyone buy a loaf every day | require buy bread amt=1i/day || require buy bread
+everybody must buy fish on fridays | require buy fish d=fri
+Pay fishermen more | ?
+nobody can be poor | ?
+ban sundays | ?
+make the bakers happy | ?
+Rats | ?
+everyone must hop on one leg | require custom words="hop on one leg"
+Nobody may say the word goose | ban custom words="say the word goose"

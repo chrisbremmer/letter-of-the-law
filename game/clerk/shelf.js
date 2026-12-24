@@ -380,7 +380,7 @@ stop handing in rat / no one may hand in rat
 pay cat / pay # shilling cat / pay # cat / # shilling per cat / bounty on cat / bounty cat / reward cat / pay for owning cat /
 pay people to have cat / pay people to own cat / pay people to keep cat / pay people with cat
   = bounty buy cat amt=#c >> It pays whoever buys a cat. It does not ask them to keep it.
-no exporting grain / protect grain / save grain / guard grain / keep grain safe / protect granary / guard granary / lock granary /
+protect grain / save grain / guard grain / keep grain safe / protect granary / guard granary / lock granary /
 hide grain / cover grain / move grain / build better granary / fix granary
   = require own cat amt=1i#household >> I cannot guard a door by writing on it. I can order a cat.`,
   noise: `

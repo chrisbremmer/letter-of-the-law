@@ -1,0 +1,104 @@
+# 100 more, the last set, written after everything else. Its first run, on a copy of the clerk frozen before anything was mended with it, is the honest one:
+# see the table in everyday.mjs. Same form as everyday.txt. After that run it is practice like the rest.
+No shops on Sundays | ban open shop d=sun
+Shops should be shut on Sundays | ban open shop d=sun
+Every tavern has to close at 11pm | ban open who=tavernkeeper h=23-6
+Taverns can't open until noon | ban open who=tavernkeeper h=6-12
+the baker has to be open on sundays | require open who=baker d=sun
+all shops closed on Mondays and Tuesdays | ban open shop d=mon,tue
+no one is allowed to sell gin after 8pm | ban sell gin h=20-6
+don't sell gin to children | ban sell gin to=child
+It is illegal to sell fish on Sundays | ban sell fish d=sun
+Beer for adults only | ban sell ale un.to=adult || ban drink ale un.who=adult || ban buy ale un.who=adult || ban sell ale to=child
+Nobody can drink before noon | ban drink h=6-12
+A pint must cost no more than sixpence | cap sell ale amt=1s
+Keep bread under 2 shillings | cap sell bread amt=3s || cap sell bread amt=2c
+Bread for a shilling | cap sell bread amt=1c || cap sell bread amt=1c ; floor sell bread amt=1c
+cake can't cost less than 3 shillings | floor sell cake amt=3c
+Wages: at least 5 shillings a day | floor pay amt=5c/day
+Bosses can't pay less than 3 shillings a day | floor pay amt=3c/day
+the minimum wage is 2 shillings | floor pay amt=2c || floor pay amt=2c/day
+Rent is capped at 6 shillings | cap rent house amt=6c
+landlords may not charge more than 4 shillings a week | cap rent house amt=4c || cap rent house amt=4c/week
+rents must come down by a quarter | cap rent house amt=75%@now
+No rent increases this year | ban raise house || ban raise house exp=52
+2 shillings to anyone who hands in a pig | bounty surrender pig amt=2c
+We'll pay a shilling for every bucket | bounty surrender bucket amt=1c || bounty buy bucket amt=1c || bounty make bucket amt=1c || bounty sell bucket amt=1c || bounty own bucket amt=1c
+the town pays 3 shillings for each rat killed | bounty kill rat amt=3c
+Reward: 4 shillings for a dead rat | bounty kill rat amt=4c
+Stop paying for the rats | repeal obj=rat
+no more money for rats | repeal obj=rat
+only pay one shilling for rats | amend obj=rat set.amt=1c
+rats are worth 3 shillings now | amend obj=rat set.amt=3c || bounty surrender rat amt=3c
+Put a shilling tax on every goose | tax own goose amt=1c || tax sell goose amt=1c
+A tax on ships landing gin of 3 shillings | tax import gin amt=3c
+cat tax 2 shillings a week | tax own cat amt=2c/week
+Tax all sales at 5% | tax sell goods amt=5%
+charge landlords 10% of their rent | tax rent house amt=10% || tax rent house who=landlord amt=10%
+charge visitors two shillings a week | tax live who=visitor amt=2c/week
+all visitors pay 1 shilling | tax enter who=visitor amt=1c || tax live who=visitor amt=1c/week || tax live who=visitor amt=1c
+no goose may be kept in a house | ban own goose at=home || ban own goose
+Geese must be penned | ban release goose
+pigs aren't allowed in the street | ban own pig at=street || ban release pig at=street
+no animals in taverns | ban own animal at=tavern
+one dog per house maximum | cap own dog amt=1i#household
+no household shall keep more than four hens | cap own chicken amt=4i#household
+every home needs a bucket of water | require own water amt=1i#household || require own bucket amt=1i#household
+everyone should keep a cat | require own cat
+all bakers must have a cat | require own cat who=baker
+Bakers must bake at least 20 loaves a day | floor make bread who=baker amt=20i/day || require make bread who=baker amt=20i/day
+No baker may bake more than 50 loaves a day | cap make bread who=baker amt=50i/day
+only two pints each per day | ration - ale amt=2i/day || cap buy ale amt=2i/day || cap drink ale amt=2i/day
+nobody may buy more than three loaves a day | ration - bread amt=3i/day || cap buy bread amt=3i/day
+Curfew at 9pm for children | ban loiter who=child at=street h=21-6
+kids must be home by 7 | ban loiter who=child at=street h=19-6
+everyone stay home on sunday | ban loiter at=street d=sun
+Sailors aren't allowed out after dark | ban loiter who=sailor at=street h=20-6
+No strangers in town after dark | ban loiter who=visitor h=20-6 || ban enter who=visitor h=20-6 || ban loiter who=visitor at=street h=20-6
+no noise between ten and six | ban noise h=22-6
+No bells before 7am | ban noise h=0-7
+No music in the market on Sundays | ban music at=market d=sun
+Singing is banned in the taverns | ban music at=tavern
+quiet hours are 10pm to 7am | ban noise h=22-7
+workers get Sundays off | ban work who=worker d=sun || ban work d=sun
+No one under 14 can work | ban work who=child || ban work if=age<14
+Children can work only in the morning | schedule work who=child h=6-12
+max ten hours of work a day | cap work amt=10h/day
+Nobody may sack a worker | ban dismiss
+No more sackings | ban dismiss
+No one may be evicted | ban evict
+no evictions on Sundays | ban evict d=sun
+Families with children can't be evicted | ?
+Thieves go to jail for a week | ban steal pen=jail:7
+Jail for anyone who steals | ban steal pen=jail
+Fine smugglers 40 shillings | ban smuggle pen=fine:40
+Smuggling gin costs you 50 shillings | ban smuggle gin pen=fine:50
+hoarders pay 20 shillings | ban hoard food pen=fine:20 || ban hoard goods pen=fine:20
+anyone selling gin will be fined 5 shillings | ban sell gin pen=fine:5
+no weapons, or go to prison | ban own weapon pen=jail || ban carry weapon pen=jail
+Only the constable may carry a sword | ban carry weapon un.who=guard
+only smiths can make swords | ban make weapon un.who=smith
+nobody except bakers can bake cakes | ban make cake un.who=baker
+Bread may be sold at the market and nowhere else | ban sell bread un.at=market
+Nobody may fish unless they have a licence | license fish
+Taverns need a licence | license open who=tavernkeeper
+Nobody may sell ale without a licence costing 5 shillings | license sell ale amt=5c
+free bread for the poor on Sundays | subsidise buy bread who=poor amt=100% d=sun
+bread is free on Mondays | subsidise buy bread amt=100% d=mon || cap sell bread amt=0c d=mon
+Give each family a cat | subsidise - cat amt=1i#household
+Give the homeless 2 shillings a week | subsidise is=homeless amt=2c/week
+everyone gets a shilling | subsidise amt=1c || subsidise amt=1c/week || subsidise who=everyone amt=1c || subsidise who=everyone amt=1c/week
+no imports of gin | ban import gin
+nobody may ship grain abroad | ban export grain
+no fishing in winter | ban fish s=winter
+No fires indoors | ?
+Everyone must go to church every Sunday | require attend at=church d=sun
+make people sweep the streets | require clean street
+no dumping rubbish in the street | ban dump rubbish at=street
+Nobody may lie | ?
+Don't be rude | ban insult
+be home before dark | ban loiter at=street h=20-6 || ban loiter at=street h=18-6
+Sell more bread | ?
+less noise | ?
+the law about rats is cancelled | repeal obj=rat
+bring back the old bounty | ?

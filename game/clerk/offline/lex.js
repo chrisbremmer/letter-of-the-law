@@ -114,7 +114,7 @@ a:catch | catch, caught, capture, trap, land
 a:surrender | hand in, bring, brought, turn in, deliver, hand over, surrender, handed in, bring in, bring me
 a:release | loose, roam, wander, stray, free range, run around, escape, walk alone, off the leash, off leash, leash, on a lead, let out, graze, straying, leashed, on the loose, fenced, in a pen, penned, wild
 a:import | import, imported, bring in, comes in by boat, from abroad, comes in, arrive by sea, brought in
-a:export | export, ship out, leave the town, leave town, sold abroad, sold outside, leave the island, sent away, exported, ship away, overseas, off the island, leaves the town, leaves town, leave the harbour, leaves the island
+a:export | export, ship out, sold abroad, sold outside, sent away, exported, ship away, overseas, off the island
 a:smuggle | smuggle, contraband, smuggler
 a:steal | steal, stole, stolen, theft, rob, thieve, thief, thieving, shoplift, robbery, burgle, pinch, nick, take what isnt, thieves
 a:rent | rent, let, lease, tenancy, rental
@@ -283,7 +283,7 @@ m:back | instead of
 m:cost | cost to make, what it cost, own cost, below cost, over cost, profit
 m:last | last week, last weeks, in a week, yesterday, a week
 `;
-const DROP = /^(?:is|as|this|his|its|us|was|has|bus|gas|always|perhaps|news|less|unless|does|across|yes|princess|business|press|dress|glass|grass|boss|mess|pass|cross|loss|kiss|miss|class|guess|bless|harass|address|during|thing|something|anything|nothing|everything|king|ring|sing|bring|spring|morning|evening|string|wing|red|bed|need|feed|speed|weed|seed|indeed|hundred|shed|bread|dead|instead|ahead|used|wed|led|fed|bred|sled|building|clothes|series|species|sing|sting|ping|pudding|wedding|meeting|celling|ceiling|interest)$/;
+const DROP = /^(?:is|as|this|his|its|us|was|has|bus|gas|always|perhaps|news|less|unless|does|across|yes|princess|business|press|dress|glass|grass|boss|mess|pass|cross|loss|kiss|miss|class|guess|bless|harass|address|during|thing|something|anything|nothing|everything|king|ring|sing|bring|spring|morning|evening|string|wing|red|bed|need|feed|speed|weed|seed|indeed|hundred|shed|bread|dead|instead|ahead|used|wed|led|fed|bred|sled|building|clothes|rate|rates|hate|hates|here|bare|series|species|sing|sting|ping|pudding|wedding|meeting|celling|ceiling|interest)$/;
 /** Take the ending off a word, so that sells, selling and sell meet. Crude on purpose: both sides go through it. */
 export function stem(w) {
   if (w.length < 4 || DROP.test(w)) return w;
@@ -302,6 +302,8 @@ export const LEXWORDS = () => new Set(RAW.match(/[a-z]+/g));
 
 /** Turns of phrase that a list of words cannot catch: [pattern on the plain words, tags]. "!x" takes the other deeds in it away. */
 export const IDIOMS = [
+  [/\b(?:bread|grain|fish|flour|food|ale|cloth|goods|nothing|anything|rope|timber|wood|coins?|money|gold|cargo|loaf|loaves|sacks?|things?) (?:\w+ ){0,4}?(?:leave|leaves|leaving) (?:the |this )?(?:town|island|harbour)\b/, 'a:export !'],
+  [/\b(?:rats?|mice|goose|geese|hens?|chickens?|cats?|dogs?|pigs?|gulls?|ducks?|goats?|horses?|animals?|pets?) (?:are|is|be) (?:\w+ ){0,2}?(?:banned|forbidden|illegal|allowed|permitted|prohibited|outlawed|welcome)\b/, 'a:own'],
   [/\bonly if (?:\w+ ){1,6}(?:tells?|registers?|asks?|signs?|names?|permit|permission|leave|consent)\b|\b(?:registered|written down|recorded|counted|entered in(?:to)? the|on the list|numbered)\b/, 'm:licence'], [/\b(?:boss|bosses|employers?|masters?) (?:must |has to |have to |should |shall |will )?pays?\b/, 'a:pay !'],
   [/\bput (?:\w+ ){0,3}(?:prices?|rents?) (?:of (?:\w+ ){1,2})?(?:up|higher)\b|\bprices? (?:of \w+ )?up\b/, 'a:raise !'], [/\b(?:display|show|write|post|hang|put)(?:ed)?(?: up)? (?:\w+ ){0,2}prices?(?! up| of \w+ up)\b/, 'a:show !'], [/\b(?:rents?|house) .*\b(?:exceed|more than|above|over)\b/, 'a:rent'],
   [/\b(?:served|sold|given|poured) (?:no )?more than\b|\bcut off\b/, 'a:buy a:drink !'], [/\b(?:not|cannot|never) (?:\w+ )?take (?:\w+ )?(?:presents?|gifts?|bribes?|free)\b/, 'a:accept !'], [/\breturn(?:ed)? .*\b(?:borrow\w*|lent|loan)\b|\bborrow\w* .*\b(?:give|return|bring|gives|returns)\b(?: it)?(?: back)?/, 'a:return !'],

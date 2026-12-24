@@ -13,6 +13,7 @@ import { hear, ready as openEars } from './hear.js';
 import { copy, cover, useShort, J } from './offer.js';
 import { pick, rank, weigh } from './model.js';
 import { setSlot, slots, runs, tray } from './builder.js';
+import { audit, tooHigh } from './audit.js';
 import * as W from './weights.js';
 const A = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-<=>?@^_{}';
 let model = null;
@@ -28,17 +29,34 @@ export function ready() { MODEL(); for (let k = 0; k < 4; k++) for (const t of W
 
 /** How sure the scorer must be of its first law before the clerk reads it out as the law. Set on writers it had not seen. */
 export const SURE = { p: .8, gap: .5 };
-const PLAIN = new Set('a an the and or but of in on at to for by with from as is are be been being was were am do does did not no nor so than that this these those it its he she they them their his her him you your we our us i my me who whom whose which what when where while if then there here all any each every some such only just also too very really please shall should must may can could would will might have has had got get gets one ones up out off over under into about own more most less same other another hereby henceforth law laws rule illegal legal allowed permitted required forbidden banned ban everyone everybody anyone anybody nobody people person persons residents town island coin coins shilling shillings fine fined pay pays paid cost costs now ok okay right well because cuz until unless except make made let them again ever never always'.split(' '));
+const PLAIN = new Set('a an the and or but of in on at to for by with from as is are be been being was were am do does did not no nor so than that this these those it its he she they them their his her him you your we our us i my me who whom whose which what when where while if then there here all any each every some such only just also too very really please shall should must may can could would will might have has had got get gets one ones up out off over under into about own more most less same other another hereby henceforth law laws rule illegal legal allowed permitted required forbidden banned ban everyone everybody anyone anybody nobody people person persons residents town island coin coins shilling shillings fine fined pay pays paid cost costs now ok okay right well because cuz until unless except make made let them again ever never always keep keeps start starts % percent also from get am pm o clock else someone somebody there theres'.split(' '));
 /** The stretches of the player's words that this law leaves out. */
 function leftOut(H, E, cand) {
   const T = H.T, used = new Uint8Array(T.length), tagged = new Uint8Array(T.length); if (cand.changes || cand.src === 'wish') return [];
   for (const r of cand.rules) { for (const [i, ok] of cover(r, E, cand.use)) { tagged[i] = 1; if (ok) used[i] = 1; } if (r.act === 'custom') { const w = new Set(r.words.split(' ')); T.forEach((x, i) => { if (w.has(x.w)) used[i] = 1; }); } if (r.pen) T.forEach((x, i) => { if (H.seg[i] === 'pen') used[i] = 1; }); if (r.unless) T.forEach((x, i) => { if (H.seg[i] === 'exc' && !tagged[i]) used[i] = 1; }); }
+  const F = new Set((JSON.stringify(cand.rules).match(/\d+/g) ?? []).map(Number)); for (const n of H.nums) if (F.has(n.n)) for (let i = n.i; i < (n.j ?? n.i + 1); i++) used[i] = 1; T.forEach((x, i) => { if (x.aside) used[i] = 1; if (H.seg[i] === 'why') used[i] = 1; });
   for (const t of H.tags) if (t.k === 'm') for (let i = t.i; i < t.j; i++) if (!tagged[i]) used[i] = 1; for (const t of H.times) if (cand.rules.some(r => r.when?.hours || r.unless?.some(u => u.when?.hours))) for (let i = t.i; i < t.j; i++) used[i] = 1;
+  if (cand.rules.some(r => r.if?.some(c => c.k === 'stock')) && E.cond.some(c => c.short)) T.forEach((x, i) => { if (/^(?:shortage|famine|short|scarce|starving|runs?|low|enough)$/.test(x.w)) used[i] = 1; });
+  // an arrest is only in the law if a penalty is
+  if (!cand.rules.some(r => r.pen)) T.forEach((x, i) => { if (/^(?:arrest|arrests|arrested|jail|jailed|punish|punished)$/.test(x.w)) used[i] = 0; });
   const out = []; let from = -1, to = -1; const end = () => { if (from >= 0) { const a = T[from].a, b = T[to].b; out.push({ a, b, text: H.text.slice(a, b) }); } from = -1; };
   T.forEach((x, i) => { if (/^[.;:!?]$/.test(x.w)) return end(); if (/^[,()"]$/.test(x.w)) return; if (used[i]) return end(); if (PLAIN.has(x.w) && !x.num) return; if (from < 0) from = i; to = i; }); end(); return out;
 }
 const clean = s => s.replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim();
-function losses(left) { const l = left.map(x => clean(x.text)).filter(Boolean).slice(0, 3).map(t => `It leaves out “${t.length > 70 ? t.slice(0, 66).replace(/\s+\S*$/, '') + ' …' : t}”.`); return l.length ? l : ['I have used every word I know.']; }
+const cutTo = (t, n) => t.length > n ? t.slice(0, n - 4).replace(/\s+\S*$/, '') + ' …' : t;
+/** What this offer changes, worst first, in at most `room` lines. Whatever will not fit is counted, never dropped in silence. */
+function losses(left, told, room = 4) {
+  const T = told.map(x => x.text), q = left.map(x => clean(x.text)).filter(Boolean); if (!T.length && !q.length) return ['I have used every word I know.'];
+  const keep = q.length ? Math.min(T.length, Math.max(1, room - Math.min(q.length, 2))) : Math.min(T.length, room), out = T.slice(0, keep), n = room - out.length, over = T.length - keep;
+  if (q.length <= n) out.push(...q.map(t => `It leaves out “${cutTo(t, 90)}”.`)); else if (n > 0) { out.push(...q.slice(0, n - 1).map(t => `It leaves out “${cutTo(t, 90)}”.`)); const rest = q.slice(n - 1), two = rest.slice(0, 2).map(t => `“${cutTo(t, 36)}”`), more = rest.length - two.length; out.push(`It leaves out ${more ? `${two.join(', ')} and ${more} more ${more === 1 ? 'piece' : 'pieces'}` : two.join(' and ')}.`); }
+  if (over > 0 && out.length) { const l = out.length - 1, s = `${out[l].replace(/\.$/, '')}, and ${over} other ${over === 1 ? 'thing' : 'things'}.`; out[l] = s.length <= 120 ? s : out[l]; } return out;
+}
+/** The changes to tell, once the ones already told by a quotation are taken out; and the quotations not already told by a change. */
+function tell(H, E, c, rules) {
+  const told = audit(H, E, rules, c), used = new Set(told.flatMap(x => x.used)), left = leftOut(H, E, c).filter(x => { const I = H.T.map((t, i) => i).filter(i => H.T[i].a >= x.a && H.T[i].b <= x.b && !/^[,()"%]$/.test(H.T[i].w) && !PLAIN.has(H.T[i].w)); return !I.length || I.some(i => !used.has(i)); });
+  // the player's own phrase says more than the bare figure in it
+  return { told: told.filter(x => x.k !== 'figure' || !x.used.every(i => left.some(l => H.T[i].a >= l.a && H.T[i].b <= l.b && l.b - l.a > H.T[i].b - H.T[i].a + 2))), left };
+}
 
 /** Bring a law within what the engine can run, saying what went. Null if nothing would do. */
 function fitTo(r0, have) {
@@ -50,7 +68,7 @@ function fitTo(r0, have) {
   return lack(r) ? null : { rule: r, notes };
 }
 const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'], say = n => COUNT[n] ?? String(n);
-const guessOf = (c, r) => !c.guess || !r.amt ? [] : [r.amt.unit === 'coin' ? `You gave no figure. I have put ${say(r.amt.n)} ${r.amt.n === 1 ? 'shilling' : 'shillings'}.` : 'You gave no figure. I have put one in.'];
+const guessOf = (c, r) => !c.guess || !r.amt ? [] : [r.amt.unit === 'coin' ? `The figure of ${say(r.amt.n)} ${r.amt.n === 1 ? 'shilling' : 'shillings'} is mine.` : `The figure of ${say(r.amt.n)}${r.amt.unit === 'pct' ? ' percent' : ''} is mine.`];
 
 /** Things said to the book, not to the town: "make it two", "not on the docks", "no curfew this week". */
 function toBook(H, E, book) {
@@ -75,7 +93,7 @@ const HOME = () => ({ do: 'ban', act: 'noise', when: { hours: [22, 6] }, pen: { 
 export function read(text, { have = null, book = [], week = null } = {}) {
   try { return reading(String(text ?? ''), have, book, week); } catch { const r = week ?? HOME(); return { status: 'stuck', offers: [], left: [], builder: { rule: r, slots: slots(r).map(k => ({ k, value: r[k], heard: false, alts: [] })) }, say: NOTHING, reply: { read: 'decline', rules: [], offers: [], say: NOTHING } }; }
 }
-const NOTHING = 'I can make nothing of this. Here is a law for you to alter.', NOLAW = 'I find no law like that in the book.';
+const FIRM = 'It is firm. I need to know what it is about.', ALLOWS = 'Nothing forbids that now. I can write what people must do, or what they may not.', NOTHING = 'I can make nothing of this. Here is a law for you to alter.', NOLAW = 'I find no law like that in the book.';
 function reading(text, have, book, week) {
   const { M, R } = MODEL(), H = hear(text); if (!H.T.some(x => /[a-z0-9]/i.test(x.w))) return stuck();
   const { E, cs } = weigh(H, M, R); rank(cs, R); const unk = cs.unk; let missed = false;
@@ -85,13 +103,17 @@ function reading(text, have, book, week) {
   if (pool.some(c => c.changes)) missed = false; pool.sort((a, b) => b.p - a.p); const told = new Set(); pool = pool.filter((c, i) => { if (!c.rules || i > 60) return true; const k = c.rules.map(r => parts(r).law).join(' '); return !told.has(k) && told.add(k); }); pool.unk = unk; let best = pick(pool); const direct = book.length ? toBook(H, E, book) : []; if (direct.length) best = [...direct, ...best.filter(c => !direct.some(d => same(c, d)))].slice(0, 3);
   if (missed && book.length && !direct.length) best = [...book.slice(-3).reverse().map(l => ({ changes: [{ op: 'repeal', find: { id: l.id } }], src: 'book', p: .3 }))].filter(c => !c.changes.some(x => validateChange(x).length)).slice(0, 3);
   const named = H.tags.some(t => /[aowpst]/.test(t.k) && !t.weak), order = H.tags.some(t => t.k === 'm' && /^(?:neg|ban|must|max|min|licence|reward)$/.test(t.v)); const wish = wishReply(text, have);
+  const body = H.T.filter(x => /[a-z]/.test(x.w) && !PLAIN.has(x.w)).length; if (order && !named && !body && !H.nums.length && !wish && !direct.length && !best.some(c => c.changes)) return stuck(FIRM);
   if (!best.length || !named && !order && !wish && !direct.length && !best.some(c => c.changes)) return stuck();
+  // what no law can do is said first, with what a law can do beside it
+  const missing = c => { if (c.src === 'wish') return false; const cue = pool.find(q => q.src === 'wish' && q.wish?.id === wish.theme)?.wish?.cues, l = leftOut(H, E, c).map(x => x.text).join(' | '); return !!cue && new RegExp(cue, 'i').test(l) || !!cue && (H.text.match(new RegExp(cue, 'i'))?.[0].split(/\s+/) ?? []).some(w => w.length > 3 && l.includes(w)); };
+  if (wish && !best.some(c => c.changes) && !(wish.theme === 'weather' && !tooHigh(H))) { const no = wish.reply.read === 'decline', poor = c => c.src !== 'wish' && (no ? c.rules[0].act === 'custom' || audit(H, E, c.rules, c).reduce((s, x) => s + x.w, 0) + Math.min(3, leftOut(H, E, c).length) >= 2 : best.some(x => x.src !== 'wish') && best.filter(x => x.src !== 'wish').every(missing)), w = pool.filter(c => c.src === 'wish' && c.wish?.id === wish.theme).slice(0, 2); if (poor(best[0]) && w.length > 1) { const rest = best.filter(c => !w.some(x => same(x, c))); best = [...w, ...rest.slice(0, 1)]; best[0] = { ...best[0], p: Math.max(best[0].p, best[2]?.p ?? 0) }; } }
   if (wish && best.length && !best.some(c => c.src === 'wish') && !best.some(c => c.changes) && (best[0].p < .5 || unk >= .34)) { const w = pool.find(c => c.src === 'wish'); if (w) best = [...best.slice(0, 2), w]; }
-  const offers = best.map(c => { if (c.changes) return { changes: c.changes, lost: ['It leaves the rest of the book alone.'], guesses: [], p: c.p, src: c.src }; const s = c.rules.map(settle), l = leftOut(H, E, c), rules = s.map(x => x.rule); return { rules, lost: (c.src === 'wish' ? c.lost ?? ['It leaves the rest of the wish alone.'] : [...(c.notes ?? []), ...losses(l)]).slice(0, 4), guesses: [...new Set([...s.flatMap(x => x.guesses), ...c.rules.flatMap(r => guessOf(c, r))])], p: c.p, src: c.src, left: l }; });
-  const top = offers[0], gap = top.p - (offers[1]?.p ?? 0), isWish = !!wish && (top.src === 'wish' || top.p < SURE.p && offers.some(o => o.src === 'wish')), left = top.left ?? [];
-  const spoken = order || H.tags.some(t => t.k === 'a' && !t.weak) || top.rules?.[0].act === 'custom', status = top.changes ? 'change' : isWish ? 'wish' : spoken && !left.length && top.p >= SURE.p && gap >= SURE.gap && !best[0].notes?.length ? 'sure' : 'unsure', base = offers.find(o => o.rules)?.rules[0] ?? week ?? HOME(), talk = missed && !direct.length ? NOLAW : isWish ? wish.reply.say : undefined;
+  const offers = best.map(c => { if (c.changes) return { changes: c.changes, lost: ['It leaves the rest of the book alone.'], guesses: [], p: c.p, src: c.src }; const s = c.rules.map(settle), { told, left: l } = tell(H, E, c, c.rules), rules = s.map(x => x.rule), notes = c.notes ?? [], lost = c.src === 'wish' ? [...(c.lost ?? ['It leaves the rest of the wish alone.']).slice(0, 2), ...told.filter(x => x.k === 'pen').map(x => x.text)] : [...notes.slice(0, 3), ...losses(l, told, Math.max(1, 4 - notes.length)).filter((x, i, a) => !(notes.length && /^I have used/.test(x)))]; return { rules, sound: !told.length, lost: lost.slice(0, 4), guesses: [...new Set([...s.flatMap(x => x.guesses), ...c.rules.flatMap(r => guessOf(c, r))])], p: c.p, src: c.src, left: l }; }); // the page strikes out `left`
+  const top = offers[0], gap = top.p - (offers[1]?.p ?? 0), isWish = !!wish && !(wish.theme === 'weather' && !tooHigh(H)) && (top.src === 'wish' || top.p < SURE.p && offers.some(o => o.src === 'wish')), left = top.left ?? [];
+  const spoken = order || H.tags.some(t => t.k === 'a' && !t.weak) || top.rules?.[0].act === 'custom', status = top.changes ? 'change' : isWish ? 'wish' : spoken && top.sound && !left.length && top.p >= SURE.p && gap >= SURE.gap && !best[0].notes?.length ? 'sure' : 'unsure', base = offers.find(o => o.rules)?.rules[0] ?? week ?? HOME(), talk = missed && !direct.length ? NOLAW : isWish ? wish.reply.say : E.mood?.m === 'may' && !top.changes && !H.seg.includes('pen') ? ALLOWS : undefined;
   const bare = o => ({ ...(o.rules ? { rules: o.rules } : { changes: o.changes }), lost: o.lost }), exact = status === 'sure' || status === 'change'; let reply = isWish && offers.length > 1 ? { read: 'wish', rules: [], offers: offers.map(bare), say: wish.reply.say } : { read: exact ? 'exact' : 'nearest', ...(top.rules ? { rules: top.rules } : { rules: [], changes: top.changes }), ...(exact ? {} : { lost: top.lost }), offers: offers.slice(1).map(bare), ...(talk && { say: talk }) }; if (!validateReply(reply).ok) reply = null;
-  for (const o of offers) { delete o.left; delete o.src; } return { status, offers, left, builder: build(base, H, E, have), ...(talk && { say: talk }), reply };
-  function stuck() { const rule = week ?? HOME(); return { status: 'stuck', offers: [], left: [], builder: build(rule, H, { objs: [], acts: [] }, have), say: NOTHING, reply: { read: 'decline', rules: [], offers: [], say: NOTHING } }; }
+  for (const o of offers) { delete o.left; delete o.src; delete o.sound; } return { status, offers, left, builder: build(base, H, E, have), ...(talk && { say: talk }), reply };
+  function stuck(say = NOTHING) { const rule = week ?? HOME(); return { status: 'stuck', offers: [], left: [], builder: build(rule, H, { objs: [], acts: [] }, have), say, reply: { read: 'decline', rules: [], offers: [], say } }; }
 }
 export { setSlot, tray, slots };

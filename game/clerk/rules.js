@@ -82,7 +82,7 @@ function vPen(x, p, E) {
   if (x.kind === 'fine' && !('n' in x)) E.push(`${p}.n: a fine needs an amount`);
   if ((x.unit === 'item') !== ('good' in x)) E.push(`${p}: a fine in goods needs both item and good`);
   if ('good' in x && !V.obj.has(x.good)) E.push(`${p}.good`);
-  if ('to' in x && !(typeof x.to === 'string' && V.to.has(x.to) && (x.kind === 'fine' || x.kind === 'seize'))) E.push(`${p}.to: who receives a fine or seized goods`);
+  if ('to' in x && !(typeof x.to === 'string' && V.to.has(x.to) && (x.kind === 'fine' || x.kind === 'seize' || x.kind === 'labour' && (x.to === 'victim' || x.to === 'town')))) E.push(`${p}.to: who receives a fine or seized goods, or "victim" for labour`);
 }
 const OK_IN = { coin: 'sell buy swap rent raise hire pay lend own hoard gamble carry earn give', pct: 'lend', hour: 'work open noise patrol sleep', person: 'gather enter hire live attend loiter help', day: 'pay borrow lend evict return live' };
 for (const k of Object.keys(OK_IN)) OK_IN[k] = words(OK_IN[k]); OK_IN.sixpence = OK_IN.coin;
@@ -126,6 +126,7 @@ export function validateRule(r, p = 'rule') {
     if (r.to) need(DIRECTED.has(r.act) || d === 'tax', `"${r.act}" is not done to anybody`);
     if (r.about) need(r.act === 'report', 'only a report is about something');
   } else { need(!r.about, 'about needs report'); need(!r.to || d === 'tax' || d === 'award', 'to needs an action'); }
+  for (const s of r.unless ?? []) if (idle(s, r)) need(false, `an exception for ${objs(s).join()}, which this law does not cover`);
   if (r.to && !['tax', 'award'].includes(d)) need(!r.to.some(t => has(TOWARDS, t)), 'finder, victim, informer and town only receive fines, taxes and awards');
   if (r.for) need(['sell', 'rent', 'pay', 'swap'].includes(r.act) && ['ban', 'require'].includes(d), 'only selling, letting and wages have a form of payment');
   if (r.who?.includes('neighbour')) need(r.after && !r.after.none, 'neighbours of what? It needs an event');
@@ -157,9 +158,16 @@ export function validateRule(r, p = 'rule') {
   return E;
 }
 
-/** Version 1 rules, and the slips readers make, in version 2 words. */
+/** An exception for things this law never touches: "children may not work, except hens". It would be read out, and do nothing. */
+const idle = (s, r) => { const O = objs(r), S = objs(s); return S.length > 0 && (!!r.act && ACT[r.act].goods === '-' || O.length > 0 && !S.some(x => wide(x).some(y => O.some(o => wide(o).includes(y))))); };
+const PLURAL = { coins: 'coin', shilling: 'coin', shillings: 'coin', items: 'item', hours: 'hour', people: 'person', persons: 'person', times: 'time', days: 'day', percent: 'pct', '%': 'pct' };
+/** Version 1 rules, and the slips readers make, in version 2 words: one word where a list is wanted, a plural unit, an empty key. */
 export function upgrade(r0) {
   const r = structuredClone(r0); if (!isObj(r)) return r;
+  for (const k of Object.keys(r)) if (r[k] === null || r[k] === '' || Array.isArray(r[k]) && !r[k].length) delete r[k];
+  if (isObj(r.unless)) r.unless = [r.unless];
+  for (const s of [r, ...(Array.isArray(r.unless) ? r.unless : [])]) if (isObj(s)) { for (const k of ['who', 'is', 'to', 'at']) if (typeof s[k] === 'string') s[k] = [s[k]]; if (isObj(s.if)) s.if = [s.if]; if (isObj(s.when) && typeof s.when.days === 'string') s.when.days = [s.when.days]; }
+  for (const x of [r.amt, r.reward, ...[].concat(r.pen ?? [])]) if (isObj(x)) { if (has(PLURAL, x.unit)) x.unit = PLURAL[x.unit]; if (Array.isArray(x.to) && x.to.length === 1) x.to = x.to[0]; }
   if (r.act === 'fire') { r.act = 'dismiss'; delete r.obj; }
   if (r.do === 'require' && isObj(r.amt) && r.amt.unit === 'item' && !r.amt.of && !r.amt.good && r.obj === undefined && !r.that) r.amt.unit = 'time';       // "one meeting a week"
   if (Array.isArray(r.obj) && r.obj.length === 1) r.obj = r.obj[0];
@@ -238,10 +246,11 @@ function meets(a, b) {
     && any(hoursIn(a.when?.hours), hoursIn(b.when?.hours)) && any(daysIn(a.when?.days), daysIn(b.when?.days)) && (!a.when?.season || !b.when?.season || a.when.season === b.when.season) && (!a.when?.weather || !b.when?.weather || a.when.weather === b.when.weather)
     && (!a.to || !b.to || a.to.some(x => b.to.includes(x))) && (!a.that || !b.that || a.that === b.that) && !(a.if && b.if && J(a.if) !== J(b.if)) && !(a.after && b.after && J(a.after) !== J(b.after)) && (!a.for || !b.for || a.for === b.for);
 }
-const freed = (a, b) => (a.unless ?? []).some(s => covers(s, b)), STEADY = words('open work own hoard'), prohibits = r => r.do === 'ban' || r.do === 'cap' && r.amt.n === 0 && !r.amt.of;
+const freed = (a, b) => (a.unless ?? []).some(s => covers(s, b)), STEADY = words('open work own hoard enter loiter attend'), prohibits = r => r.do === 'ban' || r.do === 'cap' && r.amt.n === 0 && !r.amt.of;
+export const THERE = words('enter loiter attend');
 /** No way is left to do what `must` asks, for somebody, without breaking `not`. */
 function forbids(not, must) {
-  if (not.act !== must.act || not.words !== must.words || not.amt?.unit === 'coin' || !meets(not, must) || freed(not, must)) return false;
+  if (not.act !== must.act && !(THERE.has(not.act) && THERE.has(must.act) && not.at) || not.words !== must.words || not.amt?.unit === 'coin' || !meets(not, must) || freed(not, must)) return false;
   if ((not.unless ?? []).some(s => (s.who || s.is) && covers({ who: s.who, is: s.is }, must))) return false;
   const place = { at: not.at, when: not.when, obj: not.obj, to: not.to, that: not.that, for: not.for }, asked = { at: must.at, when: must.when, obj: must.obj, to: must.to, that: must.that, for: must.for };
   if ((not.unless ?? []).some(s => !s.who && !s.is && meets(s, asked))) return false;                          // an exception leaves a way
@@ -336,23 +345,27 @@ function timeOf(w) {
   if (w.season) o.push(`in ${w.season}`); if (w.weather) o.push(w.weather === 'fog' || w.weather === 'heat' ? `in ${w.weather}` : `when there is ${w.weather === 'storm' ? 'a storm' : w.weather}`); return o.join(' ');
 }
 const MORE = { gt: 'more than', gte: 'at least', lt: 'less than', lte: 'at most' }, FEWER = { gt: 'more than', gte: 'at least', lt: 'fewer than', lte: 'at most' };
-function condOf(c, act) {
+const NONE = c => c.op === 'lte' && c.n === 0 || c.op === 'lt' && c.n <= 1;
+/** With two sides in a law, "they" could be either. A condition is always about the one who acts, so say who that is. */
+const ACTOR = { sell: 'seller', rent: 'landlord', raise: 'landlord', evict: 'landlord', pay: 'employer', hire: 'employer', dismiss: 'employer', buy: 'buyer', lend: 'lender', give: 'giver', borrow: 'borrower' }, ONE = { own: 'owns', have: 'has', are: 'is' };
+const actor = (t, r) => r && r.to && r.act ? t.replace(/^if they (own|have|are)\b/, (_, v) => `if the ${ACTOR[r.act] ?? 'one who does it'} ${ONE[v]}`) : t;
+function condOf(c, act, free) {
   const o = c.obj && OBJ[c.obj], rel = c.of && `${MORE[c.op]} ${part(c.n)} ${c.of === 'now' ? 'today’s' : 'the usual'}`.replace('  ', ' ');
   switch (c.k) {
-    case 'licensed': return 'with a licence'; case 'owns': return `if they own ${c.op ? `${FEWER[c.op]} ${count(c.n, o.one, o.many)}` : o.many}`;
-    case 'price': return `while ${o ? o.many : 'the price'} ${o ? 'costs' : 'is'} ${rel ? `${rel} price` : `${MORE[c.op]} ${money(c.n)}`}`; case 'stock': return `while the town holds ${rel ? `${rel} stock of ${o.many}` : `${FEWER[c.op]} ${qty(c.n, c.obj)}`}`;
+    case 'licensed': return 'with a licence'; case 'owns': return `if they own ${!c.op ? o.many : NONE(c) ? `no ${o.many}` : `${FEWER[c.op]} ${qty(c.n, c.obj)}`}`;
+    case 'price': return `while ${o ? o.many : 'the price'} ${o ? 'costs' : 'is'} ${rel ? `${rel} price` : `${MORE[c.op]} ${money(c.n)}`}`; case 'stock': return `while the town holds ${rel ? `${rel} stock of ${o.many}` : NONE(c) ? `no ${o.many}` : `${FEWER[c.op]} ${qty(c.n, c.obj)}`}`;
     case 'wealth': return `if they have ${MORE[c.op]} ${money(c.n)}`; case 'age': return { gt: `if they are over ${c.n}`, gte: `if they are ${c.n} or older`, lt: `if they are under ${c.n}`, lte: `if they are ${c.n} or younger` }[c.op];
     case 'kept': return `once it is ${{ gt: 'more than', gte: 'at least', lt: 'less than', lte: 'at most' }[c.op]} ${count(c.n, 'day')} old`; case 'hours': return `if they have worked ${MORE[c.op]} ${count(c.n, 'hour')}`;
-    default: { const t = c.per ? ` in a ${c.per}` : ''; return c.op[0] === 'g' ? `beyond the first ${num(c.op === 'gt' ? c.n : c.n - 1)}${t}` : `up to ${num(c.op === 'lte' ? c.n : c.n - 1)}${t}`; }
+    default: { const t = c.per ? ` in a ${c.per}` : ''; const n = c.n - (c.op === 'gte' || c.op === 'lt'); return c.op[0] === 'g' ? n > 0 ? `beyond the first ${num(n)}${t}` : c.per ? `at any time in the ${c.per}` : '' : n < 1 ? 'before the first' : free ? `the first ${num(n)}${t}` : `up to ${num(n)}${t}`; }
   }
 }
 function afterText(a) {
-  const n = a.days ? count(a.days, 'day') : '', o = a.obj ? ` ${OBJ[a.obj].many}` : '', where = a.near ? ' in their street' : '';
+  const n = a.days ? count(a.days, 'day') : '', span = a.days === 1 ? 'day' : n, o = a.obj ? ` ${OBJ[a.obj].many}` : '', where = a.near ? ' in their street' : '';
   if (has(EVENT, a.ev)) return a.none ? `if there has been no ${EVENT[a.ev].say.replace(/^an? /, '')}${where}${n && ` for ${n}`}` : `${n ? `for ${n} ` : ''}after ${EVENT[a.ev].say}${where}`;
-  const me = (a.by ?? 'self') === 'self', d = fit(ACT[a.ev].ing, o); return a.none ? `${me ? 'without' : 'if nobody has been'} ${d}${me ? ' first' : ''}${n && `${me ? ',' : ''} in the last ${n}`}` : `${n ? `within ${n} of` : 'after'} ${me ? '' : 'anybody '}${d}`;
+  const me = (a.by ?? 'self') === 'self', d = fit(ACT[a.ev].ing, o); return a.none ? `${me ? 'without' : 'if nobody has been'} ${d}${me ? ' first' : ''}${n && `${me ? ',' : ''} in the last ${span}`}` : `${n ? `within ${n} of` : 'after'} ${me ? '' : 'anybody '}${d}`;
 }
 function tail(s, r) {
-  const o = []; if (s.at) o.push(['enter', 'leave', 'patrol'].includes(r.act) && s === r ? places(s.at).replace(/(^|, | or )(in|at|on) /g, '$1') : places(s.at)); if (s.when) o.push(timeOf(s.when)); for (const c of s.if ?? []) o.push(condOf(c, r.act)); if (s.after) o.push(afterText(s.after)); return o.join(' ');
+  const o = []; if (s.at) o.push(['enter', 'leave', 'patrol'].includes(r.act) && s === r ? places(s.at).replace(/(^|, | or )(in|at|on) /g, '$1') : places(s.at)); if (s.when) o.push(timeOf(s.when)); for (const c of s.if ?? []) o.push(actor(condOf(c, r.act, s !== r), s === r && r)); if (s.after) o.push(afterText(s.after)); return o.join(' ');
 }
 const FIG = { price: 'price', wage: 'wage', hold: 'amount', count: 'amount', hours: 'hours' };
 /** An amount in words. `m` is what it measures, `r` the rule it belongs to. */
@@ -366,7 +379,7 @@ function amount(a, m, r) {
 }
 const every = a => (a.per && a.per !== 'item' && a.per !== 'sale' && a.per !== 'person' ? ` a ${a.per}` : a.per === 'person' ? ' for each person' : a.per === 'item' ? ' on each' : a.per === 'sale' ? ' on each sale' : '') + (a.each && a.each !== 'person' ? ` for each ${a.each}` : '');
 /** "hand % in" with a thing, or without one. */
-const fit = (say, thing) => say.includes('%') ? say.replace(' %', thing).replace(/ of$/, '') : say + thing;
+const fit = (say, thing) => say.includes('%') ? say.replace(' %', thing || (/^(?:give|giving) /.test(say) ? ' something' : '')).replace(/ of$/, '') : (say + thing).replace(/\b(drink|drinking) drink\b/, '$1');
 const named = (r, w) => { const th = r.that ? `${THAT[r.that].say} ` : '', o = objs(r); return o.length || r.that ? ` ${th}${o.length ? many(o, w) : 'things'}` : ''; };
 /** Actions whose place is part of the phrase: "enter the granary", "be in the street". */
 const SPOT = { enter: 'enter', leave: 'leave', loiter: 'be', attend: 'be', patrol: 'patrol', search: 'search' };
@@ -382,33 +395,41 @@ function penText(x, r) {
   const n = x.n, to = x.to ? `, to ${toward([x.to])}` : '';
   switch (x.kind) {
     case 'fine': return (x.unit === 'pct' ? `a fine of ${`${part(n)} the sum`.trim()}` : x.unit === 'item' ? `a fine of ${qty(n, x.good)}` : `a fine of ${money(n, x.unit)}`) + to; case 'warn': return 'a warning'; case 'jail': return `jail${n ? ` for ${count(n, 'day')}` : ''}`;
-    case 'seize': return `the goods are taken${to}`; case 'banish': return 'banishment'; case 'shame': return 'the stocks'; case 'labour': return `${n ? `${count(n, 'day')} of ` : ''}town work`; case 'close': return `the shop is shut${n ? ` for ${count(n, 'day')}` : ''}`; default: return 'loss of the job';
+    case 'seize': return `the goods are taken${to}`; case 'banish': return 'banishment for good'; case 'shame': return 'the stocks'; case 'labour': return x.to === 'victim' ? `${n ? `${count(n, 'day')} of ` : ''}work for the person wronged, unpaid` : `${n ? `${count(n, 'day')} of ` : ''}town work`; case 'close': return `the shop is shut${n ? ` for ${count(n, 'day')}` : ''}`; default: return 'loss of the job';
   }
 }
+/** People who are paid wages and never pay them. */
+const PAID = words('worker docker labourer guard sailor child unemployed beggar');
+const FIRST = { buy: 'served', pay: 'paid', hire: 'hired', enter: 'let in' };
 /** The law itself, without penalty or ending. */
 function core(r) {
+  if ((r.do === 'cap' || r.do === 'ration') && r.amt.n === 0 && !r.amt.of && ['item', 'hour', 'time', 'person'].includes(r.amt.unit)) { const { amt, ...q } = r; return core({ ...q, do: 'ban', ...(r.do === 'ration' && { act: 'own' }) }); }
+  if (r.who?.join() === 'household' && r.amt?.each === 'household') { r = { ...r }; delete r.who; }
   const bare = !r.who?.some(x => x !== 'everyone') && !r.is, who = people(r), nobody = r.amt?.each && r.amt.each !== 'person' && bare ? `no ${r.amt.each} may` : bare ? 'no one may' : r.who?.join() === 'household' && !r.is ? 'no household may' : `${who} may not`, a = r.amt, m = a && measure(r.act, a.unit), amt = a && amount(a, m, r), anyone = bare ? 'anyone' : who, s = bare ? 's' : '', per = a ? every(a).replace(a.each && a.each !== 'person' && bare ? / for each \w+/ : '\0', '') : '', o = objs(r);
   const must = r.amt?.each && r.amt.each !== 'person' && bare ? `each ${r.amt.each} must` : bare && (r.act === 'pay' || r.act === 'hire' || r.for && r.act === 'rent') ? `${r.act === 'rent' ? 'landlords' : 'employers'} must` : `${who} must`, noun = o.length ? many(o) : '', V1 = verbTo(r), end = tail(r, r), T = end && ` ${end}`, custom = r.act === 'custom';
+  /** Wages are paid by one side and earned by the other. "Dockers must be paid" and "employers must pay dockers" are the same law. */
+  const wages = least => { const got = r.to ? toward(r.to) : !bare && r.who?.every(x => PAID.has(x)) ? who : '', by = !bare && got !== who ? who : ''; return got && !by ? `${got} ${least ? 'must be paid at least' : 'may not be paid more than'} ${amt}${per}${T}` : least ? `${by || 'employers'} must pay ${got ? `${got} ` : ''}at least ${amt}${per}${T}` : `${by ? `${by} may not` : 'no one may'} pay ${got ? `${got} more than` : 'wages of more than'} ${amt}${per}${T}`; };
   switch (r.do) {
     case 'ban': return (custom ? `${nobody} do this: “${r.words}”` : `${nobody} ${V1}`) + T;
     case 'schedule': return (custom ? `${who} may do this only` : `${who} may ${V1} only`) + T + (custom ? `: “${r.words}”` : '');
     case 'license': return `${nobody} ${custom ? `“${r.words}”` : V1}${T} without a licence${a ? `, which costs ${amt}` : ''}`;
-    case 'first': return `${who} go${bare ? 'es' : ''} first when ${doingTo(r)}${T}`;
-    case 'award': return `${THAT[r.that].say} ${noun}${T} ${o.length === 1 && words('geese hens cats rats dogs ducks houses pigs animals shops buckets boats').has(noun) ? 'belong' : 'belongs'} to ${toward(r.to).replace('finds it', 'finds one')}`;
+    case 'first': if (FIRST[r.act]) return `${bare ? 'everyone is' : `${who} are`} ${FIRST[r.act]} first${r.act === 'buy' && noun ? ` when buying ${noun}` : ''}${T}`; return `${who} go${bare ? 'es' : ''} first when ${doingTo(r)}${T}`;
+    case 'award': return `${THAT[r.that].say} ${noun}${T} ${o.length > 1 || OBJ[o[0]].many !== OBJ[o[0]].one ? 'belong' : 'belongs'} to ${toward(r.to).replace('finds it', 'finds one')}`;
     case 'ration': return `${bare ? 'no one may' : nobody} have more than ${amt}${per}${T}`;
     case 'require': if (custom) return `${who} must do this${a ? ` ${amt}${per}` : ''}${T}: “${r.words}”`;
       if (!a) { const u = HOLD.has(r.act) && o.length === 1 && !r.that && OBJ[o[0]].unit[0]; return `${must} ${u && u !== 'thing' && o[0] !== 'coin' ? `${say(r)} ${/^[aeiou]/.test(u) ? 'an' : 'a'} ${u}` : V1}${T}`; } if (m === 'count' || m === 'hold') return `${must} ${fit(say(r), ` at least ${a.of ? `${amt} of ${noun}` : amt}`)}${bits(r)}${per}${T}`;
-      return m === 'wait' ? `${must} ${V1} within ${amt}${T}` : m === 'times' ? `${must} ${V1} at least ${amt}${per}${T}` : m === 'wage' ? `${must} pay at least ${amt}${per}${bits(r)}${T}` : `${must} ${V1} for at least ${amt}${per}${T}`;
-    case 'tax': { const g = a.good, what = a.unit === 'pct' ? g ? `${a.n} percent, in ${OBJ[g].many}` : `${a.n} percent` : amt; return `${anyone} ${custom ? `who does this: “${r.words}”` : doingTo(r)}${T} pay${s} ${toward(r.to ?? ['town'])} ${what}${per}`; }
+      return m === 'wait' ? `${must} ${V1} within ${amt}${T}` : m === 'times' ? `${must} ${V1} at least ${amt}${per}${T}` : m === 'wage' ? wages(true) : `${must} ${V1} for at least ${amt}${per}${T}`;
+    // a tax on being here at all: "everyone pays", and not "anyone living pays"
+    case 'tax': { if (r.act === 'live' && !o.length && !r.at) return `${bare ? 'everyone' : who} pay${s} ${toward(r.to ?? ['town'])} ${a.unit === 'pct' ? `${a.n} percent` : amt}${per}${T}`; if (a.unit === 'pct' && !a.good && HOLD.has(r.act)) return `${bare ? 'everyone' : who} pay${s} ${toward(r.to ?? ['town'])} ${part(a.n)} ${a.n === 100 ? 'all ' : ''}the ${o.length ? noun : 'goods'} they ${say(r)}${per}${T}`.replace(/ +/g, ' '); const g = a.good, what = a.unit === 'pct' ? g ? `${a.n} percent, in ${OBJ[g].many}` : `${a.n} percent` : amt; return `${anyone} ${custom ? `who does this: “${r.words}”` : doingTo(r)}${T} pay${s} ${toward(r.to ?? ['town'])} ${what}${per}`; }
     case 'subsidise': return a.unit === 'item' ? `the town gives ${who} ${amt}${per}${r.act && a.good ? ` for ${doingTo(r)}` : ''}${T}` : `the town pays ${bare && ['hire', 'pay', 'dismiss'].includes(r.act) ? 'employers' : who} ${a.unit === 'pct' ? `${a.n} percent of the cost` : amt}${per}${r.act ? ` ${a.unit === 'pct' ? 'of' : 'for'} ${doingTo(r)}` : noun && (a.unit === 'pct' ? ` of ${noun}` : ` towards ${noun}`)}${T}`;
     case 'bounty': { const item = o.length && ACT[r.act].goods !== '-'; return `the town ${a.unit === 'item' ? 'gives' : 'pays'} ${bare ? '' : `${who} `}${amt} ${a.per && !item ? every(a).slice(1) + ' ' : ''}for ${custom ? `doing this: “${r.words}”` : item ? `every ${r.that ? `${THAT[r.that].say} ` : ''}${o.length > 1 ? and(o.map(x => OBJ[x].unit[0]), 'or') : OBJ[o[0]].unit[0]} ${ACT[r.act].done}` : `${a.per ? '' : 'each act of '}${doingTo(r)}`}${T}`; }
     default: {
       const up = r.do === 'cap', lim = up ? 'more than' : 'less than';
-      if (m === 'price' && r.act !== 'raise') { if (up && a.n === 0 && !a.of) return `${bare ? 'everyone' : who} must ${r.act === 'rent' ? 'let' : 'sell'} ${noun} for nothing${T}`; return `${nobody} ${verbTo({ ...r, do: 'ban' })} for ${lim} ${amt}${per}${T}`; }
+      if (m === 'price' && r.act !== 'raise') { if (up && a.n === 0 && !a.of) return r.act === 'buy' || r.act === 'swap' ? `${bare ? 'everyone' : who} may have ${noun} for nothing${T}` : `${nobody} ${r.act === 'rent' ? `charge${r.to ? ` ${toward(r.to)}` : ''} any rent for` : `charge${r.to ? ` ${toward(r.to)}` : ''} for`} ${noun}${T}`; return `${nobody} ${verbTo({ ...r, do: 'ban' })} for ${lim} ${amt}${per}${T}`; }
       if (r.act === 'raise') return m === 'times' ? `${nobody} ${V1} more than ${amt}${per}${T}` : `${nobody} ${V1} by ${lim} ${amt}${per}${T}`;
-      if (m === 'wage') return up ? `${nobody} pay wages of more than ${amt}${per}${T}` : `${bare ? 'employers' : who} must pay at least ${amt}${per}${T}`;
+      if (m === 'wage') return wages(!up);
       if (m === 'wait') return r.act === 'evict' ? `${bare ? 'landlords' : who} must give ${up ? 'at most' : 'at least'} ${amt} of notice before turning a tenant out${T}` : up ? `${must} ${r.act === 'borrow' || r.act === 'lend' ? `return ${noun || 'anything'} borrowed` : V1} within ${amt}${T}` : `${who} must wait ${amt} before ${doingTo(r)}${T}`;
-      if (m === 'crowd') return r.act === 'live' ? `${up ? 'no more than' : 'at least'} ${amt} ${up ? 'may' : 'must'} live in one house${T}` : up ? `${nobody} ${r.act === 'hire' ? 'employ' : r.act === 'gather' ? 'gather in groups of' : V1 + ' in groups of'} more than ${amt}${T}` : `${must} ${r.act === 'hire' ? 'employ' : r.act === 'help' ? V1 + ':' : V1 + ' in groups of'} at least ${amt}${per}${T}`;
+      if (m === 'crowd') return r.act === 'live' ? `${up ? 'no more than' : 'at least'} ${amt} ${up ? 'may' : 'must'} live in ${r.at && !r.at.some(x => x === 'home') ? places(r.at).replace(/^(?:in|at|on) /, '') : 'one house'}${tail({ ...r, at: undefined }, r) && ` ${tail({ ...r, at: undefined }, r)}`}` : up ? `${nobody} ${r.act === 'hire' ? 'employ' : r.act === 'gather' ? 'gather in groups of' : `${V1}${SPOT[r.act] && T ? T : ''} in groups of`} more than ${amt}${SPOT[r.act] ? '' : T}` : `${must} ${r.act === 'hire' ? 'employ' : r.act === 'help' ? V1 + ':' : V1 + ' in groups of'} at least ${amt}${per}${T}`;
       if (m === 'times') return up ? `${nobody} ${custom ? `do this more than ${amt}${per}${T}: “${r.words}”` : `${V1} more than ${amt}${per}${T}`}` : `${must} ${custom ? `do this at least ${amt}${per}${T}: “${r.words}”` : `${V1} at least ${amt}${per}${T}`}`;
       if (a.unit === 'pct' && !a.of) return `${nobody} lend at more than ${amt}${per}${T}`;
       const q = a.of ? `${amt} of ${noun || 'work'}` : m === 'hours' ? `${amt}` : amt; return up ? `${nobody} ${m === 'hours' ? `${say(r)} for more than ${q}` : fit(say(r), ` more than ${q}`)}${per}${bits(r)}${T}` : `${must} ${m === 'hours' ? `${say(r)} for at least ${q}` : fit(say(r), ` at least ${q}`)}${per}${bits(r)}${T}`;
@@ -430,6 +451,7 @@ export function gap(r) {
   const o = objs(r)[0], w = r.when?.hours, both = r.at && !everywhere(r) ? r.at[0] : null;
   if (r.do === 'bounty' && ['kill', 'surrender', 'catch'].includes(r.act) && o) return `You wrote every ${OBJ[o].one}. You did not write where it must come from.`;
   if (r.act === 'custom') return 'I can count who does it. I cannot make it change anything else.';
+  if (r.do === 'ban' && r.after?.none && r.after.ev === r.act && (r.after.by ?? 'self') === 'self') return 'Whoever stops for that long may never start again.';
   if (['cap', 'floor', 'ban', 'tax', 'license', 'ration', 'subsidise'].includes(r.do) && KIN[o] && !Array.isArray(r.obj) && r.act !== 'own') return `The law says ${OBJ[o].many}. It does not say ${OBJ[KIN[o]].many}.`;
   if (r.do === 'cap' && r.act === 'rent') return 'The law covers rent. It does not mention breakfast.'; if (r.do === 'require' && r.act === 'own' && o) return `The law says they must keep ${OBJ[o].unit[0].match(/^[aeiou]/) ? 'an' : 'a'} ${OBJ[o].unit[0]}. It does not say whose.`;
   if (w && r.do === 'ban') return `At ${hr(w[1])} it stops applying.`; if (both && PLACE[both]) return `It applies ${PLACE[both].say}. It does not apply next to it.`;
@@ -438,7 +460,7 @@ export function gap(r) {
 }
 /** Fill in what the player left out, and say so. The law that is enacted is the one returned here. */
 export function settle(r0) {
-  const r = upgrade(r0), guesses = []; if (!r.pen && ['ban', 'require', 'cap', 'floor', 'ration', 'schedule', 'license'].includes(r.do)) { r.pen = { kind: 'fine', n: 6 }; guesses.push('You gave no fine. I have put six shillings.'); }
+  const r = upgrade(r0), guesses = []; if (!r.pen && ['ban', 'require', 'cap', 'floor', 'ration', 'schedule', 'license'].includes(r.do)) { r.pen = { kind: 'fine', n: 6 }; guesses.push('The law names no fine. I have put six shillings.'); }
   // The engine lives in two-hour blocks. Widen odd hours so that everything written is covered, and say so.
   for (const w of [r, ...(r.unless ?? [])].map(s => s.when)) if (w?.hours?.some(h => h % 2)) { const [a, b] = w.hours, from = a - a % 2, to = (b + b % 2) % 24; w.hours = [from, to === from ? (from + 22) % 24 : to]; guesses.push(`I keep time in two-hour blocks. I have put ${hr(w.hours[0])} to ${hr(w.hours[1])}.`); }
   return { rule: r, guesses };

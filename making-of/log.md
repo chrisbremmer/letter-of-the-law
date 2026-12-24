@@ -17,3 +17,4 @@ Facts only. One entry per phase or round.
 - **2026-12-24, 00:55, the clerk who opened the shops.** Told "Every shop must close on Sunday", the offline clerk ordered every shop to open on Sunday. It had been 17% sure. The doubt was lost on the way to the player.
 - **2026-12-24, 01:10, the lawyer reads your law.** Ottilie Marsh now searches the player's own statute book for gaps, tries each idea in a copy of the town and sells what pays. Best line so far: "Your law pays for a report. It does not ask for a true one."
 - **2026-12-24, 03:10, the first whole week.** The parts fitted. "Stop paying for rats." Thirty-two people let 216 rats go. Stamped: PERFECTLY LEGAL.
+- **2026-12-24, 03:18, the clerk learns grammar.** The old clerk was wrong but sure on 38% of everyday laws. The new one reads by hand-written rules, checks direction and amounts, and asks when in doubt: 0 of the last 56 were wrong but sure.

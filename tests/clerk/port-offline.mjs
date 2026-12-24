@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 
 const from = new URL('../../lab/clerk/offline/', import.meta.url), to = new URL('../../game/clerk/offline/', import.meta.url), check = process.argv.includes('--check');
 // builder is not in the contract's list, but reader imports it. match scores readings in tests; no page file imports it.
-const FILES = ['hear', 'lex', 'match', 'model', 'offer', 'reader', 'builder', 'weights'];
+const FILES = ['hear', 'lex', 'match', 'model', 'audit', 'offer', 'reader', 'builder', 'weights'];
 const got = FILES.map((f) => [f, readFileSync(new URL(`${f}.mjs`, from), 'utf8').replace(/(\bfrom\s+'[^']+)\.mjs'/g, "$1.js'")]);
 for (const [f, s] of got) {                                                // look at all of them before writing any
   if (/^(?:import|export)\b[^;]*from '(?!\.{1,2}\/)|from '[^']*\.mjs'|'node:|\/Users\//m.test(s)) throw new Error(`${f}: an import or a path that cannot ship`);
