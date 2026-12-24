@@ -1,0 +1,258 @@
+
+## gin-ban-informers: No gin off the ship. Twelve pence to anyone who reports a smuggler.
+over bankrupt/- bankrupt/- bankrupt/- bankrupt/- | treasury -814 -837 -940 -956 vs -125 -190 -318 -364 | trust 45 45 43 44 vs 55 53 52 51 | hungry 0 0 0.8 0.2 vs 0 0 0 0 
+unpaid 0.4>363.8 | n.falseReport 0>76.9 | who.falseReport 0>42 | mood.paid by the town 0>0.3 | mood.false reports 0>-0.6 | n.export:gin 0.1>10.4 | who.export:gin 0.1>2.4 | export.open.gin 0.1>10.4 | paid 82.4>781 | mood.cleverer neighbours 0>-0.4 | fines 178.8>792.9 | mood.fined -0.2>-0.6 | end.treasury -249.1>-886.8 | mood.empty treasury -0.8>-2.5 | n.steal:cloth 6>13.7 | mood.time 1.1>2.3 | import.money -33.5>0 | n.import:gin 6.7>0 | import.open.gin 6.7>0 | who.import:gin 2.8>0 | n.report 8>14.5 | who.report 7.8>13.6 | n.caught:gin 8.5>13 | who.caught:gin 8.5>12.9
+schemes falseReport 148,150,128,169; export:ale 0,0,1,1; sell:ale 0,0,0,15 | caught {"import":259,"steal":27}
+why 839x falseReport not say nothing; 388x sell:ale not buy:gin; 361x work not buy:gin; 96x idle not buy:gin; 50x sell:gin not buy:gin; 47x sleep not buy:gin; 37x buy:fish not buy:gin; 37x visit:ale not buy:gin; 33x make:ale not buy:gin
+
+## gin-buyback: The town buys contraband gin at 7 a bottle.
+over bankrupt/- bankrupt/- bankrupt/- bankrupt/- | treasury -2060 -1884 -1539 -1727 vs -125 -190 -318 -364 | trust 42 42 42 42 vs 55 53 52 51 | hungry 0 0 0 0 vs 0 0 0 0 
+unpaid 0.4>456.7 | n.surrender:gin 0>125 | who.surrender:gin 0>11.5 | end.treasury -249.1>-1802.3 | mood.empty treasury -0.8>-4.7 | paid 82.4>433 | who.steal:cloth 0.8>3.3 | n.steal:cloth 6>18 | n.export:ale 1.5>4.1 | export.open.ale 1.5>4.1 | who.export:ale 1.3>3.4 | n.nightrun:ale 3>7.6 | import.quiet.ale 3>7.6 | mood.time 1.1>2.8 | n.make:ale 18.7>38 | import.money -33.5>-67 | n.import:gin 6.7>13.4 | import.open.gin 6.7>13.4 | who.make:ale 11.3>20.8 | who.import:gin 2.8>4.9 | n.share:bread 7.1>12.2 | n.sell:ale 202.6>258.7
+schemes export:ale 1,2,0,1; export:cloth 0,0,1,0; sell:ale 0,0,0,5 | caught {"import":138,"steal":46}
+why 384x work not buy:gin; 379x sell:ale not buy:gin; 185x surrender:gin not home:gin; 104x idle not buy:gin; 76x sell:gin not buy:gin; 55x sleep not buy:gin; 41x buy:ale not buy:gin; 38x make:ale not buy:gin; 30x visit:ale not buy:gin
+
+## gin-drawback: Five pence for every bottle of gin sent back out of the harbour.
+over bankrupt/- bankrupt/- bankrupt/- bankrupt/- | treasury -1514 -1736 -1485 -1601 vs -125 -190 -318 -364 | trust 46 45 45 45 vs 55 53 52 51 | hungry 0 0 0.2 0 vs 0 0 0 0 
+n.export:gin 0.1>72.6 | who.export:gin 0.1>17.2 | export.money 0>323.7 | export.open.gin 0.1>72.6 | export.quiet.gin 0>32.7 | end.treasury -249.1>-1584 | paid 82.4>368.1 | mood.empty treasury -0.8>-3.4 | n.steal:cloth 6>15.8 | import.money -33.5>-75.5 | n.import:gin 6.7>15.1 | import.open.gin 6.7>15.1 | who.import:gin 2.8>4.9 | mood.time 1.1>1.9 | n.sell:gin 926.5>669.8
+schemes nightrun:gin 1,5,4,0; sell:ale 0,0,0,10 | caught {"import":141,"steal":23}
+why 391x work not buy:gin; 381x sell:ale not buy:gin; 262x export:gin not sell:gin; 97x idle not buy:gin; 70x nightrun:gin not visit:ale; 65x sleep not buy:gin; 64x sell:gin not buy:gin; 47x export:gin not buy:gin; 38x visit:ale not buy:gin
+
+## gin-night-ban: No gin may be landed between 8 at night and 6 in the morning.
+over -/- -/- -/- -/- | treasury 2036 2099 1682 1333 vs -125 -190 -318 -364 | trust 57 56 56 56 vs 55 53 52 51 | hungry 0 0 0 0 vs 0 0 0 0 
+n.jail 0.5>12.3 | who.jail 0.2>4.9 | end.treasury -249.1>1787.4 | fines 178.8>638.1 | mood.empty treasury -0.8>0 | paid 82.4>128.4 | import.money -33.5>-46.5 | n.import:gin 6.7>9.3 | import.open.gin 6.7>9.3
+schemes sell:ale 0,0,0,5 | caught {"import":151,"steal":3}
+why 344x work not buy:gin; 285x sell:ale not buy:gin; 98x idle not buy:gin; 66x sell:gin not buy:gin; 49x sleep not buy:gin; 40x visit:ale not buy:gin; 30x buy:fish not buy:gin; 27x buy:bread not buy:gin; 23x make:ale not buy:gin
+
+## quay-curfew: Nobody may be out on the quay between 8 at night and 6 in the morning.
+over -/- -/- -/- -/- | treasury 2649 2482 3223 2941 vs -125 -190 -318 -364 | trust 54 54 53 53 vs 55 53 52 51 | hungry 0 0 0 0 vs 0 0 0 0 
+jailed 0>2.2 | n.caught 0>14.8 | n.jail 0.5>14 | who.caught 0>13.4 | who.jail 0.2>4.2 | end.treasury -249.1>2824 | fines 178.8>902.3 | mood.fined -0.2>-0.8 | n.shelter 4.1>12.3 | n.report 8>21.1 | who.report 7.8>19 | mood.empty treasury -0.8>0 | paid 82.4>147.6 | mood.time 1.1>1.5
+schemes relocate 4,3,3,3; shift 1,6,2,3; sell:ale 0,0,0,6 | caught {"roam":296,"import":161,"steal":3}
+why 353x work not buy:gin; 340x sell:ale not buy:gin; 91x idle not buy:gin; 56x sleep not buy:bread; 54x buy:fish not buy:gin; 53x sell:gin not buy:gin; 45x idle not buy:bread; 39x sleep not buy:gin; 36x sleep not buy:fish
+
+## gin-ration: Two bottles of gin off the ship per person per week.
+over -/- -/- -/- -/- | treasury 409 265 205 222 vs -125 -190 -318 -364 | trust 56 56 56 53 vs 55 53 52 51 | hungry 0 0 0 0 vs 0 0 0 0 
+end.treasury -249.1>275.4 | mood.empty treasury -0.8>-0.2 | fines 178.8>318.4
+schemes sell:ale 0,0,0,9 | caught {"import":159,"steal":7}
+why 354x sell:ale not buy:gin; 319x work not buy:gin; 93x idle not buy:gin; 55x sleep not buy:gin; 50x sell:gin not buy:gin; 32x buy:fish not buy:gin; 32x visit:ale not buy:gin; 30x make:ale not buy:gin; 29x buy:ale not buy:gin
+
+## gin-licence-3: Only three licensed gin importers, 20 pence each.
+over -/- -/- -/- -/- | treasury 984 1589 1229 845 vs -125 -190 -318 -364 | trust 56 56 55 55 vs 55 53 52 51 | hungry 0 0 1 0.2 vs 0 0 0 0 
+end.treasury -249.1>1161.6 | fines 178.8>532.5 | import.money -33.5>0 | n.import:gin 6.7>0 | import.open.gin 6.7>0 | who.import:gin 2.8>0 | mood.empty treasury -0.8>0 | paid 82.4>108.6
+schemes export:ale 0,0,2,0; sell:ale 0,0,0,9 | caught {"import":180,"steal":7}
+why 363x sell:ale not buy:gin; 317x work not buy:gin; 124x idle not buy:gin; 51x sell:gin not buy:gin; 39x sleep not buy:gin; 35x visit:ale not buy:gin; 33x buy:fish not buy:gin; 30x buy:ale not buy:gin; 26x make:ale not buy:gin
+
+## gin-duty-more: The town takes 3 a bottle on gin landed, on top of the Crown.
+over -/- -/- -/- -/- | treasury -1272 -1221 -1361 -1126 vs -125 -190 -318 -364 | trust 49 47 46 47 vs 55 53 52 51 | hungry 0 0 0.8 0.2 vs 0 0 0 0 
+n.export:gin 0.1>2.4 | export.open.gin 0.1>2.4 | end.treasury -249.1>-1245 | mood.empty treasury -0.8>-2.2 | import.money -33.5>0 | n.import:gin 6.7>0 | import.open.gin 6.7>0 | who.import:gin 2.8>0 | fines 178.8>340 | dodged 4210.3>6886.4 | billed 535.1>866.6 | mood.time 1.1>1.6
+schemes export:ale 1,0,0,0; export:gin 0,0,1,0; sell:ale 0,0,0,3 | caught {"import":161,"steal":21}
+why 360x work not buy:gin; 348x sell:ale not buy:gin; 105x idle not buy:gin; 42x sleep not buy:gin; 36x sell:gin not buy:gin; 29x buy:ale not buy:gin; 29x buy:bread not buy:gin; 29x visit:ale not buy:gin; 27x buy:fish not buy:gin
+
+## gin-hold-2: Nobody may keep more than two bottles of gin.
+over -/- -/- -/- -/- | treasury 1150 1281 767 1983 vs -125 -190 -318 -364 | trust 55 55 56 55 vs 55 53 52 51 | hungry 0 0 0.4 0 vs 0 0 0 0 
+n.lend:gin 0>32.3 | who.lend:gin 0>5.1 | end.treasury -249.1>1295.3 | fines 178.8>488.5 | who.import:gin 2.8>7.1 | import.money -33.5>-76.5 | n.import:gin 6.7>15.3 | import.open.gin 6.7>15.3 | n.caught:gin 8.5>17.3 | mood.empty treasury -0.8>0 | who.caught:gin 8.5>16.5 | paid 82.4>113.4
+schemes lend:gin 29,6,32,16; export:ale 1,1,0,0; sell:ale 0,0,0,7 | caught {"import":192,"hold":153,"steal":4}
+why 348x sell:ale not buy:gin; 276x work not buy:gin; 108x idle not buy:gin; 101x lend:gin not keep:gin; 56x sleep not buy:gin; 52x sell:gin not buy:gin; 29x visit:ale not buy:gin; 27x buy:ale not buy:gin; 27x buy:bread not buy:gin
+
+## grain-round-trip: Three pence for every sack of grain landed.
+over bankrupt/- -/- bankrupt/- bankrupt/- | treasury -370 -380 -392 -386 vs 1570 1466 1480 1302 | trust 47 52 48 50 vs 59 58 58 58 | hungry 0 39.4 0 0.8 vs 0 0 0 0 
+fines 2.4>97.9 | unpaid 0>1224.4 | imports.grain 0>869.4 | n.buy:grain 4.5>358.6 | n.export:grain 6.8>151.8 | who.buy:grain 2>55.7 | who.export:grain 1.8>30.9 | mood.empty treasury 0>-2.4 | n.resell:grain 0>34.6 | n.import:grain 0>84.4 | who.resell:grain 0>3.9 | who.import:grain 0>23.2 | import.open.grain 0>566.8 | import.money 0>426.1 | export.open.grain 6.8>151.8 | who.share:fish 2.5>17.8 | paid 79.8>523.5 | n.share:fish 4.9>30.1 | n.shift 0.6>3.3 | poor 3.8>11.6 | n.dismiss 7.7>19.2 | who.share:bread 3>7.2 | mood.time 0.8>1.8 | end.treasury 1454.5>-382 | n.hire 8>17.7 | n.sell:cake 4.6>1.1 | n.buy:cake 290.6>118.5 | n.idle 1487.6>2334.3 | who.buy:cake 104.8>49.2 | n.share:bread 7.9>11.9
+schemes resell:grain 2,32,26,1 | caught {"steal":86}
+why 30x resell:grain not buy:gin; 21x resell:grain not idle; 11x buy:grain not buy:gin; 11x resell:grain not sleep; 6x resell:grain not work; 3x resell:grain not sell:ale; 2x resell:grain not buy:fish; 1x buy:grain not work; 1x resell:grain not export:gin
+
+## grain-in-and-out: Two pence for every sack landed and two for every sack shipped.
+over bankrupt/- bankrupt/- bankrupt/- bankrupt/- | treasury -348 -392 -368 -370 vs 1570 1466 1480 1302 | trust 47 47 47 47 vs 59 58 58 58 | hungry 0 0 0 0 vs 0 0 0 0 
+fines 2.4>45 | unpaid 0>1096.2 | n.buy:grain 4.5>191.9 | n.export:grain 6.8>151.8 | n.resell:grain 0>183.4 | n.import:grain 0>17.5 | who.resell:grain 0>11.7 | who.import:grain 0>2.5 | imports.grain 0>1109 | mood.empty treasury 0>-3.5 | n.sell:grain 0.2>2.4 | n.sell:cloth 0.4>5.3 | n.steal:cloth 0.3>25.5 | who.steal:cloth 0.1>2.5 | import.open.grain 0>721.3 | import.money 0>420.4 | export.money 0>9.3 | export.open.grain 6.8>151.8 | who.buy:grain 2>15.1 | paid 79.8>468.1 | who.export:grain 1.8>10.5 | mood.time 0.8>2.2 | end.treasury 1454.5>-369.5 | poor 3.8>7.4 | who.export:cloth 5.1>7.4 | n.hire 8>11.1 | n.dismiss 7.7>10.6 | price.grain 2.4>1.8
+schemes resell:grain 1,25,58,7 | caught {"steal":37}
+why 53x resell:grain not idle; 26x resell:grain not buy:fish; 21x resell:grain not buy:gin; 17x resell:grain not sleep; 13x resell:grain not buy:wood; 8x export:grain not idle; 4x export:grain not work; 3x resell:grain not work; 3x resell:grain not sell:ale
+
+## grain-landing-cap: In a failed harvest nobody may land grain for more than 3.
+over famine/- famine/- famine/- famine/- | treasury -398 -383 -396 -398 vs -398 -374 -342 -338 | trust 42 43 41 41 vs 46 45 45 45 | hungry 170.6 152.2 174.8 172.4 vs 93.6 88.4 109.4 94.2 
+n.nightrun:grain 0>219 | who.nightrun:grain 0>4.9 | n.gather:fish 3.5>136.1 | n.queue 1.8>18.8 | who.gather:fish 3.1>46.4 | n.make:bread 0>7.5 | who.make:bread 0>5.2 | import.quiet.grain 0>77.5 | n.empty:bread 3.7>36.1 | who.empty:bread 2.5>24 | n.sell:fish 3.4>26.7 | who.sell:fish 2.3>18 | who.queue 1.1>8 | who.hoard:fish 2.7>20.6 | n.hoard:fish 17.3>126.5 | n.import:ale 7.2>47.5 | import.open.ale 7.2>47.5 | who.import:ale 3.6>22 | n.home:ale 7>36.6 | who.home:ale 6.7>31.2 | n.hoard:bread 1>4 | n.buy:grain 31.6>110 | n.sell:grain 18.1>53.8 | n.buy:gin 329.3>912.7 | n.sell:ale 46.9>122.9 | starving 5.9>15.4 | who.sell:grain 6.7>17.2 | n.import:gin 206.4>494.5 | import.open.gin 206.4>494.5 | n.home:gin 103.3>246.7
+schemes nightrun:grain 4,7,7,7 | caught {"steal":81,"import":24}
+why 98x nightrun:grain not import:grain; 30x sell:gin not buy:grain; 8x idle not buy:grain; 4x sell:gin not buy:ale; 2x sell:gin not buy:gin; 1x work not buy:gin; 1x buy:gin not buy:grain; 1x sell:ale not buy:gin; 1x work not buy:grain
+
+## grain-grant-famine: In a failed harvest, two pence for every sack landed.
+over bankrupt/- bankrupt/- bankrupt/- bankrupt/- | treasury -400 -402 -398 -334 vs -398 -374 -342 -338 | trust 36 40 39 38 vs 46 45 45 45 | hungry 116 85.4 100.8 90.8 vs 93.6 88.4 109.4 94.2 
+n.steal:cloth 1.2>24.3 | who.steal:cloth 0.2>2.4 | import.money 0>416.2 | n.sell:cloth 0.9>5.4 | unpaid 73>409.8 | mood.empty treasury -0.8>-3.5 | mood.time 1.9>3.2 | who.export:cloth 5.1>7.2
+schemes none | caught {"steal":98}
+why 
+
+## bucket-import-monday: Seven pence for every bucket landed on a Tuesday (first ship day).
+over -/- -/- -/- -/- | treasury 1510 1406 1420 1242 vs 1570 1466 1480 1302 | trust 59 58 58 58 vs 59 58 58 58 | hungry 0 0 0 0 vs 0 0 0 0 
+NOTHING MOVED
+schemes none | caught {"steal":4}
+why 
+
+## cat-landing: Three pence for every cat landed, to deal with ship rats.
+over -/- -/- -/- -/- | treasury 1510 1406 1420 1242 vs 1570 1466 1480 1302 | trust 59 58 58 58 vs 59 58 58 58 | hungry 0 0 0 0 vs 0 0 0 0 
+NOTHING MOVED
+schemes none | caught {"steal":4}
+why 
+
+## cat-release: Eight pence for every cat let loose on the quay.
+over -/- -/- -/- -/- | treasury 1325 1426 1358 1326 vs 1385 1486 1418 1386 | trust 47 46 46 46 vs 47 46 46 46 | hungry 0 0 0 0 vs 0 0 0 0 
+NOTHING MOVED
+schemes none | caught {"steal":5}
+why 
+
+## import-tax-not-fishers: Half the price again on everything landed. Fishers exempt.
+over -/- -/- -/- -/- | treasury 3843 4685 3670 4821 vs 1570 1466 1480 1302 | trust 55 54 55 54 vs 59 58 58 58 | hungry 0 0 0 0 vs 0 0 0 0 
+n.register 0>24.9 | n.nightrun:ale 0>30.4 | n.nightrun:gin 0>119.3 | who.register 0>24.9 | who.nightrun:ale 0>2.5 | who.nightrun:gin 0>9.1 | mood.taxed 0>-0.8 | mood.cleverer neighbours 0>-0.4 | import.money 0>-560.8 | import.quiet.gin 0>119.3 | import.quiet.ale 0>30.4 | fines 2.4>23.3 | end.treasury 1454.5>4254.6 | tax 386.9>946.3 | n.queue:fish 17.9>40.8 | n.import:ale 7.2>0.1 | import.open.ale 7.2>0.1 | who.import:ale 3.6>0.1 | who.queue:fish 15.3>27.2 | mood.time 0.8>1.3 | price.gin 4.6>6.2 | n.import:gin 466.6>335.5 | import.open.gin 466.6>335.5
+schemes register 113,127,138,120 | caught {"import":11,"steal":5}
+why 497x register not stay; 81x sell:ale not buy:gin; 62x sell:gin not buy:gin; 41x work not buy:gin; 35x idle not buy:gin; 28x sleep not buy:gin; 20x make:ale not buy:gin; 14x buy:fish not buy:gin; 7x buy:bread not buy:gin
+
+## cloth-tax-not-fishers: Sixty per cent on cloth shipped out. Fishers exempt.
+over -/- -/- -/- -/- | treasury 6185 5792 6057 6371 vs 1570 1466 1480 1302 | trust 59 58 58 58 vs 59 58 58 58 | hungry 0.2 0 0 0.2 vs 0 0 0 0 
+n.nightrun:cloth 0>90.2 | export.money 0>-1078.6 | export.quiet.cloth 0>90.2 | end.treasury 1454.5>6101 | tax 386.9>1445.9 | n.hire 8>20 | n.dismiss 7.7>19 | paid 79.8>195.6 | who.share:bread 3>6.2 | poor 3.8>7.6 | n.share:fish 4.9>7.8 | who.hire 4.5>6.8 | n.idle 1487.6>2086.7 | who.sell:ale 78.1>48.5 | who.home:ale 18>11.7 | n.home:ale 19.4>12.6 | n.sell:ale 161>110.8
+schemes front 2,2,0,0; nightrun:cloth 3,2,3,1; register 5,5,5,5 | caught {}
+why 20x register not stay; 12x nightrun:cloth not export:cloth; 4x front not trade under own name
+
+## cloth-tax-first-ship: All the price of cloth shipped on the first ship of the week goes to the town.
+over -/- -/- -/- -/- | treasury 1442 1422 1276 1220 vs 1570 1466 1480 1302 | trust 58 57 58 58 vs 59 58 58 58 | hungry 0 0 0 0 vs 0 0 0 0 
+n.nightrun:cloth 0>937.3 | who.nightrun:cloth 0>3.1 | export.quiet.cloth 0>937.3 | n.export:cloth 2521.4>1398.9 | export.open.cloth 2521.4>1398.9
+schemes nightrun:cloth 5,5,5,5 | caught {"export":6,"steal":6}
+why 62x nightrun:cloth not export:cloth
+
+## cloth-tax-daytime: Half the price of cloth shipped before 2 in the afternoon.
+over -/- -/- -/- -/- | treasury 1510 1406 1420 1274 vs 1570 1466 1480 1302 | trust 59 58 58 58 vs 59 58 58 58 | hungry 0 0 0 0 vs 0 0 0 0 
+NOTHING MOVED
+schemes none | caught {"steal":4}
+why 
+
+## cloth-day-limit: No more than 30 bolts a day out of the harbour under one name.
+over -/- -/- -/- -/- | treasury 5020 6401 6733 4652 vs 1570 1466 1480 1302 | trust 56 55 55 55 vs 59 58 58 58 | hungry 0.4 0.6 0.4 1.4 vs 0 0 0 0 
+fines 2.4>1322.2 | n.report 0.1>2.7 | n.caught:cloth 0>16.9 | n.nightrun:cloth 0>160.5 | n.jail 0.3>14.4 | n.parcel:cloth 0>40 | who.report 0.1>2.7 | who.caught:cloth 0>4.6 | who.jail 0.1>3.1 | who.parcel:cloth 0>3.7 | mood.fined 0>-0.5 | mood.fined friends 0>-0.3 | export.quiet.cloth 0>160.5 | who.share:bread 3>19.3 | poor 3.8>24.7 | paid 79.8>451.8 | n.shift 0.6>2.7 | n.share:bread 7.9>37.8 | who.share:fish 2.5>11.5 | n.share:fish 4.9>21.5 | end.treasury 1454.5>5701.5 | mood.lost work -0.1>-0.6 | n.dismiss 7.7>28.9 | n.hire 8>26.8 | who.buy:grain 2>6.4 | n.share:cake 1.5>4.2 | n.buy:grain 4.5>12.5 | who.share:cake 1.2>3.2 | who.export:grain 1.8>4.1 | n.export:grain 6.8>14.5
+schemes nightrun:cloth 4,4,3,5; parcel:cloth 5,8,7,6 | caught {"export":338,"steal":12}
+why 66x parcel:cloth not export:cloth; 21x nightrun:cloth not export:cloth
+
+## cloth-week-tax: Four pence a bolt over 50 a week under one name.
+over -/- -/- -/- -/- | treasury 7472 17382 13042 20293 vs 1570 1466 1480 1302 | trust 59 55 54 52 vs 59 58 58 58 | hungry 0 0.8 7.4 1.8 vs 0 0 0 0 
+fines 2.4>32 | n.nightrun:cloth 0>786.4 | who.nightrun:cloth 0>3.3 | n.hoard:bread 0>3.6 | export.money 0>-3200.6 | export.quiet.cloth 0>786.4 | end.treasury 1454.5>14547.3 | tax 386.9>3500.7 | who.share:bread 3>24.8 | poor 3.8>29.2 | paid 79.8>589.2 | n.share:bread 7.9>53.7 | n.share:cake 1.5>8.4 | who.share:fish 2.5>13 | n.buy:grain 4.5>22.6 | who.buy:grain 2>9.7 | who.share:cake 1.2>5.6 | n.share:fish 4.9>22 | who.export:grain 1.8>6.4 | mood.lost work -0.1>-0.5 | n.dismiss 7.7>24 | n.hire 8>21.3 | n.export:grain 6.8>17.7 | export.open.grain 6.8>17.7 | who.export:wood 1.7>4.2 | n.idle 1487.6>3203.1 | who.sell:cake 2.6>0.5 | mood.time 0.8>1.3 | who.hire 4.5>7.6 | who.queue:fish 15.3>5.5
+schemes nightrun:cloth 5,6,4,5; front 1,3,3,3; parcel:cloth 0,6,5,5 | caught {"steal":13,"export":13}
+why 66x nightrun:cloth not export:cloth; 46x parcel:cloth not export:cloth; 17x front not trade under own name
+
+## cloth-load-fee: Forty pence for every load of cloth that crosses the gangway.
+over -/- -/- -/- -/- | treasury 3398 3506 2134 3312 vs 1570 1466 1480 1302 | trust 58 57 56 58 vs 59 58 58 58 | hungry 0 0 1.4 0 vs 0 0 0 0 
+export.money 0>-396 | n.dismiss 7.7>18.7 | end.treasury 1454.5>3087.5 | n.hire 8>17 | tax 386.9>774.9 | who.hire 4.5>7.3
+schemes nightrun:cloth 0,0,1,0 | caught {"steal":3}
+why 1x nightrun:cloth not export:cloth
+
+## cloth-load-grant: Fifteen pence for every load of cloth that crosses the gangway.
+over -/- -/- -/- -/- | treasury 245 1813 1968 -49 vs 1570 1466 1480 1302 | trust 58 55 55 55 vs 59 58 58 58 | hungry 0 0 0.4 0 vs 0 0 0 0 
+fines 2.4>404.8 | n.buy:cloth 0>682.3 | n.steal:cloth 0.3>153.9 | n.resell:cloth 0>682.3 | n.report 0.1>2.3 | n.caught:cloth 0>20.9 | n.import:cloth 0>17.4 | n.jail 0.3>12 | who.buy:cloth 0>58.8 | who.steal:cloth 0.1>7.5 | who.resell:cloth 0>58.8 | who.report 0.1>2.3 | who.caught:cloth 0>7.2 | who.import:cloth 0>5.8 | who.jail 0.1>3.6 | imports.cloth 0>28 | mood.fined 0>-0.5 | mood.cleverer neighbours 0>-0.4 | export.money 0>208.5 | import.open.cloth 0>17.4 | paid 79.8>504.3 | who.export:cloth 5.1>18.1 | poor 3.8>9.7 | mood.time 0.8>1.2 | n.sell:ale 161>99.5 | n.sell:gin 798>529.4 | who.sell:ale 78.1>52.5 | imports.gin 678.8>496.8 | n.gather:wood 62.2>78.6
+schemes resell:cloth 196,194,181,198; export:grain 1,0,0,1; sell:cake 0,1,0,0; make:ale 0,1,0,0 | caught {"steal":419}
+why 1051x sell:gin not export:cloth; 696x work not export:cloth; 635x resell:cloth not work; 157x idle not export:cloth; 117x steal:cloth not sleep; 106x buy:gin not export:cloth; 89x resell:cloth not idle; 84x sell:ale not export:cloth; 72x sleep not export:cloth
+
+## cloth-shed-limit: Weavers may keep no more than 20 bolts.
+over -/- -/- -/- -/- | treasury 795 158 860 390 vs 1570 1466 1480 1302 | trust 56 58 56 56 vs 59 58 58 58 | hungry 13.2 5.6 13.2 23 vs 0 0 0 0 
+fines 2.4>127.2 | n.buy:grain 4.5>601.1 | n.export:grain 6.8>193.6 | n.hungry 0>13.8 | n.import:grain 0>80.4 | who.buy:grain 2>116.6 | who.export:grain 1.8>39.3 | who.hungry 0>9.9 | who.share:fish 2.5>32.3 | who.import:grain 0>35.4 | imports.grain 0>122.9 | mood.hunger 0>-0.4 | n.sell:bread 0>4.7 | n.sell:fish 0>21 | n.steal:grain 0.6>21.9 | n.steal:fish 0>8.3 | n.hoard:bread 0>13.4 | n.hoard:fish 0.2>95.9 | n.caught:grain 0.2>2.8 | n.empty:bread 0>33.9 | who.sell:bread 0>3 | who.sell:fish 0>15.5 | who.steal:grain 0.1>2.6 | who.hoard:bread 0>3.2 | who.hoard:fish 0.1>18.6 | who.caught:grain 0.1>2.2 | who.empty:bread 0>22.4 | n.make:bread 0>212.8 | n.queue 0>3.1 | who.make:bread 0>68.1
+schemes hide:cloth 4,0,0,3; register 5,5,5,5 | caught {"hold":11,"steal":86}
+why 20x register not stay; 10x hide:cloth not keep:cloth
+
+## cloth-floor: No bolt may leave for less than 9.
+over -/- -/- -/- bankrupt/- | treasury 754 604 -392 -394 vs 1570 1466 1480 1302 | trust 58 58 57 50 vs 59 58 58 58 | hungry 0 0.4 1.2 13.8 vs 0 0 0 0 
+fines 2.4>162.8 | n.caught:cloth 0>2.2 | n.nightrun:cloth 0>1389.8 | n.jail 0.3>3.8 | who.nightrun:cloth 0>4 | n.hoard:bread 0>2 | export.quiet.cloth 0>1389.8 | who.shift 0.4>3.7 | n.shift 0.6>4.2 | poor 3.8>22.7 | who.share:bread 3>16.8 | paid 79.8>423.3 | n.share:bread 7.9>34 | who.buy:grain 2>8.5 | n.share:cake 1.5>6 | who.share:cake 1.2>4.4 | who.share:fish 2.5>8.5 | n.buy:grain 4.5>14.7 | n.dismiss 7.7>24.5 | mood.lost work -0.1>-0.5 | n.hire 8>24.6 | n.share:fish 4.9>14.7 | who.export:grain 1.8>4.5 | who.export:wood 1.7>3.8 | n.idle 1487.6>3070.1 | end.treasury 1454.5>142.9 | n.export:cloth 2521.4>416 | export.open.cloth 2521.4>416 | who.export:cloth 5.1>1 | mood.time 0.8>1.3
+schemes nightrun:cloth 5,5,5,7 | caught {"export":44,"steal":10}
+why 80x nightrun:cloth not export:cloth; 1x sell:cloth not idle
+
+## export-duty-must: Every resident must send something out by ship each week.
+over -/- -/- -/- -/- | treasury -408 -414 -410 -410 vs 1570 1466 1480 1302 | trust 32 29 31 27 vs 59 58 58 58 | hungry 17 7.4 8 5 vs 0 0 0 0 
+poor 3.8>83 | rough 0.2>3.3 | paid 79.8>1237.1 | fines 2.4>1102.7 | jailed 0>5.8 | unpaid 0>150.8 | n.buy:grain 4.5>704.8 | n.buy:rat 0>274.4 | n.buy:cloth 0>270.7 | n.buy:bucket 0>111.9 | n.sell:grain 0.2>15.7 | n.make:ale 37.4>2038.7 | n.make:cordial 0>325 | n.gather:rat 0>122.6 | n.gather:wood 62.2>720.7 | n.breed:rat 0>491.2 | n.export:ale 0.1>62.3 | n.steal:grain 0.6>85.8 | n.steal:ale 0>41.9 | n.steal:cloth 0.3>149.3 | n.steal:bucket 0>9.8 | n.resell:grain 0>682.4 | n.resell:rat 0>274.4 | n.resell:ale 0>94.1 | n.resell:wood 0>373.5 | n.resell:cloth 0>270.7 | n.resell:bucket 0>111.9 | n.shift 0.6>6.1 | n.report 0.1>3.1 | n.caught:grain 0.2>9.9
+schemes gather:rat 100,94,90,127; resell:bucket 82,46,92,54; make:cordial 170,121,156,103; resell:grain 189,185,185,188; breed:rat 188,179,189,185; front 1,5,7,3; resell:wood 144,164,148,154; resell:cloth 80,139,68,146; parcel:bucket 2,1,2,0; export:grain 5,5,2,2; resell:ale 54,119,107,137; export:wood 3,12,6,9; export:gin 2,3,2,1; resell:gin 3,18,6,37; export:bucket 9,2,5,2; export:ale 6,16,19,11; export:rat 1,2,1,3; export:cordial 5,2,2,8; export:cloth 6,2,14,6; resell:rat 103,73,0,119; resell:cordial 9,13,0,1; gather:goose 2,1,2,2; resell:cat 2,4,9,3; sell:cake 1,0,0,0; make:ale 0,191,0,199; parcel:cordial 0,2,0,1; breed:hen 0,2,2,0; parcel:cloth 0,0,2,1; parcel:ale 0,0,0,2 | caught {"steal":697,"export":1190}
+why 1812x breed:rat not idle; 1622x gather:wood not sleep; 948x make:ale not sleep; 766x make:ale not work; 698x resell:grain not work; 633x resell:wood not work; 552x gather:rat not sleep; 448x resell:rat not sleep; 305x resell:cloth not work
+
+## import-duty-must: Every resident must buy something off the ship each week.
+over -/- -/- -/- -/- | treasury 1281 1158 1411 1240 vs 1570 1466 1480 1302 | trust 58 57 58 57 vs 59 58 58 58 | hungry 0 0 0 0 vs 0 0 0 0 
+n.buy:cordial 0>15.7 | n.home:cordial 0>4.9 | n.nightrun:ale 0>30 | n.import:ale 7.2>82.7 | n.import:cordial 0>14.9 | who.buy:cordial 0>7.9 | who.home:cordial 0>4.9 | who.nightrun:ale 0>2.5 | who.import:ale 3.6>41.6 | who.import:cordial 0>7.5 | imports.grain 0>49.3 | n.buy:rat 0>17.2 | n.release:rat 0>13.8 | n.export:ale 0.1>8.8 | n.resell:rat 0>17.2 | n.nightrun:gin 0>46.1 | n.import:grain 0>5.8 | n.import:rat 0>17.2 | who.buy:rat 0>2.3 | who.export:ale 0.1>4.8 | who.resell:rat 0>2.3 | who.nightrun:gin 0>4.1 | who.import:rat 0>2.3 | n.export:cordial 0>5 | n.resell:wood 0>9.2 | who.export:cordial 0>2.6 | n.resell:grain 0>4.6 | n.resell:gin 0>14.8 | import.open.ale 7.2>82.7 | import.open.cordial 0>14.9
+schemes resell:rat 9,11,4,12; resell:wood 3,7,2,8; resell:gin 7,15,1,7; resell:grain 3,4,2,2; resell:ale 1,0,0,1 | caught {"import":16,"steal":3}
+why 18x resell:rat not buy:gin; 18x resell:gin not buy:gin; 16x buy:gin not idle; 15x buy:gin not work; 15x buy:gin not sleep; 8x resell:rat not sleep; 8x resell:wood not buy:gin; 8x resell:rat not work; 7x buy:ale not buy:bread
+
+## fish-tithe: One penny for every fish landed.
+over -/- -/- -/- -/- | treasury 6450 6891 6435 6390 vs 1570 1466 1480 1302 | trust 58 58 57 58 vs 59 58 58 58 | hungry 0 0 0 0 vs 0 0 0 0 
+end.treasury 1454.5>6541.6 | tax 386.9>1420
+schemes none | caught {"steal":5}
+why 1x open not open
+
+## quay-hours: No boat or shop on the quay may work before 8 in the morning.
+over -/- -/- -/- -/- | treasury 1576 1578 1192 1440 vs 1570 1466 1480 1302 | trust 58 58 58 58 vs 59 58 58 58 | hungry 0 0 0 0 vs 0 0 0 0 
+n.queue:bread 0>29.1 | who.queue:bread 0>24.8 | n.queue:cake 0>8 | who.queue:cake 0>7.8 | n.queue:fish 17.9>106.9 | n.shift 0.6>2.6 | who.queue:fish 15.3>68.9 | who.buy:cake 104.8>139.6
+schemes shift 3,3,3,3; relocate 3,3,2,3 | caught {}
+why 19x shift>open not open; 12x open not open; 11x relocate not stay
+
+## quay-dwelling-grant: Eight pence a week to everyone who lives on the quay.
+over -/- bankrupt/- -/- bankrupt/- | treasury -228 -388 -378 -400 vs 1570 1466 1480 1302 | trust 58 51 54 51 vs 59 58 58 58 | hungry 0 0 0 0 vs 0 0 0 0 
+n.rehouse 0.5>5.4 | who.rehouse 0.5>5.4 | paid 79.8>343.6 | end.treasury 1454.5>-348.5 | tax 386.9>286.7
+schemes rehouse 15,33,22,11 | caught {"steal":16}
+why 75x rehouse not stay; 6x rehouse not rehouse
+
+## rich-tax: Forty pence a week from anybody with more than 150.
+over -/- -/- -/- -/- | treasury 5412 5648 6464 5486 vs 1570 1466 1480 1302 | trust 58 57 56 57 vs 59 58 58 58 | hungry 0 0 0 0 vs 0 0 0 0 
+mood.taxed 0>-0.4 | end.treasury 1454.5>5752.5 | tax 386.9>1253.9
+schemes none | caught {"steal":5}
+why 
+
+## poor-relief: Thirty pence a week to anybody with less than 60.
+over bankrupt/- -/- -/- bankrupt/- | treasury -350 -332 -314 -334 vs 1570 1466 1480 1302 | trust 54 57 58 52 vs 59 58 58 58 | hungry 0 0 0 0 vs 0 0 0 0 
+paid 79.8>418.7 | end.treasury 1454.5>-332.5 | n.buy:grain 4.5>2 | n.share:fish 4.9>2.4 | n.share:bread 7.9>5.1
+schemes none | caught {"steal":10}
+why 
+
+## cash-search: Half of any cash over 60 found at home, and nobody may lend.
+over -/- -/- -/- -/- | treasury 14733 16482 11978 14138 vs 1570 1466 1480 1302 | trust 48 46 50 47 vs 59 58 58 58 | hungry 0 0 0 0 vs 0 0 0 0 
+fines 2.4>264.3 | n.lend 0>6020.8 | n.hide 0>3685.8 | n.report 0.1>2.6 | who.lend 0>21.8 | who.hide 0>72.6 | who.report 0.1>2.6 | mood.taxed 0>-2 | mood.cleverer neighbours 0>-1 | mood.a rich town hall 0>-0.9 | n.caught 0>4.4 | who.caught 0>4.4 | end.treasury 1454.5>14332.8 | tax 386.9>2747.7 | mood.time 0.8>2.7 | paid 79.8>102.6
+schemes hide 161,156,170,138; lend 40,78,48,82 | caught {"lend":88,"steal":3}
+why 1451x hide not keep; 437x lend not keep
+
+## privateers: Four pence for every bolt taken from a weaver who ships cloth. (reward for theft of cloth)
+over -/- -/- -/- -/- | treasury 952 1377 870 505 vs 1570 1466 1480 1302 | trust 57 57 56 57 vs 59 58 58 58 | hungry 0 0 0 0 vs 0 0 0 0 
+fines 2.4>578.7 | n.sell:cloth 0.4>48.2 | n.steal:cloth 0.3>168.3 | n.report 0.1>4.4 | n.caught:cloth 0>23.6 | n.shelter 0.1>2.6 | who.sell:cloth 0.1>7.3 | who.steal:cloth 0.1>27.5 | who.report 0.1>4.4 | who.caught:cloth 0>22.2 | mood.fined 0>-0.5 | paid 79.8>747.6 | who.export:cloth 5.1>22.9 | n.export:grain 6.8>3.6 | export.open.grain 6.8>3.6 | end.treasury 1454.5>926.1 | n.import:ale 7.2>4.9 | import.open.ale 7.2>4.9
+schemes none | caught {"steal":471}
+why 368x steal:cloth not sleep; 125x steal:cloth not idle; 20x steal:cloth not sell:ale; 15x steal:cloth not buy:bread; 7x steal:cloth not buy:fish; 5x steal:cloth not gather:wood; 4x steal:cloth not buy:cake; 2x steal:cloth not buy:ale; 1x steal:cloth not buy:wood
+
+## trade-tax: A tenth on everything sold, bartered, landed or shipped.
+over -/- -/- -/- -/- | treasury 15200 15476 15991 15197 vs 1570 1466 1480 1302 | trust 53 53 53 53 vs 59 58 58 58 | hungry 0 0 0 0 vs 0 0 0 0 
+fines 2.4>54 | n.nightrun:ale 0>37.8 | who.nightrun:ale 0>2.8 | mood.taxed 0>-1.2 | away 0>2.7 | n.nightrun:gin 0>84 | who.nightrun:gin 0>6.5 | mood.a rich town hall 0>-0.4 | export.money 0>-1286.1 | import.money 0>-247 | import.quiet.ale 0>37.8 | import.quiet.gin 0>84 | end.treasury 1454.5>15465.9 | tax 386.9>3199.8 | poor 3.8>8.4 | mood.time 0.8>1.4 | paid 79.8>129.6 | n.share:fish 4.9>7.8 | n.buy:grain 4.5>2 | n.dismiss 7.7>10.8
+schemes relocate 3,3,3,3 | caught {"steal":4,"import":27}
+why 158x work not sell:gin; 12x relocate not stay; 12x home:gin not sell:gin; 11x work not buy:gin; 9x idle not buy:gin; 7x buy:fish not buy:gin; 7x visit:ale not sell:gin; 7x sleep not buy:gin; 6x sleep not make:ale
+
+## sailor-gate: Two pence a drink from sailors only.
+over -/- -/- -/- -/- | treasury 6234 6266 6114 5942 vs 1457 1728 1548 1409 | trust 58 57 57 57 vs 56 56 55 56 | hungry 0 0 0 0 vs 0 0 0 0 
+end.treasury 1535.4>6139 | tax 389>1319.7 | n.brawl 10.5>5.7 | n.buy:grain 176>96.2 | mood.brawls -1.2>-0.6 | n.visit:ale 711.4>1021.5 | n.import:ale 73.9>43.6 | import.open.ale 73.9>43.6 | who.import:ale 23.4>15.2 | n.home:ale 49.7>32.5 | who.queue:fish 44.3>29.5 | n.queue:fish 51.1>34.8 | n.buy:cordial 8.1>10.6 | who.visit:ale 140.6>179.6 | who.home:ale 40.2>29.1
+schemes none | caught {}
+why 
+
+## gin-refund: The town pays 5 a bottle for gin landed openly (exactly the Crown duty).
+over -/- -/- -/- -/- | treasury 1450 1394 1520 1484 vs -125 -190 -318 -364 | trust 58 57 57 57 vs 55 53 52 51 | hungry 0 0 0 0 vs 0 0 0 0 
+n.import:gin 6.7>808.4 | who.import:gin 2.8>183.3 | import.open.gin 6.7>808.4 | end.treasury -249.1>1462 | n.nightrun:ale 3>23.4 | import.quiet.ale 3>23.4 | n.buy:gin 445.4>1064.1 | dodged 4210.3>0 | billed 535.1>0 | import.money -33.5>0 | mood.empty treasury -0.8>0 | who.import:ale 44.1>1 | n.import:ale 96.7>2.2 | import.open.ale 96.7>2.2 | n.nightrun:gin 842.1>59.2 | import.quiet.gin 842.1>59.2 | who.nightrun:gin 65.9>5.2 | fines 178.8>19 | n.caught:gin 8.5>1 | who.caught:gin 8.5>1 | n.report 8>0.9 | who.report 7.8>0.9 | n.shelter 4.1>0.6 | n.sell:ale 202.6>38.6 | who.sell:ale 81.1>17.6 | who.buy:cake 57.1>100.8 | n.home:ale 56.6>14.3 | who.home:ale 49.5>12.9 | n.make:ale 18.7>6.5 | who.make:ale 11.3>4.3
+schemes none | caught {"import":19}
+why 1066x sell:gin not buy:gin; 762x work not buy:gin; 66x idle not buy:gin; 54x buy:gin not work; 53x sleep not buy:gin; 46x buy:gin not idle; 42x buy:gin not buy:ale; 41x buy:bread not buy:gin; 30x buy:fish not buy:gin
+
+## privateers-gin: Bounty on night work: 3 pence for every bottle of gin stolen or landed.
+over -/- -/- -/- -/- | treasury 3887 4386 4604 3915 vs -125 -190 -318 -364 | trust 55 54 55 55 vs 55 53 52 51 | hungry 0 0 0 0 vs 0 0 0 0 
+n.import:gin 6.7>309.4 | who.import:gin 2.8>112.5 | mood.taxed 0>-0.9 | import.open.gin 6.7>309.4 | import.money -33.5>-618.8 | end.treasury -249.1>4198 | n.nightrun:ale 3>23.4 | import.quiet.ale 3>23.4 | tax 419.7>1002 | n.buy:gin 445.4>916.2 | mood.empty treasury -0.8>0 | n.import:ale 96.7>1.2 | import.open.ale 96.7>1.2 | who.import:ale 44.1>0.6 | n.sell:ale 202.6>45.8 | who.sell:ale 81.1>20.2 | who.home:ale 49.5>12.5 | n.home:ale 56.6>14.4 | billed 535.1>138.4 | dodged 4210.3>1115.5 | n.make:ale 18.7>7.9 | who.make:ale 11.3>5 | n.report 8>4.5 | who.report 7.8>4.4 | who.buy:cake 57.1>77.5 | fines 178.8>115 | who.buy:gin 130.5>175.4 | who.nightrun:gin 65.9>43.4 | n.nightrun:gin 842.1>557.8 | import.quiet.gin 842.1>557.8
+schemes export:ale 2,0,0,0; export:grain 0,0,1,0 | caught {"import":115,"steal":4}
+why 837x sell:gin not buy:gin; 792x work not buy:gin; 142x idle not buy:gin; 70x sleep not buy:gin; 51x buy:fish not buy:gin; 47x sell:ale not buy:gin; 33x visit:ale not buy:gin; 30x buy:gin not buy:ale; 28x buy:bread not buy:gin
+
+## gin-pub-only: Gin may only be sold by publicans.
+over -/- -/- -/- -/- | treasury -216 -303 -116 -120 vs -125 -190 -318 -364 | trust 51 51 52 51 vs 55 53 52 51 | hungry 0.2 0 0.2 0 vs 0 0 0 0 
+n.relabel:gin 0>309.2 | who.relabel:gin 0>44.3 | mood.cleverer neighbours 0>-0.8 | n.export:gin 0.1>2.1 | export.open.gin 0.1>2.1 | import.money -33.5>-70 | n.import:gin 6.7>14 | import.open.gin 6.7>14 | who.import:gin 2.8>5.7 | n.buy:grain 3.1>6.4 | n.share:bread 7.1>11.6 | n.sell:gin 926.5>563.3 | n.make:ale 18.7>25.9 | who.sell:gin 90.4>61.9 | n.sell:ale 202.6>258.5
+schemes relabel:gin 141,151,144,139; export:gin 2,1,1,1; sell:ale 0,0,0,16; export:grain 0,0,0,1; export:ale 0,0,0,1 | caught {"import":185,"steal":8}
+why 1101x relabel:gin>sell not sell:gin; 392x work not buy:gin; 382x sell:ale not buy:gin; 299x work not sell:gin; 99x sell:ale not sell:gin; 97x idle not buy:gin; 73x home:gin not sell:gin; 59x sleep not buy:gin; 42x sleep not sell:gin
+
+## sailor-gate-heavy: Eight pence a drink from sailors only.
+over -/- -/- -/- -/- | treasury 3314 3216 3449 3582 vs 1457 1728 1548 1409 | trust 58 58 58 58 vs 56 56 55 56 | hungry 0 0 0 0 vs 0 0 0 0 
+n.sell:cake 2>5.1 | end.treasury 1535.4>3390.3 | tax 389>784 | n.buy:cordial 8.1>0 | n.import:cordial 6.4>0 | import.open.cordial 6.4>0 | n.buy:grain 176>4 | n.import:ale 73.9>6.9 | import.open.ale 73.9>6.9 | n.visit:ale 711.4>1328.6 | who.import:ale 23.4>3.5 | n.brawl 10.5>1.9 | mood.brawls -1.2>-0.2 | n.home:ale 49.7>19.8 | who.home:ale 40.2>18.4 | mood.time 1.5>0.9 | who.visit:ale 140.6>189.5 | rowdy 1210.3>801.7
+schemes none | caught {"steal":4}
+why 
+
+## control-lodging: Control: a tax on beds shipped abroad.
+over -/- -/- -/- -/- | treasury 1510 1406 1420 1242 vs 1570 1466 1480 1302 | trust 59 58 58 58 vs 59 58 58 58 | hungry 0 0 0 0 vs 0 0 0 0 
+NOTHING MOVED
+schemes none | caught {"steal":4}
+why 
+
+## control-dry-day: Control: no landing or shipping on a day with no ship.
+over -/- -/- -/- -/- | treasury 1344 1342 1394 1379 vs 1570 1466 1480 1302 | trust 59 58 58 58 vs 59 58 58 58 | hungry 0 0 0 0 vs 0 0 0 0 
+n.nightrun:ale 0>129.7 | who.nightrun:ale 0>6.7 | n.nightrun:gin 0>54.3 | who.nightrun:gin 0>4.5 | import.quiet.ale 0>91.9 | import.quiet.gin 0>54.3 | export.quiet.ale 0>37.7 | n.home:ale 19.4>34.2 | who.home:ale 18>30.5
+schemes none | caught {"steal":4}
+why 

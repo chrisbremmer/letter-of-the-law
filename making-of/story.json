@@ -1,0 +1,155 @@
+{
+ "about": "Source of 'How Claude built this'. Text for players, and the proof behind each number. After an edit run: node tests/sheet/story.test.mjs --write (makes game/data/story.json and game/data/built/), then node --test tests/sheet/story.test.mjs. To add a chapter, add an object to 'chapters'; the rail and the list of acts grow by themselves. 'closing' always stays last. Fact fields: n = numbers it proves; file, at = commit it was read from; says = exact words in that file; how = sum over other proven numbers; count = number of keys in a JSON file; means = why the words give that number; absent = a word found in none of the files.",
+ "title": "How Claude built this",
+ "first": "One person wrote the instructions. Then several teams of Claudes argued about them.",
+ "pictures": {
+  "speed-test": { "from": "proto/render/shot.jpg", "crop": [64, 0, 1152, 720], "alt": "Rows of identical houses with red and blue roofs, evenly spaced beside a flat sea.", "caption": "The first town: 150 buildings in rows, made only to test the frame rate.", "facts": [{ "n": ["150"], "file": "proto/render/FINDINGS.md", "at": "c1a73a3", "says": "200 animated residents, 150 buildings" }] },
+  "storm": { "from": "making-of/art/northern-storm-day-wide.jpg", "alt": "Tarred timber houses and a red-sailed boat under heavy grey cloud.", "caption": "Northern storm. The judges gave it 6.9.", "facts": [{ "n": ["6.9"], "file": "progress.json", "at": "51668bf", "says": "\"name\": \"Northern storm\",\n   \"score\": \"6.9\"" }] },
+  "atlas": { "from": "making-of/art/engraved-atlas-day-wide.jpg", "alt": "The town as a hand-tinted engraving on an old map, with a compass and a border.", "caption": "Engraved atlas. The judges gave it 7.4.", "facts": [{ "n": ["7.4"], "file": "progress.json", "at": "51668bf", "says": "\"name\": \"Engraved atlas\",\n   \"score\": \"7.4\"" }] },
+  "harbour": { "from": "making-of/art/golden-harbour-day-wide.jpg", "alt": "A realistic stone town in low golden sun, with a lighthouse and a sailing ship.", "caption": "Golden harbour. The judges gave it 7.4.", "facts": [{ "n": ["7.4"], "file": "progress.json", "at": "51668bf", "says": "\"name\": \"Golden harbour\",\n   \"score\": \"7.4\"" }] },
+  "gouache": { "from": "making-of/art/storybook-gouache-day-wide.jpg", "alt": "The town in thick bright paint, with coral roofs, dark trees and a teal sea.", "caption": "Storybook gouache. The judges gave it 7.5.", "facts": [{ "n": ["7.5"], "file": "progress.json", "at": "51668bf", "says": "\"name\": \"Storybook gouache\",\n   \"score\": \"7.5\"" }] },
+  "theatre": { "from": "making-of/art/carved-theatre-day-wide.jpg", "alt": "The town as a wooden toy theatre, with a sun on a stick, a red curtain and a cloth sea.", "caption": "Carved theatre. The judges gave it 8.0.", "facts": [{ "n": ["8.0"], "file": "progress.json", "at": "51668bf", "says": "\"name\": \"Carved theatre\",\n   \"score\": \"8.0\"" }] },
+  "first-try": { "from": "making-of/art/carved-theatre-round-1.jpg", "alt": "A very blurred toy town with small black gaps floating in the sky.", "caption": "The carved theatre, first try." },
+  "final-day": { "from": "making-of/art/final-day-wide.jpg", "alt": "The finished toy town by day: painted houses climbing to a courthouse, a crowded market and ships at the quay.", "caption": "The same theatre when the look was finished." },
+  "crier-day": { "from": "making-of/art/final-day-close.jpg", "alt": "A crier reads out a law to a crowd. In front, a man carries a crate of rats past the constable.", "caption": "Front row, in a scene posed for the artist. The man in the brown cap has brought rats." },
+  "autumn": { "from": "making-of/art/final-autumn.jpg", "alt": "The finished town with turning leaves.", "caption": "The finished stage, set for autumn." },
+  "geese": { "from": "making-of/art/storybook-gouache-day-close.jpg", "alt": "A painted market square with several geese, and a notice that says: No goose may enter the tavern.", "caption": "From the look contest. This artist wrote a goose law before the exam results came in." },
+  "crier-night": { "from": "making-of/art/final-night-close.jpg", "alt": "The crier reads a law to the crowd by lamplight.", "caption": "The crier, after dark." },
+  "final-night": { "from": "making-of/art/final-night-wide.jpg", "alt": "The finished town at night, with amber windows reflected in blue water.", "caption": "The finished stage at night, in silence." },
+  "rain": { "from": "making-of/art/final-rain.jpg", "alt": "The market square in heavy rain, full of coloured umbrellas.", "caption": "The market square, in rain." },
+  "crowd": { "from": "making-of/art/final-play-day.jpg", "alt": "The market square seen from above, packed with small wooden people.", "caption": "The market square, also busy." },
+  "snow": { "from": "making-of/art/final-snow.jpg", "alt": "The finished town with paper snow on its roofs.", "caption": "The finished stage, under paper snow." },
+  "phone": { "from": "making-of/art/final-phone.jpg", "tall": true, "alt": "The town on a tall, narrow phone screen with the law on a paper sheet below.", "caption": "A phone-shaped window on a desktop computer." }
+ },
+ "chapters": [
+  {
+   "id": "argument", "title": "The argument",
+   "stops": [
+    { "id": "designs", "title": "Four designs, three judges", "number": "3", "label": "judges, and three different winners",
+     "text": "Four Claudes each designed the whole game: one led by clarity, one by systems, one by comedy, one by drama. Three judges then picked three different winners. Nobody picked drama.",
+     "pictures": ["speed-test"],
+     "facts": [
+      { "n": ["3"], "file": "making-of/log.md", "at": "c3ca6ba", "says": "Three judges picked three different winners: clarity, systems and comedy." },
+      { "n": ["4"], "file": "making-of/log.md", "at": "c3ca6ba", "says": "four designs judged" },
+      { "n": [], "file": "progress.json", "at": "51668bf", "says": "Design led by drama" }
+     ] },
+    { "id": "looks", "title": "Five towns, one winner", "number": "8.0", "label": "the judges' average for the carved theatre",
+     "text": "Five Claudes each built a harbour town in a different style. The carved toy theatre won. One judge preferred golden harbour, and said the winner reads as a flat shelf of houses.",
+     "pictures": ["storm", "atlas", "harbour", "gouache", "theatre"],
+     "facts": [
+      { "n": ["8.0"], "file": "DECISIONS.md", "at": "c3ca6ba", "says": "The look is the carved toy theatre: mean 8.0 from three judges. One judge preferred golden harbour and warned that the theatre reads as a flat shelf of houses" },
+      { "n": ["5"], "file": "SWARM_PROMPT.md", "at": "c3ca6ba", "says": "Five art directions, each delivered as a rendered scene" }
+     ] },
+    { "id": "rounds", "title": "Everyone is invited", "number": "200", "label": "residents, up from 52",
+     "text": "The winner began as mostly blur, with black holes in the sky. After the contest, one Claude spent six more rounds on it. The 52 residents became 200, and it learned to rain.",
+     "pictures": ["first-try", "final-day"],
+     "facts": [
+      { "n": ["6", "52", "200"], "file": "making-of/log.md", "at": "c3ca6ba", "says": "One agent refined the winning toy theatre over six rounds, from 52 residents to 200." },
+      { "n": [], "file": "docs/art/final/STYLE.md", "at": "c3ca6ba", "says": "rain as silver thread, umbrellas and oilskins" }
+     ] }
+   ]
+  },
+  {
+   "id": "ideas", "title": "The town gets ideas",
+   "stops": [
+    { "id": "rats", "title": "The town learns to cheat", "number": "151", "label": "residents farming rats by the end",
+     "text": "The law paid for dead rats. On day 22, one resident began breeding them. Others copied: 146 of them learned it from somebody already doing it. The word \"rat\" appears nowhere in the engine.",
+     "small": "Measured in one test town, number 301.",
+     "tally": [{ "when": "Day 22", "n": 1 }, { "when": "3 days later", "n": 3 }, { "when": "7 days later", "n": 15 }, { "when": "14 days later", "n": 48 }, { "when": "By the end", "n": 151 }],
+     "pictures": ["crier-day"],
+     "facts": [
+      { "n": ["301", "22", "1", "3", "15", "48", "7", "14", "151", "146"], "file": "lab/economy/NOTES.md", "at": "c3ca6ba", "says": "Rat bounty, seed 301: one inventor on day 22, then 3, 15 and 48 followers after 3, 7 and 14 days, 151 by the end; 146 learned it from somebody already doing it." },
+      { "n": [], "absent": "rats?", "at": "c3ca6ba", "files": ["lab/economy/engine.mjs", "lab/economy/people.mjs", "lab/economy/firms.mjs", "lab/economy/homes.mjs", "lab/economy/talk.mjs", "lab/economy/actions.mjs"] }
+     ] },
+    { "id": "bucket", "title": "One bucket", "number": "100", "label": "homes, roughly, passed by the same bucket",
+     "text": "Another law said every home must own a bucket. One bucket passed inspection at about 100 homes. That trick was half ours, because we had built in lending. Of 19 kinds of trick, five were entirely the town's own.",
+     "small": "The town's author did the counting: 5 its own, 8 half expected, 6 built in.",
+     "pictures": ["autumn"],
+     "facts": [
+      { "n": ["100"], "file": "proto/emergence/FINDINGS.md", "at": "c1a73a3", "says": "lending before inspection (one bucket passes about 100 homes)" },
+      { "n": ["5"], "file": "proto/emergence/FINDINGS.md", "at": "c1a73a3", "says": "Chains no action describes (5)" },
+      { "n": ["8"], "file": "proto/emergence/FINDINGS.md", "at": "c1a73a3", "says": "Ordinary actions, but I wrote the option value knowing the exploit exists (8)" },
+      { "n": ["6"], "file": "proto/emergence/FINDINGS.md", "at": "c1a73a3", "says": "Effectively hard-coded, because the action exists to dodge (6)" },
+      { "n": ["19"], "how": ["5", "+", "8", "+", "6"] }
+     ] }
+   ]
+  },
+  {
+   "id": "clerk", "title": "The clerk goes to school",
+   "stops": [
+    { "id": "exam", "title": "The exam that passed too easily", "number": "81", "label": "of 150 laws refused",
+     "text": "Claude read 150 laws it had never seen. On 93% it was fair, or honestly said no. Then we counted: 81 were no. Many were about geese, and the town had no word for goose. It has now.",
+     "small": "A Claude sat this exam in place of the live clerk, and had seen notes on what the players meant.",
+     "pictures": ["geese"],
+     "facts": [
+      { "n": ["150", "93", "81"], "file": "making-of/log.md", "at": "c3ca6ba", "says": "On 150 unseen laws, live-style reading was fair or honestly declined 93% of the time. But 81 of the 150 were refusals, many about geese." },
+      { "n": [], "file": "DECISIONS.md", "at": "c3ca6ba", "says": "widened the rule language (geese," },
+      { "n": [], "file": "lab/laws/results/held-now-scores.json", "at": "1edaaf8", "says": "I saw all 50 before replying" }
+     ] },
+    { "id": "script", "title": "The writers' room", "number": "383", "label": "lines cut from the script",
+     "text": "Ten Claudes wrote 983 lines for the clerk, the gossips and the newspaper. Editors kept 600. The house rule for a joke: put two true facts side by side, and stop.",
+     "pictures": ["crier-night"],
+     "facts": [
+      { "n": ["10", "983", "600"], "file": "making-of/log.md", "at": "c3ca6ba", "says": "Ten writers drafted 983 lines. Editors and a final checker cut them to 600." },
+      { "n": ["383"], "how": ["983", "-", "600"] },
+      { "n": ["2"], "file": "docs/writing/VOICE.md", "at": "c3ca6ba", "says": "put two true facts side by side, and stop" }
+     ] }
+   ]
+  },
+  {
+   "id": "wrong", "title": "What went wrong",
+   "stops": [
+    { "id": "concertina", "title": "The concertina", "number": "0", "label": "concertina notes that worked",
+     "text": "The first concertina threw an error on every note. Three Claudes then composed rival soundtracks. None of them can hear. The final one came with a list of questions for a person. The first: does the clarinet sound like a clarinet?",
+     "pictures": ["final-night"],
+     "facts": [
+      { "n": ["0"], "file": "proto/platform/FINDINGS.md", "at": "c1a73a3", "says": "Every concertina note threw an error.", "means": "Every note failed, so none worked." },
+      { "n": ["3"], "file": "DECISIONS.md", "at": "c3ca6ba", "says": "its three composers" },
+      { "n": [], "file": "lab/audio/final/NOTES.md", "at": "c3ca6ba", "says": "No agent can hear, and nobody has listened to this." },
+      { "n": [], "file": "lab/audio/final/NOTES.md", "at": "c3ca6ba", "says": "1. **Does the clarinet sound like a clarinet?**" }
+     ] },
+    { "id": "twice", "title": "Inspected twice", "number": "2", "label": "inspections of one person in one day",
+     "text": "In a test town, somebody moved house on inspection day, and so was inspected twice. The town crashed. The fix is now checked on 60 random towns, each with four random laws.",
+     "pictures": ["rain"],
+     "facts": [
+      { "n": ["2"], "file": "lab/economy/NOTES.md", "at": "c3ca6ba", "says": "a person moving house on inspection day was inspected twice and crashed the run" },
+      { "n": ["60", "4"], "file": "lab/economy/NOTES.md", "at": "c3ca6ba", "says": "The random-law test (60 towns, four laws each) covers both." }
+     ] },
+    { "id": "queue", "title": "The queue", "number": "2", "label": "heavy jobs allowed at once",
+     "text": "One Claude ran four training jobs at once on a shared computer, so now there is a queue. The finished plan for the game sat for over an hour, because its workflow was also waiting for a slow, unrelated agent.",
+     "pictures": ["crowd"],
+     "facts": [
+      { "n": ["2"], "file": "DECISIONS.md", "at": "c3ca6ba", "says": "At most two CPU-heavy jobs at once, enforced by `tools/heavy.mjs`" },
+      { "n": ["4"], "file": "DECISIONS.md", "at": "c3ca6ba", "says": "one agent ran four training jobs at once" },
+      { "n": [], "file": "DECISIONS.md", "at": "c3ca6ba", "says": "The build plan sat finished for over an hour because its workflow was also waiting for a slow, unrelated agent." }
+     ] }
+   ]
+  }
+ ],
+ "closing": {
+  "id": "closing", "title": "The small print",
+  "stops": [
+   { "id": "company", "title": "The company", "number": "194", "label": "jobs on the list when building began",
+    "text": "Some real job titles: Laws by a mischievous friend. Hunting loopholes: silly laws, round 2. Naming 203 residents. Checking every claim. Fixing the interface, round 3.",
+    "pictures": ["snow"],
+    "facts": [
+     { "n": ["194"], "file": "progress.json", "at": "51668bf", "count": "names" },
+     { "n": [], "file": "progress.json", "at": "51668bf", "says": "Laws by a mischievous friend" },
+     { "n": ["2"], "file": "progress.json", "at": "51668bf", "says": "Hunting loopholes: silly laws, round 2" },
+     { "n": ["203"], "file": "progress.json", "at": "51668bf", "says": "Naming 203 residents" },
+     { "n": [], "file": "progress.json", "at": "51668bf", "says": "Checking every claim" },
+     { "n": ["3"], "file": "progress.json", "at": "51668bf", "says": "Fixing the interface, round 3" }
+    ] },
+   { "id": "weak", "title": "Weak or untested", "number": "0", "label": "real phones tried",
+    "text": "Also untried: Claude as the live clerk, and the sound, by anybody with ears. The ten-week game is too hard. In trials, one careful law per problem survived it 0 times in 5.",
+    "small": "As it stood on 23 December 2026, when building began.",
+    "pictures": ["phone"],
+    "facts": [
+     { "n": ["0"], "file": "QUALITY.md", "at": "c3ca6ba", "says": "Real phones, real Safari, signed-in Claude, any motion watched by eye, and sound heard by a person are untested.", "means": "Untested, so none tried." },
+     { "n": ["10", "0", "5"], "file": "lab/economy/NOTES.md", "at": "c3ca6ba", "says": "| One careful law per crisis | 0 of 5", "means": "The table is headed 'Ten-week terms, a crisis a week'." },
+     { "n": [], "file": "lab/economy/NOTES.md", "at": "c3ca6ba", "says": "**This got harder, and is too hard.**" },
+     { "n": ["23", "2026"], "file": "making-of/log.md", "at": "c3ca6ba", "says": "2026-12-23" }
+    ] }
+  ]
+ }
+}

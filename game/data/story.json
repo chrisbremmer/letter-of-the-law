@@ -1,0 +1,312 @@
+{
+ "title": "How Claude built this",
+ "first": "One person wrote the instructions. Then several teams of Claudes argued about them.",
+ "pictures": {
+  "speed-test": {
+   "src": "built/speed-test.webp",
+   "alt": "Rows of identical houses with red and blue roofs, evenly spaced beside a flat sea.",
+   "caption": "The first town: 150 buildings in rows, made only to test the frame rate."
+  },
+  "storm": {
+   "src": "built/storm.webp",
+   "alt": "Tarred timber houses and a red-sailed boat under heavy grey cloud.",
+   "caption": "Northern storm. The judges gave it 6.9."
+  },
+  "atlas": {
+   "src": "built/atlas.webp",
+   "alt": "The town as a hand-tinted engraving on an old map, with a compass and a border.",
+   "caption": "Engraved atlas. The judges gave it 7.4."
+  },
+  "harbour": {
+   "src": "built/harbour.webp",
+   "alt": "A realistic stone town in low golden sun, with a lighthouse and a sailing ship.",
+   "caption": "Golden harbour. The judges gave it 7.4."
+  },
+  "gouache": {
+   "src": "built/gouache.webp",
+   "alt": "The town in thick bright paint, with coral roofs, dark trees and a teal sea.",
+   "caption": "Storybook gouache. The judges gave it 7.5."
+  },
+  "theatre": {
+   "src": "built/theatre.webp",
+   "alt": "The town as a wooden toy theatre, with a sun on a stick, a red curtain and a cloth sea.",
+   "caption": "Carved theatre. The judges gave it 8.0."
+  },
+  "first-try": {
+   "src": "built/first-try.webp",
+   "alt": "A very blurred toy town with small black gaps floating in the sky.",
+   "caption": "The carved theatre, first try."
+  },
+  "final-day": {
+   "src": "built/final-day.webp",
+   "alt": "The finished toy town by day: painted houses climbing to a courthouse, a crowded market and ships at the quay.",
+   "caption": "The same theatre when the look was finished."
+  },
+  "crier-day": {
+   "src": "built/crier-day.webp",
+   "alt": "A crier reads out a law to a crowd. In front, a man carries a crate of rats past the constable.",
+   "caption": "Front row, in a scene posed for the artist. The man in the brown cap has brought rats."
+  },
+  "autumn": {
+   "src": "built/autumn.webp",
+   "alt": "The finished town with turning leaves.",
+   "caption": "The finished stage, set for autumn."
+  },
+  "geese": {
+   "src": "built/geese.webp",
+   "alt": "A painted market square with several geese, and a notice that says: No goose may enter the tavern.",
+   "caption": "From the look contest. This artist wrote a goose law before the exam results came in."
+  },
+  "crier-night": {
+   "src": "built/crier-night.webp",
+   "alt": "The crier reads a law to the crowd by lamplight.",
+   "caption": "The crier, after dark."
+  },
+  "final-night": {
+   "src": "built/final-night.webp",
+   "alt": "The finished town at night, with amber windows reflected in blue water.",
+   "caption": "The finished stage at night, in silence."
+  },
+  "rain": {
+   "src": "built/rain.webp",
+   "alt": "The market square in heavy rain, full of coloured umbrellas.",
+   "caption": "The market square, in rain."
+  },
+  "crowd": {
+   "src": "built/crowd.webp",
+   "alt": "The market square seen from above, packed with small wooden people.",
+   "caption": "The market square, also busy."
+  },
+  "snow": {
+   "src": "built/snow.webp",
+   "alt": "The finished town with paper snow on its roofs.",
+   "caption": "The finished stage, under paper snow."
+  },
+  "phone": {
+   "src": "built/phone.webp",
+   "alt": "The town on a tall, narrow phone screen with the law on a paper sheet below.",
+   "caption": "A phone-shaped window on a desktop computer.",
+   "tall": true
+  }
+ },
+ "acts": [
+  {
+   "title": "The argument",
+   "stops": [
+    {
+     "title": "Four designs, three judges",
+     "number": "3",
+     "label": "judges, and three different winners",
+     "text": "Four Claudes each designed the whole game: one led by clarity, one by systems, one by comedy, one by drama. Three judges then picked three different winners. Nobody picked drama.",
+     "pictures": [
+      "speed-test"
+     ],
+     "sources": [
+      "making-of/log.md",
+      "progress.json",
+      "proto/render/FINDINGS.md"
+     ]
+    },
+    {
+     "title": "Five towns, one winner",
+     "number": "8.0",
+     "label": "the judges' average for the carved theatre",
+     "text": "Five Claudes each built a harbour town in a different style. The carved toy theatre won. One judge preferred golden harbour, and said the winner reads as a flat shelf of houses.",
+     "pictures": [
+      "storm",
+      "atlas",
+      "harbour",
+      "gouache",
+      "theatre"
+     ],
+     "sources": [
+      "DECISIONS.md",
+      "SWARM_PROMPT.md",
+      "progress.json"
+     ]
+    },
+    {
+     "title": "Everyone is invited",
+     "number": "200",
+     "label": "residents, up from 52",
+     "text": "The winner began as mostly blur, with black holes in the sky. After the contest, one Claude spent six more rounds on it. The 52 residents became 200, and it learned to rain.",
+     "pictures": [
+      "first-try",
+      "final-day"
+     ],
+     "sources": [
+      "making-of/log.md",
+      "docs/art/final/STYLE.md"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The town gets ideas",
+   "stops": [
+    {
+     "title": "The town learns to cheat",
+     "number": "151",
+     "label": "residents farming rats by the end",
+     "text": "The law paid for dead rats. On day 22, one resident began breeding them. Others copied: 146 of them learned it from somebody already doing it. The word \"rat\" appears nowhere in the engine.",
+     "small": "Measured in one test town, number 301.",
+     "tally": [
+      {
+       "when": "Day 22",
+       "n": 1
+      },
+      {
+       "when": "3 days later",
+       "n": 3
+      },
+      {
+       "when": "7 days later",
+       "n": 15
+      },
+      {
+       "when": "14 days later",
+       "n": 48
+      },
+      {
+       "when": "By the end",
+       "n": 151
+      }
+     ],
+     "pictures": [
+      "crier-day"
+     ],
+     "sources": [
+      "lab/economy/NOTES.md",
+      "lab/economy/engine.mjs",
+      "lab/economy/people.mjs",
+      "lab/economy/firms.mjs",
+      "lab/economy/homes.mjs",
+      "lab/economy/talk.mjs",
+      "lab/economy/actions.mjs"
+     ]
+    },
+    {
+     "title": "One bucket",
+     "number": "100",
+     "label": "homes, roughly, passed by the same bucket",
+     "text": "Another law said every home must own a bucket. One bucket passed inspection at about 100 homes. That trick was half ours, because we had built in lending. Of 19 kinds of trick, five were entirely the town's own.",
+     "small": "The town's author did the counting: 5 its own, 8 half expected, 6 built in.",
+     "pictures": [
+      "autumn"
+     ],
+     "sources": [
+      "proto/emergence/FINDINGS.md"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The clerk goes to school",
+   "stops": [
+    {
+     "title": "The exam that passed too easily",
+     "number": "81",
+     "label": "of 150 laws refused",
+     "text": "Claude read 150 laws it had never seen. On 93% it was fair, or honestly said no. Then we counted: 81 were no. Many were about geese, and the town had no word for goose. It has now.",
+     "small": "A Claude sat this exam in place of the live clerk, and had seen notes on what the players meant.",
+     "pictures": [
+      "geese"
+     ],
+     "sources": [
+      "making-of/log.md",
+      "DECISIONS.md",
+      "lab/laws/results/held-now-scores.json"
+     ]
+    },
+    {
+     "title": "The writers' room",
+     "number": "383",
+     "label": "lines cut from the script",
+     "text": "Ten Claudes wrote 983 lines for the clerk, the gossips and the newspaper. Editors kept 600. The house rule for a joke: put two true facts side by side, and stop.",
+     "pictures": [
+      "crier-night"
+     ],
+     "sources": [
+      "making-of/log.md",
+      "docs/writing/VOICE.md"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What went wrong",
+   "stops": [
+    {
+     "title": "The concertina",
+     "number": "0",
+     "label": "concertina notes that worked",
+     "text": "The first concertina threw an error on every note. Three Claudes then composed rival soundtracks. None of them can hear. The final one came with a list of questions for a person. The first: does the clarinet sound like a clarinet?",
+     "pictures": [
+      "final-night"
+     ],
+     "sources": [
+      "proto/platform/FINDINGS.md",
+      "DECISIONS.md",
+      "lab/audio/final/NOTES.md"
+     ]
+    },
+    {
+     "title": "Inspected twice",
+     "number": "2",
+     "label": "inspections of one person in one day",
+     "text": "In a test town, somebody moved house on inspection day, and so was inspected twice. The town crashed. The fix is now checked on 60 random towns, each with four random laws.",
+     "pictures": [
+      "rain"
+     ],
+     "sources": [
+      "lab/economy/NOTES.md"
+     ]
+    },
+    {
+     "title": "The queue",
+     "number": "2",
+     "label": "heavy jobs allowed at once",
+     "text": "One Claude ran four training jobs at once on a shared computer, so now there is a queue. The finished plan for the game sat for over an hour, because its workflow was also waiting for a slow, unrelated agent.",
+     "pictures": [
+      "crowd"
+     ],
+     "sources": [
+      "DECISIONS.md"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The small print",
+   "stops": [
+    {
+     "title": "The company",
+     "number": "194",
+     "label": "jobs on the list when building began",
+     "text": "Some real job titles: Laws by a mischievous friend. Hunting loopholes: silly laws, round 2. Naming 203 residents. Checking every claim. Fixing the interface, round 3.",
+     "pictures": [
+      "snow"
+     ],
+     "sources": [
+      "progress.json"
+     ]
+    },
+    {
+     "title": "Weak or untested",
+     "number": "0",
+     "label": "real phones tried",
+     "text": "Also untried: Claude as the live clerk, and the sound, by anybody with ears. The ten-week game is too hard. In trials, one careful law per problem survived it 0 times in 5.",
+     "small": "As it stood on 23 December 2026, when building began.",
+     "pictures": [
+      "phone"
+     ],
+     "sources": [
+      "QUALITY.md",
+      "lab/economy/NOTES.md",
+      "making-of/log.md"
+     ]
+    }
+   ]
+  }
+ ]
+}

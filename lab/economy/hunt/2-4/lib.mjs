@@ -2,11 +2,12 @@
 import data from '../../data.mjs'; import standing from '../../standing.mjs'; import { makeTown } from '../../engine.mjs';
 export const WARM = 2;
 export function watch(t) {
-  const x = t.x = { slots: new Float64Array(12), wd: new Float64Array(7), day: {}, paid: 0, shifts: 0, fined: {}, crew: [], max: 0, byTrade: {}, op: new Float64Array(12) }, c = t.commit, p = t.punish, n = t.note;
+  const x = t.x = { slots: new Float64Array(12), wd: new Float64Array(7), day: {}, paid: 0, shifts: 0, fined: {}, crew: [], max: 0, byTrade: {}, op: new Float64Array(12) }, c = t.commit, p = t.punish, n = t.note, m = t.setCrew;
+  t.setCrew = function (f, ...rest) { x.firm = f.id; return m.call(this, f, ...rest); };     // an owner may have two firms, so note whose books are open
   t.commit = function (verb, r, g, label, qty, price, ...rest) {
     if (x.on && verb === 'work' && !(rest[4] === 1)) { x.shifts++; x.paid += price; x.slots[this.slot]++; x.wd[this.day % 7]++; const k = r.id + '|' + this.day; x.max = Math.max(x.max, x.day[k] = (x.day[k] || 0) + 1); x.byTrade[r.trade] = (x.byTrade[r.trade] || 0) + 1; }
     if (x.on && verb === 'operate') x.op[this.slot]++;
-    if (x.on && verb === 'hire') { const f = this.F.find(f => f.paper === r.id && f.staff.length && this.R[f.staff.at(-1)].job === f.id); if (f) x.crew.push({ day: this.day, act: 'hire', who: f.staff.at(-1), firm: f.id, own: f.purse }); }
+    if (x.on && verb === 'hire') { const f = this.F[x.firm]; x.crew.push({ day: this.day, act: 'hire', who: f.staff.at(-1), firm: f.id, own: f.purse }); }
     return c.call(this, verb, r, g, label, qty, price, ...rest); };
   t.note = function (e) { if (x.on && e.kind === 'dismissed') x.crew.push({ day: this.day, act: 'dismiss', who: e.who, firm: e.firmId, own: e.other }); return n.call(this, e); };
   t.punish = function (r, q, g, a, verb) { const m = q.money, o = p.call(this, r, q, g, a, verb); if (x.on) { const f = x.fined[verb + (q.firm >= 0 ? ':owner' : ':worker')] ||= [0, 0]; f[0]++; f[1] += m - q.money; } return o; };

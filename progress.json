@@ -1,7 +1,7 @@
 {
  "repo": "https://github.com/chrisbremmer/letter-of-the-law",
  "headline": "Building the playable week, with later pieces starting early",
- "runAgents": 174,
+ "runAgents": 170,
  "steps": [
   {
    "name": "Prototypes and contests",
@@ -388,6 +388,7 @@
   "wf_179c9c57-ce3": 1798065393159,
   "wf_013ac5f0-34f": 1798069711767,
   "wf_418f131f-c09": 1798069710767,
-  "wf_dcdf485c-c82": 1798070183189
+  "wf_dcdf485c-c82": 1798070183189,
+  "wf_57f8f708-f9f": 1798081534625
  }
 }

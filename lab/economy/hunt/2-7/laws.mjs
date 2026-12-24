@@ -27,6 +27,8 @@ export const TRIALS = [
   one('ins-rats-5', 'Every resident must show five rats, fine 20', 'require', ['hold'], { good: ['rat'], limit: 5, fine: 20 }),
   one('ins-baker-stock', 'Bakers may keep no more than ten loaves, fine 80', 'ban', ['hold'], { good: ['bread'], over: 10, fine: 80, who: { trade: ['baker'] } }),
   one('ins-publican', 'Publicans may keep no more than ten of ale, fine 80', 'ban', ['hold'], { good: ['ale'], over: 10, fine: 80, who: { trade: ['publican'] } }),
+  one('ctl-premises', 'Control: landlords may keep no more than 500 buckets, fine 1', 'ban', ['hold'], { good: ['bucket'], over: 500, fine: 1, who: { trade: ['landlord'] } }),
+  one('lic-landlord-any', 'Licence to let rooms, 10 pence, any number, fine 200', 'license', ['let', 'swap'], { good: ['lodging', 'board'], amount: 10, fine: 200 }),
   one('ins-loaves', 'No more than two loaves at home, fine 30', 'ban', ['hold'], { good: ['bread'], over: 2, fine: 30 }),
   one('ins-bucket-noon', 'One bucket each, inspected Wednesday noon, fine 30', 'require', ['hold'], { good: ['bucket'], limit: 1, fine: 30, days: [2], when: { from: 12, to: 14 } }),
   one('ins-houses', 'Nobody may own more than three houses, fine 200', 'ban', ['hold'], { good: ['lodging'], over: 3, fine: 200 }),

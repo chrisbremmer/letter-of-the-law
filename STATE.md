@@ -3,7 +3,7 @@
 - **Now:** `wf_e4393a0e-abe` builds wave 1, one playable week, under `game/` from `CONTRACTS.md`. Then testers and fixes, up to three rounds.
 - **Also running:**
   - `wf_418f131f-c09`: the offline clerk is being tuned in `lab/clerk/offline`, then six tests and a fix. When it ends, copy the newer files into `game/clerk/`.
-  - `wf_57f8f708-f9f`: second round of loophole hunters. Stop it when they finish: its last step edits `lab/economy`, which has already been ported. Their reports go to the owners of `game/sim`.
+  - `wf_57f8f708-f9f`: stopped after 12 of 16 hunters, to free the processor. Findings for the owners of `game/sim` are in `lab/economy/hunt/ROUND2.md` and the folders beside it.
   - `wf_179c9c57-ce3`: merging the soundtracks into `lab/audio/final`. No agent can hear it, so a person must listen before release.
   - `lotl-early-pieces`: five wave 2 pieces that need only the contract (built, newspaper view, statute book and menu, tiles, script packer), each with a critic.
 - **Next:** wave 2 (section 3 of `CONTRACTS.md`): five weeks, more kinds of law, newspaper, opening, sound, statute book, "How Claude built this". Start the parts that do not depend on the join as soon as their inputs exist.

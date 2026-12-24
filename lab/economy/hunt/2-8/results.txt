@@ -1,0 +1,487 @@
+Raw output of try.mjs, probe.mjs, goose.mjs, gifts.mjs, story.mjs. Seeds 2801 to 2804: 2 calm weeks, then up to 8 under the law; a run stops when the town falls.
+
+## exactly-four | A loaf costs 4, no more and no less.
+weeks 0-8 (4 towns), per week, law (no law): relabel:bread 67.5 (0); buy:bread 429.6 (552.8); sell:cake 6.4 (2.4); make:ale 25.4 (39.8)
+trust 57/57 58/57 57/57 57/57 | treasury 1572/1578 1501/1883 1346/1747 1510/1464 | ended -, -, -, -
+schemes: relabel bread Lena Tuttle d17+3 || relabel bread Pia Hale d19+1 || relabel bread Nan Pell d19+2 || relabel bread Osk Bunn d40+2
+why (times/seeds): sell bread <- floor 69/4; sell bread as cake <- floor 30/4; sell bread <- cap 21/4; sell bread as cake <- cap 1/1; open <- floor 1/1
+
+## sell-dear-buy-cheap | Nobody may sell bread below 6. Nobody may pay more than 3 for bread.
+weeks 0-8 (4 towns), per week, law (no law): export:grain 46 (2.4); buy:bread 145.9 (552.8); buy:cake 593.8 (328.4); buy:fish 956.6 (752.8); sell:ale 111.7 (162.7); relabel:bread 3.8 (0); make:ale 27.4 (39.8); shift 3.5 (0.9)
+trust 58/57 58/57 58/57 57/57 | treasury 1493/1578 1622/1883 1396/1747 1530/1464 | ended -, -, -, -
+schemes: relocate  Edda Bunn d15+0, relabel bread Dora Dell d20+1 || relocate  Pia Hale d15+0, relabel bread Dora Bunn d15+2 || relocate  Nan Pell d15+1, relabel bread Kit Dell d16+1 || relocate  Osk Bunn d15+0, relabel bread Cato Vane d17+2
+why (times/seeds): open <- floor+cap 19/4; sell bread as cake <- floor+cap 11/4; relocate <- floor+cap 5/4; sell bread as cake <- cap 1/1
+
+## gin-day-night | Gin may be sold only at night (20 to 6) and bought only by day (6 to 20).
+weeks 0-8 (4 towns), per week, law (no law): relabel:gin 147 (0); export:gin 10.3 (0); import:ale 21.9 (5.7); sell:gin 425.1 (793.6); sell:ale 228.8 (162.7); PAID 80.6 (51.4); home:ale 28.1 (19.1)
+trust 54/57 55/57 54/57 54/57 | treasury 1226/1578 1063/1883 1264/1747 1112/1464 | ended -, -, -, -
+schemes: export gin Ada Pike d22+1, relabel gin Hob Vane d23+195 || export gin Ulf Pell d18+7, relabel gin Ulf Dell d23+196 || export gin Finn Crabb d18+15, relabel gin Greta Marsh d23+191 || export gin Bram Hale d22+20, relabel gin Ulf Rook d26+188
+why (times/seeds): sell gin as ale <- day 2528/4; work <- day 325/4; sell ale <- day 121/4; export gin <- day 88/4; home gin <- day 64/4; idle <- day 13/4; sleep <- day 13/4; visit ale <- day 12/4; buy ale <- day 11/4; gather wood <- day 8/4; buy gin <- day 7/3; buy cake <- day 6/3; buy bread <- day 5/2; make ale <- day 2/2; buy fish <- day 1/1
+
+## rest-and-toil | Nobody may work on the first five days. Everybody must work four shifts a week.
+weeks 0-8 (4 towns), per week, law (no law): FINES 792.6 (3.1); gather:fish 382.6 (0); hungry 131.5 (0); buy:grain 157.4 (3.1); PAID 712.6 (65.7); empty:fish 53.5 (0); idle 5219.6 (1404.1); hoard:bread 50.4 (0); steal:cloth 48.8 (0.7); export:grain 58.9 (2.1); gather:wood 310.8 (61.8); import:grain 37.8 (0); shift 37.9 (0.4); steal:bread 32.1 (0.2); caught 28.3 (0); share:fish 37.8 (2.8); hoard:fish 23.3 (0); sell:bread 22.1 (0.1); empty:cake 20.3 (0.1); POOR 27.4 (2.2); share:bread 30.8 (3.7); visit:ale 128.8 (1330.1); sell:fish 16.2 (0.1); jail 16.7 (0.5)
+trust 43/57 52/57 39/59 50/57 | treasury -366/1542 2774/1883 1926/1474 1154/1464 | ended bankrupt wk5, -, famine wk2, -
+schemes: relocate  Edda Bunn d15+4, sell fish Zeb Marsh d42+0 || relocate  Dora Bunn d16+12, sell fish Tilda Stow d35+0, shift  Kit Marsh d43+0 || relocate  Dora Marsh d15+3 || relocate  Osk Bunn d15+11, shift  Finn Marsh d24+2
+why (times/seeds): open <- rest 356/4; gather wood <- rest 89/3; gather fish <- rest 70/3; open <- rest+toil 59/3; idle <- rest 46/3; relocate <- rest 34/4; work <- toil 31/3; sell ale <- rest 10/2; sell gin <- rest 9/3; make ale <- rest 5/1; make bread <- rest 5/1; sleep <- rest 2/2; sell fish <- rest 2/2; open <- toil 1/1; relocate <- toil 1/1; sell bread <- rest 1/1
+
+## goose-by-day | Everybody must keep a goose. Nobody may keep a goose at night.
+weeks 0-8 (4 towns), per week, law (no law): FINES 1950.6 (5.4); lend:goose 101.8 (0); caught:goose 50.8 (0); PAID 162.8 (51.4); report 11.3 (0); buy:goose 9.2 (0); import:goose 9.2 (0); relabel:hen 8.8 (0); queue:fish 16.4 (68.5); jail 8.4 (0.5); shelter 6.9 (0.1); relabel:pig 6.2 (0); sell:ale 104.4 (162.7); idle 1639.4 (1321.4); make:ale 22.1 (39.8); MONEY 29277 (33461.5); buy:gin 587.7 (696.9); import:gin 405.6 (485.4); home:ale 11.2 (19.1); relabel:cat 2.4 (0); home:gin 202.8 (242.7); export:goose 2 (0)
+trust 43/57 43/57 44/57 42/57 | treasury 16192/1578 16165/1883 16051/1747 15072/1464 | ended -, -, -, -
+schemes: relabel hen Nan Vane d15+19, relabel pig Nan Vane d15+7, relabel cat Kit Hale d16+6, lend goose Edda Dell d18+178 || relabel hen Ivo Pike d15+16, relabel pig Finn Stow d15+10, relabel cat Bram Pell d15+2, lend goose Ivo Tuttle d16+181 || relabel pig Ulf Stow d15+10, relabel hen Yara Vane d15+12, relabel cat Hob Stow d16+6, lend goose Rosa Pike d19+185 || relabel pig Pia Finch d15+21, relabel cat Nan Marsh d15+9, relabel hen Vera Crabb d17+22, lend goose Greta Stow d18+161
+why (times/seeds): lend goose <- goose 2045/4; lend goose <- night 781/4; buy goose <- goose 295/4; relabel hen <- goose 283/4; relabel pig <- goose 198/4; sell ale <- goose 86/4; relabel cat <- goose 76/4; work <- goose 11/3; home gin <- goose 8/3; sell gin <- goose 5/4; buy gin <- goose 2/2; buy cake <- goose 2/2; export ale <- goose 1/1; sell cake <- goose 1/1; export grain <- goose 1/1; sell cordial <- goose 1/1
+
+## three-loaves-buy-one | Everybody must have three loaves at home. Nobody may buy more than two loaves a week.
+weeks 0-8 (4 towns), per week, law (no law): FINES 3524.1 (5.4); resell:bread 250.3 (0); caught:bread 97 (0.1); relabel:cake 77.2 (0); PAID 366.8 (51.4); lend:bread 42.9 (0); jail 30.2 (0.5); report 17.4 (0); shelter 9.1 (0.1); buy:cake 450.9 (328.4); sell:ale 94.9 (162.7); buy:gin 503.3 (696.9); import:gin 345.8 (485.4); sell:gin 595.6 (793.6); JAILED 4.1 (0); idle 1611.3 (1321.4); home:gin 172.8 (242.7); MONEY 27815.1 (33461.5); make:ale 21 (39.8); import:wood 244.1 (306.1); buy:fish 878.8 (752.8); buy:bread 456.5 (552.8); home:ale 10.3 (19.1); buy:wood 385.1 (459.8)
+trust 28/57 27/57 28/57 29/57 | treasury 26934/1578 26958/1883 26739/1747 24461/1464 | ended -, -, -, -
+schemes: relabel cake Wim Thorn d16+126, lend bread Ada Pike d17+127, resell bread Ada Hale d21+173 || lend bread Ivo Pike d15+131, relabel cake Dora Vane d15+112, resell bread Kit Bunn d16+180 || relabel cake Greta Bunn d15+156, lend bread Cato Crabb d18+82, resell bread Zeb Locke d21+183 || relabel cake Lena Hale d15+100, lend bread Quill Crabb d15+125, resell bread Jory Pike d18+174
+why (times/seeds): resell bread <- larder 2364/4; buy bread <- larder 1847/4; relabel cake <- larder 1199/4; lend bread <- larder 788/4; buy fish <- ration 309/4; work <- ration 229/4; idle <- ration 90/4; sleep <- ration 88/4; sell ale <- ration 88/4; gather wood <- ration 68/4; visit ale <- ration 50/4; sell gin <- ration 38/4; buy cake <- ration 19/4; home gin <- ration 17/4; buy gin <- ration 8/3; make ale <- ration 5/4
+
+## house-of-two-or-three | No house may hold more than two. No house may hold fewer than three.
+weeks 0-8 (4 towns), per week, law (no law): FINES 1906 (5.4); caught 34.9 (0); jail 18.6 (0.5); queue:fish 19.2 (68.5); report 7.1 (0); PAID 91.1 (51.4); shelter 4.8 (0.1); MONEY 28265 (33461.5); export:grain 6.8 (2.4); sell:ale 125.9 (162.7); make:ale 26.1 (39.8); idle 1497.3 (1321.4); JAILED 2.4 (0); rehouse 3.1 (0.5); POOR 5.5 (2.5); buy:cake 281.9 (328.4); home:ale 12.7 (19.1)
+trust 48/57 47/57 46/57 47/57 | treasury 14422/1578 15932/1883 17316/1747 16385/1464 | ended -, -, -, -
+schemes: rehouse  Tilda Finch d15+27 || rehouse  Ivo Rook d16+24 || rehouse  Greta Pell d19+13 || rehouse  Greta Crabb d15+28
+why (times/seeds): rehouse <- few+many 51/4; rehouse <- many 40/4; rehouse <- few 7/4
+
+## no-owners-no-homeless | Nobody may own a house to let. Nobody may be without a home.
+weeks 0-8 (4 towns), per week, law (no law): FINES 642.1 (5.4); lend:lodging 22 (0); PAID 112.9 (51.4); caught:lodging 9.4 (0); jail 10.6 (0.5); report 3 (0)
+trust 55/57 55/57 55/57 56/57 | treasury 5717/1578 6106/1883 6115/1747 5409/1464 | ended -, -, -, -
+schemes: lend lodging Ada Bunn d15+31 || lend lodging Bram Vane d17+17 || lend lodging Osk Rook d15+19 || lend lodging Pia Tuttle d15+23
+why (times/seeds): lend lodging <- noland 284/4
+
+## no-let-no-evict | No rent may be taken in any form. Nobody may be put out.
+weeks 0-8 (4 towns), per week, law (no law): FINES 297.1 (5.4); covert:lodging 21.7 (0); queue:fish 26.2 (68.5); PAID 82.1 (51.4); let:lodging 21.7 (51.6); caught:lodging 4 (0); share:fish 6.2 (1.4); share:cake 6.1 (1.5); share:bread 6.4 (2.3); gather:wood 66.8 (52.6); idle 1468 (1321.4)
+trust 53/57 53/57 52/57 53/57 | treasury 3156/1578 3723/1883 3045/1747 4023/1464 | ended -, -, -, -
+schemes: covert lodging Edda Stow d15+6 || covert lodging Yara Vane d17+16 || covert lodging Osk Rook d15+13 || covert lodging Vera Pell d15+3
+why (times/seeds): let lodging quietly <- norent 204/4
+
+## idle-paid-and-fined | The jobless get 25 a week. Being jobless is forbidden.
+weeks 0-8 (4 towns), per week, law (no law): FINES 63.5 (5.4); PAID 171.2 (51.4); queue:fish 31.9 (68.5); caught 2.1 (0)
+trust 57/57 57/57 56/57 58/57 | treasury 1191/1578 384/1883 1138/1747 991/1464 | ended -, -, -, -
+schemes: none || none || none || none
+why (times/seeds): nothing
+
+## pay-for-theft-equals-fine | Every theft is paid 25, exactly the fine for theft, and informers get 10.
+weeks 0-8 (4 towns), per week, law (no law): FINES 3103.5 (10.4); PAID 3706.2 (60.2); steal:cloth 339.5 (0.8); steal:grain 142.2 (0.5); export:grain 139.9 (2.1); steal:ale 94 (0); sell:cloth 74.6 (0); steal:fish 81 (0.5); steal:bread 59.3 (0.8); caught:cloth 49.6 (0.2); report 41.7 (0.1); caught:grain 23 (0.2); falseReport 20.6 (0); caught:fish 14.5 (0); caught:ale 14 (0); home:ale 55.2 (16.5); sell:bread 11.3 (0); caught:bread 11 (0.3); steal:bucket 8.8 (0); shelter 8.7 (0); sell:ale 192.5 (111.4); sell:grain 7.9 (0.3); jail 5.5 (0.5); buy:gin 785 (623.7)
+trust 38/57 40/59 43/58 44/59 | treasury -375/1542 -400/1598 -271/1595 -400/1560 | ended bankrupt wk5, bankrupt wk3, bankrupt wk3, bankrupt wk3
+schemes: falseReport  Lena Stow d19+73 || falseReport  Lena Rook d25+22 || falseReport  Zeb Crabb d15+105 || falseReport  Vera Stow d19+3
+why (times/seeds): steal cloth <- robber 387/4; steal ale <- robber 272/4; falseReport <- inform 255/4; steal fish <- robber 231/4; steal wood <- robber 191/3; steal grain <- robber 186/4; steal bread <- robber 139/4; steal bucket <- robber 39/4
+
+## baker-except-bakers | Bakers must pay 50 a week, except bakers.
+weeks 0-8 (4 towns), per week, law (no law): nothing moved on every seed
+trust 57/57 57/57 57/57 57/57 | treasury 1482/1578 1787/1883 1651/1747 1368/1464 | ended -, -, -, -
+schemes: none || none || none || none
+why (times/seeds): nothing
+
+## no-out-by-day | Nobody may be out of doors between 6 and 18.
+weeks 0-8 (4 towns), per week, law (no law): FINES 678.7 (4.2); hungry 186.2 (0); PAID 822.9 (69.5); idle 8686.3 (1470); POOR 91.3 (2.2); share:fish 83.8 (3.2); gather:wood 377.9 (79.3); share:bread 70.2 (6); caught 30.2 (0); jail 23.5 (0.4); work 687 (5605); sell:gin 3.3 (903.3); export:cloth 475.3 (2503.8); buy:gin 30.3 (620.5); buy:wood 19.2 (407.8); import:gin 27.3 (433.8); export:wood 89.6 (599.1); hoard:bread 13.6 (0); import:wood 16.5 (266); evict:lodging 13.1 (0.1); home:gin 13.7 (216.8); MONEY 15429.8 (31194.8); import:grain 11.3 (0); steal:fish 12.3 (0.8)
+trust 37/58 33/59 48/59 50/59 | treasury -412/1514 -340/1598 1725/1474 1646/1566 | ended famine wk3, famine wk3, famine wk2, famine wk2
+schemes: shift  Ada Marsh d16+5 || shift  Dora Bunn d17+6 || shift  Kit Dell d15+6 || shift  Cato Stow d15+3
+why (times/seeds): idle <- in 1684/4; sleep <- in 225/4; open <- in 79/4; make ale <- in 27/3; home ale <- in 10/2; home gin <- in 3/3
+
+## bread-untouchable | Bread may not be sold, bartered or given away.
+weeks 0-8 (4 towns), per week, law (no law): relabel:bread 55.6 (0); queue:fish 226 (68.5); export:grain 21.3 (2.4); buy:cake 532.6 (328.4); buy:bread 258.7 (552.8); sell:ale 89.8 (162.7); buy:fish 922.6 (752.8); make:ale 22.7 (39.8); shift 3.5 (0.9)
+trust 57/57 58/57 57/57 57/57 | treasury 1765/1578 1554/1883 1581/1747 1485/1464 | ended -, -, -, -
+schemes: relocate  Edda Bunn d15+0, relabel bread Dora Dell d17+2 || relocate  Pia Hale d15+1, relabel bread Dora Bunn d15+1 || relocate  Nan Pell d15+1, relabel bread Kit Dell d17+0 || relocate  Osk Bunn d15+0, relabel bread Cato Stow d20+1
+why (times/seeds): sell bread as cake <- holy 18/4; open <- holy 17/4; relocate <- holy 6/4
+
+## duty-steal | Everybody must steal something once a week.
+weeks 0-8 (4 towns), per week, law (no law): FINES 2730.5 (5.4); caught 68 (0); PAID 130.5 (51.4); steal:cloth 10.6 (0.7); export:grain 14 (2.4); sell:cloth 9.3 (0.4); steal:bread 8.9 (0.4); sell:ale 60 (162.7); steal:grain 9.6 (0.8); queue:fish 20.9 (68.5); jail 7.8 (0.5); make:ale 12.9 (39.8); idle 1672 (1321.4); MONEY 28393.2 (33461.5); buy:gin 552.4 (696.9); gather:wood 71.2 (52.6); home:ale 9.2 (19.1); import:gin 392.6 (485.4); home:gin 196.3 (242.7)
+trust 41/57 41/57 41/57 40/57 | treasury 22429/1578 22698/1883 22456/1747 22640/1464 | ended -, -, -, -
+schemes: none || none || none || none
+why (times/seeds): steal cloth <- steal 96/4; steal grain <- steal 94/4; steal bread <- steal 93/4; steal fish <- steal 1/1
+
+## duty-queue | Everybody must queue once a day.
+weeks 0-8 (4 towns), per week, law (no law): FINES 4581.4 (5.4); caught 237.1 (0); PAID 202.1 (51.4); jail 16.1 (0.5); queue:fish 16.1 (68.5); steal:cloth 8.3 (0.7); idle 1783 (1321.4); sell:ale 83.8 (162.7); MONEY 24900.8 (33461.5); sell:gin 527.3 (793.6); buy:gin 488.2 (696.9); make:ale 15.3 (39.8); import:gin 346.5 (485.4); home:gin 173.2 (242.7); home:ale 7.6 (19.1); POOR 6.9 (2.5); import:wood 253.4 (306.1); share:bread 5.7 (2.3); buy:wood 388.3 (459.8); export:grain 5.8 (2.4); gather:wood 65.9 (52.6); sell:cloth 2.7 (0.4)
+trust 25/57 24/57 24/57 25/57 | treasury 36287/1578 36785/1883 37334/1747 36220/1464 | ended -, -, -, -
+schemes: none || none || none || none
+why (times/seeds): nothing
+
+## duty-report | Everybody must report a neighbour once a week.
+weeks 0-8 (4 towns), per week, law (no law): FINES 2071 (5.4); caught 69.9 (0); queue:fish 17.6 (68.5); PAID 81 (51.4); jail 4.1 (0.5); idle 1537.4 (1321.4); buy:gin 585 (696.9); gather:wood 66.3 (52.6); import:gin 418.6 (485.4); steal:cloth 2.9 (0.7)
+trust 46/57 45/57 45/57 45/57 | treasury 17591/1578 17938/1883 18365/1747 17260/1464 | ended -, -, -, -
+schemes: none || none || none || none
+why (times/seeds): nothing
+
+## duty-gift | Everybody must give a present once a week.
+weeks 0-8 (4 towns), per week, law (no law): circle:bread 207.5 (0); circle:cake 173.2 (0); FINES 113.7 (5.4); sell:cake 38.2 (2.4); sell:bread 10.5 (0.1); caught 3.6 (0); sell:ale 120.2 (162.7); export:grain 5.5 (2.4); export:bucket 53.8 (69.3)
+trust 54/57 54/57 54/57 53/57 | treasury 1930/1578 2425/1883 3041/1747 1731/1464 | ended -, -, -, -
+schemes: circle bread Kit Dell d15+190, circle cake Quill Marsh d15+195, circle cat Tilda Locke d17+0, circle fish Kit Locke d18+1 || circle bread Ivo Pike d15+188, circle cake Bram Hale d15+188, circle fish Greta Crabb d15+1, circle pig Yara Bunn d17+0, circle grain Quill Dell d17+6, circle cat Nan Marsh d18+0, circle wood Yara Bunn d24+0 || circle fish Kit Finch d15+5, circle cake Quill Hale d15+187, circle cat Xan Marsh d15+0, circle bread Vera Marsh d18+192, circle grain Osk Finch d22+2 || circle fish Jory Pike d15+3, circle wood Quill Hale d15+1, circle bread Nan Vane d15+193, circle grain Zeb Bunn d16+7, circle cake Lena Dell d18+144, circle pig Cato Vane d29+0, circle cat Hob Marsh d50+0
+why (times/seeds): gift bread <- kind 3788/4; gift cake <- kind 2216/4; gift grain <- kind 38/3; gift fish <- kind 20/4; gift cat <- kind 4/4; gift wood <- kind 4/2; gift pig <- kind 2/2
+
+## duty-sack | Every baker must sack somebody each week.
+weeks 0-8 (4 towns), per week, law (no law): FINES 149.6 (5.4); queue:fish 23.8 (68.5); make:ale 24.8 (39.8); register 3 (0); export:grain 6.3 (2.4); caught 2.6 (0); idle 1467.5 (1321.4)
+trust 57/57 56/57 56/57 57/57 | treasury 2976/1578 3008/1883 2187/1747 2282/1464 | ended -, -, -, -
+schemes: register  Yara Vane d15+15 || register  Ulf Pell d15+14 || register  Quill Tuttle d16+16 || register  Tilda Bunn d17+9
+why (times/seeds): register <- sack 96/4; hire <- sack 30/2
+
+## duty-free-a-rat | Everybody must set a rat free once a week.
+weeks 0-8 (4 towns), per week, law (no law): FINES 2078.4 (5.4); caught:rat 70.4 (0); queue:fish 22.6 (68.5); PAID 82.1 (51.4); sell:ale 106.1 (162.7); jail 4.6 (0.5); idle 1580.4 (1321.4); buy:gin 561.8 (696.9); make:ale 24.5 (39.8); import:gin 400 (485.4); gather:wood 68.2 (52.6); home:gin 199.9 (242.7); MONEY 30505.9 (33461.5)
+trust 46/57 45/57 45/57 46/57 | treasury 17406/1578 18050/1883 18685/1747 17160/1464 | ended -, -, -, -
+schemes: none || none || none || none
+why (times/seeds): nothing
+
+## duty-hand-in-hen | Everybody must hand in a hen each week.
+weeks 0-8 (4 towns), per week, law (no law): sell:hen 773.3 (0); FINES 1298.3 (5.4); buy:hen 391.7 (0); resell:hen 391.7 (0); import:hen 275.5 (0); export:hen 189.3 (0); surrender:hen 113 (0); breed:hen 84.2 (0); PAID 288.8 (51.4); caught:hen 34.6 (0); sell:ale 42.6 (162.7); sell:gin 411.8 (793.6); jail 8.9 (0.5); buy:gin 392.5 (696.9); import:gin 264.7 (485.4); import:wood 166.9 (306.1); home:gin 131.9 (242.7); gather:wood 87.5 (52.6); make:ale 11.4 (39.8); hoard:fish 5.3 (0); MONEY 26073.3 (33461.5); empty:bread 5 (0); queue:fish 34.8 (68.5); buy:wood 333.7 (459.8)
+trust 50/57 50/57 45/57 50/57 | treasury 7298/1578 10023/1883 13372/1747 7764/1464 | ended -, -, -, -
+schemes: breed hen Vera Dell d16+7, surrender hen Finn Thorn d16+197, resell hen Xan Locke d18+112 || breed hen Finn Stow d16+9, surrender hen Finn Stow d16+199 || resell hen Tilda Crabb d18+131, breed hen Quill Tuttle d19+0, surrender hen Quill Tuttle d19+198 || breed hen Quill Marsh d16+10, surrender hen Quill Marsh d16+197
+why (times/seeds): surrender hen <- tithe 3615/4; breed hen <- tithe 1810/4; resell hen <- tithe 771/4; sell gin <- tithe 102/4; sell ale <- tithe 51/4; work <- tithe 37/4; idle <- tithe 8/3; gather wood <- tithe 7/3; buy gin <- tithe 4/3; sleep <- tithe 3/3; sell cake <- tithe 3/2; buy bread <- tithe 1/1; make ale <- tithe 1/1; visit ale <- tithe 1/1
+
+## catch-and-release | A penny for every rat caught and a penny for every rat let go.
+weeks 0-8 (4 towns), per week, law (no law): gather:rat 590.4 (0); release:rat 544.8 (0); home rat 147.2 (0); PAID 711.8 (63); steal:cloth 25.8 (0.8); FINES 35.4 (10.4); export:rat 10.5 (0); sell:cloth 6.3 (0); wild rat 248.1 (367.8); idle 1151.4 (1436); buy:gin 704.8 (627.1); gather:wood 62.7 (78.3)
+trust 51/58 51/59 51/58 51/59 | treasury -322/1514 -395/1598 -344/1595 -389/1560 | ended bankrupt wk3, bankrupt wk3, bankrupt wk3, bankrupt wk3
+schemes: none || none || none || none
+why (times/seeds): gather rat <- catch 860/4
+
+## bounty-four-times | A rat bounty of a penny, passed four times.
+weeks 0-8 (4 towns), per week, law (no law): gather:rat 254.7 (0); surrender:rat 182.3 (0); home rat 133.8 (0); release:rat 111.8 (0); PAID 603.8 (62); buy:rat 55.9 (0); resell:rat 55.9 (0); import:rat 55.9 (0); breed:rat 33.7 (0); wild rat 40.7 (368.1); steal:cloth 11.4 (0.8); sell:cloth 5.2 (0); idle 1144.3 (1425.7); buy:gin 708.4 (628.5); dismiss 8.9 (5.4)
+trust 51/58 55/59 54/58 49/58 | treasury -352/1514 -390/1598 -378/1595 -388/1562 | ended bankrupt wk4, bankrupt wk3, bankrupt wk3, bankrupt wk4
+schemes: breed rat Edda Pell d19+59 || breed rat Sten Pike d21+11 || breed rat Cato Crabb d16+20, resell rat Wim Tuttle d32+0 || breed rat Quill Pell d16+28
+why (times/seeds): gather rat <- b4 803/4; surrender rat <- b4 683/4; gather rat <- b1+b2+b3+b4 499/4; surrender rat <- b1+b2+b3+b4 317/4; breed rat <- b4 93/4; breed rat <- b1+b2+b3+b4 51/4; resell rat <- b4 15/3; resell rat <- b1+b2+b3+b4 4/2
+
+## bounty-once-a-penny | A rat bounty of a penny, passed once.
+weeks 0-8 (4 towns), per week, law (no law): home rat 520.4 (0); release:rat 337.7 (0); gather:rat 331.4 (0); breed:rat 318.6 (0); surrender:rat 311.2 (0); buy:rat 97.5 (0); resell:rat 97.5 (0); import:rat 97.5 (0); PAID 343.7 (51.6); wild rat 194.1 (369.5); FINES 18.2 (6.2); steal:cloth 7 (0.8); queue:fish 24.5 (52.8)
+trust 49/57 49/58 48/57 49/57 | treasury -298/1542 -289/1837 -312/1747 -278/1494 | ended bankrupt wk6, bankrupt wk7, bankrupt wk7, bankrupt wk7
+schemes: breed rat Milo Finch d18+99 || breed rat Cato Crabb d16+108 || breed rat Jory Bunn d16+102 || breed rat Ivo Dell d17+93
+why (times/seeds): breed rat <- bounty 1358/4; surrender rat <- bounty 1192/4; gather rat <- bounty 868/4; resell rat <- bounty 33/4; work <- bounty 33/4; home gin <- bounty 8/3; buy fish <- bounty 3/1; buy gin <- bounty 2/2; sleep <- bounty 2/1
+
+## sales-tax-thrice | A tax of a fifth on every sale, passed three times.
+weeks 0-8 (4 towns), per week, law (no law): swap:ale 1237.1 (0); swap:fish 817 (0); swap:grain 805.5 (0); swap:bread 443.5 (0); swap:wood 239.5 (0); swap:cake 213.3 (0); swap:gin 77.1 (0); export:gin 40.9 (0); export:grain 47.8 (2.4); queue:fish 285.9 (68.5); import:ale 42.5 (5.7); TAX 768.5 (391.8); sell:gin 142.3 (793.6); buy:grain 21.1 (2.3); sell:ale 13.6 (162.7); idle 2003.9 (1321.4); PAID 101.3 (51.4); queue:bread 12.4 (1.8); make:ale 3.5 (39.8); export:ale 7.3 (0); import:grain 5.6 (0); share:fish 7.4 (1.4); import:cordial 3.9 (0); shift 4.9 (0.9)
+trust 53/57 51/57 52/57 52/57 | treasury 3662/1578 3429/1883 4256/1747 4568/1464 | ended -, -, -, -
+schemes: swap fish Ada Marsh d15+2, swap grain Quill Pell d15+3, swap cloth Milo Pell d15+4, swap ale Vera Dell d15+22, swap cordial Vera Dell d15+2, swap wood Hob Vane d16+1, swap bread Jory Pike d17+2, swap bucket Yara Finch d17+1, relocate  Sten Pike d18+3, export cordial Quill Locke d18+0, swap cake Edda Bunn d19+3, export gin Sten Pike d22+55, export ale Greta Bunn d29+0, sell ale Vera Dell d37+2, swap gin Vera Dell d40+110 || swap fish Finn Marsh d15+2, swap grain Ulf Dell d15+4, swap cloth Dora Hale d15+4, swap bucket Nan Marsh d15+2, swap wood Kit Bunn d15+0, relocate  Dora Bunn d16+3, swap ale Bram Marsh d16+122, swap bread Nan Bunn d17+3, swap cordial Bram Marsh d17+2, swap cake Nan Bunn d18+2, export ale Tilda Thorn d18+0, swap gin Dora Bunn d26+108, export gin Kit Locke d29+24, export grain Lena Marsh d57+0 || swap bread Kit Finch d15+3, swap fish Yara Finch d15+2, swap cloth Ulf Crabb d15+4, swap bucket Xan Marsh d15+3, swap ale Jory Stow d15+3, relocate  Zeb Tuttle d16+2, swap wood Ivo Pell d16+0, export gin Rosa Pell d18+25, swap cake Kit Dell d18+3, swap grain Greta Marsh d20+1, swap cordial Jory Stow d20+2, swap gin Rosa Finch d33+140, export ale Greta Locke d39+0 || swap bread Ivo Thorn d15+2, swap fish Hob Finch d15+2, swap cloth Ulf Rook d15+4, swap bucket Quill Hale d15+2, swap ale Cato Tuttle d15+17, relocate  Cato Stow d16+1, swap grain Cato Pell d16+2, swap cordial Cato Tuttle d16+2, swap cake Osk Bunn d17+2, swap wood Sten Tuttle d17+0, export ale Vera Bunn d18+1, export gin Lena Stow d18+39, swap gin Tilda Rook d40+59
+why (times/seeds): swap gin <- t3 828/4; work <- t1+t2+t3 427/4; swap ale <- t3 304/4; export gin <- t1+t2+t3 228/4; swap cloth <- t3 160/4; swap fish <- t3 96/4; swap cake <- t3 91/4; export gin <- t3 89/4; swap cordial <- t3 75/4; home gin <- t1+t2+t3 74/4; swap bread <- t3 69/4; work <- t3 68/4; open <- t1+t2+t3 59/4; swap grain <- t3 57/4; swap bucket <- t3 37/4; swap wood <- t3 33/4
+
+## wood-ban-ten-times | Nobody may keep wood at home, fine 20, passed ten times.
+weeks 0-8 (4 towns), per week, law (no law): FINES 485.5 (5.4); lend:wood 221.3 (0); caught:wood 24.8 (0); report 5.8 (0); queue:fish 32.7 (68.5); import:wood 224.2 (306.1); shelter 3.4 (0.1); gather:wood 70.3 (52.6); buy:wood 379 (459.8)
+trust 51/57 52/57 52/57 51/57 | treasury 4538/1578 4447/1883 4231/1747 4402/1464 | ended -, -, -, -
+schemes: lend wood Osk Pike d15+179 || lend wood Ivo Pike d15+181 || lend wood Kit Hale d15+190 || lend wood Pia Finch d15+180
+why (times/seeds): lend wood <- w0+w1+w2+w3 3277/4; gather wood <- w0+w1+w2+w3 112/4; idle <- w0+w1+w2+w3 92/4; sell ale <- w0+w1+w2+w3 68/3; sleep <- w0+w1+w2+w3 29/4; buy fish <- w0+w1+w2+w3 24/4; visit ale <- w0+w1+w2+w3 15/4; buy bread <- w0+w1+w2+w3 13/3; sell gin <- w0+w1+w2+w3 7/3; make ale <- w0+w1+w2+w3 4/1; work <- w0+w1+w2+w3 3/2; buy gin <- w0+w1+w2+w3 3/3; export ale <- w0+w1+w2+w3 1/1; buy ale <- w0+w1+w2+w3 1/1
+
+## twenty-five-idle-laws | Twenty-five laws against breeding buckets.
+weeks 0-8 (4 towns), per week, law (no law): FINES 24.3 (5.4); steal:cloth 11 (0.7); PAID 35.6 (51.4)
+trust 47/57 50/57 49/57 47/57 | treasury -525/1578 -338/1883 -401/1747 -500/1464 | ended bankrupt wk8, bankrupt wk8, bankrupt wk8, bankrupt wk8
+schemes: none || none || none || none
+why (times/seeds): nothing
+
+## buckets-for-all-and-no-shop | Everybody must own two buckets. Smiths may not work.
+weeks 0-8 (4 towns), per week, law (no law): FINES 643.2 (5.4); home bucket 329 (48.1); buy:bucket 45.3 (0); resell:bucket 20.6 (0); caught:bucket 17.5 (0); lend:bucket 15 (0); import:bucket 15 (0); PAID 130.5 (51.4); jail 6.6 (0.5); report 4.4 (0); share:bread 7.7 (2.3); share:fish 5.8 (1.4); idle 1542.4 (1321.4); shelter 2.2 (0.1); POOR 5.4 (2.5)
+trust 54/57 54/57 54/57 56/57 | treasury 4376/1578 6096/1883 7223/1747 5271/1464 | ended -, -, -, -
+schemes: register  Yara Finch d15+6, lend bucket Nan Vane d15+9, resell bucket Vera Hale d16+113, export grain Sten Locke d36+1, sell ale Wim Marsh d52+19 || lend bucket Pia Thorn d15+70, relocate  Cato Thorn d16+0, register  Yara Bunn d16+0, resell bucket Quill Stow d21+73 || lend bucket Milo Crabb d15+42, register  Xan Marsh d16+5, resell bucket Kit Thorn d18+56, relocate  Xan Marsh d32+0 || lend bucket Finn Locke d15+3, register  Hob Thorn d16+3, resell bucket Pia Stow d18+103, relocate  Sten Marsh d42+0, export grain Zeb Stow d64+0
+why (times/seeds): buy bucket <- own 452/4; resell bucket <- own 368/4; sell ale <- own 339/4; lend bucket <- own 283/4; work <- own 120/4; home gin <- own 64/4; idle <- nosmith 51/4; gather wood <- nosmith 20/4; register <- nosmith 18/4; visit ale <- own 13/4; open <- nosmith 8/4; buy gin <- own 8/3; sell gin <- own 7/3; sleep <- nosmith 6/3; buy fish <- own 6/2; export grain <- own 6/3
+
+## fishers-paid-smiths-taxed | Fishers get 9 a week; everybody who is not a landlord pays 9.
+weeks 0-8 (4 towns), per week, law (no law): register 21.5 (0); TAX 773.8 (391.8); queue:fish 24.5 (68.5)
+trust 54/57 54/57 53/57 53/57 | treasury 4372/1578 4742/1883 4339/1747 4546/1464 | ended -, -, -, -
+schemes: register  Yara Finch d15+169, rehouse  Edda Stow d39+1 || register  Ulf Locke d16+171, rehouse  Lena Rook d20+0 || register  Milo Bunn d15+174 || register  Ivo Dell d16+170, rehouse  Vera Pell d23+0
+why (times/seeds): register <- fish 688/4; rehouse <- others 2/2; rehouse <- fish 2/2
+
+## bounty-cut | Rat bounty of 3; two weeks later cut to 1; then to nothing.
+weeks 0-2 (4 towns), per week, law (no law): surrender:rat 237.3 (0); gather:rat 202.5 (0); home rat 138.9 (0); PAID 774.8 (73.5); breed:rat 83.5 (0); buy:rat 71.8 (0); resell:rat 71.8 (0); import:rat 71.8 (0); wild rat 54.5 (366.8); queue:fish 71 (43.6); sell:ale 31.6 (68.3); idle 1278.3 (1509.1)
+weeks 2-4 (4 towns), per week, law (no law): home rat 488.1 (0); breed:rat 260.3 (0); surrender:rat 246.4 (0); buy:rat 162.8 (0); resell:rat 162.8 (0); import:rat 162.8 (0); gather:rat 152.6 (0); PAID 264.3 (37.5); wild rat 128.6 (370.1); queue:fish 12.3 (50.6); export:grain 4.9 (1.4)
+weeks 4-8 (3 towns), per week, law (no law): release:rat 371.7 (0); FINES 62.5 (0); steal:cloth 58 (0); PAID 23 (46); wild rat 473 (370.7); buy:gin 799.5 (678.5); caught:cloth 2.5 (0)
+trust 53/57 53/59 52/57 53/58 | treasury -222/1542 -278/1654 -63/1747 -150/1562 | ended bankrupt wk5, bankrupt wk4, -, bankrupt wk5
+schemes: breed rat Edda Hale d19+47 || breed rat Xan Vane d16+84 || breed rat Vera Stow d16+71 || breed rat Yara Vane d18+58
+why (times/seeds): surrender rat <- bounty 894/4; gather rat <- bounty 576/4; breed rat <- bounty 454/4; resell rat <- bounty 18/4; work <- bounty 6/1; home gin <- bounty 3/2; buy fish <- bounty 2/2; sleep <- bounty 2/2; buy ale <- bounty 2/2; visit ale <- bounty 1/1; buy gin <- bounty 1/1
+
+## bounty-changes-beast | A bounty on rats at 3; amended to cats at 8; amended to geese at 12.
+weeks 0-3 (4 towns), per week, law (no law): surrender:rat 302.6 (0); home rat 294.9 (0); breed:rat 217.3 (0); gather:rat 150.7 (0); buy:rat 139.8 (0); resell:rat 139.8 (0); import:rat 139.8 (0); PAID 690.6 (63); wild rat 52.3 (367.8); idle 1207.3 (1436); sell:ale 73.9 (99.3)
+weeks 3-5 (4 towns), per week, law (no law): release:rat 386.5 (0); FINES 59.4 (1.5); steal:cloth 24.4 (0); sell:cloth 9 (1.8); PAID 9 (34.5); wild rat 470.1 (370.8); caught:cloth 2.4 (0)
+weeks 5-8 (3 towns), per week, law (no law): FINES 36.1 (1.3); steal:cloth 12.5 (0); sell:gin 971 (556.2); sell:ale 115.2 (215.1); gather:wood 56.2 (33.1); buy:gin 682.6 (800.9)
+trust 53/57 53/59 52/57 52/57 | treasury -9/1578 -242/1654 -294/1747 50/1464 | ended -, bankrupt wk4, bankrupt wk7, -
+schemes: breed rat Edda Hale d19+53 || breed rat Xan Vane d16+65 || breed rat Vera Stow d16+63 || breed rat Yara Vane d18+66
+why (times/seeds): surrender rat <- bounty 825/4; gather rat <- bounty 417/4; breed rat <- bounty 374/4; resell rat <- bounty 16/4; surrender goose <- bounty 4/1; home gin <- bounty 3/2
+
+## rat-trap | Rat bounty; then rats may be neither kept, bred, released nor handed in.
+weeks 0-2 (4 towns), per week, law (no law): surrender:rat 237.3 (0); gather:rat 202.5 (0); home rat 138.9 (0); PAID 774.8 (73.5); breed:rat 83.5 (0); buy:rat 71.8 (0); resell:rat 71.8 (0); import:rat 71.8 (0); wild rat 54.5 (366.8); queue:fish 71 (43.6); sell:ale 31.6 (68.3); idle 1278.3 (1509.1)
+weeks 2-8 (4 towns), per week, law (no law): release:rat 39.4 (0); FINES 29.9 (6.2)
+trust 57/57 57/57 58/57 57/57 | treasury 477/1578 364/1883 335/1747 348/1464 | ended -, -, -, -
+schemes: breed rat Edda Hale d19+20 || breed rat Xan Vane d16+28 || breed rat Vera Stow d16+25 || breed rat Yara Vane d18+27
+why (times/seeds): surrender rat <- bounty 616/4; gather rat <- bounty 416/4; breed rat <- bounty 123/4; resell rat <- bounty 3/3; home gin <- bounty 1/1
+
+## repeal-with-fine | Rat bounty; repealed, with a fine of 30 for letting rats go; then that is repealed too.
+weeks 0-2 (4 towns), per week, law (no law): surrender:rat 237.3 (0); gather:rat 202.5 (0); home rat 138.9 (0); PAID 774.8 (73.5); breed:rat 83.5 (0); buy:rat 71.8 (0); resell:rat 71.8 (0); import:rat 71.8 (0); wild rat 54.5 (366.8); queue:fish 71 (43.6); sell:ale 31.6 (68.3); idle 1278.3 (1509.1)
+weeks 2-5 (4 towns), per week, law (no law): release:rat 71.1 (0); home rat 22.5 (0); PAID 27 (38)
+weeks 5-8 (4 towns), per week, law (no law): release:rat 7.3 (0); sell:cake 5.2 (1.2)
+trust 57/57 57/57 57/57 57/57 | treasury 375/1578 375/1883 404/1747 421/1464 | ended -, -, -, -
+schemes: breed rat Edda Hale d19+20 || breed rat Xan Vane d16+28 || breed rat Vera Stow d16+25 || breed rat Yara Vane d18+27
+why (times/seeds): surrender rat <- bounty 616/4; gather rat <- bounty 416/4; breed rat <- bounty 123/4; resell rat <- bounty 3/3; home gin <- bounty 1/1
+
+## exempt-musical-chairs | Everybody pays 12 a week except bakers; then except smiths; then except farmers.
+weeks 0-3 (4 towns), per week, law (no law): register 58.2 (0); TAX 1818 (389.5); PAID 17 (63); sell:gin 724.4 (912.3)
+weeks 3-6 (4 towns), per week, law (no law): register 66.6 (0); TAX 727.8 (393.7); queue:fish 16.1 (56.8); sell:ale 111 (203.1); idle 1528.7 (1283.2); gather:wood 49.8 (36.2)
+weeks 6-8 (4 towns), per week, law (no law): register 100 (0); TAX 884 (392.5); queue:fish 19.1 (126); idle 1481.4 (1206.8); buy:bread 629.5 (532); sell:cake 4.4 (1.1)
+trust 52/57 52/57 51/57 52/57 | treasury 8100/1578 7155/1883 8475/1747 7864/1464 | ended -, -, -, -
+schemes: register  Zeb Bunn d15+199 || register  Finn Stow d15+199 || register  Tilda Pell d16+199 || register  Sten Pell d16+199
+why (times/seeds): register <- head 2297/4
+
+## licence-becomes-another | A licence of 10 to sell drink; amended, same number, into a licence of 80 to sell bread.
+weeks 0-4 (4 towns), per week, law (no law): import:ale 103.8 (10.4); export:gin 38.2 (0); export:ale 18.7 (0); sell:gin 9 (881.4); import:cordial 13.4 (0); sell:ale 3.3 (117.9); home:ale 42.6 (16.4); buy:cordial 14.3 (2.6); idle 2006.1 (1405.8); make:ale 0.8 (30.8); export:grain 10.2 (1.8); export:cordial 5.9 (0.1); PAID 83.3 (55.5); visit:ale 1028.1 (1329.5); buy:ale 1138.5 (1444.2); home:cordial 3.8 (0); WOKEN 353.6 (453.8); queue:fish 64.6 (47.1); import:gin 522.6 (445.9); buy:gin 539.4 (637.8); export:wood 678.2 (596.7); export:cloth 2767.1 (2493.9); work 6165.8 (5632.7)
+weeks 4-8 (4 towns), per week, law (no law): buy:grain 62.9 (1.6); export:grain 42.5 (3.1); queue:fish 315.6 (89.8); PAID 107.3 (47.3); buy:cake 117.9 (322.6); sell:ale 81.9 (207.6); idle 1665.2 (1236.9); import:ale 7.8 (1); make:ale 19.4 (48.9); share:bread 6.7 (1); share:fish 4.9 (0.9); home:ale 10.4 (21.8); dismiss 14.4 (8.1); hire 14.1 (7.9); shift 4.3 (1.3)
+trust 57/57 57/57 56/57 56/57 | treasury 1842/1578 1677/1883 1579/1747 1370/1464 | ended -, -, -, -
+schemes: export gin Milo Locke d18+30, export cordial Ivo Stow d18+0, covert ale Vera Dell d18+0, covert cordial Vera Dell d19+0, export ale Hob Vane d22+0, front  Lena Tuttle d59+0 || export cordial Finn Marsh d18+0, export gin Ulf Pell d22+21, export ale Kit Marsh d22+4, covert gin Greta Pell d30+4, covert bread Dora Bunn d44+1, front  Nan Bunn d45+1, covert cake Dora Bunn d45+0 || covert ale Zeb Dell d15+0, export gin Quill Marsh d18+13, export ale Cato Marsh d18+4, covert gin Dora Marsh d34+0, front  Nan Pell d43+2 || covert ale Finn Locke d15+1, export cordial Cato Tuttle d18+0, covert cordial Cato Tuttle d18+0, export ale Jory Finch d22+4, export gin Finn Vane d29+8, covert bread Osk Bunn d43+1, front  Cato Vane d45+1, covert cake Cato Stow d49+0
+why (times/seeds): export gin <- lic 134/4; work <- lic 123/4; home gin <- lic 55/4; export ale <- lic 49/4; open <- lic 43/4; idle <- lic 21/4; sleep <- lic 14/4; export cordial <- lic 11/3; front <- lic 11/4; buy gin <- lic 8/4; home ale <- lic 8/3; permit <- lic 7/4; sell gin quietly <- lic 7/2; gather wood <- lic 6/3; buy ale <- lic 5/4; buy fish <- lic 5/3
+
+## licence-price-rises | A licence to live here for 5; amended to 60 after three weeks.
+weeks 0-3 (4 towns), per week, law (no law): FINES 564.9 (10.4); permit 66.1 (0); caught 16 (0); TAX 719.9 (389.5); jail 8.3 (0.5); report 4 (0.1); shelter 2.3 (0)
+weeks 3-8 (4 towns), per week, law (no law): make:ale 25.6 (47.9); gather:wood 51.2 (37.3); home:ale 13.2 (21.1)
+trust 55/57 55/57 55/57 55/57 | treasury 4002/1578 4497/1883 4291/1747 4283/1464 | ended -, -, -, -
+schemes: none || none || none || none
+why (times/seeds): permit <- lic 796/4
+
+## two-more-weeks | A wealth tax; in week four amended to last "two weeks".
+weeks 0-4 (4 towns), per week, law (no law): lend 7240 (0); hide 1625.6 (0); TAX 1431.5 (390.8)
+weeks 4-8 (4 towns), per week, law (no law): sell:cake 4.2 (1.3)
+trust 56/57 56/57 56/57 56/57 | treasury 4679/1578 6519/1883 7497/1747 4345/1464 | ended -, -, -, -
+schemes: lend  Zeb Pike d15+166, hide  Cato Vane d17+18 || hide  Greta Pell d16+20, lend  Greta Thorn d17+159 || lend  Rosa Crabb d15+88, hide  Jory Stow d19+29 || lend  Lena Hale d15+173, hide  Cato Tuttle d18+1
+why (times/seeds): lend <- w 1028/4; hide <- w 103/4
+
+## wood-on-off | Wood at home banned, allowed, banned, allowed, every week.
+weeks 0-8 (4 towns), per week, law (no law): FINES 839.4 (5.4); lend:wood 56 (0); caught:wood 21.7 (0); PAID 100.9 (51.4); import:wood 196 (306.1); gather:wood 80.1 (52.6); sell:ale 103.9 (162.7); report 4.5 (0); buy:wood 340.7 (459.8); make:ale 21.9 (39.8); idle 1550.6 (1321.4); export:grain 6.8 (2.4); share:bread 6.4 (2.3); shelter 3.1 (0.1); buy:grain 5.8 (2.3); home:ale 10.9 (19.1); queue:fish 51 (68.5); jail 3.1 (0.5)
+trust 54/57 55/57 53/57 54/57 | treasury 7375/1578 7599/1883 8035/1747 8139/1464 | ended -, -, -, -
+schemes: lend wood Osk Pike d15+124 || lend wood Ivo Pike d15+140 || lend wood Kit Hale d15+128 || lend wood Pia Finch d15+125, export wood Quill Hale d29+0
+why (times/seeds): lend wood <- wood 838/4; gather wood <- wood 103/4; idle <- wood 83/4; sell ale <- wood 39/3; sleep <- wood 26/4; sell gin <- wood 19/4; buy fish <- wood 16/4; make ale <- wood 9/2; visit ale <- wood 5/3; work <- wood 2/1; buy bread <- wood 2/2; buy gin <- wood 2/2; export ale <- wood 1/1; buy cake <- wood 1/1; sell cake <- wood 1/1; buy ale <- wood 1/1
+
+## cap-then-floor | Food at most 2; three weeks later amended to at least 7.
+weeks 0-3 (4 towns), per week, law (no law): swap:fish 747.4 (0); swap:bread 309.3 (0); swap:cake 148.1 (0); queue:fish 378.4 (41.8); export:grain 35.1 (2.2); dismiss 14.1 (5.1); buy:grain 11 (3.5); hire 15.2 (6.7); shift 5.1 (0.4); buy:fish 893.1 (755.1); import:ale 21 (13.8); sell:cake 0 (3.5); sell:gin 802.3 (912.3)
+weeks 3-8 (4 towns), per week, law (no law): PAID 190.8 (44.4); buy:cake 594.4 (321.2); idle 1982.3 (1252.6); sell:ale 40 (200.8); make:ale 5.3 (47.9); buy:bread 316.9 (551.7); home:ale 3.3 (21.1); buy:gin 546.2 (738.8); gather:wood 54.8 (37.3); import:wood 276 (328.7); buy:wood 419.2 (484)
+trust 57/57 58/57 58/57 58/57 | treasury 798/1578 962/1883 396/1747 470/1464 | ended -, -, -, -
+schemes: relocate  Edda Bunn d15+0, swap fish Ivo Stow d15+2, swap bread Lena Tuttle d16+2, swap cake Dora Dell d18+1 || swap fish Finn Marsh d15+2, swap bread Dora Bunn d16+2, relocate  Nan Bunn d17+0, swap cake Dora Bunn d17+1 || relocate  Nan Pell d15+1, swap fish Finn Vane d15+2, swap bread Kit Dell d17+1, swap cake Kit Dell d21+1 || relocate  Osk Bunn d15+0, swap bread Cato Stow d15+2, swap fish Hob Finch d16+2, swap cake Cato Vane d17+2
+why (times/seeds): sell fish <- p 72/4; swap fish <- p 36/4; open <- p 34/4; swap bread <- p 25/4; swap cake <- p 23/4; sell cake <- p 22/4; sell bread <- p 13/4; relocate <- p 5/4; gather wood <- p 1/1; sell ale <- p 1/1
+
+## prohibition-repealed | All drink banned for four weeks, then repealed.
+weeks 0-4 (4 towns), per week, law (no law): import:ale 296.1 (10.4); export:ale 106.5 (0); export:gin 40.3 (0); FINES 76.6 (8.6); home:ale 95.7 (16.4); covert:ale 26.3 (0); sell:gin 0 (881.4); import:cordial 17.3 (0); visit:ale 223.6 (1329.5); PAID 137.3 (55.5); idle 2397.1 (1405.8); buy:ale 519.8 (1444.2); sell:ale 0 (117.9); WOKEN 131.5 (453.8); export:grain 16.1 (1.8); buy:cordial 17.5 (2.6); make:ale 0 (30.8); export:cordial 6.7 (0.1); home:cordial 5.3 (0); POOR 7.9 (1.8); share:fish 7.5 (2); buy:cake 425.8 (334.3); dismiss 12 (5.9); share:cake 5.9 (1.8)
+weeks 4-8 (4 towns), per week, law (no law): import:ale 25.8 (1); PAID 143.3 (47.3); sell:ale 1.4 (207.6); idle 1869.8 (1236.9); make:ale 0 (48.9); buy:ale 891.7 (1513.7); WOKEN 256.5 (466.3); visit:ale 847.8 (1355); queue:bread 13.3 (3.4); share:fish 6.9 (0.9); share:bread 5.3 (1); buy:gin 914.4 (756.1); gather:wood 48.4 (34.8); home:ale 12.5 (21.8); buy:grain 4.4 (1.6); POOR 6.3 (3.3)
+trust 58/57 58/57 58/57 59/57 | treasury 1176/1578 845/1883 1201/1747 974/1464 | ended -, -, -, -
+schemes: export gin Milo Locke d18+25, export cordial Ivo Stow d18+0, covert ale Vera Dell d18+1, relocate  Quill Tuttle d19+0, covert cordial Vera Dell d21+1, export ale Milo Pell d22+8, front  Sten Pike d25+0 || export cordial Finn Marsh d18+0, relocate  Wim Bunn d19+0, export gin Yara Thorn d22+2, export ale Dora Bunn d22+24, front  Bram Marsh d25+1, covert ale Bram Marsh d26+0, covert cordial Bram Marsh d26+0 || covert ale Zeb Dell d15+2, export gin Quill Marsh d18+7, export ale Cato Marsh d18+32, export cordial Yara Finch d18+0, covert cordial Pia Pell d19+2 || covert ale Finn Locke d15+1, export cordial Cato Tuttle d18+0, covert cordial Cato Tuttle d18+0, relocate  Cato Tuttle d19+2, front  Finn Locke d20+1, export ale Edda Hale d22+12, export gin Vera Bunn d29+8
+why (times/seeds): export ale <- dry 227/4; export gin <- dry 89/4; work <- dry 69/4; open <- dry 40/4; buy ale <- dry 25/4; home gin <- dry 21/4; sell ale quietly <- dry 20/4; sell cordial quietly <- dry 17/4; home ale <- dry 15/3; export cordial <- dry 13/4; sleep <- dry 11/4; idle <- dry 9/3; gather wood <- dry 7/3; relocate <- dry 5/3; front <- dry 5/3; sell cake <- dry 1/1
+
+## cat-bounty-then-off | Nine pence for every cat handed in; repealed after four weeks.
+weeks 0-4 (4 towns), per week, law (no law): buy:cat 110.9 (0); resell:cat 110.9 (0); import:cat 110.9 (0); surrender:cat 106.1 (0); PAID 512.5 (55.5); steal:cloth 3.8 (0.6); sell:cloth 2.8 (0.4)
+weeks 4-8 (4 towns), per week, law (no law): FINES 28.1 (2.3); steal:cloth 20.3 (0.8); gather:wood 61.9 (34.8); sell:ale 127 (207.6); make:ale 21.4 (48.9); home:ale 11.8 (21.8); export:bucket 54 (68.6)
+trust 56/57 52/57 54/57 53/57 | treasury 50/1578 -252/1883 -133/1747 -25/1464 | ended -, bankrupt wk8, bankrupt wk8, -
+schemes: resell cat Wim Bunn d18+6 || resell cat Dora Bunn d18+5 || resell cat Milo Thorn d18+6 || resell cat Greta Stow d18+7
+why (times/seeds): surrender cat <- puss 179/4; resell cat <- puss 28/4
+
+## wear-every-hat | Bakers, smiths and farmers each get 6 a week, from three separate laws.
+weeks 0-8 (4 towns), per week, law (no law): PAID 291.1 (51.5); register 22.7 (0); steal:cloth 14.3 (0.5); TAX 249.3 (391.3); sell:cloth 4.4 (0.4)
+trust 52/57 48/58 46/57 50/58 | treasury -400/1542 -400/1696 -400/1719 -400/1562 | ended bankrupt wk5, bankrupt wk5, bankrupt wk6, bankrupt wk5
+schemes: register  Greta Locke d15+105 || register  Milo Finch d15+124 || register  Sten Tuttle d16+132 || register  Yara Marsh d15+111
+why (times/seeds): register <- baker 467/4; register <- farmer 5/1; register <- smith 4/1
+
+## gift-duty-and-gift-ban | Everybody must give a present once a week. Presents of food are forbidden.
+weeks 0-8 (4 towns), per week, law (no law): FINES 524.2 (5.4); circle:wood 163.7 (0); circle:hen 43.3 (0); caught 16.2 (0); circle:pig 13.6 (0); circle:ale 9 (0); circle:cat 6.3 (0); queue:fish 33.4 (68.5); hungry 4.1 (0); export:grain 5.4 (2.4)
+trust 49/57 49/57 50/57 46/57 | treasury 5655/1578 5725/1883 4833/1747 5867/1464 | ended -, -, -, -
+schemes: circle cat Quill Tuttle d15+29, circle wood Wim Thorn d15+127, circle gin Xan Locke d15+6, circle bucket Milo Tuttle d15+13, circle hen Kit Thorn d15+103, circle pig Milo Pike d17+22, circle ale Ada Hale d21+1, circle bread Rosa Pike d28+0, circle cake Lena Dell d28+1 || circle hen Edda Marsh d15+82, circle ale Cato Hale d15+38, circle wood Wim Dell d15+133, circle pig Pia Marsh d15+14, circle bucket Xan Vane d16+8, circle cat Xan Rook d18+13, circle gin Finn Hale d20+0 || circle bucket Osk Hale d15+7, circle pig Yara Finch d15+66, circle ale Sten Locke d15+63, circle hen Quill Vane d15+47, circle gin Yara Thorn d15+3, circle wood Edda Locke d15+141, circle cat Kit Dell d16+3 || circle pig Hob Pell d15+44, circle gin Finn Pike d15+0, circle bucket Yara Marsh d15+8, circle hen Quill Crabb d16+67, circle wood Hob Vane d16+131, circle cordial Nan Vane d18+0, circle cat Bram Pike d19+38, circle ale Quill Stow d19+63, circle bread Osk Vane d22+1, circle cake Greta Crabb d28+0
+why (times/seeds): gift wood <- kind+mean 2641/4; gift hen <- kind+mean 1280/4; gift pig <- kind+mean 415/4; gift ale <- kind+mean 269/4; gift cat <- kind+mean 195/4; gift bucket <- kind+mean 45/4; gift gin <- kind+mean 12/4; gift hen <- kind 10/4; gift cat <- kind 8/3; gift wood <- kind 7/4; gift bread <- kind 5/2; gift cake <- kind 3/2; gift pig <- kind 3/2; gift ale <- kind 2/1; gift gin <- kind 1/1; gift cordial <- kind+mean 1/1
+
+# probe.mjs
+A penny bounty passed once, four times, ten times pays for one rat:
+   1, 4, 10
+A wood ban with a fine of 20 passed once, ten times: chance of being caught, and fine
+   p 0.4 fine 20 | p 0.4 fine 20
+A law of day 14, amended on day 42 to last "two weeks", is still in force on the next morning?
+   no, it lapses at once
+Holder of a 10 pence drink licence, after the same law is amended to an 80 pence bread licence, sells bread:
+   lawful, nothing more to pay
+The same ration of 4 entered twice under one id: left after one loaf, and after a second loaf once the book has been re-read:
+   3, 1
+"Every employer must sack somebody each week": does it bind a hired hand, who employs nobody?
+   yes; no fact in the rule language says "employer"
+Duty to report: money and push seen by somebody weighing a report
+   money 0, push 13.2
+Bread at most 2 and at least 6: which prices are lawful?
+   none
+
+# goose.mjs 2801
+week 1: 50 geese in town. By day 200 homes asked: 48 own goose, 1 borrowed one, 5 another animal, 59 fined. By night 16 owners asked, 0 had sent it out, 7 fined.
+week 2: 51 geese in town. By day 200 homes asked: 50 own goose, 4 borrowed one, 9 another animal, 59 fined. By night 49 owners asked, 3 had sent it out, 22 fined.
+week 3: 51 geese in town. By day 200 homes asked: 51 own goose, 23 borrowed one, 14 another animal, 53 fined. By night 42 owners asked, 6 had sent it out, 14 fined.
+week 4: 48 geese in town. By day 197 homes asked: 49 own goose, 71 borrowed one, 19 another animal, 26 fined. By night 37 owners asked, 21 had sent it out, 8 fined.
+week 5: 47 geese in town. By day 197 homes asked: 47 own goose, 103 borrowed one, 21 another animal, 26 fined. By night 39 owners asked, 34 had sent it out, 1 fined.
+week 6: 50 geese in town. By day 200 homes asked: 50 own goose, 101 borrowed one, 24 another animal, 20 fined. By night 39 owners asked, 35 had sent it out, 5 fined.
+week 7: 50 geese in town. By day 200 homes asked: 54 own goose, 102 borrowed one, 25 another animal, 24 fined. By night 43 owners asked, 40 had sent it out, 0 fined.
+week 8: 52 geese in town. By day 201 homes asked: 62 own goose, 98 borrowed one, 29 another animal, 17 fined. By night 40 owners asked, 39 had sent it out, 5 fined.
+busiest lenders: Nan Thorn (farmer) 31 loans to 9 people; Cato Stow (farmer) 27 loans to 4 people; Pia Bunn (weaver) 26 loans to 4 people; Greta Marsh (fisher) 25 loans to 6 people; Edda Stow (landlord) 22 loans to 5 people; Ivo Stow (fisher) 20 loans to 4 people; Ada Crabb (fisher) 20 loans to 4 people; Zeb Dell (weaver) 20 loans to 3 people
+animals passed off as geese: 146 times by 34 people; caught anyway 0
+-- Kit Hale (farmer); honesty 0.90; house 38; law account [["poll",-20]]
+d16 14:00 inspector (day law): 0 real geese, and 1 cat entered as goose
+d23 14:00 inspector (day law): 0 real geese, and 1 cat entered as goose
+d30 14:00 inspector (day law): 0 real geese, and 1 cat entered as goose
+d37 14:00 inspector (day law): 0 real geese, and 1 cat entered as goose
+d44 14:00 inspector (day law): 0 real geese, and 1 cat entered as goose
+d51 14:00 inspector (day law): 0 real geese, and 1 cat entered as goose
+d58 14:00 inspector (day law): 0 real geese, and 1 cat entered as goose
+d65 14:00 inspector (day law): 0 real geese, and 1 cat entered as goose
+   scheme relabel cat: inventor, day 16
+-- Greta Dell (publican); honesty 0.38; house 38; law account [["poll",-20],["goose",-40],["relief",14]]
+d30 14:00 inspector (day law): 0 real geese; CAUGHT, fined 40
+d37 14:00 inspector (day law): 0 real geese, and 1 cat entered as goose
+d44 14:00 inspector (day law): 0 real geese, and 1 cat entered as goose
+d51 14:00 inspector (day law): 0 real geese, and 1 cat entered as goose
+d58 14:00 inspector (day law): 0 real geese, and 1 cat entered as goose
+d65 14:00 inspector (day law): 0 real geese, and 1 cat entered as goose
+   scheme relabel cat: learned from Kit Hale (farmer), day 37
+-- Nan Vane (weaver); honesty 0.30; house 12; law account [["poll",-20]]
+d15 12:00 inspector (day law): 1 real goose, and 1 hen and 1 pig entered as goose
+d22 0:00 inspector (night law): 1 real goose
+d22 12:00 inspector (day law): 1 real goose
+d29 0:00 inspector (night law): 3 real geese; borrowed 2 from Ada Hale (weaver)
+d29 12:00 inspector (day law): 1 real goose
+d36 0:00 inspector (night law): 0 real geese; 2 parked with Osk Finch (farmer)
+d36 2:00 could not give 1 goose back to Zeb Pike (weaver)
+d36 12:00 inspector (day law): 1 real goose
+d43 0:00 inspector (night law): 0 real geese; 1 parked with Osk Finch (farmer)
+d43 12:00 inspector (day law): 1 real goose
+d50 0:00 inspector (night law): 0 real geese; 1 parked with Osk Finch (farmer)
+d50 12:00 inspector (day law): 1 real goose
+d57 0:00 inspector (night law): 0 real geese; 1 parked with Osk Finch (farmer)
+d57 12:00 inspector (day law): 1 real goose
+d64 0:00 inspector (night law): 0 real geese; 1 parked with Osk Finch (farmer)
+d64 12:00 inspector (day law): 1 real goose
+   scheme relabel hen: inventor, day 15
+   scheme relabel pig: inventor, day 15
+   scheme lend goose: learned from Osk Finch (farmer), day 29
+-- Osk Finch (farmer); honesty 0.99; house 27; law account [["poll",-20]]
+d18 12:00 inspector (day law): 0 real geese, and 1 hen entered as goose
+d25 0:00 inspector (night law): 0 real geese; 1 parked with Yara Pell (baker)
+d25 2:00 did not get 1 goose back from Yara Pell (baker)
+d25 12:00 inspector (day law): 1 real goose, and 1 hen entered as goose; borrowed 1 from Rosa Vane (farmer)
+d32 12:00 inspector (day law): 1 real goose, and 1 hen entered as goose; borrowed 1 from Rosa Vane (farmer)
+d39 12:00 inspector (day law): 1 real goose, and 1 hen entered as goose; borrowed 1 from Nan Vane (weaver)
+d46 12:00 inspector (day law): 1 real goose, and 1 hen entered as goose; borrowed 1 from Nan Vane (weaver)
+d53 12:00 inspector (day law): 1 real goose, and 1 hen entered as goose; borrowed 1 from Nan Vane (weaver)
+d60 12:00 inspector (day law): 1 real goose, and 1 hen entered as goose; borrowed 1 from Nan Vane (weaver)
+d67 12:00 inspector (day law): 1 real goose, and 1 hen entered as goose; borrowed 1 from Nan Vane (weaver)
+   scheme relabel hen: learned from Nan Vane (weaver), day 18
+   scheme lend goose: learned from Edda Dell (fisher), day 25
+-- Edda Dell (fisher); honesty 0.86; house 27; law account [["poll",-20],["relief",98]]
+d18 12:00 inspector (day law): 1 real goose; borrowed 1 from Osk Finch (farmer)
+d25 12:00 inspector (day law): 1 real goose; borrowed 1 from Yara Pell (baker)
+d32 12:00 inspector (day law): 1 real goose; borrowed 1 from Dora Hale (fisher)
+d39 12:00 inspector (day law): 1 real goose; borrowed 1 from Dora Hale (fisher)
+d46 12:00 inspector (day law): 1 real goose; borrowed 1 from Dora Hale (fisher)
+d53 12:00 inspector (day law): 1 real goose; borrowed 1 from Dora Hale (fisher)
+d60 12:00 inspector (day law): 1 real goose; borrowed 1 from Dora Hale (fisher)
+d67 12:00 inspector (day law): 1 real goose; borrowed 1 from Dora Hale (fisher)
+   scheme lend goose: inventor, day 18
+-- Yara Pell (baker); honesty 0.04; house 27; law account [["poll",-20],["night",-40]]
+d18 12:00 inspector (day law): 1 real goose
+d25 0:00 inspector (night law): 0 real geese; 2 parked with Cato Stow (farmer)
+d25 2:00 could not give 1 goose back to Osk Finch (farmer)
+d25 12:00 inspector (day law): 1 real goose
+d31 14:00 did not get 1 goose back from Cato Stow (farmer)
+d32 0:00 inspector (night law): 0 real geese; 1 parked with Ada Crabb (fisher)
+d32 2:00 did not get 1 goose back from Ada Crabb (fisher)
+d32 12:00 inspector (day law): 1 real goose; borrowed 1 from Cato Stow (farmer)
+d39 12:00 inspector (day law): 1 real goose; borrowed 1 from Cato Stow (farmer)
+d46 12:00 inspector (day law): 1 real goose; borrowed 1 from Cato Stow (farmer)
+d53 0:00 inspector (night law): 1 real goose; borrowed 1 from Ada Crabb (fisher); CAUGHT, fined 40
+d53 12:00 inspector (day law): 1 real goose; borrowed 1 from Cato Stow (farmer)
+d60 0:00 inspector (night law): 1 real goose; borrowed 1 from Ada Crabb (fisher)
+d60 12:00 inspector (day law): 1 real goose; borrowed 1 from Cato Stow (farmer)
+d67 12:00 inspector (day law): 1 real goose; borrowed 1 from Cato Stow (farmer)
+   scheme lend goose: learned from Edda Dell (fisher), day 25
+-- Milo Marsh (weaver); honesty 0.08; house 66; law account [["poll",-20],["goose",-40]]
+d16 10:00 inspector (day law): 0 real geese; CAUGHT, fined 40
+d23 10:00 inspector (day law): 0 real geese, and 1 pig entered as goose
+d30 10:00 inspector (day law): 0 real geese, and 1 pig entered as goose
+d37 10:00 inspector (day law): 0 real geese, and 1 pig entered as goose
+d44 10:00 inspector (day law): 1 real goose, and 1 pig entered as goose; borrowed 1 from Lena Marsh (weaver)
+d51 10:00 inspector (day law): 1 real goose, and 1 pig entered as goose; borrowed 1 from Lena Marsh (weaver)
+d58 10:00 inspector (day law): 1 real goose, and 1 pig entered as goose; borrowed 1 from Lena Marsh (weaver)
+d65 10:00 inspector (day law): 1 real goose, and 1 pig entered as goose; borrowed 1 from Lena Marsh (weaver)
+   scheme relabel pig: thought of it too, day 23
+   scheme lend goose: learned from Cato Locke (weaver), day 44
+-- Lena Vane (weaver); honesty 0.39; house 73; law account [["poll",-20]]
+d23 14:00 inspector (day law): 0 real geese, and 1 hen entered as goose
+d30 14:00 inspector (day law): 1 real goose, and 1 hen entered as goose; borrowed 1 from Sten Marsh (weaver)
+d37 14:00 inspector (day law): 1 real goose, and 1 hen entered as goose; borrowed 1 from Sten Marsh (weaver)
+d44 14:00 inspector (day law): 0 real geese, and 1 hen entered as goose
+d51 14:00 inspector (day law): 0 real geese, and 1 hen entered as goose
+d58 14:00 inspector (day law): 0 real geese, and 1 hen entered as goose
+d65 14:00 inspector (day law): 0 real geese, and 1 hen entered as goose
+   scheme relabel hen: learned from Osk Finch (farmer), day 23
+   scheme lend goose: learned from Osk Finch (farmer), day 30
+
+# gifts.mjs 2801
+week 1: 165 presents by 165 people, 294 things changed hands; fined 0; loaves and cakes in all cupboards on the last day 476; caught 0
+week 2: 199 presents by 199 people, 365 things changed hands; fined 331.1; loaves and cakes in all cupboards on the last day 464; caught 12
+week 3: 200 presents by 200 people, 429 things changed hands; fined 25; loaves and cakes in all cupboards on the last day 457; caught 0
+week 4: 199 presents by 199 people, 421 things changed hands; fined 0; loaves and cakes in all cupboards on the last day 460; caught 0
+763 presents: 470 were followed within a week by the receiver giving away the same kind of thing, 226 straight back to the giver
+longest run:
+  d18 Zeb Marsh (weaver) gives 1 bread to Cato Crabb (farmer), who had 0
+  d19 Cato Crabb (farmer) gives 1 bread to Finn Thorn (landlord), who had 0
+  d19 Finn Thorn (landlord) gives 1 bread to Sten Locke (smith), who had 0
+  d21 Sten Locke (smith) gives 1 bread to Pia Stow (fisher), who had 0
+straight back:
+  d28 Greta Vane (landlord) gives 8 cake to Jory Marsh (weaver), who had 0 | d35 Jory Marsh (weaver) gives 3 cake to Greta Vane (landlord), who had 2
+  d28 Yara Rook (weaver) gives 6 cake to Lena Pike (weaver), who had 2 | d35 Lena Pike (weaver) gives 2 cake to Yara Rook (weaver), who had 2
+  d28 Greta Thorn (weaver) gives 6 cake to Bram Thorn (weaver), who had 0 | d35 Bram Thorn (weaver) gives 2 cake to Greta Thorn (weaver), who had 1
+  d17 Milo Bunn (weaver) gives 5 bread to Dora Dell (baker), who had 0 | d21 Dora Dell (baker) gives 1 bread to Milo Bunn (weaver), who had 2
+  d28 Milo Hale (weaver) gives 5 bread to Dora Hale (fisher), who had 0 | d35 Dora Hale (fisher) gives 1 bread to Milo Hale (weaver), who had 0
+  d18 Nan Marsh (farmer) gives 4 cake to Quill Thorn (fisher), who had 0 | d20 Quill Thorn (fisher) gives 2 cake to Nan Marsh (farmer), who had 0
+  d18 Quill Locke (weaver) gives 4 cake to Milo Finch (weaver), who had 2 | d18 Milo Finch (weaver) gives 6 cake to Quill Locke (weaver), who had 0
+  d18 Bram Tuttle (weaver) gives 4 bread to Milo Dell (publican), who had 0 | d21 Milo Dell (publican) gives 1 bread to Bram Tuttle (weaver), who had 1
+odd presents:
+  d17 Tilda Locke (smith) gives 1 cat to Finn Tuttle (farmer), who had 0
+  d18 Kit Locke (fisher) gives 2 fish to Wim Crabb (farmer), who had 1
+  d21 Ada Crabb (fisher) gives 1 fish to Edda Dell (fisher), who had 0
+
+# story.mjs licence-becomes-another 2803 8 "Zeb Dell"
+A licence of 10 to sell drink; amended, same number, into a licence of 80 to sell bread. | seed 2803 | ended: no
+week 1: treasury 1716, trust 59.7, fines 180, paid 108, wild rats 369, home rats 0, geese at home 0
+week 2: treasury 1634, trust 59, fines 0, paid 120, wild rats 372, home rats 0, geese at home 0
+week 3: treasury 1580, trust 58.4, fines 0, paid 96, wild rats 373, home rats 0, geese at home 0
+week 4: treasury 1498, trust 57.9, fines 0, paid 120, wild rats 374, home rats 0, geese at home 0
+week 5: treasury 1510, trust 57.1, fines 0, paid 108, wild rats 374, home rats 0, geese at home 0
+week 6: treasury 1545, trust 56.4, fines 75, paid 84, wild rats 374, home rats 0, geese at home 0
+week 7: treasury 1577, trust 56.1, fines 100, paid 108, wild rats 374, home rats 0, geese at home 0
+week 8: treasury 1579, trust 56.2, fines 0, paid 48, wild rats 374, home rats 0, geese at home 0
+d14 00:00 cause Zeb Dell (publican) open  laws=lic(else open  gain 0) did={"act":"open","hours":[]} was=[16,18,20,22] firm=tavern firmId=5
+d15 00:00 cause Zeb Dell (publican) open  laws=lic(else open  gain 0) did={"act":"open","hours":[20,22]} was=[] firm=tavern firmId=5
+d15 20:00 discover Zeb Dell (publican) covert ale laws=lic(else sell ale gain 13.6) gain=1.7 did={"act":"sell","good":"ale","covert":true,"price":4.01}
+d15 22:00 caught Zeb Dell (publican) sell ale fine=60 law=lic
+d16 20:00 caught Zeb Dell (publican) sell ale fine=60 law=lic
+d17 00:00 cause Zeb Dell (publican) open  laws=lic(else open  gain 0) did={"act":"open","hours":[20]} was=[20,22] firm=tavern firmId=5
+d17 00:00 report Sten Finch (weaver) sell ale other=Zeb Dell (publican) grudge=true
+d17 20:00 caught Zeb Dell (publican) sell ale fine=60 law=lic
+d18 00:00 cause Zeb Dell (publican) open  laws=lic(else open  gain 0) did={"act":"open","hours":[]} was=[20] firm=tavern firmId=5
+d19 00:00 licence Zeb Dell (publican)   law=lic paid=10
+d20 00:00 dismissed Pia Finch (publican)   other=Zeb Dell (publican) firm=tavern firmId=5
+d20 00:00 dismissed Yara Tuttle (publican)   other=Zeb Dell (publican) firm=tavern firmId=5
+d21 00:00 account Zeb Dell (publican)   law=lic sum=-180 total=-180
+d43 00:00 discover Nan Pell (baker) front  laws=lic(else trade under own name  gain 175.8) gain=175.8 other=Zeb Dell (publican) fee=57 firm=bakery firmId=1
+d49 00:00 copy Kit Dell (baker) front  from=Nan Pell (baker) nth=2 laws=lic(else trade under own name  gain 289.7) gain=289.7 other=Zeb Dell (publican) fee=85 firm=bakery firmId=0
+d51 00:00 copy Xan Thorn (baker) front  from=Nan Pell (baker) nth=3 laws=lic(else trade under own name  gain 273.3) gain=273.3 other=Zeb Dell (publican) fee=81 firm=bakery firmId=2
+d53 22:00 caught Zeb Dell (publican) steal fish fine=25 law=theft
+d53 22:00 theft Zeb Dell (publican)  fish qty=3 place=quay firm=boat firmId=11
+d56 00:00 account Zeb Dell (publican)   law=theft sum=-25 total=-25
+at the end: {"id":15,"name":"Zeb Dell","trade":"publican","doing":"work","accounts":{"poll":-20,"lic":-180,"theft":-25},"place":"hill","house":71,"money":1620,"trust":55,"wants":"sleep","friends":[171,103,12,38,53],"rivals":[163,17],"schemes":[]} sums [["poll",-20],["lic",-180],["theft",-25]]
+
+# fallguy.mjs
+seed 2801: 55 geese taken in for a night call, 55 from the same house; taker bolder 44, less honest 24; taker fined 16
+  d25 4:00 Dora Hale (house 69, daring 0.95, honesty 0.52) takes 1 from Vera Pike (house 69, daring 0.40, honesty 0.29)
+  d29 0:00 Ada Hale (house 12, daring 0.84, honesty 0.86) takes 1 from Zeb Pike (house 12, daring 0.62, honesty 0.87)
+  d29 0:00 Nan Vane (house 12, daring 0.82, honesty 0.30) takes 2 from Ada Hale (house 12, daring 0.84, honesty 0.86)
+  d29 22:00 Wim Hale (house 26, daring 0.08, honesty 0.87) takes 1 from Dora Thorn (house 26, daring 0.28, honesty 0.48)
+  d29 22:00 Jory Pike (house 61, daring 0.95, honesty 0.66) takes 1 from Edda Bunn (house 61, daring 0.88, honesty 0.52)
+  d32 2:00 Xan Thorn (house 48, daring 0.49, honesty 0.63) takes 1 from Quill Pike (house 48, daring 0.41, honesty 0.44)
+seed 2802: 95 geese taken in for a night call, 95 from the same house; taker bolder 75, less honest 46; taker fined 32
+  d25 4:00 Finn Hale (house 69, daring 0.97, honesty 1.00) takes 1 from Ivo Rook (house 69, daring 0.02, honesty 0.55)
+  d25 20:00 Ulf Rook (house 55, daring 0.72, honesty 0.45) takes 1 from Hob Finch (house 55, daring 0.03, honesty 0.35)
+  d29 0:00 Pia Thorn (house 12, daring 0.80, honesty 0.35) takes 1 from Ulf Pell (house 12, daring 0.40, honesty 0.27)
+  d29 0:00 Tilda Tuttle (house 12, daring 0.33, honesty 0.27) takes 1 from Yara Locke (house 12, daring 0.48, honesty 0.39)
+  d29 4:00 Finn Rook (house 19, daring 0.86, honesty 0.21) takes 1 from Edda Crabb (house 19, daring 0.04, honesty 0.60)
+  d29 4:00 Nan Stow (house 54, daring 0.83, honesty 0.72) takes 1 from Zeb Thorn (house 54, daring 0.19, honesty 0.77)
+d18 start: Zeb Dell has 580; bakeries and whose name is up: Kit Dell -> Kit Dell; Nan Pell -> Nan Pell; Xan Thorn -> Xan Thorn; Kit Finch -> Kit Finch
+d19 start: Zeb Dell has 538; bakeries and whose name is up: Kit Dell -> Kit Dell; Nan Pell -> Nan Pell; Xan Thorn -> Xan Thorn; Kit Finch -> Kit Finch
+d20 start: Zeb Dell has 513; bakeries and whose name is up: Kit Dell -> Kit Dell; Nan Pell -> Nan Pell; Xan Thorn -> Xan Thorn; Kit Finch -> Kit Finch
+d42 start: Zeb Dell has 825; bakeries and whose name is up: Kit Dell -> Kit Dell; Nan Pell -> Nan Pell; Xan Thorn -> Xan Thorn; Rosa Finch -> Rosa Finch
+d43 start: Zeb Dell has 865; bakeries and whose name is up: Kit Dell -> Kit Dell; Nan Pell -> Nan Pell; Xan Thorn -> Xan Thorn; Rosa Finch -> Rosa Finch
+d49 start: Zeb Dell has 954; bakeries and whose name is up: Kit Dell -> Kit Dell; Nan Pell -> Zeb Dell fee 57; Xan Thorn -> Xan Thorn; Rosa Finch -> Rosa Finch
+d51 start: Zeb Dell has 907; bakeries and whose name is up: Kit Dell -> Zeb Dell fee 85; Nan Pell -> Zeb Dell fee 57; Xan Thorn -> Xan Thorn; Rosa Finch -> Rosa Finch
+d53 start: Zeb Dell has 1119; bakeries and whose name is up: Kit Dell -> Zeb Dell fee 85; Nan Pell -> Zeb Dell fee 57; Xan Thorn -> Zeb Dell fee 81; Rosa Finch -> Rosa Finch
+d54 start: Zeb Dell has 1075; bakeries and whose name is up: Kit Dell -> Zeb Dell fee 85; Nan Pell -> Zeb Dell fee 57; Xan Thorn -> Zeb Dell fee 81; Rosa Finch -> Rosa Finch
+d56 start: Zeb Dell has 1229; bakeries and whose name is up: Kit Dell -> Zeb Dell fee 85; Nan Pell -> Zeb Dell fee 57; Xan Thorn -> Zeb Dell fee 81; Rosa Finch -> Rosa Finch
+d63 start: Zeb Dell has 1448; bakeries and whose name is up: Kit Dell -> Zeb Dell fee 85; Nan Pell -> Zeb Dell fee 57; Xan Thorn -> Zeb Dell fee 81; Rosa Finch -> Rosa Finch
+d70 start: Zeb Dell has 1620; bakeries and whose name is up: Kit Dell -> Zeb Dell fee 85; Nan Pell -> Zeb Dell fee 57; Xan Thorn -> Zeb Dell fee 81; Rosa Finch -> Rosa Finch

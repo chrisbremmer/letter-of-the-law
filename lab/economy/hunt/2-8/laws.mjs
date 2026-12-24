@@ -49,4 +49,8 @@ export const LAWS = [
   many('wood-on-off', 'Wood at home banned, allowed, banned, allowed, every week.', ...Array.from({ length: 8 }, (_, w) => [w, w % 2 ? [] : [law('wood', 'ban', ['hold'], { ...G('wood'), fine: 40 })]])),
   many('cap-then-floor', 'Food at most 2; three weeks later amended to at least 7.', [0, [law('p', 'cap', ['sell'], { ...G(food), amount: 2, fine: 40 })]], [3, [law('p', 'floor', ['sell'], { ...G(food), amount: 7, fine: 40 })]]),
   many('prohibition-repealed', 'All drink banned for four weeks, then repealed.', [0, [law('dry', 'ban', ['sell', 'swap'], { ...G(pub), fine: 60 })]], [4, []]),
+  // added after the first pass
+  many('cat-bounty-then-off', 'Nine pence for every cat handed in; repealed after four weeks.', [0, [law('puss', 'subsidy', ['surrender'], { ...G('cat'), amount: 9 })]], [4, []]),
+  one('wear-every-hat', 'Bakers, smiths and farmers each get 6 a week, from three separate laws.', ...['baker', 'smith', 'farmer'].map(x => pay(x, 6, { trade: [x] }))),
+  one('gift-duty-and-gift-ban', 'Everybody must give a present once a week. Presents of food are forbidden.', law('kind', 'require', ['gift'], { limit: 1, period: 'week', fine: 30 }), law('mean', 'ban', ['gift'], { ...G(['bread', 'cake', 'fish', 'grain']), fine: 30 })),
 ];
