@@ -25,3 +25,4 @@ Facts only. One entry per phase or round.
 - **2026-12-24, 05:15, the whole game connects.** Opening film, sound, five weeks, a loan from the landlord, a newspaper with a verdict. "BOUNTY ENDS, 216 RATS RELEASED."
 - **2026-12-24, 05:35, five weeks with an end.** A landlord lends 300 shillings once and wants something for it. Of 60 sensible newcomers played by script, 42 survive; of 16 who do nothing, none.
 - **2026-12-24, 06:01, the art critic.** Told to hate it, he listed ten giveaways and mended seven himself: the town used to stop dead at the right-hand edge, and lamplight on the sea looked like smoke.
+- **2026-12-24, 06:09, the clerk takes people at their word.** "No brussel sprouts ever." "If you are mean you have to go in the sea." What he cannot turn into something cleverer, he now writes down as said.

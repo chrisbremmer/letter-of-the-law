@@ -163,7 +163,7 @@ export function binder(log, { law = null, days = null, speech = false } = {}) {
     each: (k, where, make) => all(k, where).map(make).filter((x) => x && (x.when ?? []).every((w) => holds(w, log))),
     /** A checked claim, or null when it cannot be said. frame as in claim(). */
     make(lineId, { fills = {}, when = [], refs = [], people = [] }, frame) {
-      if (lineId === 'card.paid' && law && !reached(c, law, fills.n?.form?.unit === 'hour')) return null;
+      if (lineId === 'card.paid' && law && !reached(c, law, fills.n?.form?.unit === 'hour', fills.n?.value)) return null;
       if (Object.values(fills).some((f) => !f || f.text === null) || !when.every((w) => holds(w, log))) return null;
       const made = claim(lineId, fills, when, refs, frame, people); if (tooLong(made)) return null;
       const { ok, bad } = check(made, log); if (ok) return made;
@@ -172,13 +172,16 @@ export function binder(log, { law = null, days = null, speech = false } = {}) {
 }
 /**
  * Could this law have cost a street that? Two runs of one week differ by chance as well, so the difference alone is no proof: a law about
- * buckets does not keep Cod Row awake. Sleep: the law speaks of hours, shops or noise, or it got people out of bed. Money: it moved some.
+ * buckets does not keep Cod Row awake. Sleep: the law speaks of hours, shops or noise, or it got people out of bed. Money: it moved half
+ * as much itself, in fines, taxes and rewards, or it changed what twenty people did. One fine for walking on the right empties no street.
  */
 const HOURS = new Set(['open', 'operate', 'work', 'sleep', 'idle', 'noise', 'attend']);
-function reached({ week, ask }, law, sleep) {
-  const n = (k, where = {}) => ask({ k, where: { law: law.id, ...(week && { d: week }), ...where }, get: 'count' });
+function reached({ week, ask }, law, sleep, lost = 0) {
+  const own = (where) => ({ law: law.id, ...(week && { d: week }), ...where });
+  const n = (k, where = {}) => ask({ k, where: own(where), get: 'count' }), sum = (k, of) => ask({ k, where: own(), get: 'sum', of });
   if (sleep) return law.laws.some((l) => l.when || l.on.verb.some((v) => HOURS.has(v))) || n('WHY', { instead: 'sleep' }) >= 10;
-  return ['FINE', 'TAX', 'CLAIM', 'WHY'].some((k) => n(k) > 0);
+  return sum('FINE', 'paid') + sum('TAX', 'sum') + sum('CLAIM', 'paid') >= lost / 2 ||
+    ask({ k: 'WHY', where: own(), get: 'distinct', of: 'who' }) >= 20;
 }
 /** The query for a law's first words. A law that was amended keeps them; the change has words of its own. */
 function typedQuery(log, law) {
@@ -210,7 +213,7 @@ report:reported somebody|caught:was caught|hungry:went hungry|home:stayed in|reo
 empty:found no # to buy|nightrun:moved # by night|front:put the shop in another name|circle:passed # back and forth
 evict:turned somebody out|rough:slept outdoors|shelter:said nothing|quit:left a job|underpay:paid short|let:let a room
 share:shared a house|import:brought # in|burnt:lost a home to fire|brawl:got into a brawl|vacate:shut a room|jail:was locked up
-soup:was fed by the town|parcel:sent # in small loads|ruin:went out of business|keep:kept #|stay:stayed|say nothing:said nothing
+soup:was fed by the town|parcel:sent # in small loads|ruin:went out of business|passoff:passed # off as wild|proxy:had a friend hand in #|keep:kept #|stay:stayed|say nothing:said nothing
 pay:paid the usual wage|open:kept the usual hours|attend:turned up|refrain:left it alone|custom:did it|light:lit a lamp
 clean:cleaned up|repair:mended something|build:built something|dump:threw out rubbish|feed:fed the animals|wear:dressed for it
 show:showed it|teach:taught somebody|beg:begged|gamble:gambled|insult:insulted somebody|gossip:gossiped|pray:prayed
@@ -231,7 +234,7 @@ const TITLE = {
   LEDGER: (e) => `${nameOf(e.who)}: what the law has ${e.total < 0 ? 'cost' : 'paid'}`,
   TREASURY: (e) => (e.sum === undefined ? `The chest held ${moneyShort(e.balance)}`
     : `${money(Math.abs(e.sum))} ${e.sum < 0 ? 'left' : 'came into'} the chest`),
-  CLAIM: (e) => `${nameOf(e.who)} was paid by the town`, RELEASE: (e) => `${nameOf(e.who)} let ${goods(e.n, e.good)} go`,
+  CLAIM: (e) => `${nameOf(e.who)} ${did(e.act, e.good)}`, RELEASE: (e) => `${nameOf(e.who)} let ${goods(e.n, e.good)} go`,
   LOOSE: (e) => `${goods(e.n, e.good, { open: true })} running loose`,
   SUPPER: (e) => `${nameOf(e.who)} ${e.ate ? 'had supper' : 'went without supper'}`,
   TRUST: (e) => `${e.who === -1 ? 'The town' : nameOf(e.who)} thinks ${mood(e) < 0 ? 'less' : mood(e) > 0 ? 'better' : 'the same'} of you`,
@@ -240,6 +243,10 @@ const TITLE = {
   SOURCE: (e) => `Where ${nameOf(e.who)} got ${goodName(e.good)}`, LOSS: (e) => `${goods(e.n, e.good, { open: true })} lost`,
   LARDER: (e) => `The town’s ${goodName(e.food)}`,
   FINE: (e) => `${nameOf(e.who)} was fined ${money(e.sum)}`, REPORT: (e) => `${nameOf(e.who)} reported ${nameOf(e.about)}`,
+  LEND: (e) => `${nameOf(e.from)} lent ${goods(e.n, e.good)} to ${nameOf(e.to)}`,
+  FIRM: (e) => ({ front: `${nameOf(e.paper)}’s name went over ${nameOf(e.purse)}’s door`, move: `${nameOf(e.purse)} moved the shop`,
+    split: `${nameOf(e.purse)} made two shops of one`, ruin: `${nameOf(e.from)} went out of business` })[e.op] ?? `${nameOf(e.purse)}’s shop`,
+  SWAP: (e) => `${nameOf(e.a)} swapped with ${nameOf(e.b)}`,
   SALE: (e) => `${nameOf(e.seller)} sold ${goods(e.n, e.made)} to ${nameOf(e.buyer)}`,
 };
 // Facts: label and value, in this order. A fact that says nothing is left out.

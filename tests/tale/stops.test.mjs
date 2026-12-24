@@ -64,7 +64,7 @@ test('the fault is asked of the reader of the law, and its words are marked', ()
   for (const s of found) assert.deepEqual([s.card.words.from, s.card.words.to, s.card.words.omitted], [2, 6, 'own']); });
 
 test('in a week of hunger the hunger is told, and nothing beside it is a joke', () => {
-  const { log, weeks } = play({ code: 3105, laws: ['Nobody may sell food.'] }), [{ result: r, sunday: sun }] = weeks;
+  const { log, weeks } = play({ code: 1860, laws: ['Nobody may sell food.'] }), [{ result: r, sunday: sun }] = weeks;
   assert.ok(log.ask({ k: 'SUPPER', where: { d: r.days, ate: 0 }, get: 'count' }) > 50, 'nobody went hungry, so this test shows nothing');
   assert.equal(r.stops.length, 1); const [s] = r.stops; assert.equal(s.kind, 'payer'); assert.equal(s.gag, null);
   assert.match(s.card.did.text, /^Went without supper on /); assert.equal(s.card.up, null);

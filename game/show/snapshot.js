@@ -3,7 +3,8 @@
 // No three.js: runs in Node.
 export const PEOPLE = 227, BEASTS = 220, SITES = 64, BOATS = 9, SETS = 24;
 export const KINDS = ['rat', 'cat', 'hen', 'pig', 'goose'];
-export const MARKS = { HIDDEN: 1, RIBBON: 2, CULPRIT: 4, NIGHTCAP: 8, LANTERN: 16, CHOSEN: 32, HATLESS: 64 };
+// BARE: no umbrella, although it rains: a face the picture is about must be seen
+export const MARKS = { HIDDEN: 1, RIBBON: 2, CULPRIT: 4, NIGHTCAP: 8, LANTERN: 16, CHOSEN: 32, HATLESS: 64, BARE: 128 };
 /** sites.state, one byte a site: the bits of play.homes.state, for any home of the house. */
 export const STATE = { SHUT: 1, BURNT: 2, LET: 4, HUTCHES: 8 };
 /** Boat i keeps its number: 0 the ship, 1 to 4 fishing boats (1 to 3 belong to the three boat firms), 5 to 8 rowing boats. */

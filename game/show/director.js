@@ -18,7 +18,7 @@ import { ROSTER } from '../data/roster.js';
 import { ground } from '../stage/layout.js';
 import { EYE, FREE } from '../stage/eye.js';
 
-const { ACTIONS } = DATA, SLOTS = 84, END = SLOTS - 0.001, { HIDDEN, CULPRIT, CHOSEN } = snapshots.MARKS;
+const { ACTIONS } = DATA, SLOTS = 84, END = SLOTS - 0.001, { HIDDEN, CULPRIT, CHOSEN, BARE } = snapshots.MARKS;
 // GOAL: how long a week should last with 0, 1, 2 or 3 stops, cards not counted
 const LONGEST = 30, FIRST_MS = 9000, GOAL = [30000, 38000, 46000, 52000];
 // SWEEP: how long the clock may run without anybody to look at. FACE: the last part of a stop, close to the one it is about
@@ -41,7 +41,7 @@ export function hourIn(seg, k) {
 // The old magistrate cries the law from the box on the square, as in the opening film (opening.js says who lends him a body).
 const CRIER = [ROSTER.findIndex((r) => r.role === 'former magistrate'), ROSTER.findIndex((r) => r.role === 'visitor' &&
   r.pro === 'he')].find((i) => i >= 0),
-  BOX = { x: 14.4, z: 7 }, NAIL = { at: 4, x: -17.75, y: 2.42, z: -3.8, az: -0.1, el: 0.2 }, READ_MS = 1800;
+  BOX = { x: 14.4, z: 7 }, NAIL = { at: 4, x: -17.75, y: 2.42, z: -3.8, az: -0.1, el: 0.2 }, READ_MS = 1800, BOARD = { ...NAIL, d: 6.5 };
 const POSE = Object.keys(POSES).findIndex((n) => /^crier$/i.test(n)), SCROLL = PROPS.indexOf('scroll');
 // nobody has their portrait taken bent double, or from behind a stack of cages
 const POSE_AT = (n) => Object.keys(POSES).indexOf(n), BENT = new Set([POSE_AT('feed'), POSE_AT('crouch')]), UP = POSE_AT('stand'),
@@ -75,18 +75,18 @@ const TELLS = { signboard: 34, 'round and round': 32, procession: 32, queue: 30,
  * where
  * the camera can see it. Null if there is no such thing: then the week goes on without a look.
  */
-function lookBetween(play, gags, lo, hi, mid, seen) {
+function lookBetween(play, gags, lo, hi, mid, seen, told) {
   let best = null, top = -Infinity;
   for (let s = Math.ceil(lo); s <= hi; s++) {
     const h = s % 12; if (h < 4 || h > 8) continue;
     for (const f of gags?.at(s) ?? []) {
       const worth = (TELLS[f.gag] ?? 0) - Math.abs(s - mid) * 0.6; if (!TELLS[f.gag] || worth <= top || seen.has(f.gag + f.site) ||
-        !(f.who[0] >= 0)) continue;
+        told.has(f.ref) || !(f.who[0] >= 0)) continue;
       const d = Number.isFinite(f.x) && Number.isFinite(f.z) ? f : SITES[f.site]?.door; if (!d || !visible(d.x, d.z)) continue;
       top = worth; best = { slot: s, f, d }; } }
-  if (!best) return null; const { slot, f, d } = best; seen.add(f.gag + f.site);
+  if (!best) return null; const { slot, f, d } = best; seen.add(f.gag + f.site); told.add(f.ref);
   return { type: 'look', from: slot, to: slot + 0.9, spot: f.spot, who: f.who[0], place: { x: d.x, z: d.z }, look: { gag: f.gag,
-    who: f.who[0], ref: f.ref } };
+    who: f.who[0], ref: f.ref, stays: Number.isFinite(f.x) } };
 }
 
 /**
@@ -96,7 +96,7 @@ function lookBetween(play, gags, lo, hi, mid, seen) {
  * Shots: `act` and `hero` stand wherever show/lead.js finds a clear view; the others are places in stage/camera.js.
  * look: { gag, who, ref } on a hold between stops, what somebody is seen doing there and the record of it.
  */
-export function plan(week, stops, { reduced = false, gags = null } = {}) {
+export function plan(week, stops, { reduced = false, gags = null, told = new Set() } = {}) {
   const play = week.play, seen = new Set(), parts = shares(stops.slice(0, 3), play), count = parts.length;
   // 1. the moments worth stopping at, in order
   const beats = [];
@@ -112,12 +112,12 @@ export function plan(week, stops, { reduced = false, gags = null } = {}) {
     length = () => beats.reduce((ms, b, i) => ms + ({ open: 2200, stop: 6800, look: 5000, close: 5000 })[b.type] + (i &&
       b.from - beats[i - 1].to > 0.01 ? 2200 : 0), 0);
   for (let guard = 0; guard < 12; guard++) {
-    let at = -1, gap = 0; for (let i = early + 1; i < beats.length; i++) { const g = beats[i].from - beats[i - 1].to;
+    let at = -1, gap = 0; for (let i = early + 1; i < beats.length - early; i++) { const g = beats[i].from - beats[i - 1].to;
       if (g > gap) { gap = g; at = i; } }
     if (at < 0 || gap < 14 || (gap <= LONGEST && length() > GOAL[count] - 4000)) break;
     const a = beats[at - 1].to, z = beats[at].from, tight = gap > LONGEST,
       lo = Math.max(a + 5, tight && gap <= 2 * LONGEST ? z - LONGEST : a + 5), hi = Math.min(z - 5, tight ? a + LONGEST - 1 : z - 5);
-    const look = lookBetween(play, gags, lo, hi, gap > 2 * LONGEST ? a + 28 : (a + z) / 2, seen); if (!look) break;
+    const look = lookBetween(play, gags, lo, hi, gap > 2 * LONGEST ? a + 28 : (a + z) / 2, seen, told); if (!look) break;
     beats.splice(at, 0, look); }
   // 3. segments. flex: how far a hold may be stretched or cut to reach the goal
   const out = [], flex = []; let pos = beats[0].from, spent = 0;
@@ -140,7 +140,8 @@ export function plan(week, stops, { reduced = false, gags = null } = {}) {
     if (b.type === 'open') { put('sweep', b.from, b.to, 2200, parts.length && b.who >= 0 ? 'act' : 'play', focus); continue; }
     if (b.type === 'look') { if (b.place) Object.assign(focus, b.place); go(b.from, 'act', focus);
       flexible(put('hold', b.from, b.to, 4600, 'act', focus, { look: b.look }), 3600, 7000); continue; }
-    if (b.type === 'close') { go(b.from, 'play', focus); flexible(put('hold', b.from, b.to, 4600, 'play', focus), 4000, 7900); continue; }
+    if (b.type === 'close') { go(b.from, 'play', focus);
+      const seg = put('hold', b.from, b.to, count ? 3400 : 4600, 'play', focus); if (!count) flexible(seg, 4000, 7900); continue; }
     const { stop, cue } = b.part, first = i === 1, spread = stop.kind === 'spread' || stop.others?.length > 2 && stop.kind !== 'inventor',
       road = spread ? { street: true } : {}, came = go(b.from, 'act', focus, first, road), there = first && !came;
     // the camera arrives before the act: section 10.3
@@ -191,8 +192,9 @@ function quietWeek(log, code) {
  * log, code and problem: functions, asked at the start of every week.
  */
 export function createDirector({ stage, staging = makeStaging, reduced = false, phone = false, log = () => null, code = () => 0,
-    problem = () => null, onStop = () => {}, onDay = () => {}, onEnd = () => {} }) {
+    problem = () => null, onStop = () => {}, onDay = () => {}, onEnd = () => {}, onLook = () => {} }) {
   const ask = (x) => (typeof x === 'function' ? x() : x), stills = new Map();
+  let told = new Set(), town = null;                                         // looks round already had, in this town
   // state: dark rest play card over
   let snap = null, segs = [], at = 0, ms = 0, slot = 0, state = 'dark', fresh = false, cut = false, quick = 1, hurry = false, day = -1;
   let crew = null, gags = null, play = null, stops = [], about = null, shown = '', week = 0, light = -1, cried = null;
@@ -266,6 +268,7 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     const next = segs.slice(i).find((x) => x.kind === 'card');
     about = next && s.kind !== 'sweep' && next.focus.who === s.focus.who ? next.stop : null;
     aim(s.shot, s.focus, s.shot === 'hero' ? 1900 : s.kind === 'sweep' ? s.ms + 700 : 2300, s.cut === true);
+    if (s.look && state === 'play') onLook({ ...s.look, slot: s.from, ms: s.ms });
     if (s.kind === 'card') { state = 'card'; slot = Math.min(END, s.from); picture(s.stop); fresh = true; onStop(s.stop); }
   }
   function finish() { if (state === 'over') return; state = 'over'; about = null; slot = END; onEnd(); }
@@ -315,14 +318,15 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
       place = lead.star(snap, crew, one, { on: true, site: siteAt(play, hour, one), held: held.has(one), sweep, cut,
         face: s.shot === 'hero' }, dt);
       if (who === one && s.shot === 'hero' && p.speed[who] < 0.2) { if (BENT.has(p.pose[who])) p.pose[who] = UP;
-        if (p.prop[who] === BARROW || pushes(who)) p.yaw[who] = EYE.hero.az + 1.15; }
-      if (!(p.marks[one] & HIDDEN) && who === one) { p.marks[who] |= CHOSEN; const x = p.x[who], z = p.z[who];
+        if (p.prop[who] === BARROW || pushes(who)) p.yaw[who] = EYE.hero.az + 0.95; }
+      if (!(p.marks[one] & HIDDEN) && who === one) { p.marks[who] |= CHOSEN | BARE; const x = p.x[who], z = p.z[who];
         for (let j = 0; j < p.n; j++) {
           if (j === who || p.look[j] >= 0 || p.marks[j] & HIDDEN || p.speed[j] > 0.2) continue;
           const dx = p.x[j] - x, dz = p.z[j] - z; if (dx * dx + dz * dz < 36) p.look[j] = who; } } }
-    if (!free || !real) { lead.home(snap, crew, dt, sweep, cut, open); return; }
+    if (!free || !real) { if (!(state === 'rest' && cried)) lead.home(snap, crew, dt, sweep, cut, open); return; }
     // the camera keeps up, and whoever stands in between makes room
-    const other = s.look?.who ?? -1; if (other >= 0 && held.has(other)) place = { x: p.x[other], z: p.z[other] };
+    const other = s.look?.who ?? -1; if (other >= 0 && !(p.marks[other] & HIDDEN) && (held.has(other) || !s.look.stays))
+      place = { x: p.x[other], z: p.z[other] };
     if (row) lead.along(k); else if (place) lead.follow(snap, s.shot, place.x, place.z, dt, { who: s.focus?.who ?? -1, cut });
     skip.clear(); for (const w of held) skip.add(w); for (const w of open) skip.add(w); if (one >= 0) skip.add(one);
     if (sweep) lead.home(snap, crew, dt, sweep, cut, skip); else lead.room(snap, crew, EYE[s.shot], s.shot === 'hero' ? 0.62 : 0.75, skip,
@@ -341,11 +345,13 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
         dz = BOX.z - p.z[j];
         if (dx * dx + dz * dz < 80) { p.look[j] = CRIER; p.yaw[j] = Math.atan2(dx, dz); } } }
     if (!real) return;
+    // whoever stands before the wall has stepped aside by the time the camera gets there
+    lead.room(snap, crew, BOARD, 1.2, skip, dt, false, false);
     if (was < 0) { const a = Object.assign(EYE.act, { x: BOX.x, y: ground(BOX.x, BOX.z) + 1.25, z: BOX.z + 0.3, d: 7.4, fov: 30, ap: 0.24,
       az: -0.2, el: 0.22 });
       const c = choose(a.x, a.z, { d: a.d, from: a, wide: ask(phone) ? 0.24 : 0.62 }); a.az = c.az; a.el = c.el; stage.shot('act', {
         ms: 900, cut: true }); }
-    if (was < READ_MS && cried.ms >= READ_MS) { Object.assign(EYE.hero, { x: NAIL.x, y: NAIL.y, z: NAIL.z, d: 6.5,
+    if (was < READ_MS && cried.ms >= READ_MS) { Object.assign(EYE.hero, { x: NAIL.x - (ask(phone) ? 0.22 : 0), y: NAIL.y, z: NAIL.z, d: 6.5,
       fov: ask(phone) ? 16 : 12, ap: 0.1,
       az: NAIL.az, el: NAIL.el }); stage.shot('hero', { ms: 900, cut: true }); } }
   /** Is there a barrow with a tower of cages in front of them? (gags.js says how a row of sets is read) */
@@ -395,8 +401,9 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
       && f.who.includes(who))?.ref ?? null,
     /** Plays a WeekResult from Monday, before dawn. */
     play(result, list) {
+      if (town !== ask(code)) { town = ask(code); told = new Set(); }
       const cold = state === 'dark', read = cried?.ms >= READ_MS; load(result.play, result.book, result.week, list, result.play.firstDay);
-      segs = plan(result, list, { reduced: ask(reduced), phone: ask(phone), gags });
+      segs = plan(result, list, { reduced: ask(reduced), phone: ask(phone), gags, told });
       // from the notice on the wall straight to Monday morning: a cut, not a flight
       if (read && segs[0]?.kind === 'sweep') segs[0] = { ...segs[0], cut: true, ms: Math.min(900, segs[0].ms) };
       state = 'play'; day = -1; shown = ''; quick = 1; cut = cold || ask(reduced); if (cold) light = -1; slot = segs[0].from; begin(0); },

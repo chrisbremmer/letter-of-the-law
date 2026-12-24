@@ -53,6 +53,7 @@ export const STAGING = {
     brawl: row('tavern', 'shove', 'none', 'cross'), gather: row('ground', 'crouch', 'cage'),
   surrender: row('desk', 'queue', 'good', null, 'queue'), soup: row('desk', 'queue', 'bowl'), register: row('desk', 'queue', 'scroll'),
     permit: row('desk', 'queue', 'scroll'),
+  passoff: row('desk', 'queue', 'good', 'sly'), proxy: row('door', 'handover', 'good', 'glee'),
   report: row('desk', 'point', 'none', 'cross'), falseReport: row('desk', 'point', 'none', 'sly', 'pointing queue'),
   export: row('docks', 'carry', 'crate'), import: row('docks', 'carry', 'barrel'), parcel: row('docks', 'carry', 'crate', 'sly'),
     nightrun: row('boat', 'row', 'lantern', 'sly', 'dark lanterns'),
@@ -414,7 +415,7 @@ export function createStaging({ play, log = null, routes = ROUTES, look = ROSTER
       o.windows[q] = glow.windows[q]; o.lamp[q] = glow.lamp[q]; o.shutters[q] = glow.shutters[q]; o.smoke[q] = glow.smoke[q]; } }
   // moorings: fishing boats at their berths, the fourth and the rowing boats where the final scene has them. The ship comes in round the
   // lighthouse
-  const MOOR = [...SITES.filter((q) => q.berth).map((q) => [q.berth.x, q.berth.z, q.berth.yaw]), [-13.8, 7.2, -0.5], [1.3, 0.6, 1.57],
+  const MOOR = [...SITES.filter((q) => q.berth).map((q) => [q.berth.x, q.berth.z, q.berth.yaw]), [-21.8, 7.4, -0.5], [1.3, 0.6, 1.57],
     [1.35, 9.2, 1.47], [-15.9, 1.4, 1.62], [18.2, 12.6, 0.08]], COURSE = [[-46, 15.2], [-22, 15], [-9, 11], [-3.6, 5.6]];
   function boats(sn, s, dt, mode) {
     const b = sn.boats, to = play.ship[s] ? 1 : 0; if (berth < 0 || mode === 'cut') berth = to;

@@ -8,19 +8,26 @@ import { SITES } from '../data/sites.js';
 import { ROSTER } from '../data/roster.js';
 import { ground } from '../stage/layout.js';
 import { EYE, FREE } from '../stage/eye.js';
+import { PROPS } from '../stage/props.js';
+import { GAG_IDS } from './gags.js';
 import { choose, climbOver } from './sight.js';
 
-const { HIDDEN } = MARKS, REACH = 4;
+const { HIDDEN } = MARKS, REACH = 4, TOWER = GAG_IDS.indexOf('barrows'), PUSHED = ['barrow', 'pram'].map((n) => PROPS.indexOf(n));
 // how far each shot stands off, best first
 const FAR = { act: [10.5, 8.5, 12.5], hero: [6.5, 7] };
 // places that have been chosen by eye: by site, where to stand, and from where it looks best. The arch: beside the way the animals take
 const CHOSEN = { 39: { x: 16.9, z: -1, az: -0.48, el: 0.24, far: [8.5, 9.5, 7.5], room: 1.15 } };
 const LENS = { act: 30, hero: 28 };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const turnTo = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 /** The set pieces of a door stand beside it and along the wall: two posts, one on either hand. */
 function wood(snapshot, out) {
-  const { sets } = snapshot; let was = -1;
-  for (let i = 0; i < sets.n; i++) { const d = SITES[sets.a[i]]?.door; if (!d || sets.a[i] === was) continue; was = sets.a[i];
+  const { sets, people: p } = snapshot; let was = -1;
+  for (let i = 0; i < sets.n; i++) {
+    // a tower of cages on a barrow is taller than the one who pushes it, and goes where they go
+    if (sets.gag[i] === TOWER) { const w = sets.b[i] % 256, y = ground(p.x[w], p.z[w]); if (!(p.marks[w] & HIDDEN)) out.push([
+      p.x[w] + Math.sin(p.yaw[w]) * 0.85, p.z[w] + Math.cos(p.yaw[w]) * 0.85, 0.45, y, y + 2.2]); continue; }
+    const d = SITES[sets.a[i]]?.door; if (!d || sets.a[i] === was) continue; was = sets.a[i];
     const c = Math.cos(d.yaw), s = Math.sin(d.yaw), y = ground(d.x, d.z);
     for (const side of [-1.25, 1.25]) out.push([d.x + c * side + s * 0.1, d.z - s * side + c * 0.1, 0.6, y, y + 1.35]); }
   return out;
@@ -87,8 +94,11 @@ export function createLead({ phone = () => false } = {}) {
     const front = EYE[shot === 'hero' ? 'hero' : 'act'].az, to = on && !held && far <= 0.05 && (face || extra || Math.hypot(a.x,
       a.z) > 0.2) ? 1 : 0;
     a.turn += (to - a.turn) * (cut ? 1 : Math.min(1, dt * 4));
-    if (a.turn > 0.02 && still && far <= 0.05) { const off = turnTo(front, p.yaw[who]), most = face ? 0.35 : 0.8;
-      if (Math.abs(off) > most) p.yaw[who] = front + off + (Math.sign(off) * most - off) * a.turn; }
+    if (a.turn > 0.02 && still && far <= 0.05) {
+      // what is pushed stands in front of them: they turn far enough aside for it not to hide them
+      const off = turnTo(front, p.yaw[who]), load = PUSHED.includes(p.prop[who]), most = load ? 1.25 : face ? 0.35 : 0.8,
+        best = (Math.sign(off) || 1) * clamp(Math.abs(off), load ? 0.95 : 0, most);
+      if (best !== off) p.yaw[who] = front + off + (best - off) * a.turn; }
     if (!on && far <= 0.01 && a.turn <= 0.02) aside.delete(who);
     return held ? { x: p.x[who], z: p.z[who] } : { x: x + a.tx, z: z + a.tz };
   }
@@ -150,7 +160,8 @@ export function createLead({ phone = () => false } = {}) {
     const set = Object.values(CHOSEN).find((c) => Math.hypot(c.x - x, c.z - z) < 0.6), from = set ?? ( name === 'hero' ? {
       az: EYE.act.az, el: Math.min(0.34, EYE.act.el) } : { az: -0.16, el: 0.24 });
     let best = null; for (const [i, d] of (set && name === 'act' ? set.far : FAR[name]).entries()) {
-      const c = choose(x, z, { d, fov: LENS[name], from, wide: small ? 0.24 : 0.62, posts, soft, scale: k }); c.cost += i * 0.9;
+      const c = choose(x, z, { d, fov: LENS[name], from, wide: small ? 0.24 : 0.62, posts, soft, scale: k,
+        brim: who >= 0 && snap && brolly(snap, who) }); c.cost += i * 0.9;
         c.d = d;
       if (!best || c.cost < best.cost) best = c; }
     Object.assign(e, { x, z, y: ground(x, z) + (name === 'hero' ? 0.74 * k : 0.95), az: best.az, el: best.el, d: best.d,

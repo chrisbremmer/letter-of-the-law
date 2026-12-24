@@ -1,0 +1,322 @@
+[
+ {
+  "text": "everyone has to have a pet cat",
+  "means": "Every person must keep a cat"
+ },
+ {
+  "text": "no homework ever",
+  "means": "Nobody may be given or do homework (children do no school work)"
+ },
+ {
+  "text": "all the rats have to leave town",
+  "means": "The rats must go / be got rid of"
+ },
+ {
+  "text": "kids are aloud to stay up as late as they want",
+  "means": "Children have no bedtime"
+ },
+ {
+  "text": "everybody must eat cake for brekfast",
+  "means": "Everyone must eat cake each morning"
+ },
+ {
+  "text": "if you are mean to a goose you go to jail",
+  "means": "Anyone who harms a goose is jailed"
+ },
+ {
+  "text": "the tavern has to give free lemonade to kids",
+  "means": "The tavern must give children free drinks"
+ },
+ {
+  "text": "grown ups have to go to bed at 7",
+  "means": "Adults must be in bed at 7 in the evening"
+ },
+ {
+  "text": "no one can say the word no",
+  "means": "Saying \"no\" is forbidden"
+ },
+ {
+  "text": "geese are the police now",
+  "means": "Geese enforce the law"
+ },
+ {
+  "text": "everyone gets 100 coins",
+  "means": "Give every person 100 coins"
+ },
+ {
+  "text": "you have to hop everywhere insted of walking",
+  "means": "Everyone must hop, not walk"
+ },
+ {
+  "text": "bakers must make a giant cookie every day",
+  "means": "Bakers must bake a very big cookie daily"
+ },
+ {
+  "text": "no fishing because it hurts the fish",
+  "means": "Fishing is banned"
+ },
+ {
+  "text": "make a dragon guard the harbor",
+  "means": "A dragon guards the harbour (cannot be; a joke)"
+ },
+ {
+  "text": "every house needs a slide",
+  "means": "Every house must have a slide"
+ },
+ {
+  "text": "cats can vote",
+  "means": "Cats have the vote"
+ },
+ {
+  "text": "no stealing or you have to clean the toilets",
+  "means": "Thieves are punished by having to clean the privies"
+ },
+ {
+  "text": "everyone wear a funny hat on fridays",
+  "means": "Everybody must wear a silly hat on Fridays"
+ },
+ {
+  "text": "my brother has to do all the chores",
+  "means": "One person, the brother, does all the work (a joke)"
+ },
+ {
+  "text": "no noise after 8pm please",
+  "means": "Nobody may make noise after 8 in the evening"
+ },
+ {
+  "text": "free childcare for everyone",
+  "means": "Children are looked after at no cost to parents"
+ },
+ {
+  "text": "landlords cant put the rent up more than once a year",
+  "means": "Rent may be raised at most once a year"
+ },
+ {
+  "text": "bread should cost no more than 2 coins",
+  "means": "Maximum price of bread is 2 coins"
+ },
+ {
+  "text": "everyone gets one day off a week",
+  "means": "Each person has one day a week without work"
+ },
+ {
+  "text": "tavern closes at 10",
+  "means": "The tavern must shut at 10 at night"
+ },
+ {
+  "text": "parents get a nap every afternoon",
+  "means": "Parents must be allowed to sleep in the afternoon"
+ },
+ {
+  "text": "pick up after your animals",
+  "means": "Owners must clean up their animals' mess"
+ },
+ {
+  "text": "kids have to be home before dark",
+  "means": "Children must be indoors by nightfall"
+ },
+ {
+  "text": "if you make a mess you clean it up",
+  "means": "Whoever makes a mess must clean it"
+ },
+ {
+  "text": "no selling beer to under 18s",
+  "means": "Beer may not be sold to children"
+ },
+ {
+  "text": "everybody has to say good morning to their neighbours",
+  "means": "All must greet neighbours each morning"
+ },
+ {
+  "text": "rich people pay more tax",
+  "means": "The rich are taxed more than others"
+ },
+ {
+  "text": "get rid of the rats pls",
+  "means": "Rats must be removed"
+ },
+ {
+  "text": "nobody works more than 8 hrs a day",
+  "means": "Maximum working day of 8 hours"
+ },
+ {
+  "text": "shops must be open on sundays",
+  "means": "Shops must open on Sunday"
+ },
+ {
+  "text": "no geese on the road",
+  "means": "Geese are banned from the streets"
+ },
+ {
+  "text": "if someone is sick their neighbor brings them soup",
+  "means": "Neighbours must bring food to the sick"
+ },
+ {
+  "text": "no shouting at bedtime",
+  "means": "Shouting at night is forbidden"
+ },
+ {
+  "text": "bakers have to give leftover bread to poor familys",
+  "means": "Unsold bread goes free to the poor"
+ },
+ {
+  "text": "No landlord shall evict a tenant without thirty days' written notice.",
+  "means": "Eviction needs 30 days' notice"
+ },
+ {
+  "text": "Any person found guilty of theft shall repay twice the value of the goods stolen.",
+  "means": "Thieves repay double what they stole"
+ },
+ {
+  "text": "All weights and measures used in trade shall be inspected annually.",
+  "means": "Scales used by traders are checked every year"
+ },
+ {
+  "text": "No person shall keep more than three geese within the town.",
+  "means": "Maximum of three geese per person"
+ },
+ {
+  "text": "Every householder shall sweep the street before his own door each morning.",
+  "means": "Householders must sweep outside their door each morning"
+ },
+ {
+  "text": "The tavern shall not serve any person who is already intoxicated.",
+  "means": "No drink for people already drunk"
+ },
+ {
+  "text": "A tax of one tenth shall be levied upon all rents received.",
+  "means": "Landlords pay 10 percent tax on rent"
+ },
+ {
+  "text": "It shall be an offence to tell a lie in the market place.",
+  "means": "Lying in the market is forbidden"
+ },
+ {
+  "text": "Every dwelling shall be kept free of rats at the expense of the landlord.",
+  "means": "Landlords must pay for getting rats out of houses"
+ },
+ {
+  "text": "No fisherman shall land more than forty fish in any one day.",
+  "means": "Maximum catch of 40 fish a day per fisher"
+ },
+ {
+  "text": "Every able-bodied adult shall give one day's labour each month to the repair of the harbour.",
+  "means": "Adults must work one day a month on repairing the harbour"
+ },
+ {
+  "text": "Debts shall be extinguished after seven years.",
+  "means": "Debts are cancelled after 7 years"
+ },
+ {
+  "text": "No person may hold more than two houses.",
+  "means": "Maximum of two houses per owner"
+ },
+ {
+  "text": "Whosoever finds lost property shall return it to its owner within three days.",
+  "means": "Finders must return lost things within 3 days"
+ },
+ {
+  "text": "The sale of short-weight loaves is prohibited, on pain of a fine of ten coins.",
+  "means": "Selling underweight bread is banned, fine of 10 coins"
+ },
+ {
+  "text": "No child under twelve years of age shall be employed in any trade.",
+  "means": "Children under 12 may not work"
+ },
+ {
+  "text": "All contracts shall be made in writing before two witnesses.",
+  "means": "Agreements must be written and witnessed by two people"
+ },
+ {
+  "text": "Rent shall not exceed one quarter of the tenant's income.",
+  "means": "Rent capped at 25 percent of the tenant's income"
+ },
+ {
+  "text": "Any person who strikes another shall be confined for one night.",
+  "means": "Whoever hits someone is locked up for a night"
+ },
+ {
+  "text": "Geese found wandering at large may be impounded by any citizen.",
+  "means": "Anyone may seize a stray goose"
+ },
+ {
+  "text": "Every people must to help the old persons",
+  "means": "Everyone must help old people"
+ },
+ {
+  "text": "Is forbidden to throw garbage in the sea",
+  "means": "No dumping rubbish in the sea"
+ },
+ {
+  "text": "The landlord must repair the house when it is broken",
+  "means": "Landlords must repair damaged houses"
+ },
+ {
+  "text": "Who has two breads must give one to who has nothing",
+  "means": "Anyone with two loaves gives one to someone with none"
+ },
+ {
+  "text": "It is not allowed to drink alcohol in the morning",
+  "means": "No alcohol in the morning"
+ },
+ {
+  "text": "The fishers must to sell the fish cheap for poor people",
+  "means": "Fishers must sell fish at a low price to the poor"
+ },
+ {
+  "text": "All the childrens go to school until 14 years",
+  "means": "Children must attend school until age 14"
+ },
+ {
+  "text": "Nobody can to be homeless",
+  "means": "Everyone must have a home"
+ },
+ {
+  "text": "The men and the women receive the same money for same work",
+  "means": "Equal pay for men and women"
+ },
+ {
+  "text": "Please to not feed the rats",
+  "means": "Feeding rats is forbidden"
+ },
+ {
+  "text": "In the night all the doors must be close",
+  "means": "Doors must be shut at night"
+ },
+ {
+  "text": "Each family must have minimum one cat for catch the rats",
+  "means": "Every household must keep at least one cat"
+ },
+ {
+  "text": "The price of the bread can not go up",
+  "means": "Bread price is frozen or may not rise"
+ },
+ {
+  "text": "Who don't work don't eat",
+  "means": "People who do not work get no food"
+ },
+ {
+  "text": "Every person must plant one tree in the year",
+  "means": "Everyone plants one tree a year"
+ },
+ {
+  "text": "The foreigners pay the same price like the town people",
+  "means": "Strangers are charged the same prices as locals"
+ },
+ {
+  "text": "One time in the week everybody eat together in the square",
+  "means": "Weekly communal meal in the square"
+ },
+ {
+  "text": "It must be music in the tavern every evening",
+  "means": "The tavern must have music each evening"
+ },
+ {
+  "text": "You can't to kill the cats",
+  "means": "Killing cats is forbidden"
+ },
+ {
+  "text": "The boss must pay the worker each week, not later",
+  "means": "Employers must pay wages weekly"
+ }
+]

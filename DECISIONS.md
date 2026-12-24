@@ -19,3 +19,5 @@
 - Sound is now judged against recordings of real instruments. Loudness, peaks and clarity all passed while the band sounded fake to its first human listener.
 - The town could act out only 126 of 304 practice laws when wave 1 was built. Widening that comes before more art.
 - Stop tuning the statistical reader: two rounds moved it from 53% to 59% on spent laws and not at all on unseen writers. Everyday laws go to a hand-written grammar.
+- **2026-12-24, 06:20. "After eight at night" typed by a player runs to six in the morning.** That is what people mean by it. A ticket whose joke needs midnight must say midnight in its own words.
+- **2026-12-24, 06:20. The clerk may weigh more than its budget.** 311 KB compressed as one stream against 160: reading strangers' laws is worth more than the size. Load time decides: if the phone tier misses its start-up gate, his larger books load after the first screen.

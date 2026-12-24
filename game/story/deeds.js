@@ -8,17 +8,29 @@ const NIGHT = new Set([0, 1, 2, 11]);
 
 // ---- small tools for the lines ---------------------------------------------------------------------------------------
 /** Everything a line may ask about: x.e is the WHY record, x.w the days of the week, x.p the pronouns of whoever is on the card. */
-export function scene(log, law, days, e) {
+export function scene(log, law, days, e, week = days) {
   const c = binder(log, { law, days }), w = days, last = [w[0] - 7, w[0] - 1], { who, good } = e, does = c.law?.laws ?? [];
   const same = { act: e.act, good: e.good ?? null, law: e.law, change: e.change ?? null, d: w };
   const q = (k, where, get = 'count', of) => ({ k, where: { d: w, ...where }, get, ...(of && { of }) });
-  return { c, e, w, last, who, good, q, same, p: pronouns(who), crowd: (where = {}, form = { unit: 'person' }) => c.count({ k: 'WHY',
+  return { c, e, w, week, last, who, good, q, same, p: pronouns(who), crowd: (where = {}, form = { unit: 'person' }) => c.count({ k: 'WHY',
     where: { ...same, ...where }, get: 'distinct', of: 'who' }, form), people: (k, where, of) => c.count(q(k, where, 'distinct', of),
     { unit: 'person' }), coins: (k, where, of) => c.money(q(k, where, 'sum', of)), lot: (k, where, of) => c.count(q(k, where, 'sum', of),
     { good }), first: (k, where) => c.all(k, { d: w, ...where })[0] ?? null, sets: (effect,
     verb) => does.some((l) => l.effect === effect && (!verb || l.on.verb.includes(verb))),
     pays: does.some((l) => l.effect === 'subsidy'),
     free: does.some((l) => l.effect === 'subsidy' && l.percent >= 100) };
+}
+/**
+ * The scene of one card, and the record it stands on. What a card counts it counts up to its own day: on Monday nobody can have been fined
+ * five times. So it waits for the day by which a good part of the count is in, a deed's `share`, and leaves the rest of the week untold.
+ */
+export function moment(log, law, days, e, deed) {
+  const x = scene(log, law, days, e), rows = deed?.tally?.(x) ?? [],
+    upTo = (d) => (d >= days[1] ? x : scene(log, law, [days[0], d], e, days));
+  if (!rows.length) { const at = deed?.at(x) ?? e; return { x: upTo(Math.max(at.d, e.d)), at }; }
+  let left = rows.reduce((n, r) => n + (r.n ?? 1), 0) * (deed.share ?? 0.34); const enough = rows.find((r) => (left -= r.n ?? 1) <= 1e-9);
+  const day = Math.max((enough ?? rows.at(-1)).d, e.d), at = rows.findLast((r) => r.d <= day) ?? rows[0];
+  return { x: upTo(day), at };
 }
 export const line = (frame, fills, when = [], refs = [], people = []) => ({ frame, fills, when, refs, people });
 /** What somebody would otherwise have been, and what they were instead, for the acts that fill a day. */
@@ -58,6 +70,14 @@ function doors(x) {
     return { now, old, twelve, f: { now: x.c.hour(now, 'startSlot'), old: x.c.hour(old, 'startSlot', twelve ? {} : { short: true }) } }; }
   return null;
 }
+/** What the town did with what was brought to it. Half of it may be owed still: then the sum that was paid is no price for the lot. */
+const settled = (x, own, tail = '', more = {}, when = []) => {
+  const n = x.lot('CLAIM', own, 'n'), sum = x.coins('CLAIM', own, 'paid'), owed = x.coins('CLAIM', own, 'owed'),
+    has = (of, op, v) => x.c.is(x.q('CLAIM', own, 'sum', of), op, v), two = has('n', '>=', 2);
+  return [line(`The town took {n}, paid {sum} and owes {owed}.${tail}`, { n, sum, owed, ...more }, [two, has('owed', '>=', 1),
+    has('paid', '>=', 1), ...when]), line(`The town took {n}, and owes {owed} for them.${tail}`, { n, owed, ...more }, [two,
+    has('owed', '>=', 1), has('paid', '<', 1), ...when]), line(`The town paid {sum} for {n}.${tail}`, { n, sum, ...more }, [two,
+    has('paid', '>=', 1), has('owed', '<', 1), ...when])]; };
 const back = (lent) => (lent.backSlot === undefined ? '' : lent.n > 1.01 ? 'them' : 'it');
 
 /** One person did it, so Sunday says who. */
@@ -92,6 +112,7 @@ export const DEEDS = {
         n: x.lot('RELEASE', { good: x.good, d: x.e.d }, 'n'), a: x.c.count(loose('first')), b: x.c.count(loose('last')) },
       [x.c.is(loose('last'), '>=', 2)])]; } },
   breed: { charm: 9, gag: 'hutches', at: (x) => x.first('SOURCE', { who: x.who, good: x.good }),
+    tally: (x) => x.c.all('SOURCE', { d: x.w, who: x.who, good: x.good }).filter((r) => r.born > 0).map((r) => ({ ...r, n: r.born })),
     size: (x) => x.c.ask(x.q('SOURCE', { who: x.who, good: x.good }, 'sum', 'born')),
     one: (x) => {
       const own = { who: x.who, good: x.good }, born = x.q('SOURCE', own, 'sum', 'born'), n = x.q('CLAIM', { ...own, act: 'surrender' },
@@ -100,13 +121,13 @@ export const DEEDS = {
       return [line('Bred {born} anyway. The town bought {n}.', f, [x.c.is(cut, '>=', 1), x.c.is(n, '>=', 1), x.c.is(born, '>=', 1)]),
         line('Bred {born} at home. The town bought {n}.', f, [x.c.is(n, '>=', 1), x.c.is(born, '>=', 1)]), line('Bred {born} at home.',
         { born: f.born }, [x.c.is(born, '>=', 1)])]; },
-    many: (x) => [line('By Sunday, {n} had bred {good} for the town.', { n: x.crowd(), good: x.c.good(x.e, 'good') }, x.pays ? [] :
+    many: (x) => [line('By {day}, {n} had bred {good} for the town.', { day: x.c.day(x.q('WHY', x.same, 'last', 'd')), n: x.crowd(),
+      good: x.c.good(x.e, 'good') }, x.pays ? [] :
       [x.c.is(x.q('WHY'), '<', 0)])],
     got: (x) => {
       const n = x.q('CLAIM', { law: x.e.law, good: x.good }, 'sum', 'n');
-      return [line(`The town bought {n} for {sum}. {who} ${were(x)} breeding them.`, { n: x.c.count(n, { good: x.good }), who: x.crowd(),
-        sum: x.coins('CLAIM', { law: x.e.law, good: x.good }, 'paid') }, [...(x.pays ? [] : [x.c.is(n, '<', 0)]), x.c.is(n, '>=', 2)])];
-        } },
+      return x.pays && x.c.ask(n) >= 2 ? settled(x, { law: x.e.law, good: x.good }, ` {who} ${were(x)} breeding them.`, { who: x.crowd() })
+        : []; } },
   gather: { charm: 5, gag: null, at: (x) => x.e, size: (x) => (NIGHT.has(x.e.s) && x.e.instead === 'sleep' ? 6 : 0),
     one: (x) => [NIGHT.has(x.e.s) && x.e.instead === 'sleep' && line('Was out catching {good} at {hour}.', { good: x.c.good(x.e, 'good'),
       hour: x.c.hour(x.e, 's') })],
@@ -115,27 +136,59 @@ export const DEEDS = {
     got: (x) => [line('{n} got out of bed to catch {good}.', { n: x.crowd({ instead: 'sleep' }), good: x.c.good(x.e, 'good') },
       [x.c.is(x.q('WHY', { ...x.same, instead: 'sleep' }), '>=', 3)])] },
   surrender: { charm: 4, gag: 'queue', at: (x) => x.first('CLAIM', { who: x.who, good: x.good, law: x.e.law }),
+    tally: (x) => x.c.all('CLAIM', { d: x.w, who: x.who, good: x.good, law: x.e.law }),
     size: (x) => x.c.ask(x.q('CLAIM', { who: x.who, good: x.good, law: x.e.law }, 'sum', 'n')),
     one: (x) => { const own = { who: x.who, good: x.good, law: x.e.law }, n = x.q('CLAIM', own, 'sum', 'n');
-      return [line('Handed in {n}. The town paid {sum}.', { n: x.c.count(n, { good: x.good, a: true }), sum: x.coins('CLAIM', own,
-        'paid') }, [x.c.is(n, '>=', 1)])]; },
+      const f = { n: x.c.count(n, { good: x.good, a: true }) }, sum = x.coins('CLAIM', own, 'paid'), owed = x.coins('CLAIM', own, 'owed');
+      const all = x.c.is(n, '>=', 1), due = x.q('CLAIM', own, 'sum', 'owed'), paid = x.q('CLAIM', own, 'sum', 'paid');
+      return [line('Handed in {n}. The town paid {sum}.', { ...f, sum }, [all, x.c.is(due, '<', 1), x.c.is(paid, '>', 0)]),
+        line('Handed in {n}. Was paid {sum}. Is owed {owed}.', { ...f, sum, owed }, [all, x.c.is(due, '>=', 1), x.c.is(paid, '>=', 1)]),
+        line('Handed in {n}. The town owes {owed}.', { ...f, owed }, [all, x.c.is(due, '>=', 1)])]; },
     many: (x) => [line('{who} handed in {n}.', { who: x.people('CLAIM', { good: x.good, law: x.e.law }, 'who'), n: x.lot('CLAIM',
       { good: x.good, law: x.e.law }, 'n') })],
     got: (x) => { const own = { good: x.good, law: x.e.law };
-      return [line('The town paid {sum} for {n}.', { sum: x.coins('CLAIM', own, 'paid'), n: x.lot('CLAIM', own, 'n') },
-        [x.c.is(x.q('CLAIM', own, 'sum', 'n'), '>=', 2), x.c.is(x.q('CLAIM', own, 'sum', 'paid'), '>', 0)])]; } },
+      return settled(x, own); } },
+  /** The town asked for wild ones. The clerk looks at some of what is handed in, and writes an OFFENCE each time, seen or not. */
+  passoff: { charm: 10, gag: 'hutches', at: (x) => x.first('OFFENCE', { who: x.who, act: 'passoff', seen: true }) ??
+      x.first('CLAIM', { who: x.who, good: x.good }),
+    size: (x) => (x.first('OFFENCE', { who: x.who, act: 'passoff', seen: true }) ? 8 : 0),
+    one: (x) => {
+      const own = { who: x.who, good: x.good, act: 'passoff' }, fine = x.q('FINE', own, 'sum', 'sum'), good = x.c.good(x.e, 'good');
+      const caught = x.q('OFFENCE', { ...own, seen: true }), born = x.q('SOURCE', { who: x.who, good: x.good }, 'sum', 'born');
+      const yes = x.c.is(caught, '>=', 1), no = x.c.is(caught, '==', 0);
+      return [line('Passed bred {good} off as wild. Caught. Fined {sum}.', { good, sum: x.c.money(fine) }, [yes, x.c.is(fine, '>=', 1)]),
+        line('Passed bred {good} off as wild. The clerk looked twice.', { good }, [yes]),
+        line('Bred {born} at home. Handed them in as wild.', { born: x.c.count(born, { good: x.good }) }, [no, x.c.is(born, '>=', 2)]),
+        line('Passed bred {good} off as wild. Nobody looked twice.', { good }, [no])]; },
+    many: (x) => { const seen = x.q('OFFENCE', { act: 'passoff', good: x.good, seen: true }, 'distinct', 'who');
+      const good = x.c.good(x.e, 'good');
+      return [line('{n} passed bred {good} off as wild. The clerk caught {m}.', { n: x.crowd(), good, m: x.c.count(seen) },
+        [x.c.is(seen, '>=', 1)]), line('{n} passed bred {good} off as wild.', { n: x.crowd(), good })]; },
+    got: (x) => DEEDS.passoff.many(x) },
+  proxy: { charm: 9, gag: 'queue', at: (x) => x.first('SALE', { seller: x.who, made: x.good }), one: (x) => {
+      const s = x.first('SALE', { seller: x.who, made: x.good }); if (!s || !isPerson(s.buyer)) return [];
+      return [line('Had more than the limit. Sold {n} to {who}.', { n: x.c.count(s, 'n', { good: x.good, a: true }),
+        who: x.c.name(s, 'buyer') }, [], [s], [s.buyer])]; },
+    many: (x) => [line('{n} had a friend hand in the rest of their {good}.', { n: x.crowd(), good: x.c.good(x.e, 'good') })],
+    got: (x) => DEEDS.proxy.many(x) },
   resell: { charm: 8, gag: 'barrows', at: (x) => x.first('CLAIM', { who: x.who, good: x.good }),
+    tally: (x) => x.c.all('CLAIM', { d: x.w, who: x.who, good: x.good, act: 'surrender' }),
     size: (x) => x.c.ask(x.q('CLAIM', { who: x.who, good: x.good }, 'sum', 'n')),
     one: (x) => {
       const paid = x.q('SALE', { buyer: x.who, made: x.good }, 'last', 'price'), own = { who: x.who, good: x.good, act: 'surrender' };
-      const each = { get: 'over', a: x.q('CLAIM', own, 'sum', 'paid'), b: x.q('CLAIM', own, 'sum', 'n') };
-      return [line('Bought {a} for {price}. Sold it to the town for {each}.', { a: x.c.good(x.e, 'good', { a: true }),
-        price: x.c.money(paid), each: x.c.money(each) }, [x.c.is({ get: 'over', a: each, b: paid }, '>=', 1.5)])]; },
+      // the price is what one claim brought that was paid in full, not the money of a week over all of it, owed or not
+      const claims = x.c.all('CLAIM', { d: x.w, ...own }), full = claims.findLast((e) => e.paid > 0 && !(e.owed > 0) && e.n > 0);
+      const of = (e, field) => ({ k: 'CLAIM', where: { id: e.id }, get: 'first', of: field }), f = { a: x.c.good(x.e, 'good', { a: true }),
+        price: x.c.money(paid) };
+      const each = full && { get: 'over', a: of(full, 'paid'), b: of(full, 'n') }, due = x.q('CLAIM', own, 'sum', 'owed');
+      return [full && line('Bought {a} for {price}. Sold it to the town for {each}.', { ...f, each: x.c.money(each) },
+        [x.c.is({ get: 'over', a: each, b: paid }, '>=', 1.5)], [full]), claims.length > 0 &&
+        line('Bought {a} for {price}. The town owes {sum}.', { ...f, sum: x.c.money(due) }, [x.c.is(due, '>=', 1),
+        x.c.is(paid, '>', 0)], [claims.at(-1)])]; },
     many: (x) => [line('{n} bought {good} to sell to the town.', { n: x.crowd(), good: x.c.good(x.e, 'good', { many: true }) })],
     got: (x) => { const own = { good: x.good, act: 'surrender' };
-      return [line('The town paid {sum} for {n}. {who} had bought theirs that week.', { sum: x.coins('CLAIM', own, 'paid'),
-        n: x.lot('CLAIM', own, 'n'), who: x.crowd() }, [x.c.is(x.q('CLAIM', own, 'sum', 'n'), '>=', 2),
-        x.c.is(x.q('WHY', x.same, 'distinct', 'who'), '>=', 2)])]; } },
+      return settled(x, own, ' {who} had bought theirs that week.', { who: x.crowd() }, [x.c.is(x.q('WHY', x.same, 'distinct', 'who'), '>=',
+        2)]); } },
   buy: { charm: 4, gag: null, at: (x) => x.first('SALE', { buyer: x.who, made: x.good }), one: (x) => {
       const sale = x.first('SALE', { buyer: x.who, made: x.good }), a = sale && { a: x.c.count(sale, 'n', { good: x.good, a: true }),
         price: x.c.money(sale, 'price') };
@@ -174,6 +227,7 @@ export const DEEDS = {
       return [loan(x)?.to === x.who && line('{m} bought {a}. {n} borrowed one for the inspector.',
         { m: x.c.count(bought, { unit: 'person' }), a, n: x.crowd() }, [x.c.is(bought, '>=', 1)]), ...DEEDS.lend.many(x)]; } },
   relabel: { charm: 10, gag: 'signboard', at: (x) => x.first('SALE', { seller: x.who, made: x.good, named: others(x.good) }) ?? x.e,
+    tally: (x) => x.c.all('SALE', { d: x.w, seller: x.who, made: x.good, named: others(x.good) }),
     size: (x) => x.c.ask(x.q('SALE', { seller: x.who, made: x.good, named: others(x.good) }, 'sum', 'n')),
     one: (x) => {
       const s = x.first('SALE', { seller: x.who, made: x.good, named: others(x.good) }), n = s && x.q('SALE', { seller: x.who,
@@ -205,6 +259,7 @@ export const DEEDS = {
         line('{n} {made} were sold under the name of {named}.', { n: x.c.count(x.q('SALE', all, 'sum', 'n')), made: x.c.good(s, 'made'),
         named: x.c.good(s, 'named') }, [x.c.is(x.q('SALE', all, 'sum', 'n'), '>=', 2)], [s])]; } },
   swap: { charm: 7, gag: 'swap', at: (x) => x.first('SWAP', { a: x.who, gaveGood: x.good }),
+    tally: (x) => x.c.all('SWAP', { d: x.w, a: x.who, gaveGood: x.good }).map((r) => ({ ...r, n: r.gaveN })),
     size: (x) => x.c.ask(x.q('SWAP', { a: x.who, gaveGood: x.good }, 'sum', 'gaveN')),
     one: (x) => { const n = x.q('SWAP', { a: x.who, gaveGood: x.good }, 'sum', 'gaveN'), f = { good: x.c.good(x.e, 'good'),
       n: x.c.count(n, { good: x.good }) };
@@ -215,6 +270,7 @@ export const DEEDS = {
     got: (x) => [alone(x) && line('{who}, swapped {n} instead of selling.', { who: x.c.introduce(x.who), n: x.lot('SWAP',
       { a: x.who, gaveGood: x.good }, 'gaveN') }), ...DEEDS.swap.many(x)] },
   covert: { charm: 8, gag: 'back door', at: (x) => x.first('SALE', { seller: x.who, made: x.good, covert: 1 }),
+    tally: (x) => x.c.all('SALE', { d: x.w, seller: x.who, made: x.good, covert: 1 }),
     one: (x) => { const n = x.q('SALE', { seller: x.who, made: x.good, covert: 1 }, 'sum', 'n');
       return [line('Sold {n} at the back door.', { n: x.c.count(n, { good: x.good, a: true }) }, [x.c.is(n, '>=', 1)])]; },
     many: (x) => { const n = x.q('SALE', { made: x.good, covert: 1 }, 'sum', 'n');
@@ -246,9 +302,7 @@ export const DEEDS = {
         who: x.c.name(away, 'to') }, [], [away])]; },
     many: (x) => [line('{n} passed {good} back and forth between friends.', { n: x.crowd(), good: x.c.good(x.e, 'good') })],
     got: (x) => { const own = { law: x.e.law, good: x.good };
-      return [line(`The town paid {sum} for {n}. {who} ${were(x)} passing them between friends.`,
-      { sum: x.coins('CLAIM', own, 'paid'),
-      n: x.lot('CLAIM', own, 'n'), who: x.crowd() }, [x.c.is(x.q('CLAIM', own, 'sum', 'n'), '>=', 2)])]; } },
+      return settled(x, own, ` {who} ${were(x)} passing them between friends.`, { who: x.crowd() }); } },
   shift: { charm: 9, gag: 'dawn lamps', at: (x) => { const d = doors(x); return d ? { ...d.now, s: d.now.startSlot } : null; },
     one: (x) => { const d = doors(x);
       return [d && line(d.twelve ? 'Opened at {now}, not at {old}.' : d.now.startSlot < d.old.startSlot ?

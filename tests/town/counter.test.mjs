@@ -57,3 +57,8 @@ test('a mend runs as it is offered, and the limit goes on the sheet together wit
   for (const x of patches(t, e2, five)) if (x.sheet.rules.some((r) => r.do === 'bounty')) assert.ok(x.sheet.rules.some((r) => r.do === 'cap'), x.text);
   assert.equal(parts(lawsOf('cap surrender rat amt=5i/week', 'L1', t).rules[0]).fine, '');
 });
+test('hours: whoever opens earlier went round the law, whoever stays shut on Sunday obeyed it, and the mend shuts them', () => {
+  const t = quiet(1), short = 'ban noise h=20-0 pen=fine:100', rec = record('No noise after eight at night.', short, t), e = live(1, short, { days: 7, told: true }).log.list('WHY', { act: 'shift' })[0];
+  assert.equal(guilty(e, rec).field, 'when'); const [m] = patches(t, e, rec); assert.equal(m.sheet.rules[0].when, undefined); assert.equal(m.now, 0); assert.ok(m.was > 1);
+  assert.equal(guilty(e, record('No drink on Sundays.', 'ban sell drink d=sun', t)), null);
+});

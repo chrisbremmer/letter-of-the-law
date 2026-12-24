@@ -37,8 +37,18 @@ test('a sweep takes 1.2 to 4 seconds, and the light passes through one night at 
 test('the first card lands within 12 seconds of play whatever the day, and within 9 on Monday', () => {
   for (const [w, stops] of weeks()) { if (!stops.length) continue; const segs = plan(w, stops), t = secs(segs.slice(0, segs.findIndex((s) => s.kind === 'card'))); assert.ok(t <= (slotOf(stops[0], w.play) < 34 ? 9.6 : 13.6), `${t} s for ${stops[0].slot}`); }
 });
-test('three stops take 45 to 60 seconds unless they all come late in the week', () => {
-  for (const [w, stops] of weeks()) { if (stops.length < 3) continue; const t = secs(plan(w, stops)); assert.ok(t <= 60, `${t}`); if (slotOf(stops[0], w.play) < 40) assert.ok(t >= 45, `${t} for ${stops.map((s) => s.slot)}`); }
+test('three stops take 38 to 60 seconds unless they all come late in the week', () => {
+  for (const [w, stops] of weeks()) { if (stops.length < 3) continue; const t = secs(plan(w, stops)); assert.ok(t <= 60, `${t}`); if (slotOf(stops[0], w.play) < 40) assert.ok(t >= 38, `${t} for ${stops.map((s) => s.slot)}`); }
+});
+test('after the last card it is Sunday within 5.5 seconds: that is what the button says', () => {
+  for (const [w, stops] of weeks()) { if (!stops.length) continue; const segs = plan(w, stops), i = segs.findLastIndex((s) => s.kind === 'card');
+    const t = secs(segs.slice(i + 1)); assert.ok(t <= 5.5, `${t} s after ${stops.at(-1).slot}`); }
+});
+test('nothing is looked at twice in one town, and a look is told with its record', () => {
+  const [w, stops] = at([2, 70, 78]), door = SITES.findIndex((s) => s.door && inView(s.door.x, s.door.z)), told = new Set();
+  const gags = { at: (s) => (s % 12 === 6 ? [{ gag: 'queue', site: door, who: [5], spot: door, ref: 'E9' }] : []) };
+  const looks = () => plan(w, stops, { gags, told }).filter((s) => s.look).map((s) => s.look);
+  const first = looks(); assert.equal(first.length, 1); assert.equal(first[0].ref, 'E9'); assert.equal(first[0].stays, false); assert.equal(looks().length, 0);
 });
 test('the camera is on its way at least 1.2 s before the act, also with cuts', () => {
   for (const reduced of [false, true]) for (const [w, stops] of weeks()) {

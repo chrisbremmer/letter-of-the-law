@@ -44,9 +44,11 @@ const NEAR = 2.85;                                                              
  * Where to look from, so that somebody at x, z is seen. d: distance. from: { az, el }, the turn and height that would be liked best.
  * wide: half the width of the picture as a share of its height. posts: things in the way. soft: people, who can be asked to make room.
  * scale: how tall they are, 1 for a grown-up.
+ * brim: they stand under an umbrella, which hides them from anywhere above.
  * Returns { az, el, cost, hidden }: hidden if no place inside the limits shows the whole face.
  */
 export function choose(x, z, { d = 6.5, fov = 30, from = { az: -0.14, el: 0.22 }, wide = 0.6, posts = [], soft = [], scale = 1,
+  brim = false,
   quick = false } = {}) {
   const y = ground(x, z), tall = 2 * d * Math.tan(fov * Math.PI / 360), reach = d - NEAR, best = { az: from.az, el: from.el, cost: 1e9,
     hidden: true };
@@ -54,7 +56,8 @@ export function choose(x, z, { d = 6.5, fov = 30, from = { az: -0.14, el: 0.22 }
   for (const lift of LIFTS) for (const az of TURNS) {
     const el = Math.min(LIMITS.el[1], Math.max(LIMITS.el[0] + 0.01, 0.19) + lift);
     // from high above a hat hides the face as well as any roof
-    let c = Math.abs(az - from.az) * 1.5 + Math.abs(el - from.el) * 2.4 + (el > 0.6 ? (el - 0.6) * 7 : 0), lost = false;
+    let c = Math.abs(az - from.az) * 1.5 + Math.abs(el - from.el) * 2.4 + (el > 0.6 ? (el - 0.6) * 7 : 0) + (brim &&
+      el > 0.32 ? (el - 0.32) * 24 : 0), lost = false;
       if (c >= best.cost) continue;
     const ce = Math.cos(el), dx = Math.sin(az) * ce, dy = Math.sin(el), dz = Math.cos(az) * ce, ca = Math.cos(az), sa = Math.sin(az);
     // every line of sight ends at the lens

@@ -83,7 +83,8 @@ function* relaxed(r, e, record) {
   if (act && own && !near && r.obj !== undefined) yield ['act', alsoBan(r, act), null];
   if (PAPERS.has(e.act) && r.who) yield ['who', without(r, 'who'), null];
   if (e.act === 'relocate' && r.at) yield ['at', without(r, 'at'), null];
-  if (e.act === 'shift' && r.when) yield ['when', without(r, 'when'), null];
+  // shut on the day it names is obedience; open at an hour it does not name is a way round
+  if (e.act === 'shift' && r.when?.hours) yield ['when', without(r, 'when'), null];
 }
 /** What to write beside the caret when the law never named the act: "did not say swap". */
 const unsaid = (field, rule) => (field === 'act' ? rule.act : null);
@@ -130,8 +131,7 @@ function ideas(event, r, g, record) {
       out.push({ do: 'ban', act: event.act === 'resell' ? 'sell' : 'breed', obj: structuredClone(r.obj), pen: { kind: 'fine', n: 20 } });
     if (r.amt?.unit === 'coin') out.push(set({ amt: r.amt.n > 1 ? { ...r.amt, n: Math.floor(r.amt.n / 2) } : { ...r.amt, unit: 'sixpence' } }));
   } else if (g.field === 'when') {
-    if (!r.when.hours) out.push(asked);
-    else { const [a, b] = r.when.hours; if ((b - a + 24) % 24 <= 18) out.push(set({ when: { ...r.when, hours: [(a + 22) % 24, (b + 2) % 24] } })); }
+    const [a, b] = r.when.hours; out.push(asked); if ((b - a + 24) % 24 <= 18) out.push(set({ when: { ...r.when, hours: [(a + 22) % 24, (b + 2) % 24] } }));
   } else {
     out.push(asked); const p = asked.pen ?? pen; if (g.field === 'act' && flat(p) && p.n < 30) out.push({ ...asked, pen: { kind: 'fine', n: 30 } });
   }
@@ -146,11 +146,14 @@ const bald = (r) => JSON.stringify({ ...r, pen: 0 });
 const said = (r) => { const p = parts(r), n = r.pen?.n; return n && (r.do === 'bounty' || n !== 6) ? `${p.law} ${p.fine}` : p.law; };
 /** How many people did it in the week just run. any: whatever it was done with, for an offer that nobody took up under that name. */
 const count = (town, e, any = false) => {
-  if (e.act === 'shift') return moved(town); const { who } = town.weeks.at(-1); if (!e.good || GOODS[e.good].coin) return who[e.act] ?? 0;
+  if (e.act === 'shift') return moved(town, e.who); const { who } = town.weeks.at(-1); if (!e.good || GOODS[e.good].coin) return who[e.act] ?? 0;
   return any ? Math.max(0, ...Object.keys(who).filter((k) => k.startsWith(`${e.act}:`)).map((k) => who[k])) : who[`${e.act}:${e.good}`] ?? 0;
 };
-/** Owners who keep hours that are not the hours of their trade. */
-const moved = (town) => new Set(town.F.filter((f) => f.open.some((x, h) => x && !f.usual[h])).map((f) => f.paper)).size;
+/** Owners in this person's trade who keep hours that are not the hours of the trade. */
+function moved(town, who) {
+  const mine = town.F.find((f) => f.paper === who || f.purse === who)?.kind, odd = (f) => f.open.some((x, h) => x && !f.usual[h]);
+  return new Set(town.F.filter((f) => (!mine || f.kind === mine) && odd(f)).map((f) => f.paper)).size;
+}
 /** The laws in force beside this one. A law made this week may have taken the place of an older one, which the town before still holds. */
 function beside(before, record) {
   const rest = before.player.filter((l) => l.statute !== record.id); if (record.start?.day !== before.day) return rest;

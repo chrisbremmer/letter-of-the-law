@@ -1,8 +1,8 @@
 // What a week was about: up to three stops with their case cards, and the three lines of Sunday (CONTRACTS 8.6).
 // stops() is called by sim/term.js in the worker at the end of seal(), sunday() by shell/game.js on the page. Both only read the log.
 // The law sealed this week is told first: by a dodge (deeds.js) or by what else it did (own.js). Older laws get the stops that are left.
-import { DEEDS, line, loan, scene, tell } from './deeds.js';
-import { BORNE, OWN, besideHunger, finedLines, ownGroups } from './own.js';
+import { DEEDS, line, loan, moment, scene, tell } from './deeds.js';
+import { BORNE, FINED, OWN, besideHunger, finedLines, ownGroups } from './own.js';
 import { isPerson } from './text.js';
 import { createLog } from '../sim/records.js';
 import { GOODS } from '../sim/data.js';
@@ -76,13 +76,14 @@ const known = (id) => (id < NAMED ? 4 + (id === NESSA ? 2 : 0) : 0) + (RESPECTED
 const opened = (x, lines) => (!x.e.change ? lines : lines.filter(Boolean).flatMap((l) => (x.e.change === 'amend'
   ? ['The old law changed. ',
   'New words. '] : ['The old law ended. ', 'No law now. ']).map((first) => ({ ...l, frame: first + l.frame }))));
-/** UP: what the law itself paid this person, else what the shop took, else what they reckoned on. */
+/** UP: what the law itself paid this person by then, else what the shop took, else what they reckoned on. The books close on Sunday. */
 function up(x, deed) {
-  const own = { who: x.who, law: x.e.law }, sum = x.q('LEDGER', own, 'last', 'sum'), all = x.q('LEDGER', own, 'last', 'total'),
-    his = x.p.his, c = x.c;
+  const own = { who: x.who, law: x.e.law }, shut = (of) => x.q('LEDGER', { ...own, d: x.week }, 'last', of), all = shut('total'),
+    sum = x.q('CLAIM', own, 'sum', 'paid'), his = x.p.his, c = x.c;
   if (x.e.change) return tell(x, 'card.up', [line('{sum}, while you paid', { sum: c.money(all) }, [c.is(all, '>=', 1)], c.all('LEDGER',
-    { ...own, d: x.w }))]);
-  const takes = { get: 'minus', a: x.q('INCOME', { who: x.who, source: 'takings' }, 'sum', 'sum'), b: { k: 'INCOME', where: { who: x.who,
+    { ...own, d: x.week }))]);
+  const takes = { get: 'minus', a: x.q('INCOME', { who: x.who, source: 'takings', d: x.week }, 'sum', 'sum'),
+    b: { k: 'INCOME', where: { who: x.who,
     source: 'takings', d: x.last }, get: 'sum', of: 'sum' } };
   const owed = x.q('CLAIM', own, 'sum', 'owed'), claims = x.c.all('CLAIM', { ...own, d: x.w }).filter((e) => e.owed > 0);
   const l = deed === 'lend' && loan(x)?.to === x.who, price = x.q('SALE', { made: x.good }, 'min', 'price'), earns = ['shift',
@@ -90,11 +91,12 @@ function up(x, deed) {
   const gain = { k: 'WHY', where: { id: x.e.id }, get: 'first', of: 'gain' };
   const PER = { day: 'a day', week: 'a week' }[x.e.per], sums = ['shift', 'relocate', 'split', 'front', 'register', 'pay', 'underpay',
     'hire', 'dismiss'].includes(deed);
-  return tell(x, 'card.up', [line('{sum}, paid by the town', { sum: c.money(sum) }, [c.is(sum, '>=', 0.5)], c.all('LEDGER',
-    { ...own, d: x.w })), claims.length > 0 && line('{sum}, which the town still owes', { sum: c.money(owed) }, [c.is(owed, '>=', 1)],
+  return tell(x, 'card.up', [line('{sum}, paid by the town', { sum: c.money(sum) }, [c.is(sum, '>=', 0.5), c.is(shut('sum'), '>=', 0.5)],
+    c.all('CLAIM', { ...own, d: x.w }).slice(0, 12)),
+    claims.length > 0 && line('{sum}, which the town still owes', { sum: c.money(owed) }, [c.is(owed, '>=', 1)],
     claims.slice(0, 6)), l && line('{sum}, the price of {a}', { sum: c.money(price), a: c.good(x.e, 'good', { a: true }) },
-    [c.is(price, '>', 0)], [x.e]), earns && line('{sum} more in the till than last week', { sum: c.money(takes) },
-    [c.is(takes, '>=', 4)], c.all('INCOME', { who: x.who, source: 'takings', d: x.w }).slice(-1)), sums && PER &&
+    [c.is(price, '>', 0)], [x.e]), earns && x.w[1] === x.week[1] && line('{sum} more in the till than last week', { sum: c.money(takes) },
+    [c.is(takes, '>=', 4)], c.all('INCOME', { who: x.who, source: 'takings', d: x.week }).slice(-1)), sums && PER &&
     line(`{sum} ${PER}, by ${his} own sums`, { sum: c.money(x.e, 'gain') }, [c.is(gain, '>=', 1), c.is(gain, '<=', DREAM)], [x.e])]);
 }
 /** The player's own words, with the guilty part marked. A change prints the words that made it, and a ticket the clerk's. */
@@ -121,8 +123,10 @@ export function stops({ log, week, book, play, guilt = () => null, seen = [] }) 
   const old = new Set(before.map((s) => s?.dodge ?? s)), met = (id) => before.filter((s) => s?.who === id).length * 2.5;
   const grave = hungry(log, days), groups = groupsOf(log, book, days, old), blame = (e, l) => { try { return e.change ? null :
     guilt(e, l) ?? null; } catch { return null; } };
-  const wrong = (e) => SECRET.has(e.act) || banned(book, e) || log.ask({ k: 'OFFENCE', where: { who: e.who, act: e.act,
-    good: e.good ?? null, d: days }, get: 'count' }) > 0;
+  const sins = (where) => log.ask({ k: 'OFFENCE', where, get: 'count' }) > 0;
+  // a changed hour is a `shift` and the offence is `open`, so whoever breaks the law in the very block that is shown is no example either
+  const wrong = (e, law, at) => SECRET.has(e.act) || banned(book, e) || sins({ who: e.who, act: e.act, good: e.good ?? null, d: days }) ||
+    sins({ who: e.who, law, d: at.d, s: at.s });
   /** A shop that moved its hours into hours that are forbidden too has not got round anything. */
   const late = (g, e, at) => g.act === 'shift' &&
     log.list('OFFENCE', { d: [e.d, days[1]], who: e.who, law: g.law.id, act: ['open', 'work'] }).some((o) => o.s === at.s || !ruled(g.law).some((l) => l.when || l.days));
@@ -130,7 +134,8 @@ export function stops({ log, week, book, play, guilt = () => null, seen = [] }) 
     const deed = g.deed, at = more.at ?? deed?.at(x) ?? e, found = e.k === 'WHY' && DEEDS[g.act] ? blame(e, g.law) : null;
     used.add(e.who);
     out.push({ id: `W${no}S${out.length + 1}`, kind, slot: at.s, day: at.d, who: e.who, spot: placeOf(play, days, at, e.who),
-      gag: deed?.gag ?? null, law: g.law.id, change: g.change, legal: g.legal ?? !(wrong(e) || late(g, e, at)), guilt: found, card: { ...card,
+      gag: deed?.gag ?? null, law: g.law.id, change: g.change, 
+      legal: g.legal ?? !(wrong(e, g.law.id, at) || late(g, e, at)), guilt: found, card: { ...card,
         words: wordsOf(g.law,
       g.change, no, found), paidBy: null }, spreadCount: null, others: [], thread: g.law.via === 'crown' ? 'grey' : kind === 'relief' ?
       'green' : 'red', dodge: g.dodge, ...more.set }); };
@@ -145,28 +150,31 @@ export function stops({ log, week, book, play, guilt = () => null, seen = [] }) 
     const order = list.length > 40 ? [...list].sort((a, b) => known(b.who) - known(a.who) || b.gain - a.gain).slice(0, 40) : list,
       scored = g.inOrder ? order : order.map((e) => [rank(e), e]).sort((a, b) => b[0] - a[0] || a[1].id - b[1].id).map((s) => s[1]);
     for (const e of [idea, ...scored.slice(0, 5)].filter(Boolean)) {
-      const x = scene(log, g.law, days, e), did = tell(x, 'card.did', opened(x, deed.one(x)), [e]); if (!did) continue;
+      const { x, at } = moment(log, g.law, days, e, deed), did = tell(x, 'card.did', opened(x, deed.one(x)), [e]); if (!did) continue;
       const who = tell(x, 'card.who', [line('{who}', { who: x.c.introduce(e.who) })], [did.refs[0]]);
-        return { e, x, card: { who, did, up: up(x, g.act) } }; }
+        return { e, x, at, card: { who, did, up: up(x, g.act) } }; }
     return null; };
   const spread = (g, after) => {
     const list = g.list.filter(good(g)).sort((a, b) => known(b.who) - met(b.who) - known(a.who) + met(a.who) ||
       b.gain - a.gain || a.id - b.id), n = g.who.size;
     // three people who broke a law are on the first card already
     if (n < (g.dodge.startsWith('broke ') ? 6 : 3) || !list.length) return;
-    // the crowd is shown after whoever began it, with somebody the player knows in front
-    const views = list.slice(0, 12).map((o) => { const y = scene(log, g.law, days, o); return { o, y, at: g.deed.at(y) ?? o }; }),
-      time = (a) => a.d * 12 + a.s;
-    const { o: e, y: x, at } = views.find((v) => time(v.at) >= after) ?? views.reduce((a, b) => (time(b.at) > time(a.at) ? b : a));
-    if (time(at) < after) return; const did = tell(x, 'card.did', opened(x, g.deed.many(x)), g.list.slice(0, 12)); if (!did) return;
+    // The crowd is shown after whoever began it, on the day by which most of them do it, or as near to that day as can be, with
+    // somebody the player knows in front. It is counted up to that day.
+    const views = list.slice(0, 24).map((o) => { const { at } = moment(log, g.law, days, o, g.deed); return { o, at }; }),
+      time = (a) => a.d * 12 + a.s, late = views.filter((v) => time(v.at) >= after); if (!late.length) return;
+    const came = g.list.map((o) => o.d).sort((a, b) => a - b), most = came[Math.ceil(came.length * 0.7) - 1];
+    const { o: e, at } = late.reduce((a, b) => (Math.abs(b.at.d - most) < Math.abs(a.at.d - most) ? b : a));
+    const x = scene(log, g.law, [days[0], at.d], e, days); if (g.list.filter((o) => o.d <= at.d).length < 3) return;
+    const did = tell(x, 'card.did', opened(x, g.deed.many(x)), g.list.slice(0, 12)); if (!did) return;
     const who = tell(x, 'card.who', [line('{who}', { who: x.c.introduce(e.who) })], [e]);
     add('spread', g, e, x, { who, did, up: up(x, g.act) }, { at, set: { spreadCount: steps(did),
-      others: g.list.filter((o) => o.who !== e.who).map((o) => o.who) } }); };
+      others: g.list.filter((o) => o.who !== e.who && o.d <= at.d).map((o) => o.who) } }); };
   const kindOf = (g) => g.kind ?? (DEEDS[g.act] && !plainDeed(g) ? 'inventor' : 'oddity');
   const time = (s) => (s.day ?? s.d) * 12 + (s.slot ?? s.s);
   const one = (g, after) => { if (out.some((s) => s.dodge.split(' ')[0] === g.dodge.split(' ')[0])) return false;
-    const f = inventor(g); if (f && after >= 0 && time(g.deed.at(f.x) ?? f.e) < after) return false;
-    if (f) add(kindOf(g), g, f.e, f.x, f.card); return !!f; };
+    const f = inventor(g); if (f && after >= 0 && time(f.at) < after) return false;
+    if (f) add(kindOf(g), g, f.e, f.x, f.card, { at: f.at }); return !!f; };
   const own = groups.filter((g) => g.own), rest = groups.filter((g) => !g.own && !plainDeed(g) && g.score >= 5 - (g.seen ? 20 : 0));
   let first = -1;
   if (!grave) {
@@ -228,11 +236,11 @@ function payer(log, book, days, grave, add, used, old) {
   for (const f of fines) { const k = `${f.payer} ${f.law}`, s = sums.get(k) ?? { f, sum: 0 }; s.sum += f.paid; sums.set(k, s); }
   const best = [...sums.values()].sort((a, b) => b.sum / 12 + known(b.f.payer) - a.sum / 12 - known(a.f.payer) || a.f.id - b.f.id)[0];
     if (!best) return;
-  const { f } = best, law = byId.get(f.law), e = { ...f, who: f.payer }, x = scene(log, law, days, e);
+  const { f } = best, law = byId.get(f.law), e = { ...f, who: f.payer }, { x, at } = moment(log, law, days, e, FINED);
   const did = tell(x, 'card.did', finedLines(x), [f]);
   const who = tell(x, 'card.who', [line('{who}', { who: x.c.introduce(e.who) })], [f]);
   if (did && who) add('payer', { act: 'fined', law, change: null, dodge: `fined ${law.id}` }, e, x, { who, did, up: null },
-    { at: f, set: { legal: false } });
+    { at, set: { legal: false } });
 }
 
 // ---- Sunday ---------------------------------------------------------------------------------------------------------------
@@ -280,6 +288,11 @@ function gotOf(log, week, days) {
     { d: days }).filter((t) => t.balance !== undefined);
   const fines = x.q('FINE', { paid: [0.01, 1e9] });
   const visits = x.q('INSPECT', {}, 'distinct', 'home'), failed = x.q('INSPECT', { passed: false });
+  // fines under one old law are that law's doing, and the line says so
+  const rows = log.list('FINE', { d: days }).filter((f) => f.paid > 0), one = new Set(rows.map((f) => f.law)).size === 1 && rows[0].law;
+  if (rows.length > 1 && book.has(one)) { const y = scene(log, book.get(one), days, nobody(one, days[0])), n = y.q('FINE', { law: one,
+    paid: [0.01, 1e9] }), made = tell(y, 'sunday.got', named(y, book.get(one), [line('{n} were paid, {sum} in all.',
+    { n: y.c.count(n, { unit: 'fine' }), sum: y.coins('FINE', { law: one }, 'paid') }, [], rows.slice(0, 12))])); if (made) return made; }
   return tell(x, 'sunday.got', [
     line('{n} were paid, {sum} in all.', { n: x.c.count(fines, { unit: 'fine' }), sum: x.coins('FINE', {}, 'paid') },
       [x.c.is(fines, '>=', 2)], log.list('FINE', { d: days }).slice(0, 12)),

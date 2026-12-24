@@ -105,7 +105,8 @@ function tail(x, act) {
   return n ? [` {f} ${were(n)} fined.`, { f: x.c.count(f, { unit: 'person' }) }, []] : [' Nobody was fined.', {}, [x.c.is(f, '==', 0)]]; }
 
 /** Somebody took a habit up because the law asks for it, or is paid for it. */
-const taken = (act) => ({ charm: 6, gag: null, at: (x) => x.e, size: (x) => (NIGHT.has(x.e.s) ? 9 : x.e.d === x.w[1] ? 4 : 0),
+const taken = (act) => ({ charm: 6, gag: null, at: (x) => x.e, tally: (x) => (x.pays ? x.c.all('CLAIM', { d: x.w, ...his(x), act }) : []),
+  size: (x) => (NIGHT.has(x.e.s) ? 9 : x.e.d === x.w[1] ? 4 : 0),
   one: (x) => { const r = ruleOf(x.c.law, act), h = habit(r, act), f = { hour: x.c.hour(x.e, 's') }, day = { day: x.c.day(x.e, 'd') };
     const late = x.sets('require') && !r.when && x.e.d === x.w[1] && !(r.amt?.per === 'day'), own = x.q('CLAIM', { ...his(x), act });
     return [x.pays && line(`${h.past} {times}. The town paid {sum}.`, { times: x.c.times(own), sum: x.coins('CLAIM', { ...his(x), act },
@@ -166,21 +167,25 @@ export const OWN = {
 
 // ---- groups read from other records ---------------------------------------------------------------------------------------------
 /** How the town got even: by fines, by other punishments, or only by a constable who saw. A report may bring a fine that nobody saw coming. */
-function caught(x, who) {
-  const act = who === undefined ? {} : { who }, fines = x.q('FINE', { ...mine(x), ...(who !== undefined && { payer: who }) });
+function caught(x, who, d = x.w) {
+  const act = who === undefined ? { d } : { who, d }, fines = x.q('FINE', { ...mine(x), d, ...(who !== undefined && { payer: who }) });
   const ways = [['fined', fines, 'payer'], ['punished', x.q('SENTENCE', { ...mine(x), ...act }), 'who'], ['caught', x.q('OFFENCE',
     { ...mine(x), ...act, seen: true }), 'who']];
   const hit = ways.find(([, q]) => x.c.ask(q) > 0), none = ways.map(([, q]) => x.c.is(q, '==', 0));
   return { none, ...(hit && { word: hit[0], times: hit[1], people: { ...hit[1], get: 'distinct', of: hit[2] } }) }; }
 /** Whoever broke the law, by how often and how often they were seen at it. The one who never was is the better story. */
 const STEADY = new Set(['keep', 'idle', 'let', 'open', 'work', 'stay', 'share']);              // counted by the hour, so told by the day
-const BROKE = { charm: 7, gag: null, at: (x) => x.e, size: (x) => (x.e.caught ? 0 : 4) + Math.min(12, x.e.times),
+const BROKE = { charm: 7, gag: null, at: (x) => x.e, share: 0.75, tally: (x) => x.c.all('OFFENCE', { d: x.w, ...his(x) }),
+  size: (x) => (x.e.caught ? 0 : 4) + Math.min(12, x.e.times),
   one: (x) => {
     const own = his(x), n = x.q('OFFENCE', own), days = x.q('OFFENCE', own, 'distinct', 'd'), w = wrong(x, x.e), k = caught(x, x.who),
       day = x.c.day(x.e, 'd');
+    // whoever is caught later in the week has not been caught yet
+    const free = caught(x, x.who, x.week), never = !free.word;
     const others = x.q('FINE', mine(x), 'distinct', 'payer'), m = k.word ? 0 : x.c.ask(others), f = { ...w?.fills },
-      end = k.word ? ` Was ${k.word} {k}.` : m ? ` {m} ${were(m)} fined.` : ' Was never caught.',
-      last = k.word ? { k: x.c.times(k.times) } : m ? { m: x.c.count(others, { unit: 'other' }) } : {}, when = k.word ? [] : k.none;
+      end = k.word ? ` Was ${k.word} {k}.` : m ? ` {m} ${were(m)} fined.` : never ? ' Was never caught.' : ' Not caught yet.',
+      last = k.word ? { k: x.c.times(k.times) } : m ? { m: x.c.count(others, { unit: 'other' }) } : {},
+      when = k.word ? [] : never ? free.none : k.none;
     const night = x.c.law.laws.some((l) => l.when), put = w && w.past.split(' ').length > 3 ? `${w.past},` : w?.past;
     if (x.e.times > 1 && !STEADY.has(x.e.act)) return [w && line(`${put} {times}.${end}`, { ...f, times: x.c.times(n), ...last }, when),
       line(`Broke it {times}.${end}`, { times: x.c.times(n), ...last }, when)];
@@ -219,7 +224,8 @@ const SENTENCED = { charm: 8, gag: null, at: (x) => x.e, size: () => 0,
     const first = `{n} ${BORNE[x.e.kind][one(n) ? 0 : 1]}${w ? ` for ${w.ing}` : ''}.`, f = { ...w?.fills, n: x.c.count(q,
       { unit: 'person' }) };
     return [x.c.ask(k) > n && line(`{k} broke the law. ${first}`, { ...f, k: x.c.count(k, { unit: 'person' }) }), line(first, f)]; } };
-const FINED = { charm: 5, gag: null, at: (x) => x.e, size: (x) => (x.e.total ?? 0) / 6,
+export const FINED = { charm: 5, gag: null, at: (x) => x.e, share: 0.75,
+  tally: (x) => x.c.all('FINE', { d: x.w, payer: x.who, law: x.e.law }).map((f) => ({ ...f, n: 1 })), size: (x) => (x.e.total ?? 0) / 6,
   one: (x) => finedLines(x), many: (x) => { const w = wrong(x, x.e); return [w && line(`{n} were fined for ${w.ing}.`, { ...w.fills,
     n: x.people('FINE', mine(x), 'payer') })]; },
   got: (x) => { const w = wrong(x, x.e), q = x.q('FINE', mine(x), 'distinct', 'payer'), n = x.c.ask(q), f = { n: x.c.count(q,
@@ -231,7 +237,8 @@ export function finedLines(x) {
   const own = { payer: x.who, law: x.e.law }, n = x.q('FINE', own), w = wrong(x, x.e), sum = x.coins('FINE', own, 'paid');
   return [w && line(`Was fined {times} for ${w.ing}. Paid {sum}.`, { ...w.fills, sum, times: x.c.times(n) }, [x.c.is(n, '>=', 2)]),
     w && line(`Was fined {sum} for ${w.ing}.`, { ...w.fills, sum }), line('Paid {sum} in fines.', { sum })]; }
-const TAXED = { charm: 5, gag: null, at: (x) => x.e, size: (x) => (x.e.total ?? 0) / 10,
+const TAXED = { charm: 5, gag: null, at: (x) => x.e, tally: (x) => x.c.all('TAX', { d: x.w, ...his(x) }).filter((t) => t.sum > 0)
+  .map((t) => ({ ...t, n: t.sum })), size: (x) => (x.e.total ?? 0) / 10,
   one: (x) => { const q = his(x), n = x.good && x.q('TAX', { ...q, good: x.good }, 'sum', 'n'), sum = x.coins('TAX', q, 'sum');
     return [n && GOODS[x.good] && !GOODS[x.good].coin && !GOODS[x.good].service && line('Paid {sum} in tax, on {n}.', { sum,
       n: x.c.count(n, { good: x.good, a: true }) },
@@ -240,7 +247,8 @@ const TAXED = { charm: 5, gag: null, at: (x) => x.e, size: (x) => (x.e.total ?? 
   got: (x) => [line('{n} paid the tax. It came to {sum}.', { n: x.people('TAX', mine(x), 'who'), sum: x.coins('TAX', mine(x),
     'sum') })] };
 /** Money from the town for something no deed tells. */
-const PAID = { charm: 5, gag: 'queue', at: (x) => x.e, size: (x) => (x.e.total ?? 0) / 10,
+const PAID = { charm: 5, gag: 'queue', at: (x) => x.e, tally: (x) => x.c.all('CLAIM', { d: x.w, ...his(x), act: x.e.act })
+  .filter((c) => c.paid > 0).map((c) => ({ ...c, n: c.paid })), size: (x) => (x.e.total ?? 0) / 10,
   one: (x) => { const own = { ...his(x), act: x.e.act }, sum = x.coins('CLAIM', own, 'paid'), n = x.q('CLAIM', own, 'sum', 'n'),
     done = { make: 'Made', gather: 'Caught',
     surrender: 'Handed in', sell: 'Sold', export: 'Shipped', import: 'Landed' }[x.e.act], fish = x.good && GOODS[x.good]?.wild &&
@@ -258,7 +266,8 @@ const PAID = { charm: 5, gag: 'queue', at: (x) => x.e, size: (x) => (x.e.total ?
       [x.c.is(n, '>=', 2)]),
       line('The town paid {sum} to {who}.', f)]; } };
 /** The law promised, and the chest was empty. */
-const OWES = { charm: 7, gag: 'queue', at: (x) => x.e, size: (x) => (x.e.total ?? 0) / 10,
+const OWES = { charm: 7, gag: 'queue', at: (x) => x.e, tally: (x) => x.c.all('CLAIM', { d: x.w, ...his(x) }).filter((c) => c.owed > 0)
+  .map((c) => ({ ...c, n: c.owed })), size: (x) => (x.e.total ?? 0) / 10,
   one: (x) => { const own = his(x); return [line('Was promised {sum} by the town. Was paid nothing.', { sum: x.coins('CLAIM', own,
     'owed') },
     [x.c.is(x.q('CLAIM', own, 'sum', 'paid'), '==', 0)])]; },
@@ -282,7 +291,7 @@ const PRICED = { charm: 7, gag: null, at: (x) => x.e, size: () => 0,
   many: () => [], got: (x) => { const p = (d) => ({ k: 'SALE', where: { made: x.good, d }, get: 'min', of: 'price' });
     return [line('The cheapest {one} cost {now} this week, and {old} the week before.', { one: x.c.good(x.e, 'made', { one: true }),
       now: x.c.money(p(x.w)), old: x.c.money(p(x.last)) })]; } };
-const STOPPED = { charm: 7, gag: null, at: (x) => ({ d: x.w[0], s: 5, spot: x.e.spot }), size: (x) => Math.min(9, x.e.was / 20),
+const STOPPED = { charm: 7, gag: null, at: (x) => ({ d: x.w[0] + 3, s: 5, spot: x.e.spot }), size: (x) => Math.min(9, x.e.was / 20),
   one: (x) => { const q = (d) => ({ k: 'SALE', where: { seller: x.who, made: x.good, d }, get: 'sum', of: 'n' });
     return [line('Sold no {good}. The week before, sold {n}.', { good: x.c.good(x.e, 'made'), n: x.c.count(q(x.last)) }, [x.c.is(q(x.w),
       '==', 0), x.c.is(q(x.last), '>=', 6)])]; },
@@ -421,7 +430,7 @@ export function ownGroups(log, law, days, scene, told) {
   if (!e || sin.length || out.some((g) => g.act === 'fined')) return out;
   const x = scene(log, law, days, { ...e, act: 'obeyed', good: null, who: -1, change: null }), seen = new Set(), list = [];
   for (const r of why(x)) { const who = whom(x, r); if (who !== undefined && !seen.has(who)) { seen.add(who); list.push({ ...e,
-    act: 'obeyed', good: null, who, d: days[0] + 1, s: 6 }); } }
+    act: 'obeyed', good: null, who, d: days[0] + 5, s: 6 }); } }                  // "all week" is said when most of it is over
   add(`obeyed ${law.id}`, 'obeyed', NONE, list, 8, { kind: 'relief', legal: true, inOrder: true }); return out;
 }
 /** Shops that a price law made cheaper or dearer, and shops that sold something last week and none of it now. */
