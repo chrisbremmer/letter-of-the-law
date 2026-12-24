@@ -5,7 +5,7 @@
 // Taken as read from section 7.3:
 //   FIRM   an 'open' for each firm at the founding, with paper, purse and spot; a 'split' has the new half as firm and the old one as from.
 //   JOB    op is absent on the daily rows (firm staff wage startSlot), of which each firm has one a day. staff is a number.
-//   WHY    instead is a word: act 'keep' with instead 'hire' (nobody taken on) or 'dismiss' (somebody kept).
+//   WHY    instead is a word: act 'keep' with instead 'dismiss' (somebody kept).
 import { isPerson } from '../text.js';
 
 const said = { speech: true }, LEFT = ['dismiss', 'quit'], OPS = ['hire', ...LEFT];
@@ -30,13 +30,22 @@ function rulesThen(c, ended) {
   const next = later.sort((a, b) => a.week - b.week)[0];
   return next ? next.oldRules : c.law.rules;
 }
+/** It says nothing else, so whatever was done because of the law was done because of this. */
+const alone = (c) => rulesThen(c).length === 1;
+/** Never changed and never set aside: what it says now it has said on every day since it began. */
+const steady = (c) => c.is({ k: 'LAW', where: { law: c.law.id, op: ['amend', 'suspend', 'resume', 'exempt'], d: till(c) }, get: 'count' },
+  '==', 0);
+/** A sum of money in a rule, in coins, or null: eight hours a day is no wage. */
+const COINS = { coin: 2, sixpence: 1 }, sumOf = (a) => (COINS[a?.unit ?? 'coin'] && a?.n > 0 ? a.n * COINS[a.unit ?? 'coin'] : null);
+/** The one and only penalty of a rule, if it is a fine in money. A warning first, or a dearer second time, is another law. */
+const fineOf = (r) => (r.pen && [r.pen].flat().length === 1 && [r.pen].flat()[0].kind === 'fine' ? sumOf([r.pen].flat()[0]) : null);
 const find = (rules, { does, act, narrow, test = () => true }) =>
   rules.find((r) => does.includes(r.do) && act.includes(r.act) && (narrow || plain(r)) && test(r));
 /** The law is in force this week and has such a rule: { rule, when }, or null. No rule asked for: whatever it says, if a WHY ties it. */
 function under(c, want) {
   if (!c.law) return null;
   const op = { k: 'LAW', where: { law: c.law.id, d: till(c) }, get: 'last', of: 'op' }, last = c.ask(op);
-  const rule = want ? find(rulesThen(c), want) : null;
+  const rule = want ? find(rulesThen(c), want) : null; if (want?.only && !alone(c)) return null;
   return (rule || !want) && LIVE.includes(last) ? { rule, when: [...(rule ? [c.does(rule.do)] : []), c.is(op, '==', last)] } : null;
 }
 /** The law was struck out this week, and had such a rule: { from, to, when }, its first and last day. */
@@ -44,12 +53,21 @@ function struck(c, want) {
   const where = c.law && { law: c.law.id, op: 'repeal', d: c.week }, e = where && c.all('LAW', where)[0], from = e && c.ask(start(c));
   const rule = e && want && find(rulesThen(c, true), want); if (!e || from === null || (want && !rule)) return null;
   const when = [...(rule ? [c.does(rule.do)] : []), c.is({ k: 'LAW', where, get: 'last', of: 'd' }, '==', e.d), c.is(start(c), '==', from)];
-  return { e, from, to: e.d - 1, when };
+  return { e, rule, from, to: e.d - 1, when };
 }
 const fresh = (c) => c.is(start(c), '==', monday(c));
-const GRANT = { does: ['bounty', 'subsidise'], act: ['hire'] }, SACK = { does: ['ban'], act: ['dismiss'], test: (r) => !r.amt };
-const WAGE = { does: ['floor'], act: ['pay', 'earn', 'work', 'hire'], test: (r) => r.amt?.per === 'day' };
-const SIZE = { does: ['tax'], act: ['hire'], narrow: true };
+// A grant by the week, or by the person, is paid once a week however many are hired (sim/translate.js, due).
+const GRANT = { does: ['bounty', 'subsidise'], act: ['hire'],
+  test: (r) => !r.amt?.each && [undefined, 'item', 'sale'].includes(r.amt?.per) };
+const SACK = { does: ['ban'], act: ['dismiss'], test: (r) => !r.amt && fineOf(r) !== null };
+const WAGE = { does: ['floor'], act: ['pay', 'earn', 'work', 'hire'], test: (r) => r.amt?.per === 'day' && sumOf(r.amt) !== null };
+const PERIODS = ['day', 'week', 'month', 'year'];
+/** By size: so much a week for each worker, or for every firm above a number. A charge for taking somebody on is not one. */
+const SIZE = { does: ['tax'], act: ['hire'], narrow: true, test: (r) => PERIODS.includes(r.amt?.per) || above(r) !== null };
+/** So much for any firm with more than a number of workers, and no other condition. */
+const OVER = { ...SIZE, test: (r) => above(r) >= 1 && plain({ ...r, if: undefined }) };
+/** The fine for a dismissal: what the rule says, and what the log says it was. */
+const fine = (c, l) => c.is(latest(c, 'fine'), '==', fineOf(l.rule));
 const claims = (c, where, get = 'count', of) => ({ k: 'CLAIM', where: { law: c.law.id, act: 'hire', d: c.week, ...where }, get, of });
 const paidTo = (c, who) => c.all('CLAIM', claims(c, { who }).where);
 /** The town has paid them for so many hires, and owes nothing. */
@@ -68,8 +86,14 @@ const staff = (firm, d) => job({ ...DAILY, firm, d }, 'last', 'staff');
 const wage = (firm, d) => job({ ...DAILY, firm, d }, 'last', 'wage');
 const lastJob = (c, where, of = 'op') => job({ op: OPS, d: till(c), ...where }, 'last', of);
 /** Still on that firm's staff: nothing later says otherwise. */
-const worksAt = (c, who, firm) => [c.is(lastJob(c, { who }), '==', 'hire'), c.is(lastJob(c, { who }, 'firm'), '==', firm)];
-const sacked = (c, firm, d = c.week) => ({ firm, op: 'dismiss', d });
+const worksAt = (c, who, firm) => [c.is(lastJob(c, { who }), '==', 'hire'), c.is(lastJob(c, { who }, 'firm'), '==', firm),
+  ...unmoved(c, who, firm)];
+/** JOB does not say everything: a firm made two shares out its staff, and whoever is lent a half, or buys a firm, leaves his place for it.
+ *  So "still there" needs that none of this has happened to them. */
+const unmoved = (c, who, firm) => [c.is(firms(c, { firm, op: ['open', 'split'] }, 'count'), '>=', 1),  // FIRM is being written
+  c.is(firms(c, { op: 'split', from: firm }, 'count'), '==', 0),
+  c.is(firms(c, { op: ['split', 'ruin'], paper: who }, 'count'), '==', 0), c.is(firms(c, { op: 'ruin', purse: who }, 'count'), '==', 0)];
+const sacked = (c, firm, d = c.week) => ({ ...(firm === undefined ? {} : { firm }), op: 'dismiss', d });
 const rowDay = (c, firm, d) => c.day(job({ ...DAILY, firm, d }, 'last', 'd'));
 const firms = (c, where, get, of) => ({ k: 'FIRM', where: { d: till(c), ...where }, get, of });
 const paper = (c, firm) => firms(c, { firm }, 'last', 'paper'), purse = (c, firm) => firms(c, { firm }, 'last', 'purse');
@@ -115,6 +139,7 @@ const hiring = {
   'work-hire-and-sack-gossip-01': given(grant, (c, l) => each(c, repeats(c), (x) => { const at = called(c, x.firm, true);
     return at && { fills: { friend: c.first(x.who), count: c.words(job(hired(c, { firm: x.firm, who: x.who }))), place: at.fill },
       when: [...l.when, ...at.when, c.is(job(hired(c, { firm: x.firm, who: x.who })), '>=', 2),
+        c.is(job({ who: x.who, firm: x.firm, op: OPS, d: c.week }, 'first', 'op'), '==', 'hire'),  // was not there when the week began
         // "no second day", each time
         ...x.own.map((e) => c.is(job({ who: x.who, firm: x.firm, op: LEFT, d: e.d + 1, s: [0, 3] }), '>=', 1))],
       refs: [x.last, ...x.own.slice(0, -1)], score: x.n }; })),
@@ -135,7 +160,7 @@ const hiring = {
       when: [...l.when, ...at.when, c.is(job(out), '>=', 1)], refs: [e, x] }; })),
 
   'work-hire-and-sack-gossip-07': given(grant, (c, l) => byFirm(c).flatMap((firm) => {
-    const all = c.all('JOB', hired(c, { firm })), own = boss(c, firm), me = all.at(-1); if (!own) return [];
+    const all = c.all('JOB', hired(c, { firm })), own = boss(c, firm), me = all.at(-1); if (!own || !alone(c)) return [];
     const q = (get, of) => job(hired(c, { firm }), get, of);
     return each(c, all.slice(0, -1), (e) => ({
       fills: { first: c.first(own.id), friend: c.first(e.who), before: c.day(e, 'd'), after: c.day(me, 'd') },
@@ -170,18 +195,14 @@ const hiring = {
       when: [...l.when, ...own.when, c.is(all, '>=', 2), c.is(minus(all, job(hired(c, { firm: x.firm, who: x.who }))), '==', 0)],
         refs: x.own, score: x.n }; })),
 
-  'work-hire-and-sack-headline-03': (c) => { const l = grant(c), a = monday(c) - 1, b = now(c), spent = l && claims(c, {}, 'sum', 'paid');
-    return !l ? [] : each(c, [0], () => ({ fills: { cost: c.money(spent), before: c.count(inWork(a)), after: c.count(inWork(b)) },
-    when: [...l.when, ...counted(c, a), ...counted(c, b), c.is(minus(inWork(b), inWork(a)), '<=', 0)],
-    refs: c.all('CLAIM', claims(c, {}).where) })); },
-
   'work-hire-and-sack-headline-04': (c) => { const l = grant(c), from = l && c.ask(start(c));
     return !l || from === null ? [] : each(c, byFirm(c), (firm) => {
     const own = boss(c, firm), since = { firm, op: 'hire', d: [from, now(c)] }, all = c.all('JOB', since),
       kept = stayed(c, uniq(all.map((e) => e.who)), { firm });
     const many = job(since, 'distinct', 'who'), left = job({ ...since, who: kept.ids }, 'distinct', 'who');
     return own && { fills: { name: c.name(own.id), count: c.count(many), day: rowDay(c, firm, now(c)), after: c.count(left) },
-      when: [...l.when, ...own.when, c.is(start(c), '==', from), c.is(many, '>=', 3), c.is(over(left, many), '<=', 0.5), ...kept.when,
+      when: [...l.when, ...own.when, c.is(start(c), '==', from), steady(c), c.is(many, '>=', 3), c.is(over(left, many), '<=', 0.5),
+        ...kept.when,
         c.is(minus(staff(firm, now(c)), left), '>=', 0)], refs: [...all].reverse(), score: all.length }; }); },
 
   'work-hire-and-sack-caption-02': given(grant, (c, l) => c.each('JOB', hired(c), (e) => {
@@ -200,7 +221,7 @@ const hiring = {
       refs: [...paidTo(c, own.id), ...x.own], people: [x.who], score: x.n }; })),
 
   'work-hire-and-sack-petition-02': given(grant, (c, l) => each(c, byFirm(c, 'dismiss'), (firm) => { const own = boss(c, firm);
-    if (!own) return null;
+    if (!own || rulesThen(c).some((r) => GRANT.does.includes(r.do) && r.act === 'dismiss')) return null;
     const gone = (get, of) => job(sacked(c, firm), get, of), pay = (get) => claims(c, { who: own.id }, get, 'paid'),
       one_ = c.ask(pay('last'));
     return { fills: { gain: c.money(pay('last'), said), count: c.words(gone('distinct', 'who')) },
@@ -213,7 +234,7 @@ const hiring = {
     const since = { op: 'hire', d: [l.from, l.to] }, all = c.all('JOB', since), kept = stayed(c, uniq(all.map((e) => e.who)), {}, l.to);
     const many = job(since, 'distinct', 'who'), left = job({ ...since, who: kept.ids }, 'distinct', 'who');
     return each(c, [0], () => ({ fills: { count: c.count(many), after: c.count(left) },
-      when: [...l.when, c.is({ k: 'CLAIM', where: { law: c.law.id, act: 'hire', d: [l.from, l.to] }, get: 'count' }, '>=', 1),
+      when: [...l.when, steady(c), c.is({ k: 'CLAIM', where: { law: c.law.id, act: 'hire', d: [l.from, l.to] }, get: 'count' }, '>=', 1),
         c.is(many, '>=', 3), c.is(over(left, many), '<=', 0.5), ...kept.when], refs: [l.e, ...all] })); },
 
   'work-hire-and-sack-notice-01': given(grant, (c, l) => each(c, byFirm(c), (firm) => {
@@ -233,18 +254,18 @@ function stayed(c, people, where, by) {
   const ids = people.filter((who) => c.ask(q(who)) === 'hire' && (by === undefined || c.ask(day(who)) <= by));
   return { ids, when: people.flatMap((who) => (!ids.includes(who) ? c.ask(q(who)) === 'hire'
     ? c.is(day(who), '>', by) : c.is(q(who), '!=', 'hire')
-    : [c.is(q(who), '==', 'hire'), ...(by === undefined ? [] : [c.is(day(who), '<=', by)])])) };
+    : [c.is(q(who), '==', 'hire'), ...(by === undefined ? [] : [c.is(day(who), '<=', by)]), ...sameBoss(c, who)])) };
 }
-/** People in work: everybody on a firm's staff that day, and everybody who owns one. */
-const inWork = (d) => plus(job({ ...DAILY, d }, 'sum', 'staff'), { k: 'FIRM', where: { d: [0, d] }, get: 'distinct', of: 'purse' });
-/** Every firm had its one row that day, and none has ever lost its owner, so the two sums above leave nobody out and count nobody twice. */
-const counted = (c, d) => { const known = { k: 'FIRM', where: { d: [0, d] }, get: 'distinct', of: 'firm' }; return [c.is(known, '>', 0),
-  c.is(minus(job({ ...DAILY, d }, 'distinct', 'firm'), known), '==', 0), c.is(minus(job({ ...DAILY, d }), known), '==', 0),
-  c.is({ k: 'FIRM', where: { op: 'ruin', d: [0, d] }, get: 'count' }, '==', 0)]; };
+/** At the firm that hired them last, and it has not been sold. */
+function sameBoss(c, who) { const firm = c.ask(lastJob(c, { who }, 'firm'));
+  return [c.is(lastJob(c, { who }, 'firm'), '==', firm), neverSold(c, firm), ...unmoved(c, who, firm)]; }
+/** Every firm that was ever opened or split off has its row that day, so what is said of all firms leaves none out. */
+const everyFirm = (c, d) => { const known = { k: 'FIRM', where: { d: [0, d] }, get: 'distinct', of: 'firm' };
+  return [c.is(known, '>', 0), c.is(minus(job({ ...DAILY, d }, 'distinct', 'firm'), known), '==', 0)]; };
 
 // ---- lay-offs --------------------------------------------------------------------------------------------------------------
 /** A lowest wage that began this Monday, and what the firm pays now: the law's own figure. */
-const raised = (c, l, firm, d = now(c)) => [...l.when, fresh(c), inLaw(c, c.ask(wage(firm, d))),
+const raised = (c, l, firm, d = now(c)) => [...l.when, fresh(c), c.is(wage(firm, d), '==', sumOf(l.rule.amt)), inLaw(c, sumOf(l.rule.amt)),
   c.is(minus(wage(firm, d), wage(firm, monday(c) - 1)), '>', 0)];
 /** Nobody goes for less than a fine, and one owner has kept the only worker for that reason: { firm, who, own, when }. */
 const onlyOne = (c) => c.all('JOB', { ...DAILY, d: now(c), staff: 1 }).map(({ firm }) => {
@@ -253,24 +274,19 @@ const onlyOne = (c) => c.all('JOB', { ...DAILY, d: now(c), staff: 1 }).map(({ fi
       c.is(why(c, { who: own.id, act: 'keep', instead: 'dismiss' }), '>=', 1)] } : null; }).filter(Boolean);
 
 const layoffs = {
-  'work-lay-offs-gossip-03': (c) => { const l = under(c, SACK), began = l && c.ask(start(c));
-    return !l ? [] : each(c, uniq(c.all('WHY', why(c, { act: 'keep', instead: 'hire' }).where).map((e) => e.who)), (id) => {
-    const firm = c.ask(firms(c, { purse: id }, 'last', 'firm')), own = firm !== null && boss(c, firm);
-    const x = own && c.all('JOB', { firm, op: 'hire', d: till(c) }).at(-1), stopped = why(c, { who: id, act: 'keep', instead: 'hire' });
-    return x && { fills: { first: c.first(id), friend: c.first(x.who), day: c.day(x, 'd') },
-      when: [...l.when, ...own.when, c.is(latest(c, 'fine'), '>', 0), fresh(c), c.is(stopped, '>=', 1),
-        c.is(job({ firm, op: 'hire', d: till(c) }, 'last', 'who'), '==', x.who), c.is(job({ firm, op: 'hire', d: c.week }), '==', 0),
-        c.is(job({ firm, op: 'hire', d: [began - 7, began - 1] }, 'last', 'd'), '==', x.d)],  // a weekday means the last one
-      refs: [x, ...c.all('WHY', stopped.where)] }; }); },
-
-  'work-lay-offs-gossip-06': given((c) => under(c, { ...SIZE, narrow: false, test: (r) => r.amt?.per === 'week' }), (c, l) =>
+  'work-lay-offs-gossip-06': given((c) => under(c, { ...SIZE, narrow: false, test: (r) => r.amt?.per === 'week'
+    && sumOf(r.amt) !== null }), (c, l) =>
     each(c, byFirm(c, 'dismiss'), (firm) => {
     const own = boss(c, firm), was = staff(firm, monday(c)), is = staff(firm, now(c)); if (!own) return null;
-    const gone = c.all('JOB', sacked(c, firm, [monday(c) + 1, now(c)]));
+    const gone = c.all('JOB', sacked(c, firm)), bill = c.all('TAX', { who: own.id, law: c.law.id, d: c.week }).at(-1);
+    if (!bill) return null;
+    const heads = { k: 'TAX', where: { id: bill.id }, get: 'last', of: 'n' };
     const due = (of) => ({ k: 'TAX', where: { who: own.id, law: c.law.id, d: c.week }, get: 'sum', of }), head = over(due('sum'), due('n'));
     return { fills: { cost: c.money(head, said), first: c.first(own.id), day: rowDay(c, firm, monday(c)),
       before: c.words(was), after: c.words(is) },
-      when: [...l.when, ...own.when, inLaw(c, c.ask(head)), c.is(was, '>=', 2), c.is(is, '>=', 1), c.is(minus(is, was), '<', 0),
+      when: [...l.when, ...own.when, c.is(head, '==', sumOf(l.rule.amt)), inLaw(c, sumOf(l.rule.amt)),
+        c.is(heads, '>=', 2), c.is(minus(heads, staff(firm, bill.d)), '==', 0),  // "for everybody": by the head, not by the firm
+        c.is(was, '>=', 2), c.is(is, '>=', 1), c.is(minus(is, was), '<', 0),
         ...gone.map((x) => fed(c, x))],  // "nobody" cannot be printed
       refs: [...gone, ...c.all('TAX', due('sum').where)], score: gone.length }; })),
 
@@ -278,18 +294,18 @@ const layoffs = {
     const at = called(c, firm), was = staff(firm, monday(c) - 1), is = staff(firm, now(c)), gone = c.all('JOB', sacked(c, firm)),
       one = { unit: 'person' };
     return at && { fills: { place: at.fill, gain: c.money(wage(firm, now(c))), after: c.count(is, one), before: c.count(was, one) },
-      when: [...raised(c, l, firm), c.is(is, '>=', 1), c.is(minus(is, was), '<', 0), ...gone.map((x) => fed(c, x))],
+      when: [...raised(c, l, firm), c.is(is, '>=', 1), c.is(minus(is, was), '<', 0), ...gone.map((x) => fed(c, x)),
+        c.is(firms(c, { op: 'split', from: firm }, 'count'), '==', 0)],  // or the other half is paid the new rate too
       refs: gone, score: gone.length }; })),
 
   'work-lay-offs-headline-02': (c) => { const l = under(c, SACK), from = l && c.ask(start(c)); if (!l || from === null) return [];
     const span = [from, now(c)], held = job({ ...DAILY, d: span }, 'distinct', 'week');  // weeks in which the staff was counted
     return each(c, [0], () => ({ fills: { weeks: c.weeks(held), law: c.typed() },
-      when: [...l.when, c.is(latest(c, 'fine'), '>', 0), c.is(start(c), '==', from), c.is(held, '==', (now(c) + 1 - from) / 7),
-        c.is(held, '>=', 2), c.is({ k: 'LAW', where: { law: c.law.id, op: 'suspend', d: span }, get: 'count' }, '==', 0),
+      when: [...l.when, fine(c, l), c.is(start(c), '==', from), c.is(held, '==', (now(c) + 1 - from) / 7), c.is(held, '>=', 2), steady(c),
         c.is(job({ op: 'dismiss', d: span }), '==', 0), c.is(job({ op: 'hire', d: span }), '==', 0)],
       refs: c.all('LAW', { law: c.law.id, op: 'start' }) })); },
 
-  'work-lay-offs-headline-03': (c) => { const l = under(c, WAGE); if (!l) return [];
+  'work-lay-offs-headline-03': (c) => { const l = under(c, { ...WAGE, only: true }); if (!l) return [];
     const all = c.all('JOB', { op: 'dismiss', d: c.week }).map((x) => ({ ...x, own: boss(c, x.firm) }));
     const gone = all.filter((x) => x.own && c.holds(blamed(c, x, x.own.id))), a = gone[0]; if (!a) return [];
     const ids = uniq(gone.map((x) => x.who)), lost = { op: 'dismiss', d: c.week, who: ids, firm: uniq(gone.map((x) => x.firm)) };
@@ -309,11 +325,14 @@ const layoffs = {
       gone = c.all('JOB', sacked(c, firm, [monday(c) + 1, now(c)]));
     return own && at && { fills: { place: at.fill, day: rowDay(c, firm, monday(c)), before: c.count(was) },
       when: [...l.when, ...own.when, c.is(is, '>=', 1), c.is(was, '>=', 2), c.is(minus(is, was), '<', 0),
+        // the law, and nothing else, took those who are missing; and nobody is new
+        c.is(job(sacked(c, firm, [monday(c) + 1, now(c)])), '>=', 1),
+        c.is(job({ firm, op: ['quit', 'hire'], d: [monday(c) + 1, now(c)] }), '==', 0),
         ...gone.flatMap((x) => [blamed(c, x, own.id), c.is(lastJob(c, { who: x.who }), '==', 'hire'),
           c.is(lastJob(c, { who: x.who }, 'firm'), '!=', firm)])],
       refs: gone, people: gone.map((x) => x.who), score: gone.length }; })),
 
-  'work-lay-offs-petition-01': given((c) => under(c, WAGE), (c, l) => each(c, byFirm(c, 'dismiss'), (firm) => {
+  'work-lay-offs-petition-01': given((c) => under(c, { ...WAGE, only: true }), (c, l) => each(c, byFirm(c, 'dismiss'), (firm) => {
     const own = boss(c, firm), gone = c.all('JOB', sacked(c, firm)), out_ = job(sacked(c, firm), 'distinct', 'who');
     return own && { fills: { gain: c.money(wage(firm, now(c)), said), count: c.words(out_) },
       when: [...raised(c, l, firm), ...own.when, c.is(minus(staff(firm, monday(c) - 1), out_), '==', 0), c.is(staff(firm, now(c)), '==', 0),
@@ -323,21 +342,21 @@ const layoffs = {
 
   'work-lay-offs-petition-02': given((c) => under(c, SACK), (c, l) => each(c, onlyOne(c), (x) => ({
     fills: { name: c.name(x.own.id), fine: c.money(latest(c, 'fine'), said) },
-    when: [...l.when, ...x.when, c.is(latest(c, 'fine'), '>', 0)],
+    when: [...l.when, ...x.when, fine(c, l)],
     refs: [...c.all('WHY', why(c, { who: x.own.id, act: 'keep', instead: 'dismiss' }).where),
       ...c.all('JOB', { firm: x.firm, who: x.who, op: 'hire', d: till(c) })], people: [x.who] }))),
 
-  'work-lay-offs-petition-03': given((c) => under(c, WAGE), (c, l) => c.each('JOB', { op: 'dismiss', d: c.week }, (x) => {
+  'work-lay-offs-petition-03': given((c) => under(c, { ...WAGE, only: true }), (c, l) => c.each('JOB', sacked(c), (x) => {
     const own = boss(c, x.firm), old = wage(x.firm, monday(c) - 1);
     return own && { fills: { before: c.money(old, said), gain: c.money(wage(x.firm, now(c)), said) },
       when: [...raised(c, l, x.firm), c.is(old, '>', 0), ...own.when, blamed(c, x, own.id),
         c.is(job({ who: x.who, op: 'hire', d: [monday(c), x.d] }), '==', 0),  // was paid the old wage
         c.is(lastJob(c, { who: x.who }), '==', 'dismiss')], refs: [x], people: [x.who] }; })),
 
-  'work-lay-offs-clerk-02': (c) => { const l = struck(c, SACK); if (!l) return [];
+  'work-lay-offs-clerk-02': (c) => { const l = struck(c, SACK); if (!l || rulesThen(c, true).length !== 1) return [];
     const kept = { ...why(c, { act: 'keep', instead: 'dismiss', d: [l.from, l.to] }), get: 'distinct', of: 'who' };
     return each(c, [0], () => ({ fills: { fine: c.money(latest(c, 'fine')), count: c.count(kept) },
-      when: [...l.when, c.is(latest(c, 'fine'), '>', 0), c.is(kept, '>=', 2)],
+      when: [...l.when, fine(c, l), steady(c), c.is(kept, '>=', 2)],
       refs: [l.e, ...c.all('WHY', kept.where)], people: uniq(c.all('WHY', kept.where).map((e) => e.who)) })); },
 
   'work-lay-offs-notice-01': given((c) => under(c, WAGE) ?? under(c, SIZE), (c, l) => each(c, byFirm(c, 'dismiss'), (firm) => {
@@ -365,8 +384,8 @@ const splits = (c, where) => c.all('FIRM', { op: 'split', d: till(c), ...where }
   .map((e) => ({ ...e, when: [...holds(c, e.firm, e.paper, e.purse), ...holds(c, e.from, e.purse, e.purse)] }))
   .filter((e) => e.when.every(c.holds));
 /** The size above which the law charges: "with more than five workers". */
-const above = (r) => { const x = [r.if ?? []].flat().find((y) => y.k === 'qty' && ['gt', 'gte'].includes(y.op));
-  return x ? (x.op === 'gt' ? x.n : x.n - 1) : null; };
+function above(r) { const x = [r.if ?? []].flat().find((y) => y.k === 'qty' && !y.obj && ['gt', 'gte'].includes(y.op));
+  return x ? (x.op === 'gt' ? x.n : x.n - 1) : null; }
 
 const names = {
   'work-paper-firms-gossip-01': given((c) => under(c, SIZE), (c, l) => each(c, splits(c), (e) => { const at = called(c, e.firm);
@@ -392,20 +411,12 @@ const names = {
         c.is(firms(c, { firm: b.firm, op: ['front', 'back'], d: [e.d, b.d - 1] }, 'count'), '==', 1),
         c.is(why(c, { who: e.purse, act: 'front', d: e.d }), '>=', 1)], refs: [b, e, l.e] }; })),
 
-  'work-paper-firms-headline-02': given((c) => under(c, SIZE), (c, l) => { const a = monday(c) - 1, b = now(c);
-    const many = (d) => job({ ...DAILY, d }, 'distinct', 'firm'), made = firms(c, { op: 'split', d: c.week }, 'count');
-    return each(c, [0], () => ({
-    fills: { count: c.count(made), before: c.count(many(a)), after: c.count(many(b)), total: c.count(inWork(b)) },
-    when: [...l.when, c.is(made, '>=', 2), c.is(minus(minus(many(b), many(a)), made), '==', 0), ...counted(c, a), ...counted(c, b),
-      c.is(minus(inWork(b), inWork(a)), '==', 0)],
-    refs: c.all('FIRM', made.where), people: uniq(c.all('FIRM', made.where).map((e) => e.purse).filter(isPerson)) })); }),
-
-  'work-paper-firms-headline-04': given((c) => under(c, { ...SIZE, test: (r) => above(r) >= 1 }), (c, l) => {
+  'work-paper-firms-headline-04': given((c) => under(c, OVER), (c, l) => {
     const always = (id, f) => [c.is(purse(c, f), '==', id), neverSold(c, f)];
     const size = above(l.rule), most = job({ ...DAILY, d: now(c) }, 'max', 'staff');
     return each(c, uniq(splits(c).map((e) => e.purse)), (id) => { const own = firms(c, { purse: id }, 'distinct', 'firm');
       return { fills: { count: c.count(most), name: c.name(id), total: c.count(own) },
-        when: [...l.when, c.is(most, '==', size), c.is(own, '>=', 2),
+        when: [...l.when, c.is(most, '==', size), ...everyFirm(c, now(c)), c.is(own, '>=', 2),
           c.is(minus(own, firms(c, { op: 'split', purse: id }, 'count')), '==', 1),
           ...uniq(c.all('FIRM', { purse: id, d: till(c) }).map((e) => e.firm)).flatMap((f) => always(id, f))],
         refs: c.all('FIRM', { op: 'split', purse: id, d: till(c) }), score: c.ask(own) }; }); }),
@@ -419,6 +430,7 @@ const names = {
     const pay = (get, of = 'sum') => ({ k: 'INCOME', where: drawn, get, of }), daily = c.ask(pay('last'));
     return { fills: { friend: c.name(id), count: c.count(mine), place: at.fill, cost: c.money(pay('last')) },
       when: [...l.when, ...held.flatMap((e) => e.when), c.is(mine, '>=', 2),
+        c.is(firms(c, { paper: id }, 'distinct', 'firm'), '==', held.length),  // and no more, for whatever reason
         c.is(firms(c, { op: ['open', 'split'], paper: id }, 'count'), '==', 0), ...worksAt(c, id, work),
         ...theirs.map((f) => c.is(lastJob(c, { who: id }, 'firm'), '!=', f)), c.is(pay('distinct', 'd'), '>=', 2),
         c.is(pay('max'), '==', daily), c.is(pay('min'), '==', daily), c.is(pay('min'), '>', 0)],  // the same every day
@@ -440,7 +452,7 @@ const names = {
   'work-paper-firms-petition-01': given(under, (c, l) => fronts(c).flatMap((e) => { const at = called(c, e.firm); if (!at) return [];
     const spot = c.ask(founded(c, e.firm)), since = [Math.max(e.d, monday(c)), now(c)];
     const bought = c.all('SALE', { buyer: e.paper, seller: [e.paper, e.purse], spot, n: 1, d: since });
-    return each(c, bought.filter((x) => x.made === x.named), (x) => ({
+    return each(c, bought.filter((x) => x.made === x.named && (x.d > e.d || x.s >= e.s)), (x) => ({
       fills: { place: at.fill, day: c.day(x, 'd'), item: c.good(x, 'named', { a: true }), cost: c.money(x, 'price', said) },
       // so it was this firm's
       when: [...l.when, ...e.when, sole(c, e.purse), c.is(firms(c, { paper: e.paper }, 'distinct', 'firm'), '==', 1),
@@ -473,10 +485,24 @@ const issued = (c) => c.all('LICENCE', papers(c, {}).where);
 const sales = (good, where, get = 'count', of) => ({ k: 'SALE', where: { named: good, ...where }, get, of });
 /** Somebody was writing sales down that week, so none of a good means none. */
 const watched = (c) => c.is({ k: 'SALE', where: { d: c.week }, get: 'count' }, '>=', 1);
+/** Whatever was sold as this good was this good, and none of it went under another name. So "ale" counts all the ale. */
+const honest = (good, where) => { const both = sales(good, { made: good, ...where });
+  return [{ op: '==', value: 0, q: minus(sales(good, where), both) },
+    { op: '==', value: 0, q: minus({ k: 'SALE', where: { made: good, ...where }, get: 'count' }, both) }]; };
+const LENT = ['front', 'split'];
+/** Firms are being written down, so that none in another's name means none. */
+const register = (c) => c.is(firms(c, { op: 'open' }, 'count'), '>=', 1);
+/** Not the name over somebody else's shop. The town sells to the name, and the one behind it pays. */
+const ownMoney = (c, who) => c.is(firms(c, { op: LENT, paper: who }, 'count'), '==', 0);
+/** No shop of theirs trades in another's name, where their sales would be written down. */
+const ownName = (c, who) => c.is(firms(c, { op: LENT, purse: who }, 'count'), '==', 0);
+/** The one kind of licence in the law, and the law says today what it said that week, for the book knows its goods only as they are now. */
+const oneKind = (c) => { const r = rulesThen(c);
+  return r.filter((x) => x.do === 'license').length === 1 && (r === c.law.rules || JSON.stringify(r) === JSON.stringify(c.law.rules)); };
 /** A licence is needed to sell one good, by everybody: { good, item, when }. from: the record that prints its name. */
 function licence(c, from = 'SALE') {
   const l = under(c, { does: ['license'], act: ['sell'] }), goods = l && uniq(c.law.laws.flatMap((x) => x.on.good ?? []));
-  if (!l || goods.length !== 1) return null; const [good] = goods;
+  if (!l || goods.length !== 1 || !oneKind(c)) return null; const [good] = goods;
   const d = till(c), q = from === 'SALE' ? sales(good, { d }, 'last', 'named') : { k: from, where: { good, d }, get: 'last', of: 'good' };
   return { ...l, good, item: (form) => c.good(q, form) };
 }
@@ -484,9 +510,10 @@ function licence(c, from = 'SALE') {
 const none = (c, who, good, days) => [c.is({ k: 'HOLD', where: { who, d: days }, get: 'distinct', of: 'd' }, '==', days[1] - days[0] + 1),
   c.is({ k: 'HOLD', where: { who, good, d: days }, get: 'sum', of: 'n' }, '==', 0)];
 /** The law favours this trade: it pays them, or frees them from what it asks of others. */
-const favours = (c, trade) => { const word = trade === 'publican' ? 'tavernkeeper' : trade;
-  return rulesThen(c).some((r) => (r.unless ?? []).some((s) => s.who?.includes(word))
-  || (['subsidise', 'bounty'].includes(r.do) && [r.who ?? []].flat().includes(word))); };
+const favours = (c, trade) => {
+  const word = trade === 'publican' ? 'tavernkeeper' : trade, one = (who) => [who ?? []].flat().join() === word;
+  return rulesThen(c).some((r) => (['subsidise', 'bounty'].includes(r.do) ? one(r.who)      // left out of a grant is no favour
+    : !['award', 'first'].includes(r.do) && (r.unless ?? []).some((s) => one(s.who)))); };
 /** Whose firms stand at each spot, and what is counted in a measure: neither food nor fuel. */
 const TRADES = { 9: ['publican'], 10: ['baker'], 11: ['weaver', 'smith'], 15: ['fisher'], 16: ['farmer', 'woodcutter'] };
 const MEASURE = { ale: 'pint', gin: 'glass', cordial: 'glass', cloth: 'bolt', bucket: 'bucket', cat: 'cat', rat: 'rat' };
@@ -495,14 +522,16 @@ const licences = {
   'work-licences-gossip-01': given((c) => licence(c), (c, l) => c.each('LICENCE', { law: c.law.id, d: c.week }, (e) => {
     const since = sales(l.good, { seller: e.who, d: [e.d, now(c)] }), before = sales(l.good, { seller: e.who, d: e.d, slot: [0, e.s - 1] });
     return { fills: { first: c.first(e.who), cost: c.money(e, 'price', said), day: c.day(e, 'd'), item: l.item(), count: c.words(since) },
-      when: [...l.when, watched(c), c.is(since, '<=', 3), c.is(papers(c, { who: e.who }), '==', 1), c.is(before, '==', 0)],
+      when: [...l.when, watched(c), c.is(since, '<=', 3), c.is(papers(c, { who: e.who }), '==', 1), c.is(before, '==', 0),
+        register(c), ownMoney(c, e.who), ownName(c, e.who), ...honest(l.good, { seller: e.who, d: [e.d, now(c)] })],
       refs: [e, ...c.all('SALE', since.where)], score: 3 - c.ask(since) }; })),
 
   'work-licences-gossip-04': (c) => { const l = under(c, { does: ['license'], act: ['sell', 'open', 'make'] }), x = l && issued(c).at(-1);
-    return !x || x.left !== 0 ? [] : each(c, fronts(c).filter((e) => e.paper === x.who), (e) => {
+    return !x || x.left !== 0 || !oneKind(c) ? [] : each(c, fronts(c).filter((e) => e.paper === x.who), (e) => {
     const fee = firms(c, { id: e.id }, 'last', 'fee');
     return { fills: { total: c.words(papers(c, {})), friend: c.first(e.paper), first: c.first(e.purse), gain: c.money(fee, said) },
-      when: [...l.when, ...e.when, c.is(papers(c, {}, 'last', 'left'), '==', 0), c.is(papers(c, {}, 'last', 'who'), '==', e.paper),
+      when: [...l.when, ...e.when, steady(c), c.is(papers(c, {}, 'last', 'left'), '==', 0),
+        c.is(papers(c, {}, 'last', 'who'), '==', e.paper),
         c.is(papers(c, {}), '>=', 2), c.is(papers(c, { who: e.purse }), '==', 0), c.is(fee, '>', 0)],
       refs: [e.id, x], score: e.fee }; }); },
 
@@ -513,6 +542,8 @@ const licences = {
     return each(c, [0], () => favours(c, c.ask(moved('last', 'to'))) && ({ fills: { law: c.typed(), day: c.day(start(c)),
       count: c.words(moved('distinct', 'who')), trade: c.good(moved('last', 'to')) },  // a trade prints as it stands
       when: [...l.when, fresh(c), c.is(moved('distinct', 'who'), '>=', 2), c.is(moved('distinct', 'to'), '==', 1),
+        c.is(minus({ k: 'TRADE', where: { to: c.ask(moved('last', 'to')), d: c.week }, get: 'distinct', of: 'who' },
+          moved('distinct', 'who')), '==', 0),  // everybody new to that trade came because of the law
         ...ids.map((who) => c.is(because(who), '>=', 1))], refs: c.all('TRADE', moved().where), people: ids })); }),
 
   'work-licences-gossip-08': (c) => { const l = licence(c), month = [now(c) - 27, now(c)]; if (!l || rulesThen(c).length !== 1) return [];
@@ -520,7 +551,7 @@ const licences = {
     const fined = (get, of) => ({ k: 'FINE', where: { who, law: c.law.id, act: 'sell', d: month }, get, of });
     const price = papers(c, {}, 'last', 'price'), first = c.ask(fined('first', 'd'));
     return isPerson(who) && { fills: { first: c.first(who), fine: c.money(fined('sum', 'sum'), said), cost: c.money(price, said) },
-      when: [...l.when, c.is(papers(c, { who }), '==', 0), c.is(fined('count'), '>=', 1),
+      when: [...l.when, c.is(papers(c, { who }), '==', 0), inLaw(c, c.ask(price)), c.is(fined('count'), '>=', 1),
         c.is(sales(l.good, { seller: who, d: [first + 1, now(c)] }), '>=', 1),  // gone on trading
         c.is(fined('sum', 'sum'), '>', 0), c.is(over(fined('sum', 'sum'), price), '<=', 0.5)],
       refs: c.all('FINE', fined().where).reverse(), score: c.ask(fined('count')) }; }); },
@@ -530,24 +561,28 @@ const licences = {
     const others = uniq(c.all('SALE', { named: l.good, d: c.week }).map((e) => e.seller)).filter((x) => isPerson(x) && x !== id),
       selling = sales(l.good, { seller: others, d: c.week }, 'distinct', 'seller');
     return each(c, [0], () => ({ fills: { first: c.first(id), item: l.item(), count: c.words(selling) },
-      when: [...l.when, c.is(papers(c, {}, 'distinct', 'who'), '==', 1), c.is(selling, '>=', 2)],
+      when: [...l.when, c.is(papers(c, {}, 'distinct', 'who'), '==', 1), c.is(selling, '>=', 2), ...honest(l.good, { d: c.week }),
+        register(c), ownName(c, [id, ...others])],  // two shops of one owner are one person
       refs: [issued(c).at(-1), ...c.all('SALE', selling.where).slice(0, 20)] })); },
 
   'work-licences-headline-01': (c) => { const l = licence(c); if (!l) return [];
     const all = issued(c), first = new Map(all.toReversed().map((e) => [e.who, e.d]));
+    const early = all.map((e) => c.is(sales(l.good, { seller: e.who, d: e.d, slot: [0, e.s - 1] }), '==', 0));  // that day, before it
     const since = ([seller, d]) => sales(l.good, { seller, d: [d, now(c)] }), from = all[0]?.d ?? 0;
     const did = [...first].filter((x) => c.ask(since(x)) > 0).map(([who]) => who);
     const sold = sales(l.good, { seller: did, d: [from, now(c)] }, 'distinct', 'seller'), many = papers(c, {});
     return each(c, [0], () => ({ fills: { count: c.count(many), item: l.item(), after: c.count(sold) },
       when: [...l.when, watched(c), c.is(many, '>=', 2), c.is(minus(many, papers(c, {}, 'distinct', 'who')), '==', 0),
-        c.is(over(sold, many), '<=', 0.5), ...[...first].map((x) => c.is(since(x), did.includes(x[0]) ? '>' : '==', 0))],
+        c.is(over(sold, many), '<=', 0.5), ...honest(l.good, { seller: [...first.keys()], d: [from, now(c)] }),
+        register(c), ownName(c, [...first.keys()]), ...early, ...[...first].map((x) => c.is(since(x), did.includes(x[0]) ? '>' : '==', 0))],
       refs: all, score: all.length })); },
 
   'work-licences-headline-06': (c) => { const l = licence(c), from = l && c.ask(start(c));
     if (!l || !MEASURE[l.good] || from === null || from < 7) return [];
     const before = sales(l.good, { d: [from - 7, from - 1] }, 'sum', 'n');
     return each(c, [0], () => ({ fills: { item: l.item(), before: c.count(before, { unit: MEASURE[l.good] }) },
-      when: [...l.when, watched(c), c.is(start(c), '==', from), c.is(sales(l.good, { d: c.week }), '==', 0),
+      when: [...l.when, watched(c), c.is(start(c), '==', from), steady(c), ...honest(l.good, { d: [from - 7, from - 1] }),
+        c.is(sales(l.good, { d: c.week }), '==', 0),
         c.is({ k: 'SALE', where: { made: l.good, d: c.week }, get: 'count' }, '==', 0), c.is(before, '>=', 1)],
       refs: [...c.all('LAW', { law: c.law.id, op: 'start' }), ...c.all('SALE', before.where).slice(-20)] })); },
 
@@ -571,7 +606,8 @@ const licences = {
     isPerson(e.who) && e.d >= 1 && {
     fills: { cost: c.money(e, 'price', said), item: l.item() },
     when: [...l.when, ...none(c, e.who, l.good, [e.d - 1, now(c)]), c.is(papers(c, { who: e.who }), '==', 1),
-      c.is(firms(c, { op: 'open' }, 'count'), '>=', 1), c.is(firms(c, { paper: e.who }, 'count'), '==', 0),  // no shop of their own
+      watched(c), ...['buyer', 'seller'].map((as) => c.is(sales(l.good, { [as]: e.who, d: [e.d, now(c)] }), '==', 0)),  // nor by day
+      register(c), c.is(firms(c, { paper: e.who }, 'count'), '==', 0),  // no shop of their own
       c.is(firms(c, { purse: e.who }, 'count'), '==', 0)], refs: [e], people: [e.who], score: e.price })),
 
   'work-licences-petition-02': (c) => { const l = licence(c), id = l && c.ask(papers(c, {}, 'last', 'who'));
@@ -580,17 +616,21 @@ const licences = {
     return each(c, [0], () => ({ fills: { item: l.item(),
       count: c.count(mine('distinct', 'firm')), total: c.money(mine('sum', 'fee'), said) },
       when: [...l.when, ...all.flatMap((e) => e.when), c.is(papers(c, {}, 'distinct', 'who'), '==', 1),
-        c.is(mine('count'), '==', all.length), c.is(mine('distinct', 'firm'), '>=', 2), c.is(mine('sum', 'fee'), '>', 0)],
+        c.is(mine('count'), '==', all.length), c.is(mine('distinct', 'firm'), '>=', 2),
+        c.is(firms(c, { paper: id }, 'distinct', 'firm'), '==', all.length), c.is(mine('sum', 'fee'), '>', 0)],
       refs: [...issued(c), ...all.map((e) => e.id)], people: [id] })); },
 
   'work-licences-notice-01': (c) => { const l = licence(c, 'HOLD'); if (!l) return []; const left = papers(c, {}, 'last', 'left'),
     dry = issued(c).find((e) => isPerson(e.who) && e.d >= 1 && none(c, e.who, l.good, [e.d - 1, now(c)]).every(c.holds));
     return !dry ? [] : each(c, [0], () => ({ fills: { item: l.item(), total: c.count(plus(left, papers(c, {}))), count: c.count(left) },
-      when: [...l.when, c.is(left, '>=', 1), c.is(papers(c, {}), '>=', 1), ...none(c, dry.who, l.good, [dry.d - 1, now(c)])],
+      when: [...l.when, steady(c), c.is(left, '>=', 1), c.is(papers(c, {}), '>=', 1), ...none(c, dry.who, l.good, [dry.d - 1, now(c)])],
       refs: [issued(c).at(-1), dry] })); },
 };
 
 // Not bound, for want of a record that could prove them:
+//   hire-and-sack-headline-03, paper-firms-headline-02
+//                          "people in work" leaves out the constable, the vicar and all who live by letting: only firms count their hands
+//   lay-offs-gossip-03     the last hire was before the law, so its bare weekday is always last week's, and reads as this week's
 //   hire-and-sack-clerk-01, lay-offs-clerk-01, paper-firms-clerk-01, licences-clerk-02
 //                          a sum in DRAFT stands in a list, and no query takes one out
 //   lay-offs-gossip-02     WHY gives what keeping a worker is worth, and does not say that it is a loss

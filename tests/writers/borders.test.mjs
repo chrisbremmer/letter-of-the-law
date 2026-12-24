@@ -95,7 +95,9 @@ const SHUT = (from, to, typed = 'No shop may open from six to six') => ({ typed,
 
 /** What most lines share: the law ends that very week, was not what the binder thinks, or was changed afterwards. */
 const ended = { 'the law had ended': (t) => t.put('LAW', { d: MON, s: 1, law: 'L1', op: 'repeal' }) };
-const changed = { ...ended, 'the law was changed later': (t) => t.put('LAW',
+const reworded = { ...ended, 'the law had said something else until then': (t) => t.put('LAW',
+  { d: MON, s: 1, law: 'L1', op: 'amend', do: t.law.kinds, typed: 'Something else' }) };
+const changed = { ...reworded, 'the law was changed later': (t) => t.put('LAW',
   { d: 35, s: 0, law: 'L1', op: 'amend', do: ['tax'], typed: 'x' }) };
 const kind = { 'it was another kind of law': (t) => t.fix('LAW', (f) => f.op === 'start', { do: ['bounty'] }) };
 const moved = { 'no law was the reason': (t) => t.cut('WHY', (f) => f.act === 'relocate'),
@@ -138,8 +140,8 @@ line('leaving-town-limits-gossip-02', ([who, friend, good, n, d]) => asked(new T
 const capped = ([who, good, cap, price, left]) => {
   const t = new Town({ ...CAP, laws: [engine('cap', 'sell', good, { amount: cap })] }).move(who), kindOf = KIND[firmOf(who)];
   OWNER.forEach((o, firm) => { if (KIND[firm] !== kindOf) return; const out = o === who;
-    t.put('STOCK', { d: FRI, s: 11, firm, good, open: 20, close: out ? left : 0.4, soldOutSlot: out ? -1 : 6 }).put('PRICE',
-      { d: FRI, seller: o, made: good, named: good, price: out ? price : cap }); });
+    t.put('STOCK', { d: THU, s: 11, firm, good, open: 20, close: out ? left : 0.4, soldOutSlot: out ? -1 : 6 }).put('PRICE',
+      { d: THU, seller: o, made: good, named: good, price: out ? price : cap }); });
   for (const d of DAYS) for (let id = 0; id < 203; id++) t.put('SUPPER',
     { d, s: 9, who: id, ate: 1, good: 'bread', from: 'self', giver: -9, nights: 0 });
   return t; };
@@ -154,26 +156,29 @@ line('leaving-town-limits-gossip-04', capped, [
     'only one left': (t) => t.fix('STOCK', (f) => f.firm === 0, { close: 1 }),
   'cheaper out there': (t) => t.fix('PRICE', (f) => f.seller === ODO, { price: 3 }),
     'one in town sells below the cap': (t) => t.fix('PRICE', (f) => f.seller === VERITY, { price: 3 }),
-  'a stall sells it too': (t) => t.put('PRICE', { d: FRI, seller: JORY, made: 'bread', named: 'bread', price: 4 }),
+  'a stall sells it too': (t) => t.put('PRICE', { d: THU, seller: JORY, made: 'bread', named: 'bread', price: 4 }),
+  'somebody sold his own that evening': (t) => t.sell(JORY, RUTH, 'bread', 1, 4, THU, 9),
+  'nobody asked one man on one night': (t) => t.cut('SUPPER', (f) => f.who === 70 && f.d === MON),
   'somebody went hungry': (t) => t.fix('SUPPER', (f) => f.who === 70 && f.d === MON, { ate: 0 }),
     'nobody counted suppers': (t) => t.cut('SUPPER') });
 
 const housed = (t, who, home = 5) => t.put('HOUSE',
   { d: 0, s: 3, home, folk: [who, 99], beds: 4, owner: DORCAS, ask: 24, empty: false, shut: false, why: null, burnt: false });
-line('leaving-town-limits-gossip-06', ([who, law]) => { const t = housed(new Town(law).move(who), who);
+line('leaving-town-limits-gossip-06', ([who, law]) => { const t = housed(new Town(law).move(who), who).sell(who, RUTH, 'bread', 1, 6, FRI, 5, BEYOND);
   DAYS.forEach((d) => t.put('HOURS', { d, firm: firmOf(who), mask: DAY, usual: DAY })); return t; }, [
   [[ODO, CAP], 'Odo Pell sleeps in town and sells past the boundary stone. "No loaf over two shillings" applies to Odo all night.'],
   [[MAGDA, TAVERNS],
     'Magda Quist sleeps in town and sells past the boundary stone. "Every tavern pays ten shillings" applies to Magda all night.'],
 ], { ...changed, ...moved, ...alone, ...back, ...sold, 'opens at night': (t) => t.fix('HOURS', (f) => f.d === FRI, { mask: mask(11) }),
+  'sells after dark all the same': (t) => t.sell(ODO, RUTH, 'bread', 1, 6, FRI, 11, 7), 'has sold nothing there': (t) => t.cut('SALE'),
   'never opens': (t) => t.fix('HOURS', () => true, { mask: 0 }),
   'no home in the log': (t) => t.cut('HOUSE'), 'moved out': (t) => t.put('HOUSE', { d: WED, s: 3, home: 5, folk: [99] }),
     'has no roof': (t) => t.put('HOUSE', { d: WED, s: 3, who: ODO, roofless: true }),
   'the law sets hours': (t) => { t.law.laws[0].when = { from: 6, to: 18 }; },
     'hours not logged': (t) => t.cut('HOURS', (f) => f.d === FRI) });
 
-const FORSHOPS = (good, typed) => ({ typed, kinds: ['ban'], rules: [{ do: 'ban', act: 'sell', obj: good, at: ['shop'] }],
-  laws: [engine('ban', 'sell', good, { spots: 1 << 7 | 1 << 10 | 1 << 11 })] });
+const FORSHOPS = (good, typed) => ({ typed, kinds: ['ban'], rules: [{ do: 'ban', act: 'sell', obj: good, who: ['shopkeeper'] }],
+  laws: [engine('ban', 'sell', good, { who: { role: ['shopkeeper'] } })] });
 line('leaving-town-limits-gossip-08', ([who, from, good, n, paid, got, typed]) => new Town(FORSHOPS(good, typed)).move(from).sell(from, who,
   good, n, paid, THU, 4, BEYOND).sell(who, NESSA, good, 1, got, THU, 6).sell(who, RUTH, good, n - 1, got, FRI, 6), [
   [[JORY, ODO, 'bread', 9, 4, 5, 'No shop may sell bread'],
@@ -186,6 +191,9 @@ line('leaving-town-limits-gossip-08', ([who, from, good, n, paid, got, typed]) =
     'bought some in town too': (t) => t.sell(LAVINIA, JORY, 'bread', 1, 4, MON, 6, 10),
     'keeps a shop': (t) => t.put('FIRM', { d: TUE, s: 4, firm: 6, op: 'front', spot: 9, paper: JORY, purse: OSBERT }),
   'sold before fetching': (t) => t.fix('SALE', (f) => f.buyer === NESSA, { d: WED }),
+    'a stall is a shop by this law, and he sold at one': (t) => { t.law.rules[0] = { do: 'ban', act: 'sell', obj: 'bread', at: ['shop'] };
+      t.law.laws = [engine('ban', 'sell', 'bread', { spots: mask(7, 10, 11) })]; },
+    'a fine ate some of it': (t) => t.fine(JORY, 4, FRI, { good: 'bread', law: 'L2' }),
     'the law is not for shops alone': (t) => { t.law.rules[0].at = ['town']; } });
 
 line('leaving-town-limits-gossip-09', ([who, good, n, d]) => new Town(CAP).move(who).sell(who, WILF, good, n, 6, d, 5, BEYOND).sell(who,
@@ -212,7 +220,8 @@ const SHOPLAW = { typed: 'Every shop pays five shillings a day', kinds: ['tax'],
 const lastShop = ([who]) => { const t = new Town(SHOPLAW);
   SHOPS.forEach((f, i) => { if (OWNER[f] !== who) t.move(OWNER[f], DAYS[i % 7]); }); return t; };
 const exodus = { 'the last one broke it': (t) => t.put('OFFENCE',
-  { d: WED, s: 5, who: ODO, law: 'L1', act: 'sell', good: 'bread', seen: false }) };
+  { d: WED, s: 5, who: ODO, law: 'L1', act: 'sell', good: 'bread', seen: false }),
+  'the last one was caught at it': (t) => t.fine(ODO, 4, WED) };
 line('leaving-town-limits-headline-01', lastShop, [
   [[ODO], 'Every shop in town now keeps the law\nThere is one. The other 13 have moved past the boundary stone.'],
   [[AGNES], 'Every shop in town now keeps the law\nThere is one. The other 13 have moved past the boundary stone.'],
@@ -230,7 +239,7 @@ line('leaving-town-limits-headline-02', followed, [
     'Baker leaves town, followed daily by 32\nOdo Pell now sells past the boundary stone, where "No loaf over two shillings" does not apply.'],
   [[MAGDA, TAVERNS, 2],
     'Tavern keeper leaves town, followed daily by three\nMagda Quist now sells past the boundary stone, where "Every tavern pays ten shillings" does not apply.'],
-], { ...ended, ...moved, ...alone, ...back, ...sold, 'one customer on Friday': (t) => t.cut('SALE', (f) => f.d === FRI && f.buyer !== 60),
+], { ...reworded, ...moved, ...alone, ...back, ...sold, 'one customer on Friday': (t) => t.cut('SALE', (f) => f.d === FRI && f.buyer !== 60),
   'nobody on Sunday': (t) => t.cut('SALE', (f) => f.d === SUN),
   'only one day since': (t) => t.fix('FIRM', (f) => f.op === 'move', { d: SAT }).fix('WHY', () => true, { d: SAT }) });
 
@@ -247,12 +256,12 @@ line('leaving-town-limits-headline-03', taxed, [
   'one shop moved': (t) => t.cut('FIRM', (f) => f.op === 'move' && f.purse !== ODO),
   'two moved, and one is a tavern': (t) => t.cut('FIRM', (f) => f.op === 'move' && f.purse !== ODO).move(MAGDA),
   'it began this week': (t) => t.fix('LAW', () => true, { d: MON }), 'it is not by the day': (t) => { t.law.rules[0].amt.per = 'week'; },
-    'it is not a tax': (t) => t.fix('LAW', () => true, { do: ['ban'] }) });
+    'it is a tax on taverns': (t) => { t.law.rules[0].at = ['tavern']; }, 'it is not a tax': (t) => t.fix('LAW', () => true, { do: ['ban'] }) });
 
 const NOHAVE = (good, typed) => ({ typed, kinds: ['ban'], rules: [{ do: 'ban', act: 'own', obj: good }],
   laws: [engine('ban', 'hold', good)] });
 line('leaving-town-limits-headline-06', ([who, from, good, n, sum]) => new Town(NOHAVE(good, 'No')).move(from).sell(from, who, good, n, 6,
-  WED, 5, BEYOND).fine(who, sum, FRI, { good, act: 'hoard', spot: 4 }), [
+  WED, 5, BEYOND).put('HOLD', { d: WED, s: 10, who, good, n }).fine(who, sum, FRI, { good, act: 'hoard', spot: 4 }), [
   [[HECTOR, ODO, 'bread', 2, 2],
     'Loaves lawful as far as boundary stone\nHector Plumb bought two on the far side and brought them home. The fine was one shilling.'],
   [[OTTILIE, AGNES, 'bucket', 14, 24],
@@ -262,14 +271,19 @@ line('leaving-town-limits-headline-06', ([who, from, good, n, sum]) => new Town(
   'fined twice': (t) => t.fine(HECTOR, 2, SAT, { good: 'bread' }),
   'had sold them': (t) => t.sell(HECTOR, RUTH, 'bread', 1, 9, THU, 5),
     'fined past the stone': (t) => t.fix('FINE', () => true, { spot: 0 }),
-    'the ban is on selling': (t) => { t.law.laws[0].on.verb = ['sell']; } });
+    'they never came home': (t) => t.cut('HOLD'), 'it is unlawful for bakers only': (t) => { t.law.laws[0].who = { trade: ['baker'] }; },
+    'three are lawful': (t) => { t.law.laws[0].over = 3; }, 'the ban is on selling': (t) => { t.law.laws[0].on.verb = ['sell']; } });
 
 const lastBaker = ([who, law, gone]) => { const t = new Town(law); gone.forEach((g, i) => t.move(g, DAYS[i]));
   return t.sell(who, RUTH, KIND[firmOf(who)].kind === 'bakery' ? 'bread' : 'ale', 1, 4, SAT, 5, KIND[firmOf(who)].spot); };
 line('leaving-town-limits-caption-01', lastBaker, [
   [[ODO, BAKERS, [LAVINIA, LAURENCE, VERITY]], 'At the bakery, the law is being kept by Odo Pell.'],
   [[OSBERT, TAVERNS, [MAGDA, CLEMENCY]], 'At the tavern, the law is being kept by Osbert Ingleby.'],
-], { ...changed, ...moved, ...unknown, ...exodus, 'two bakeries are left': (t) => t.cut('FIRM', (f) => f.op === 'move'
+], { ...changed, ...moved, ...unknown, ...exodus,
+  'somebody else sells there': (t) => t.sell(JORY, RUTH, 'bread', 1, 4, SAT, 5, 10),
+  'an odd-job man has bought it, and is no baker by law': (t) => t.put('FIRM',
+    { d: MON, s: 3, firm: 0, op: 'ruin', spot: 10, paper: JORY, purse: JORY }).fix('SALE', () => true, { seller: JORY }),
+  'two bakeries are left': (t) => t.cut('FIRM', (f) => f.op === 'move'
   && f.purse === LAVINIA), 'it sells nothing': (t) => t.cut('SALE'),
   'the shop is his in name only': (t) => t.put('FIRM', { d: SUN, s: 3, firm: 0, op: 'front', spot: 10, paper: JORY, purse: ODO }),
     'he is no longer registered as a baker': (t) => t.why(ODO, 'register') });
@@ -300,7 +314,7 @@ line('leaving-town-limits-petition-02', ([, law, gone]) => { const t = new Town(
     'I ask that "Every tavern pays ten shillings" be kept, for the good of the town. I am the only tavern keeper left in it.'],
   [[REUBEN, TRADE('smith', 'No hammering before noon'), [AGNES]],
     'I ask that "No hammering before noon" be kept, for the good of the town. I am the only blacksmith left in it.'],
-], { ...ended, ...moved, ...alone, ...unknown, 'one more is left': (t) => t.cut('FIRM', (f) => f.op === 'move' && f.purse === CLEMENCY),
+], { ...reworded, ...moved, ...alone, ...unknown, 'one more is left': (t) => t.cut('FIRM', (f) => f.op === 'move' && f.purse === CLEMENCY),
   'one came back': (t) => t.put('FIRM', { d: SUN, s: 3, firm: 4, op: 'back', spot: 9, paper: MAGDA, purse: MAGDA }),
   'one lost his tavern and is still in town': (t) => t.put('FIRM',
     { d: SUN, s: 3, firm: 5, op: 'ruin', spot: 0, paper: JORY, purse: JORY }),
@@ -313,7 +327,7 @@ line('leaving-town-limits-petition-03', ([who, law, d]) => new Town(law).move(wh
   [[ODO, CAP, MON], 'I left town on Monday to escape "No loaf over two shillings". Three of my rivals stayed. I ask you to enforce it.'],
   [[MAGDA, TAVERNS, THU],
     'I left town on Thursday to escape "Every tavern pays ten shillings". Two of my rivals stayed. I ask you to enforce it.'],
-], { ...ended, ...moved, ...alone, ...back, ...sold, ...unknown,
+], { ...reworded, ...moved, ...alone, ...back, ...sold, ...unknown,
   'one rival stayed': (t) => t.move(LAVINIA).move(VERITY).cut('WHY', (f) => f.who !== ODO),
   'one of them is his too': (t) => t.put('FIRM', { d: SUN, s: 3, firm: 1, op: 'ruin', spot: 10, paper: ODO, purse: ODO }) });
 
@@ -327,7 +341,7 @@ line('leaving-town-limits-clerk-01', ([law, list]) => gone(drafted(new Town(law)
   [[TRADE('weaver', 'Weavers pay a shilling'), [23, 24, 25]],
     'This applies inside the boundary stone. Of the five shops it describes, two are inside.'],
 ], { ...read, 'more are inside': (t) => t.cut('FIRM', (f) => f.op === 'move' && f.purse === ODO),
-  'one is inside': (t) => t.move(VERITY, 24), 'it names no trade': (t) => { delete t.law.laws[0].who; } });
+  'one is inside': (t) => t.move(VERITY, 24), 'it is about cats, and not shops': (t) => { t.law.laws[0].on.verb = ['hold']; }, 'it names no trade': (t) => { delete t.law.laws[0].who; } });
 
 const NOTHERE = (good, at) => ({ typed: `No ${good} at the ${at}`, kinds: ['ban'], rules: [{ do: 'ban', act: 'sell', obj: good, at: [at] }],
   laws: [engine('ban', 'sell', good)] });
@@ -336,7 +350,8 @@ line('leaving-town-limits-clerk-02', ([who, good, at, spot, d]) => gone(drafted(
   [[ODO, 'bread', 'bakery', 10, 26], 'This forbids the sale of bread at the bakery. The last sale there was on Saturday.'],
   [[MAGDA, 'ale', 'tavern', 9, 22], 'This forbids the sale of ale at the tavern. The last sale there was on Tuesday.'],
 ], { ...read, 'sold there yesterday': (t) => t.sell(ODO, RUTH, 'bread', 1, 4, 27, 5, 10),
-  'a week ago or more': (t) => t.fix('SALE', () => true, { d: 21 }),
+  'cake was sold there yesterday': (t) => t.sell(ODO, RUTH, 'cake', 1, 4, 27, 1, 10),
+  'it forbids only some of it': (t) => { t.law.rules[0].if = [{ k: 'qty', op: 'gt', n: 3 }]; }, 'a week ago or more': (t) => t.fix('SALE', () => true, { d: 21 }),
   'a seller is still in town': (t) => t.sell(VERITY, RUTH, 'bread', 1, 4, 24, 5, 10),
   'the draft is about something else': (t) => t.fix('DRAFT', () => true, { goods: ['cake'] }),
     'and somewhere else': (t) => t.fix('DRAFT', () => true, { spots: [9] }), 'it is no ban': (t) => { t.law.rules[0].do = 'tax'; } });
@@ -354,6 +369,7 @@ line('leaving-town-limits-notice-01', priced, [
 ], { ...changed, ...moved, ...alone, ...back, ...sold,
   'cake is dearer': (t) => t.fix('PRICE', (f) => f.d === SUN && f.made === 'cake', { price: 10 }),
   'cake is cheaper': (t) => t.fix('PRICE', (f) => f.d === SUN && f.made === 'cake', { price: 8 }),
+  'sells bread as cake, and dearer': (t) => t.put('PRICE', { d: SUN, seller: ODO, made: 'bread', named: 'cake', price: 12 }),
   'sells something new': (t) => t.put('PRICE', { d: SUN, seller: ODO, made: 'grain', named: 'grain', price: 2 }),
     'no price from before': (t) => t.cut('PRICE', (f) => f.d === 27), 'it is no price law': (t) => { t.law.laws[0].effect = 'tax'; },
   'it began a week earlier': (t) => t.fix('LAW', () => true, { d: 21 }) });
@@ -362,7 +378,7 @@ line('leaving-town-limits-notice-01', priced, [
 const paid = { 'it was declared': (t) => t.fix('LANDING', () => true, { declared: true }) },
   byDay = { 'it came by day': (t) => t.fix('LANDING', () => true, { s: 5 }) };
 line('smuggling-gossip-01', ([who, me, good, n, mine, d]) => new Town(DUTY(good)).land(who, good, n, d).sell(who, me, good, mine, 3, d + 1,
-  6).count([d - 1]).put('HOLD', { d: SUN, s: 10, who: me, good, n: mine }), [
+  6).put('HOUSE', { d: 0, s: 3, home: 5, folk: [me, 99], beds: 4, owner: DORCAS }).count([d - 1]).put('HOLD', { d: SUN, s: 10, who: me, good, n: mine }), [
   [[JORY, RUTH, 'gin', 30, 6, TUE],
     'Jory landed thirty glasses of gin on Tuesday night and paid no duty. I\'d have reported it, only six of them are in my house.'],
   [[NESSA, HECTOR, 'cloth', 4, 2, FRI],
@@ -373,7 +389,9 @@ line('smuggling-gossip-01', ([who, me, good, n, mine, d]) => new Town(DUTY(good)
     'nobody counted before': (t) => t.cut('HOLD', (f) => f.who === -1), 'he bought some': (t) => t.sell(DORCAS, JORY, 'gin', 1, 3, WED, 5),
     'he landed more by day': (t) => t.land(JORY, 'gin', 2, WED, { s: 5 }),
   'he swapped for some': (t) => t.put('SWAP', { d: WED, s: 5, a: DORCAS, b: JORY, gaveGood: 'gin', gaveN: 1, gotGood: 'bread', gotN: 1,
-    spot: 3, covert: false }), 'she had some before': (t) => t.put('HOLD', { d: MON, s: 10, who: RUTH, good: 'gin', n: 1 }),
+    spot: 3, covert: false }), 'he was given one': (t) => t.put('GIFT', { d: WED, s: 5, from: DORCAS, to: JORY, good: 'gin', n: 1 }),
+  'her lodger bought one too': (t) => t.sell(JORY, 99, 'gin', 1, 3, WED, 6), 'nobody knows where she lives': (t) => t.cut('HOUSE'),
+  'she had some before': (t) => t.put('HOLD', { d: MON, s: 10, who: RUTH, good: 'gin', n: 1 }),
     'she bought some elsewhere': (t) => t.sell(DORCAS, RUTH, 'gin', 1, 3, WED, 5), 'she landed some': (t) => t.land(RUTH, 'gin', 2, WED),
     'she has drunk one': (t) => t.fix('HOLD', (f) => f.who === RUTH, { n: 5 }) });
 
@@ -383,7 +401,8 @@ line('smuggling-gossip-04', ([who, good, day, night, d]) => new Town(DUTY(good))
     'Magda declared two glasses of gin on Tuesday and paid the duty to the penny. The other thirty came in after dark.'],
   [[IVO, 'grain', 3, 4, FRI],
     'Ivo declared three sacks of grain on Friday and paid the duty to the penny. The other four came in after dark.'],
-], { ...changed, ...kind, 'declared one': (t) => t.fix('LANDING', (f) => f.declared, { n: 1 }),
+], { ...changed, ...kind, 'more came after midnight': (t) => t.land(MAGDA, 'gin', 4, WED, { s: 1 }),
+  'more came that no law was noted for': (t) => t.land(MAGDA, 'gin', 4, TUE, { s: 6, law: null }), 'declared one': (t) => t.fix('LANDING', (f) => f.declared, { n: 1 }),
   'one by night': (t) => t.fix('LANDING', (f) => !f.declared, { n: 1 }), 'paid less': (t) => t.fix('TAX', () => true, { sum: 3 }),
   'paid nothing': (t) => t.cut('TAX'),
   'nothing by night': (t) => t.cut('LANDING', (f) => !f.declared),
@@ -402,26 +421,10 @@ line('smuggling-gossip-07', ([good, firm, total, left]) => new Town(NOSHIP(good)
 ], { ...changed, ...kind, 'made nine': (t) => t.fix('MAKE', () => true, { n: 4.5 }),
   'one left': (t) => t.fix('STOCK', () => true, { close: 1 }), 'more than half left': (t) => t.fix('STOCK', () => true, { close: 21 }),
   'sold one here': (t) => t.sell(POLLY, RUTH, 'cloth', 1, 9, WED, 5, 11),
-  'others may ship it': (t) => { t.law.laws[0].who = { trade: ['weaver'] }; },
+  'sold one, nobody knows where': (t) => t.sell(POLLY, RUTH, 'cloth', 1, 9, WED, 5, -1),
+  'one shop was not counted': (t) => t.put('MAKE', { d: TUE, s: 5, firm: 14, good: 'cloth', n: 4, unitCost: 3 }),
+  'three may be shipped': (t) => { t.law.laws[0].over = 3; }, 'others may ship it': (t) => { t.law.laws[0].who = { trade: ['weaver'] }; },
     'the ban is on landing': (t) => { t.law.laws[0].on.verb = ['import']; } });
-
-const scrapped = ([who, good, was, now]) => { const t = new Town(DUTY(good)).fix('LAW', () => true, { d: 21 }).put('LAW',
-  { d: MON, s: 0, law: 'L1', op: 'repeal' }).land(who, good, 9, 22).land(who, good, 9, FRI, { s: 5, declared: true, due: 0, law: null });
-  for (const [d, sum] of [[24, was], [SAT, now]]) t.sell(who, RUTH, good, 4, 3, d, 5).put('INCOME',
-    { d, s: 5, who, source: 'takings', sum }); return t; };
-line('smuggling-gossip-08', scrapped, [
-  [[MAGDA, 'gin', 60, 22],
-    'Now they\'ve scrapped the duty, Magda can land gin in broad daylight. It paid thirty shillings a week at night. It\'s eleven shillings now.'],
-  [[JORY, 'cloth', 28, 12],
-    'Now they\'ve scrapped the duty, Jory can land cloth in broad daylight. It paid fourteen shillings a week at night. It\'s six shillings now.'],
-], { ...kind, 'the duty stands': (t) => t.cut('LAW', (f) => f.op === 'repeal'),
-  'it went a week ago': (t) => t.fix('LAW', (f) => f.op === 'repeal', { d: 21, s: 1 }),
-  'earns more than half': (t) => t.fix('INCOME', (f) => f.d === SAT, { sum: 31 }),
-  'never came by night': (t) => t.fix('LANDING', (f) => f.d === 22, { s: 5 }),
-  'came by day before as well': (t) => t.land(MAGDA, 'gin', 2, 23, { s: 5, declared: true }),
-    'still comes by night': (t) => t.land(MAGDA, 'gin', 2, SAT, { law: null }),
-    'lands none now': (t) => t.cut('LANDING', (f) => f.d === FRI), 'sold ale as well': (t) => t.sell(MAGDA, RUTH, 'ale', 1, 2, 24, 5, 9),
-    'sells ale now': (t) => t.sell(MAGDA, RUTH, 'ale', 1, 2, SAT, 5, 9) });
 
 line('smuggling-gossip-10', ([good, d, loads]) => { const t = new Town(DUTY(good)); loads.forEach(([who, n]) => t.land(who, good, n, d));
   return t; }, [
@@ -429,7 +432,8 @@ line('smuggling-gossip-10', ([good, d, loads]) => { const t = new Town(DUTY(good
     'I went down to the quay on Tuesday night to see who was dodging the duty. There were three of us. Ivo had the most.'],
   [['grain', FRI, [[NESSA, 2], [MAGDA, 12], [JORY, 2], [60, 3]]],
     'I went down to the quay on Friday night to see who was dodging the duty. There were four of us. Magda had the most.'],
-], { ...changed, ...kind, ...paid, ...byDay, 'there were two': (t) => t.cut('LANDING', (f) => f.who === NESSA),
+], { ...changed, ...kind, ...paid, ...byDay, 'a fourth came after midnight': (t) => t.land(60, 'gin', 3, WED, { s: 0 }),
+  'a fourth had one bottle': (t) => t.land(60, 'gin', 1, TUE), 'there were two': (t) => t.cut('LANDING', (f) => f.who === NESSA),
   'two had the most': (t) => t.fix('LANDING', (f) => f.who === JORY, { n: 9 }) });
 test('the speaker at the quay was there, and is not the one named', () => {
   const t = new Town(DUTY('gin')).land(IVO, 'gin', 9, TUE).land(JORY, 'gin', 4, TUE).land(NESSA, 'gin', 2, TUE);
@@ -439,7 +443,9 @@ line('smuggling-gossip-11', ([who, good, was, now]) => new Town(NOLAND(good)).we
   { s: 5, declared: true, law: null }).land(who, good, was, 25, { s: 5, declared: true, law: null }).land(who, good, now, TUE), [
   [[MAGDA, 'gin', 9, 31], 'Magda landed nine glasses of gin a week when it was allowed. Since the ban it\'s thirty-one.'],
     [[IVO, 'grain', 2, 4], 'Ivo landed two sacks of grain a week when it was allowed. Since the ban it\'s four.'],
-], { ...changed, ...kind, ...byDay, 'less than twice as many': (t) => t.fix('LANDING', (f) => f.d === TUE, { n: 17 }),
+], { ...changed, ...kind, ...byDay, 'some came after midnight': (t) => t.land(MAGDA, 'gin', 5, WED, { s: 0 }),
+  'it was set aside for a time': (t) => t.put('LAW', { d: MON, s: 1, law: 'L1', op: 'suspend' }).put('LAW', { d: MON, s: 2, law: 'L1',
+    op: 'resume' }), 'less than twice as many': (t) => t.fix('LANDING', (f) => f.d === TUE, { n: 17 }),
   'one a week before': (t) => t.fix('LANDING', (f) => f.d < MON, { n: 1 }), 'nobody counted the weeks': (t) => t.cut('TREASURY'),
   'it is a duty': (t) => { t.law.laws[0].effect = 'tax'; } });
 
@@ -478,6 +484,7 @@ line('smuggling-headline-04', ([who, friend, law, good, gain, sum, d]) => new To
     'Informer paid ten shillings, fined one shilling\nOdo Pell reported Nessa Crake for smuggling grain, and was caught landing some on Wednesday.'],
 ], { ...changed, ...kind, 'the report was false': (t) => t.fix('REPORT', () => true, { true: false }),
   'the report was not paid': (t) => t.fix('REPORT', () => true, { paid: 0 }),
+  'it was only smuggled after the report': (t) => t.fix('REPORT', () => true, { s: 5 }),
   'the report came after': (t) => t.fix('REPORT', () => true, { d: SAT }), 'not fined': (t) => t.cut('FINE'),
   'the other never landed any': (t) => t.cut('LANDING', (f) => f.who === MAGDA),
     'fined for another load': (t) => t.land(IVO, 'gin', 5, THU) });
@@ -506,12 +513,13 @@ line('smuggling-caption-04', ([who, friend, law, good, n]) => { const t = new To
   for (let i = 1; i < n; i++) t.land(60 + i, good, 3, WED); return t; }, [
   [[ODO, MAGDA, DUTY('gin'), 'gin', 5], 'Magda Quist taught Odo Pell this on Monday. Five do it now.'],
     [[JORY, IVO, NOLAND('cloth'), 'cloth', 14], 'Ivo Sard taught Jory Bick this on Monday. Fourteen do it now.'],
-], { ...changed, ...kind, ...byDay, 'two do it': (t) => t.cut('LANDING', (f) => f.who > 61),
+], { ...changed, ...kind, ...byDay, 'one more came after midnight': (t) => t.land(90, 'gin', 3, THU, { s: 0 }),
+  'it was the trick to another law': (t) => t.fix('IDEA', () => true, { law: 'L2' }), 'two do it': (t) => t.cut('LANDING', (f) => f.who > 61),
   'he thought of it': (t) => t.fix('IDEA', () => true, { from: -1 }), 'he learned it later': (t) => t.fix('IDEA', () => true, { d: FRI }),
   'he learned something else': (t) => t.fix('IDEA', () => true, { act: 'covert' }) });
 
 const content = ([who, good, was, now]) => { const t = new Town(DUTY(good)).weeks(21, MON).land(who, good, 4, TUE);
-  for (const [d, sum] of [[24, was], [SAT, now]]) t.sell(who, RUTH, good, 4, 3, d, 5).put('INCOME',
+  for (const [d, sum] of [[24, was], [SAT, now]]) t.sell(who, RUTH, good, 4, sum / 4, d, 5).put('INCOME',
   { d, s: 5, who, source: 'takings', sum }); return t; };
 line('smuggling-petition-01', content, [
   [[MAGDA, 'gin', 18, 60],
@@ -520,7 +528,8 @@ line('smuggling-petition-01', content, [
     'Please keep the duty on cloth. It has never cost me a penny. I took six shillings a week before it and eight shillings since.'],
 ], { ...changed, ...kind, ...paid, ...byDay, 'paid it once': (t) => t.put('TAX',
   { d: WED, s: 5, who: MAGDA, law: 'L1', good: 'gin', n: 1, sum: 2 }), 'was fined': (t) => t.fine(MAGDA, 2, WED),
-  'earns less': (t) => t.fix('INCOME', (f) => f.d === SAT, { sum: 18 }), 'earned nothing before': (t) => t.cut('INCOME', (f) => f.d === 24),
+  'paid the fine of another': (t) => t.fine(JORY, 4, WED, { payer: MAGDA }),
+  'took some of it from the ship': (t) => t.fix('SALE', (f) => f.d === SAT, { price: 6 }), 'earns less': (t) => t.fix('INCOME', (f) => f.d === SAT, { sum: 18 }).fix('SALE', (f) => f.d === SAT, { price: 4.5 }), 'earned nothing before': (t) => t.cut('INCOME', (f) => f.d === 24),
   'sold ale before': (t) => t.sell(MAGDA, RUTH, 'ale', 1, 2, 24, 5, 9),
     'sells ale now': (t) => t.sell(MAGDA, RUTH, 'ale', 1, 2, SAT, 5, 9) });
 
@@ -531,7 +540,7 @@ line('smuggling-petition-02', ([who, friend, law, n, sum, d]) => new Town(law).l
   [[NESSA, IVO, NOLAND('gin'), 2, 4, FRI],
     'I was fined two shillings for landing gin on Friday night. Ivo Sard landed two glasses of gin beside me and was not. I ask for fairness.'],
 ], { ...changed, ...kind, 'so was she': (t) => t.fine(MAGDA, 4, WED, { good: 'gin' }), 'not fined': (t) => t.cut('FINE'),
-  'she landed one': (t) => t.fix('LANDING', (f) => f.who === MAGDA, { n: 1 }),
+  'she owed nothing': (t) => t.fix('LANDING', (f) => f.who === MAGDA, { due: 0 }), 'she landed one': (t) => t.fix('LANDING', (f) => f.who === MAGDA, { n: 1 }),
   'another night': (t) => t.fix('LANDING', (f) => f.who === MAGDA, { d: THU }),
   'by day': (t) => t.fix('LANDING', (f) => f.who === MAGDA, { s: 5 }),
   'she declared it': (t) => t.fix('LANDING', (f) => f.who === MAGDA, { declared: true }) });
@@ -550,7 +559,8 @@ line('smuggling-petition-04', ([who, n, gain]) => { const t = new Town(DUTY('gin
   true: true }); return t; }, [
   [[HECTOR, 9, 10], 'I have reported nine smugglers, at five shillings each. This week there were none. I ask you to raise the duty.'],
     [[WILF, 14, 4], 'I have reported fourteen smugglers, at two shillings each. This week there were none. I ask you to raise the duty.'],
-], { ...changed, ...kind, 'one report': (t) => t.cut('REPORT', (f) => f.about > 60),
+], { ...changed, ...kind, 'a tenth was not paid for': (t) => t.put('REPORT', { d: MON, s: 11, who: HECTOR, about: 90, act: 'nightrun', law: 'L1', paid: 0,
+    true: true }), 'one report': (t) => t.cut('REPORT', (f) => f.about > 60),
   'one was paid less': (t) => t.fix('REPORT', (f) => f.about === 60, { paid: 4 }),
   'the same man twice': (t) => t.fix('REPORT', (f) => f.about === 60, { about: 61 }),
   'there was one this week': (t) => t.land(ODO, 'gin', 4, WED), 'they were false': (t) => t.fix('REPORT', () => true, { true: false }) });
@@ -568,6 +578,7 @@ line('smuggling-clerk-02', raise, [
   'more than half paid': (t) => { for (let i = 1; i < 5; i++) t.put('TAX',
   { d: 23, s: 5, who: 60 + i, law: 'L1', good: 'gin', n: 1, sum: 2 }); },
   'one sold it': (t) => t.cut('SALE', (f) => f.seller > 60).cut('TAX'),
+  'it was a duty on cloth': (t) => { t.law.history[0].oldRules = [{ ...t.law.rules[0], obj: 'cloth' }]; },
   'it lowers the duty': (t) => { t.law.history[0].newRules[0].amt.n = 0.5; },
   'the unit is not the same': (t) => { t.law.history[0].newRules[0].amt.unit = 'pct'; },
     'it is another sheet': (t) => t.fix('DRAFT', () => true, { typed: 'Something else' }) });
@@ -593,7 +604,7 @@ line('night-trade-gossip-04', ([who, good, n, slot]) => { const t = asleep(new T
   for (let i = 0; i < n; i++) t.sell(who, 60 + i, good, 1, 4, THU, slot, KIND[firmOf(who)].spot); return t; }, [
   [[ODO, 'bread', 19, 2], 'There\'s nineteen of us up at four in the morning, for bread. Before the law it was just Odo.'],
     [[AGNES, 'bucket', 3, 1], 'There\'s three of us up at two in the morning, for buckets. Before the law it was just Agnes.'],
-], { ...ended, ...shifted, 'two others': (t) => t.cut('SALE', (f) => f.buyer > 61),
+], { ...reworded, ...shifted, 'two others': (t) => t.cut('SALE', (f) => f.buyer > 61),
   'somebody else was up': (t) => t.cut('SLEEP', (f) => f.who === 80 && f.d === 24),
   'he slept too': (t) => t.put('SLEEP', { d: 24, slot: 2, who: ODO, spot: 3 }), 'nobody looked': (t) => t.cut('SLEEP'),
   'by day': (t) => t.fix('SALE', () => true, { slot: 5 }) });
@@ -603,7 +614,7 @@ const backdoor = ([who, good, n, d]) => { const t = new Town(NOSELL(good)).why(w
 line('night-trade-gossip-09', backdoor, [
   [[MAGDA, 'ale', 9, MON], 'I never knew Magda\'s had a back door until the ban. There were nine of us at it on Monday.'],
     [[ODO, 'bread', 2, FRI], 'I never knew Odo\'s had a back door until the ban. There were two of us at it on Friday.'],
-], { ...changed, ...kind, ...shifted, 'one customer': (t) => t.cut('SALE', (f) => f.buyer > 60),
+], { ...changed, ...kind, ...shifted, 'one more came for cordial': (t) => t.sell(MAGDA, 90, 'cordial', 1, 4, MON, 11, 9, quiet), 'one customer': (t) => t.cut('SALE', (f) => f.buyer > 60),
   'sold openly': (t) => t.fix('SALE', () => true, { covert: 0 }),
   'had done it before': (t) => t.fix('SALE', (f) => f.d === 24, { covert: 1 }),
   'nobody was counting before': (t) => t.cut('SALE', (f) => f.d === 24),
@@ -627,7 +638,7 @@ line('night-trade-headline-01', nightshop, [
   [[MAGDA, 'ale', 31, 0], 'The tavern shut all day, as required\nMagda Quist opened at midnight and served 31.'],
     [[ODO, 'bread', 2, 2], 'The bakery shut all day, as required\nOdo Pell opened at four in the morning and served two.'],
     [[AGNES, 'bucket', 3, 11], 'The workshop shut all day, as required\nAgnes Mallory opened at ten at night and served three.'],
-], { ...changed, ...kind, ...shifted, ...unknown, 'one customer': (t) => t.cut('SALE', (f) => f.buyer > 60),
+], { ...changed, ...kind, ...shifted, ...unknown, 'the law is on noise, and it makes little': (t) => { t.law.laws[0].on.noise = 9; }, 'one customer': (t) => t.cut('SALE', (f) => f.buyer > 60),
   'one sale by day': (t) => t.sell(MAGDA, RUTH, 'ale', 1, 3, THU, 8, 9),
   'open by day': (t) => t.fix('HOURS', (f) => f.d === THU, { mask: mask(0, 9) }),
   'open since ten': (t) => t.fix('HOURS', (f) => f.d === WED, { mask: mask(11) }),
@@ -642,7 +653,7 @@ line('night-trade-headline-03', busy, [
   [[NOW, 6, 2, 4], 'Town\'s busiest hour is now four in the morning\nBefore "No shop may open from six to six", it was noon.'],
     [[SHUT(6, 20, 'Shops must shut in daylight'), 9, 11, 2],
     'Town\'s busiest hour is now ten at night\nBefore "Shops must shut in daylight", it was six in the evening.'],
-], { ...ended, 'no law was the reason': (t) => t.cut('WHY'),
+], { ...reworded, 'no law was the reason': (t) => t.cut('WHY'),
   'a tie': (t) => { for (let i = 0; i < 3; i++) t.sell(ODO, 80 + i, 'bread', 1, 4, FRI, 8, 10); },
   'a tie before': (t) => { for (let i = 0; i < 3; i++) t.sell(ODO, 80 + i, 'bread', 1, 4, 25, 4, 10); },
   'it was night before': (t) => t.fix('SALE', (f) => f.d === 24 && f.slot === 6, { slot: 1 }),
@@ -655,7 +666,7 @@ line('night-trade-headline-04', ([who, friend, good, slot, price]) => new Town(D
     'Witness to night trading comes forward\nHector Plumb saw Magda Quist sell a pint of ale at midnight. Hector Plumb paid three shillings for it.'],
     [[PEG, ODO, 'bread', 2, 4],
     'Witness to night trading comes forward\nPeg Rudd saw Odo Pell sell a loaf at four in the morning. Peg Rudd paid two shillings for it.'],
-], { ...changed, ...kind, 'bought two': (t) => t.fix('SALE', (f) => f.buyer === HECTOR, { n: 2 }),
+], { ...changed, ...kind, 'the report was false': (t) => t.fix('REPORT', () => true, { true: false }), 'bought two': (t) => t.fix('SALE', (f) => f.buyer === HECTOR, { n: 2 }),
   'bought by day': (t) => t.fix('SALE', (f) => f.buyer === HECTOR, { slot: 5 }),
   'bought nothing': (t) => t.cut('SALE', (f) => f.buyer === HECTOR),
   'bought after reporting': (t) => t.fix('SALE', (f) => f.buyer === HECTOR, { d: FRI }),
@@ -687,12 +698,41 @@ line('night-trade-petition-02', ([who, good, slot, was, now]) => nightshop([who,
     'Your law has me opening at midnight. My takings are up twenty-one shillings a week. I ask to be compensated.'],
     [[ODO, 'bread', 2, 80, 84],
     'Your law has me opening at four in the morning. My takings are up two shillings a week. I ask to be compensated.'],
-], { ...ended, ...shifted, ...unknown, 'up by less than two shillings': (t) => t.fix('INCOME', (f) => f.d === THU, { sum: 63 }),
+], { ...reworded, ...shifted, ...unknown, 'up by less than two shillings': (t) => t.fix('INCOME', (f) => f.d === THU, { sum: 63 }),
   'takings not logged before': (t) => t.cut('INCOME', (f) => f.d === 24),
-  'opens by day': (t) => t.fix('HOURS', (f) => f.d === SUN, { mask: DAY }), 'one customer': (t) => t.cut('SALE', (f) => f.buyer > 60) });
+  'opens by day': (t) => t.fix('HOURS', (f) => f.d === SUN, { mask: DAY }), 'opened then before the law': (t) => t.fix('HOURS', (f) => f.d === 27, { mask: mask(0) }), 'one customer': (t) => t.cut('SALE', (f) => f.buyer > 60) });
+
+// ---- false sentences once caught, each in a town of its own ----------------------------------------------------------
+const silent = (why, id, build) => test(`${id} is silent: ${why}`, () => assert.deepEqual(says(id, build()), []));
+silent('a ship is in, with buckets aboard', 'leaving-town-limits-gossip-04', () => {
+  const t = capped([AGNES, 'bucket', 6, 10, 2]); for (const k of ['STOCK', 'PRICE']) t.fix(k, () => true, { d: FRI }); return t; });
+silent('more had followed at first', 'leaving-town-limits-petition-01', () => {
+  const t = regulars([ODO, 12, 9]); for (let j = 0; j < 3; j++) t.sell(ODO, 60 + j, 'bread', 1, 6, 37, 5, BEYOND); t.days = [35, 41]; return t; });
+silent('he may have caught the fish himself', 'smuggling-gossip-01', () => new Town(DUTY('fish')).land(JORY, 'fish', 9, TUE).sell(JORY, RUTH,
+  'fish', 4, 3, WED, 6).put('HOUSE', { d: 0, s: 3, home: 5, folk: [RUTH], beds: 4, owner: DORCAS }).count([MON]).put('HOLD',
+  { d: SUN, s: 10, who: RUTH, good: 'fish', n: 4 }));
+silent('ale is brewed at home, and nobody counts that', 'smuggling-gossip-07', () => new Town(NOSHIP('ale')).put('MAKE',
+  { d: TUE, s: 5, firm: 4, good: 'ale', n: 40, unitCost: 1 }).put('STOCK', { d: SUN, s: 11, firm: 4, good: 'ale', open: 3, close: 3 }));
+silent('ale is brewed at home, and nobody counts that', 'smuggling-headline-02', () => new Town(DUTY('ale')).count(PRIOR).sell(NESSA, RUTH,
+  'ale', 9, 3, WED, 6));
+const hawker = () => new Town(SHUT(18, 6, 'No shop may open after dark')).why(JORY, 'covert').sell(JORY, RUTH, 'ale', 1, 4, WED, 0)
+  .sell(JORY, HECTOR, 'ale', 1, 4, WED, 0).put('REPORT', { d: THU, s: 5, who: RUTH, about: JORY, act: 'sell', law: 'L1', paid: 4, true: true });
+silent('the law shuts shops, and he has none', 'night-trade-headline-04', hawker);
+silent('the law shuts shops, and he has none', 'night-trade-caption-03', () => { const t = hawker(); t.law.laws = NOW.laws; return t; });
+test('a rival who left and came back did not stay', () => {
+  const t = new Town(CAP).move(ODO, MON).move(LAVINIA, TUE).put('FIRM',
+    { d: SAT, s: 3, firm: firmOf(LAVINIA), op: 'back', spot: 10, from: 0, paper: LAVINIA, purse: LAVINIA });
+  assert.deepEqual(says('leaving-town-limits-petition-03', t).filter((x) => x.includes('Monday')),
+    ['I left town on Monday to escape "No loaf over two shillings". Two of my rivals stayed. I ask you to enforce it.']); });
+test('sailors are customers and sellers too', () => {
+  const t = regulars([MAGDA, 12, 11]); for (let d = 23; d < WED; d++) t.sell(MAGDA, 210, 'ale', 1, 4, d, 5, 9);
+  assert.match(says('leaving-town-limits-petition-01', t)[0], /Eleven of my thirteen daily customers .* the other two\./);
+  const u = new Town(DUTY('gin')).put('TAX', { d: TUE, s: 5, who: MAGDA, law: 'L1', good: 'gin', n: 4, sum: 8 });
+  for (const [who, price] of [[MAGDA, 6], [60, 5], [61, 5], [210, 5]]) u.sell(who, RUTH, 'gin', 1, price, WED, 6);
+  assert.match(says('smuggling-petition-03', u)[0], /Three others sell it for less/); });
 
 // ---- the file as a whole --------------------------------------------------------------------------------------------
-const DROPPED = ['smuggling-clerk-01', 'night-trade-headline-02', 'night-trade-headline-06', 'night-trade-caption-02',
+const DROPPED = ['smuggling-gossip-08', 'smuggling-clerk-01', 'night-trade-headline-02', 'night-trade-headline-06', 'night-trade-caption-02',
   'night-trade-petition-03', 'night-trade-clerk-01', 'night-trade-clerk-03', 'night-trade-notice-01'];
 test('every line of the file is bound and tested, or dropped by name', () => {
   const ids = JSON.parse(readFileSync(new URL('../../lab/writing/borders.json', import.meta.url),

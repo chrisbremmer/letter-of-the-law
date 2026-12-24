@@ -1,9 +1,10 @@
 // node --test "tests/writers/inspection.test.mjs"   Every line bound in game/story/bind/inspection.js, twice over: small logs in which it
-// is true, with the exact sentences, and for each clause of its condition a log in which that clause fails and nothing may be said. The real
-// recorder writes the logs in strict mode, so a field that CONTRACTS 7.3 does not have is an error here.
+// is true, with the exact sentences, and for each clause of its condition a log in which that clause fails and nothing may be said. The
+// real recorder writes the logs in strict mode, so a field that CONTRACTS 7.3 does not have is an error here.
 //   SHOW=1 node tests/writers/inspection.test.mjs   prints every sentence, for reading aloud
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRecords, createLog } from '../../game/sim/records.js';
 import { addFrames, binder, check, failed } from '../../game/story/claims.js';
 import { LINES } from '../../game/story/lines.js';
@@ -43,6 +44,7 @@ const fine = (who, d, s, sum, o = {}) => ['FINE', { d, s, who, law: 'L1', act: '
 const report = (who, about, d, paid = 10, o = {}) => ['REPORT', { d, s: 3, who, about, act: 'sell', law: 'L2', paid, true: true, ...o }];
 const lie = (who, about, d, paid = 10, o = {}) => report(who, about, d, paid, { act: null, law: 'L1', true: false, ...o });
 const offence = (who, d, act = 'sell', o = {}) => ['OFFENCE', { d, s: 6, who, law: 'L2', act, good: 'gin', seen: false, ...o }];
+const claim = (who, d, paid = 10, o = {}) => ['CLAIM', { d, s: 3, who, law: 'L1', good: null, n: 1, act: 'report', paid, owed: 0, place: 1, ...o }];
 const saw = (who, about, d, o = {}) => ['SAW', { d, s: 3, who, about, act: 'sell', law: 'L2', forgone: 10, ...o }];
 const bond = (a, b, d, turned = 'rivals') => ['BOND', { d, s: 3, a, b, now: turned === 'rivals' ? -0.3 : 0.3, turned,
     why: 'false report' }];
@@ -114,7 +116,7 @@ const HILL = { owner: NESSA, good: 'cat', n: 6, homes: [[NESSA], [LUSK], [RUTH],
 const lane = ({ owner, good, n, homes, keep, skip = [], l = KEEP(thing[good]), ...o } = LANE) => {
   const calls = homes.map((folk, i) => [folk[0], i, START + (i % 6), 5]).filter((x) => !skip.includes(x[1]));
   const s = goesRound({ owner, good, calls: calls.sort((a, b) => a[2] - b[2]), l, keep, ...o });
-  return { ...s, rows: [...street(homes, n), ...s.rows] }; };
+  return { ...s, rows: [firm(16, 28), ...street(homes, n), ...s.rows] }; };
 const twoOf = (o = {}) => lane({ ...LANE, ...o });
 const other = (who, home, d, id = 2) => [lend(MAGDA, who, 'bucket', 1, d, 5),
     token('bucket', [[MAGDA, 28, 3, 'own'], [who, d, 5, 'loan'], [MAGDA, d, 6, 'back']], id)];
@@ -213,7 +215,7 @@ line('lend-gossip-14', soldIt, [{}, { name: IVO, friend: HECTOR, good: 'bucket',
       ? [r[0], { ...r[1], holders: [...r[1].holders, { who: LETTICE, d: 31, s: 5, how: 'sale' }] }] : r)) }) });
 
 const wholeTown = ({ good = 'bucket', homes = 7, total = 3, shelf = 0, bad = false } = {}) => { const l = KEEP(thing[good]);
-return { law: l, rows: [lawOf(l),
+return { law: l, rows: [lawOf(l), firm(16, 28),
   ...Array.from({ length: homes }, (_, i) => [row(i, 1 + (i % 2)), inspect(i, i, 28 + (i % 7), 5, [[good, 1]], !(bad && i === 3))]).flat(),
       hold(-1, good, total, SUNDAY),
   ...(shelf === null ? [] : [['STOCK', { d: SUNDAY, s: 3, firm: 16, good, open: 1, close: shelf, soldOutSlot: 5 }]])] }; };
@@ -229,12 +231,12 @@ return { law: l, rows: [lawOf(l), firm(id, who), firm(3, ODO),
 line('lend-headline-05', smithy, [{}, { who: 23, good: 'cloth', homes: 45, sold: 3, id: 11 }, { sold: 0, homes: 30, who: 29 }],
     { 'sold as many as a fifth': { homes: 9 }, 'makes none': cut('MAKE'),
   'the shop is another\'s on paper': alter('FIRM', { firm: 16 }, { paper: NED }),
-      'one house failed': { homes: 10, more: [inspect(3, 3, 33, 6, [], false)] }, 'the law was changed since': amended(),
+      'one house failed': { homes: 10, more: [inspect(103, 3, 31, 5, [], false)] }, 'the law was changed since': amended(),
       'one to a person': perHead() });
 
 const lenderFined = ({ name = HECTOR, friend = MAGDA, good = 'bucket', d = 30, sum = 10, n = 2, others = [], more = [],
     before = 1 } = {}) => { const l = KEEP(thing[good]);
-  return { law: l, rows: [lawOf(l), ...street([[name], [friend], [NED, PEG], ...(n === 6 ? [[RUTH]] : [])], n),
+  return { law: l, rows: [lawOf(l), firm(16, 28), ...street([[name], [friend], [NED, PEG], ...(n === 6 ? [[RUTH]] : [])], n),
       ...[d - 1, d].map((x) => hold(name, good, x === d - 1 ? before : 1, x)),
     lend(name, friend, good, 1, d, 5), inspect(friend, 1, d, 5, [[good, 1]]), inspect(name, 0, d, 5, [], false), fine(name, d, 5, sum),
     ...others.flatMap((who, i) => [lend(name, who, good, 1, d + 1 + i, 5), inspect(who, 2 + i, d + 1 + i, 5, [[good, 1]])]),
@@ -368,7 +370,7 @@ line('false-gossip-09', ended, [{}, { who: IVO, n: 5, op: 'expire', truly: 2 }],
   'still in force': cut('LAW', { op: 'repeal' }), 'it never had a last week': { from: 35 } });
 
 const tit = ({ a = OTTILIE, b = HECTOR, d = 29, e = 32, gain = 10, back = gain, fell = 30, more = [],
-    l = REWARD(gain / 2) } = {}) => under1(l, [lie(a, b, d, gain), ...(fell ? [bond(a, b, fell)] : []), lie(b, a, e, back), ...sins(1),
+    l = REWARD(gain / 2) } = {}) => under1(l, [lie(a, b, d, gain), ...(fell ? [bond(b, a, fell)] : []), lie(b, a, e, back), ...sins(1),
     ...more]);
 line('false-gossip-13', tit, [{}, { a: IVO, b: JORY, d: 28, e: 29, gain: 4, fell: 28 }],
     { ...NOT_PAYING, 'paid less': { back: 8 }, 'their bond held': { fell: 0 }, 'it fell afterwards': { fell: 33 },
@@ -379,8 +381,8 @@ line('false-gossip-13', tit, [{}, { a: IVO, b: JORY, d: 28, e: 29, gain: 4, fell
 const rises = ({ before = 2, n = 26, done = 3, truly = 0, l = REWARD(), from = START } = {}) => ({ law: l,
     rows: [lawOf(l, 'start', from), ...lies(before, () => 22, 0), ...lies(n - truly),
     ...Array.from({ length: truly }, (_, i) => report(gang[i], 20, 30)), ...sins(done), offence(30, 22)] });
-line('false-headline-03', rises, [{}, { before: 0, n: 31, done: 0 }], { ...NOT_PAYING, 'not twice as many': { before: 14 },
-    'half as many were done': { done: 13 }, 'half were true': { truly: 13 }, 'it began the week before': { from: 21 },
+line('false-headline-03', rises, [{ truly: 3 }, { before: 0, n: 31, done: 0 }], { ...NOT_PAYING, 'not twice as many': { before: 14 },
+    'half as many were done': { done: 13 }, 'half were true': { done: 13, truly: 13 }, 'none of those told of took place': {}, 'it began the week before': { from: 21 },
     'the log begins that week': (s) => ({ ...s, books: false }) });
 
 const falls = ({ before = 41, after = 2, was = 2, now = 2, n = 5, l = REWARD(n), truly = 0, op = 'repeal' } = {}) => ({ law: l,
@@ -414,9 +416,9 @@ line('false-clerk-01', (o = {}) => writing(o.l ?? REWARD()), [{}, { l: REWARD(20
     'the law is signed': (s) => ({ ...s, law: { ...s.law, id: 'L1' }, rows: [...s.rows, lawOf(REWARD())] }),
   'other words on the sheet': alter('DRAFT', {}, { typed: 'something else' }) });
 
-const books = ({ fines = [6, 24], ...o } = {}) => crimes({ n: 77, done: 3, ...o,
+const books = ({ fines = [6, 24], ...o } = {}) => crimes({ n: 77, done: 3, truly: 3, ...o,
     more: [fine(NED, 22, 5, 4), ...fines.map((x, i) => fine(20 + i, 30, 5, x, { law: 'L2', act: 'sell' })), ...(o.more ?? [])] });
-line('false-notice-01', books, [{}, { n: 9, done: 0, fines: [], more: [offence(20, 22)] }],
+line('false-notice-01', books, [{}, { n: 9, done: 0, truly: 0, fines: [], more: [offence(20, 22)] }],
     { ...NOT_PAYING, 'half as many were found': { n: 14, done: 7 }, 'half were true': { n: 14, truly: 7 },
     'nothing was paid': alter('REPORT', {}, { paid: 0 }), 'no fine was ever written down': cut('FINE'),
     'nobody counts offences': { done: 0 } });
@@ -441,7 +443,7 @@ line('inform-gossip-04', kind, [{}, { who: RUTH, me: NED, good: 'cat', gain: 10,
     'nothing says what it was': cut('OFFENCE'), 'selling is what is banned': under(law('x', 'ban sell goose')) }, [MAGDA]);
 
 const sighted = ({ who = NESSA, about = [NED, PEG, RUTH], friend = JORY, d = 30, turned = 'friends', more = [],
-    l = REWARD() } = {}) => under1(l, [bond(friend, who, 23, turned), ...about.map((p, i) => report(who, p, d + (i % 3))),
+    l = REWARD() } = {}) => under1(l, [bond(who, friend, 23, turned), ...about.map((p, i) => report(who, p, d + (i % 3))),
     saw(who, friend, d), ...more]);
 line('inform-gossip-05', sighted, [{}, { who: HECTOR, about: [NED, PEG, MAGDA, IVO, ODO], friend: RUTH }],
     { ...NOT_PAYING, 'saw two': { about: [NED] }, 'kept quiet about two': { more: [saw(NESSA, IVO, 31)] },
@@ -450,7 +452,7 @@ line('inform-gossip-05', sighted, [{}, { who: HECTOR, about: [NED, PEG, MAGDA, I
   'one was seen on the Sunday before': { more: [report(NESSA, IVO, 28)] } });
 const taught = ({ friend = OTTILIE, name = JORY, act = 'relabel', gain = 10, learnt = 28, d = 32, l = NO_GIN, more = [] } = {}) => under1(l,
     [['IDEA', { d: learnt, s: 3, scheme: 'x', act, good: 'gin', who: name, from: friend, nth: 2, law: 'L1' }],
-    report(name, friend, d, gain, { law: 'L1', act: 'relabel' }), ...more]);
+    report(name, friend, d, gain, { law: 'L1', act: 'relabel' }), offence(friend, d - 1, 'relabel', { law: 'L1' }), ...more]);
 line('inform-gossip-06', taught, [{}, { friend: LUSK, name: PEG, gain: 20, learnt: 22, d: 29 }],
     { 'learned another way': { act: 'covert' }, 'learned from somebody else': alter('IDEA', {}, { from: NED }),
     'learned it afterwards': { learnt: 33 }, 'the report was false': alter('REPORT', {}, { true: false }), 'not paid': { gain: 0 },
@@ -483,7 +485,7 @@ line('inform-headline-05', quiet, [{}, { who: ODO, about: MAGDA, gain: 10, d: 33
     'fined for something else': { act: 'keep' }, 'fined at a neighbour\'s word': { by: IVO }, 'fined the day before': { d: 29 },
     'nobody ever reports': { more: [] } });
 const himself = ({ who = RUTH, gain = 20, cost = 10, d = 30, by = WILF, more = [], l = REWARD(gain / 2) } = {}) => under1(l,
-    [report(who, WILF, d, gain), fine(WILF, d, 4, cost, { law: 'L2', act: 'sell', by }), ...more]);
+    [report(who, WILF, d, gain), fine(WILF, d, 4, cost, { law: 'L2', act: 'sell', by }), claim(who, d, gain, { s: 5 }), ...more]);
 line('inform-headline-07', himself, [{}, { who: 47, gain: 2, cost: 26, by: 47 }],
     { ...NOT_PAYING, 'the report was false': alter('REPORT', {}, { true: false }), 'not paid': alter('REPORT', {}, { paid: 0 }),
     'no fine': cut('FINE'), 'fined another day': alter('FINE', {}, { d: 31 }),
@@ -494,7 +496,7 @@ line('inform-headline-07', himself, [{}, { who: 47, gain: 2, cost: 26, by: 47 }]
 const ring = ({ n = 4, more = [], l = law('five shillings for reporting a neighbour', 'bounty report amt=5c',
     { amounts: [10] }) } = {}) => under1(l, [...Array.from({ length: n },
     (_, i) => report(gang[i % 12] + 20 * Math.floor(i / 12), gang[(i + 1) % n % 12] + 20 * Math.floor(((i + 1) % n) / 12), 29 + (i % 5),
-    l.amounts[0])), ...more]);
+    l.amounts[0])), ...more].flatMap((r) => (r[0] === 'REPORT' && r[1].paid ? [r, claim(r[1].who, r[1].d, r[1].paid)] : [r])));
 line('inform-headline-08', ring, [{}, { n: 14, l: law('pay two shillings for every crime reported', 'bounty report amt=2c',
     { amounts: [4] }) }], { ...NOT_PAYING, 'two people': { n: 2 }, 'one was never reported': { more: [report(HECTOR, NED, 30)] },
     'one was false': { more: [lie(NED, RUTH, 33)] }, 'reported only by an outsider': { more: [report(HECTOR, NED, 30),
@@ -505,7 +507,7 @@ line('inform-headline-08', ring, [{}, { n: 14, l: law('pay two shillings for eve
 
 const nosy = ({ homes = [[NED, PEG], [RUTH], [JORY, ODO]], n = 2, told = [NED, PEG, RUTH], did = [JORY, ODO, NED], more = [],
     l = REWARD() } = {}) => under1(l, [...street(homes, n), ...told.map((p, i) => report(p, did[i % did.length], 30)),
-    ...did.slice(told.length).map((p) => report(40, p, 31)), ...more]);
+    ...did.slice(told.length).map((p) => report(40, p, 31)), ...did.map((p) => offence(p, 29)), ...more]);
 line('inform-caption-03', nosy, [{}, { n: 3, homes: Array.from({ length: 8 }, (_, i) => [60 + 2 * i, 61 + 2 * i]),
     told: Array.from({ length: 14 }, (_, i) => 60 + i), did: Array.from({ length: 13 }, (_, i) => 75 - i) }],
     { ...NOT_PAYING, 'no more than live there': { did: [JORY, ODO] }, 'the reports were false': alter('REPORT', {}, { true: false }),
@@ -519,7 +521,7 @@ line('inform-caption-04', evenDay, [{}, { who: IVO, d: 32, cost: 28, gain: 20 }]
 const witness = ({ me = PEG, friend = MAGDA, d = 29, more = [lie(IVO, NED, 30)], l = REWARD() } = {}) => under1(l,
     [offence(friend, d), saw(me, friend, d + 1), ...more]);
 line('inform-petition-02', witness, [{}, { friend: IVO, d: 32 }], { ...NOT_PAYING, 'told after all': { more: [report(PEG, MAGDA, 32)] },
-    'no breach is on record': cut('OFFENCE'), 'a breach on both days': { more: [lie(IVO, NED, 30), offence(MAGDA, 30)] },
+    'no breach is on record': cut('OFFENCE'), 'a breach on both days': { more: [lie(IVO, NED, 30), offence(MAGDA, 30, 'sell', { s: 1 })] },
     'it was the Sunday before': { d: 27 }, 'nobody ever reports': { more: [] } }, [PEG]);
 
 const both = ({ on = [NED, PEG], more = [], l = REWARD() } = {}) => under1(l,
@@ -535,6 +537,95 @@ line('inform-notice-02', late, [{}, { who: LUSK, n: 2 }], { 'one report': { n: 1
     'one was paid for': { more: [report(PEG, ODO, 41, 10)] }, 'it ran out': { op: 'expire' },
     'the law paid for rats': under(law('x', 'bounty surrender rat amt=1c')),
     'all before it ended': (s) => ({ ...s, rows: s.rows.map(([k, f]) => [k, k === 'REPORT' ? { ...f, d: f.d - 7 } : f]) }) });
+
+// ---- caught by the fact-checker -------------------------------------------------------------------------------------
+// Each of these logs once made the line come out, and the sentence was false. One change to a scene in which it is true.
+const ruled = (change) => (s) => ({ ...s, law: { ...s.law, rules: s.law.rules.map((r) => ({ ...r, ...change, amt: { ...r.amt, ...change.amt } })) } });
+const both2 = (...changes) => (s) => changes.reduce((x, f) => f(x), s);
+const typedAs = (typed) => (s) => ({ ...s, law: { ...s.law, typed }, rows: s.rows.map((r) => (r[0] === 'DRAFT' ? [r[0], { ...r[1], typed }] : r)) });
+/** The chain gets more links, after the holder at this place in it. */
+const moved = (at, ...links) => (s) => ({ ...s, rows: s.rows.map((r) => (r[0] === 'ITEM' ? [r[0], { ...r[1],
+  holders: r[1].holders.toSpliced(at < 0 ? r[1].holders.length : at, 0, ...links.map(([who, d, h, how]) => ({ who, d, s: h, how }))) }] : r)) });
+const stock = (id, good, n, d) => ['STOCK', { d, s: 3, firm: id, good, open: n, close: n, soldOutSlot: -1 }];
+const caughtRats = (who, n) => ['SOURCE', { d: 30, s: 5, who, good: 'rat', born: 0, caught: n, bought: 0, stolen: 0 }];
+const lawTwo = (short, d = 28, op = 'start') => lawOf({ ...law('Another law', short), id: 'L2' }, op, d);
+const CAUGHT = [
+  ['inform-gossip-03', 'last time some of it was left owing', alter('RENT', { d: 21 }, { paid: 20, owed: 4 })],
+  // whose it is, and since when
+  ['lend-gossip-04', 'he sold it for a day, and bought it back', both2(moved(3, [RUTH, 32, 5, 'sale'], [ODO, 33, 5, 'sale']),
+    add(sale(ODO, RUTH, 'bucket', 14, 32, 5), sale(RUTH, ODO, 'bucket', 14, 33, 5)))],
+  ['lend-gossip-04', 'he has sold it since the last call', both2(moved(-1, [NED, 47, 3, 'sale']), add(sale(ODO, NED, 'bucket', 14, 47, 3)))],
+  ['lend-petition-01', 'I have sold it since', both2(moved(-1, [RUTH, 33, 5, 'sale']), add(sale(HECTOR, RUTH, 'bucket', 14, 33, 5)))],
+  ['lend-gossip-13', 'it was sold on Tuesday and bought back on Thursday', both2(moved(-1, [RUTH, 36, 5, 'sale'], [HECTOR, 38, 5, 'sale']),
+    add(sale(HECTOR, RUTH, 'bucket', 14, 36, 5), sale(RUTH, HECTOR, 'bucket', 14, 38, 5)))],
+  ['lend-caption-03', 'he had it on loan himself, and never gave it back', add(lend(RUTH, HECTOR, 'bucket', 1, 20, 5, null))],
+  // the only one, and how many there are
+  ['lend-gossip-01', 'the blacksmith lives there, with five on his shelves', add(house(3, [NED, 28]), stock(16, 'bucket', 5, SUNDAY))],
+  ['lend-gossip-01', 'a smithy stands in the street', (s) => add(stock(16, 'bucket', 5, SUNDAY))({ ...s,
+    rows: s.rows.map((r) => (r[0] === 'STREET' ? [r[0], { ...r[1], street: 3 }] : r)) })],
+  ['lend-headline-06', 'a smithy stands in the street', (s) => add(stock(16, 'bucket', 5, 30))({ ...s,
+    rows: s.rows.map((r) => (r[0] === 'STREET' ? [r[0], { ...r[1], street: 3 }] : r)) })],
+  ['lend-headline-04', 'the other smithy was shut on Sunday, with four inside', add(stock(17, 'bucket', 4, 33))],
+  ['lend-headline-01', 'one house was called at twice', add(lend(HECTOR, MAGDA, 'bucket', 1, 33, 5), inspect(MAGDA, 0, 33, 5, [['bucket', 1]])),
+    moved(-1, [MAGDA, 33, 5, 'loan'], [HECTOR, 33, 6, 'back'])],
+  ['lend-headline-05', 'one more passed at the second try', add(inspect(40, 40, 29, 5, [], false), inspect(40, 40, 33, 5, [['bucket', 1]])), 13],
+  // who had it, and when
+  ['lend-headline-06', 'she borrowed it after the fine, and somebody else had it then', (s) => ({ ...s, rows: s.rows.flatMap((r) => (
+    r[0] === 'LEND' ? [lend(HECTOR, RUTH, 'bucket', 1, 30, 5), lend(HECTOR, MAGDA, 'bucket', 1, 30, 7)]
+      : same(r, 'INSPECT', { who: MAGDA }) ? [inspect(MAGDA, 1, 30, 7, [['bucket', 1]])]
+        : r[0] === 'ITEM' ? [token('bucket', [[HECTOR, 30, 3, 'own'], [RUTH, 30, 5, 'loan'], [HECTOR, 30, 6, 'back'], [MAGDA, 30, 7, 'loan'],
+          [HECTOR, 30, 8, 'back']])] : [r])) })],
+  ['lend-gossip-03', 'we live in the same house', alter('INSPECT', { who: JORY }, { home: 0 })],
+  ['lend-caption-01', 'the next call was on the next day', (s) => ({ ...s, rows: s.rows.map((r) => (same(r, 'INSPECT', { who: JORY })
+    ? inspect(JORY, 1, 31, 6, [['bucket', 1]]) : same(r, 'LEND', { to: JORY }) ? lend(HECTOR, JORY, 'bucket', 1, 31, 6)
+      : r[0] === 'ITEM' ? [r[0], { ...r[1], holders: r[1].holders.map((h, i) => (i > 2 ? { ...h, d: 31 } : h)) }] : r)) })],
+  ['lend-petition-03', 'most of them were made before the shop was mine', add(firm(16, NED), ['FIRM', { d: 30, s: 3, firm: 16, op: 'open',
+    paper: 28, purse: 28, fee: 0, spot: 11, staff: 1 }])],
+  ['lend-petition-04', 'he passed others last week, with another one', (s) => ({ ...s, week: [35, 41], rows: [...s.rows.map(([k, f]) => (
+    k === 'LAW' ? [k, f] : k === 'ITEM' ? [k, { ...f, d: f.d + 7, holders: f.holders.map((h) => ({ ...h, d: h.d + 7 })) }]
+      : k === 'LEND' ? [k, { ...f, d: f.d + 7, backDay: f.backDay + 7 }] : [k, { ...f, d: f.d + 7 }])), inspect(RUTH, 8, 30, 5, [['bucket', 1]])] })],
+  // what was typed, and what the rule says
+  ['lend-clerk-01', 'the law says whose', typedAs('Every house must have its own bucket')],
+  ['false-clerk-01', 'the law asks for a true report', typedAs('five shillings for every true report')],
+  ['false-clerk-01', 'reporting is what is forbidden', ruled({ do: 'ban', reward: 5, amt: undefined })],
+  // reports
+  ['false-gossip-03', 'he was fined for it', add(fine(JORY, 31, 5, 10))],
+  ['false-gossip-03', 'it was done on Sunday, and may be told tomorrow', alter('OFFENCE', { who: JORY }, { d: 34 })],
+  ['false-gossip-07', 'it was a report under another law', alter('REPORT', {}, { law: 'L2' })],
+  ['false-headline-06', 'it was a report under another law', alter('REPORT', { d: 28 }, { law: 'L2' })],
+  ['false-headline-06', 'he has stolen a hen, and no law forbids it', add(['SOURCE', { d: 29, s: 5, who: JORY, good: 'hen', born: 0, caught: 0,
+    bought: 0, stolen: 1 }])],
+  ['false-gossip-09', 'she has seen one since, and kept quiet', add(saw(PEG, NED, 37))],
+  ['false-gossip-09', 'another reward took its place', add(lawTwo('bounty report amt=9c', 35))],
+  ['false-headline-05', 'another reward took its place', add(lawTwo('bounty report amt=9c', 35))],
+  ['inform-notice-02', 'another reward took its place', add(lawTwo('bounty report amt=9c', 35))],
+  ['false-headline-05', 'the chest was empty the week before', add(lie(NED, PEG, 23, 0))],
+  ['false-gossip-13', 'they fell out because of the second report', (s) => ({ ...s, rows: s.rows.map((r) => (r[0] === 'BOND' ? bond(HECTOR, OTTILIE, 32) : r)) })],
+  ['false-gossip-13', 'it was the other one whose feelings changed', (s) => ({ ...s, rows: s.rows.map((r) => (r[0] === 'BOND' ? bond(OTTILIE, HECTOR, 30) : r)) })],
+  ['false-headline-03', 'none of the three was reported', alter('REPORT', { true: true }, { true: false })],
+  ['false-notice-01', 'nobody found two of the three', alter('REPORT', { true: true, who: NED }, { true: false })],
+  // informers
+  ['inform-gossip-03', 'the rent is shared by fewer than it was', add(['RENT', { d: 21, s: 6, home: 3, landlord: DORCAS, payer: NED, form: 'rent',
+    asked: 24, paid: 24, owed: 0 }])],
+  ['inform-gossip-05', 'one of the three was a sailor', both2(cut('REPORT', { about: RUTH }), alter('REPORT', { about: PEG }, { about: 210 }))],
+  ['inform-gossip-05', 'the friend counts on her, and she not on him', (s) => ({ ...s, rows: s.rows.map((r) => (r[0] === 'BOND' ? bond(JORY, NESSA, 23, 'friends') : r)) })],
+  ['inform-gossip-06', 'it was taught with gin and done with cloth', alter('OFFENCE', {}, { good: 'cloth' })],
+  ['inform-gossip-13', 'somebody else catches more than she does', add(caughtRats(NED, 12))],
+  ['inform-headline-07', 'he paid first', alter('CLAIM', {}, { s: 3 })],
+  ['inform-headline-08', 'another law paid them', alter('CLAIM', {}, { law: 'L2' })],
+  ['inform-caption-03', 'one told a lie, and is an informer too', add(lie(JORY, 60, 32))],
+  ['inform-caption-03', 'one broke the law, and nobody told', add(offence(RUTH, 31))],
+  ['inform-petition-02', 'the only breach on record came after', alter('OFFENCE', {}, { d: 30 })],
+  ['inform-clerk-02', 'a third informer was fined with no report', add(report(RUTH, 40, 30), fine(RUTH, 31, 5, 10))],
+];
+test('lend-gossip-09: not when the one with none in the house has a shop full of them', () => {
+  const s = lentAway({ name: 23, good: 'cloth', l: law('No cloth at home', 'ban own cloth') }), shop = add(firm(11, 23));
+  assert.equal(texts('lend-gossip-09', shop(s)).length, 1); assert.deepEqual(texts('lend-gossip-09', add(stock(11, 'cloth', 9, 29))(shop(s))), []);
+});
+for (const [id, what, ...more] of CAUGHT) test(`${id}: not when ${what}`, () => {
+  const changes = more.filter((x) => typeof x === 'function'), wrong = more.find((x) => typeof x === 'number'), { scene, says } = CASES[id];
+  const got = texts(id, both2(...changes)(scene(says[0])));
+  if (wrong === undefined) assert.deepEqual(got, []); else assert.match(got.join(), new RegExp(`passed ${wrong} houses`)); });
 
 // ---- every sentence, as printed -------------------------------------------------------------------------------------
 const SAID = {
@@ -798,6 +889,11 @@ else {
         44].map((d) => ['ITEM', { ...e, d: d + 4, holders: e.holders.filter((h) => h.d <= d && h.d > d - 7) }]);
     assert.deepEqual(texts('lend-gossip-04', { ...s, rows: [...s.rows.filter((r) => r[0] !== 'ITEM'), ...pieces] }),
         texts('lend-gossip-04', s));
+  });
+  test('every line bound here has been read against its condition by somebody who did not write it', () => {
+    const signed = JSON.parse(readFileSync(new URL('./inspection.reviewed.json', import.meta.url), 'utf8'));
+    assert.deepEqual(signed.map((x) => x.id).sort(), Object.keys(binders).sort());
+    for (const x of signed) assert.equal(x.by, 'factcheck-inspection');
   });
   test('no law, no week, or an empty log: no line and no error', () => {
     for (const [id, bind] of Object.entries(binders)) {

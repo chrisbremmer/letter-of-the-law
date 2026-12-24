@@ -5,16 +5,20 @@
 //   INSPECT  one for each person asked. A house passes when nobody in it fails, and it is "every house" only if none stands uncalled at.
 //   ITEM     a chain of holders. No query looks inside it, nor inside INSPECT.items, so both are read here from the whole record, and that
 //            is in refs. "The same" always means one token, in the hands of whoever showed exactly one of that thing just then: `shown`.
-//   LEND     without backDay the thing never came back. HOLD: whoever has none of a good may have no row, but a day has rows.
-//   REPORT   law is the law broken when a report is true, and may be the paying law or nothing when it is false. So no line leans on it
-//            to say who paid. `act` may be nothing for a false report: then the paying law says what was reported.
+//   LEND     without backDay the thing never came back. HOLD: whoever has none of a good may have no row, but a day has rows. It counts
+//            what people keep and not what stands in their shops, so "the only one" and "the town has" ask STOCK as well.
+//   REPORT   law is the law broken when a report is true, and the paying law or nothing when it is false. `act` may be nothing for a
+//            false report: then the paying law says what was reported, and a report with neither is not known to be of theft.
+//   BOND     what a feels for b. Whether b's feeling for a has turned as well is not said.
+//   CLAIM    a reward is paid as a CLAIM with act 'report'. It says which law paid, and, by its number, what came first.
 //   FINE     for a false report the act is 'falseReport'. No rule of the clerk's says that yet, so two lines wait for it.
-// Beyond the records in each brief these ask HOLD, HOUSE, STREET, INSPECT, OFFENCE, SOURCE, SALE, STOCK, FIRM, MAKE and FINE. Every such
-// question needs an answer above nothing, or counts rows first, so a record that is not written yet silences a line and never proves it.
-// Two lines are not here: see DROPPED at the end.
-import { GOODS, RECIPES } from '../../sim/data.js';
+// Beyond the records in each brief these ask HOLD, HOUSE, STREET, INSPECT, OFFENCE, SOURCE, SALE, STOCK, FIRM, MAKE, CLAIM, SAW and FINE.
+// Every such question needs an answer above nothing, or counts rows first, so a record that is not written yet
+// silences a line and never proves it. Two lines are not here: see DROPPED at the end.
+import { FIRMS, GOODS, RECIPES } from '../../sim/data.js';
 import { OBJ } from '../../clerk/words.js';
 import { ROSTER } from '../../data/roster.js';
+import { SITES } from '../../data/sites.js';
 import { fill } from '../claims.js';
 
 const YES = [true, 1], NO = [false, 0], PENNY = 1 / 6, PAID = [PENNY, 1e9], EVENING = [6, 11], WILF = 6;
@@ -69,7 +73,7 @@ function stopped(c, test, ops = ['repeal']) {
       ...ops.length > 1 ? [] : [c.is(ofLaw(c, {}, 'last', 'op'), '==', ops[0])], c.is(start(c), '<=', d - 7)] }; }
   return null; }
 
-const NARROW = ['is', 'to', 'at', 'when', 'if', 'after', 'unless', 'that'];
+const NARROW = ['is', 'to', 'for', 'at', 'when', 'if', 'after', 'unless', 'that'];
 /** For everybody, everywhere, always. */
 const plain = (r) => !NARROW.some((k) => r[k] !== undefined && !(k === 'at' && `${r.at}` === 'town'))
   && (!r.who || ['everyone', 'household'].includes(`${r.who}`));
@@ -80,9 +84,10 @@ const thingOf = (r) => { const all = goodsOf(r); return all.length === 1 && carr
 const keeps = (r) => ['own', 'hoard'].includes(r.act);
 /** Everybody has to keep one of something. */
 const keepOne = (r) => ['require', 'floor'].includes(r.do) && keeps(r) && plain(r) && thingOf(r) !== null
-  && (!r.amt || (r.amt.unit === 'item' && r.amt.n === 1 && !r.amt.of && !r.amt.per));
+  && (!r.amt || (r.amt.unit === 'item' && r.amt.n === 1 && !r.amt.of && !r.amt.per
+    && [undefined, 'person', 'household'].includes(r.amt.each)));
 /** One to a house, and not one to a person. */
-const perHouse = (r) => keepOne(r) && (r.amt?.each === 'household' || `${r.who}` === 'household');
+const perHouse = (r) => keepOne(r) && (r.amt?.each ?? `${r.who}`) === 'household';
 const oneEach = (c) => under(c, (r) => keepOne(r) && { good: thingOf(r) });
 const oneAHouse = (c) => under(c, (r) => perHouse(r) && { good: thingOf(r) });
 
@@ -96,6 +101,19 @@ const paying = (r) => { const n = reward(r); return n !== null && { n }; };
 /** The same for reports of theft and of nothing else. */
 const thieves = (r) => ((r.act === 'report' && ['steal', 'thief'].includes(r.about)) || (r.act === 'steal' && r.do === 'ban')) && paying(r);
 const pays = (c) => under(c, paying);
+
+/**
+ * No other law pays for reports from day d on. LAW does not say what a bounty is for, so any other must have paid for something, and never
+ * for a report. A reward beside a ban shows only when it is paid, so no report may have been paid for either.
+ */
+function noOtherReward(c, d) {
+  const kind = { do: ['bounty', 'subsidise'], d: till(c) }, ids = uniq(c.all('LAW', kind).map((e) => e.law));
+  const last = (law) => q('LAW', { law, d: till(c) }, 'last', 'op');
+  const live = ids.filter((x) => x !== c.law.id && LIVE.includes(c.ask(last(x))));
+  return [c.is(q('LAW', kind, 'distinct', 'law'), '==', ids.length), c.is(q('REPORT', { d: [d, end(c)] }, 'sum', 'paid'), '==', 0),
+    ...live.flatMap((law) => [c.is(q('CLAIM', { law, d: till(c) }), '>=', 1),
+      c.is(q('CLAIM', { law, act: 'report', d: till(c) }), '==', 0)])];
+}
 
 /** While the player writes: the rule is on the sheet, DRAFT has that very text, and there is no such law yet. */
 function drafting(c, test) {
@@ -119,27 +137,40 @@ const tokens = (c) => remember(c, 'tokens', () => {
     t.refs.push(e); m.set(e.item, t); }
   return [...m.values()]; });
 const before = (h, e) => h.d < e.d || (h.d === e.d && h.s < e.s), together = (h, e) => h.d === e.d && h.s === e.s;
+/** Every loan, by the two hours in which it went out, in which it came back, and by who had it. A chain can be long, and each link asks. */
+const loans = (c) => remember(c, 'loans', () => {
+  const out = new Map(), back = new Map(), to = new Map(), put = (m, k, l) => (m.has(k) ? m.get(k).push(l) : m.set(k, [l]));
+  for (const l of c.all('LEND', {})) { put(out, `${l.good} ${l.d} ${l.outSlot}`, l); put(to, `${l.good} ${l.to}`, l);
+    if (Number.isInteger(l.backDay)) put(back, `${l.good} ${l.backDay} ${l.backSlot}`, l); }
+  const at = (m) => (good, h) => m.get(`${good} ${h.d} ${h.s}`) ?? [];
+  return { out: at(out), back: at(back), to: (good, who) => to.get(`${good} ${who}`) ?? [] }; });
 /**
  * Where in the chain the token was at the moment of an event, or -1. Things change hands in the same two hours as the call, so there the
  * loan's own number must show that it came before, or went after.
  */
 function whereAt(c, t, e) {
+  const sent = (from, to, h) => loans(c).out(t.good, h).filter((l) => l.to === to && (from === null || l.from === from));
   return t.chain.findIndex((h, i) => {
-    const n = t.chain[i + 1], loans = (from, to, x) => c.all('LEND', { ...from, ...to, good: t.good, d: x.d, outSlot: x.s });
-    const came = together(h, e) && loans({}, { to: h.who }, h), went = n && together(n, e) && loans({ from: h.who }, { to: n.who }, n);
+    const n = t.chain[i + 1], came = together(h, e) && sent(null, h.who, h), went = n && together(n, e) && sent(h.who, n.who, n);
     return (before(h, e) || (came && came.length > 0 && came.every((l) => l.id < e.id)))
       && (!n || before(e, n) || (went && went.length > 0 && went.every((l) => l.id > e.id))); }); }
-/** Whose it was when chain[i] had it. A loan and its return change nothing, a sale does, and anything else leaves it unknown: null. */
-function ownerAt(c, t, i) {
-  let own = null;
-  for (let j = 0; j <= i; j++) {
-    const h = t.chain[j], p = t.chain[j - 1], at = { good: t.good, d: h.d, outSlot: h.s };
-    if (!p) { const lent = c.all('LEND', { to: h.who, ...at }); if (lent.length > 1) return null; own = lent[0]?.from ?? h.who; continue; }
-    if (c.all('LEND', { from: p.who, to: h.who, ...at }).length || c.all('LEND', { from: h.who, to: p.who, good: t.good, backDay: h.d,
-      backSlot: h.s }).length) continue;
-    if (c.all('SALE', { seller: p.who, buyer: h.who, made: t.good, d: h.d, slot: h.s }).length) own = h.who;
-    else if (own !== h.who) return null; }
-  return own; }
+/** It was in their hands on loan before the chain begins: then nobody can say from the chain whose it is. */
+const onLoan = (c, h, good) => loans(c).to(good, h.who).some((l) => (l.d < h.d || (l.d === h.d && l.outSlot < h.s))
+  && (!Number.isInteger(l.backDay) || l.backDay > h.d || (l.backDay === h.d && l.backSlot > h.s)));
+/** Whose it was at each link. A loan and its return change nothing, a sale does, and anything else leaves it unknown from then on. */
+const owners = (c, t) => remember(c, `owners ${t.item} ${t.good}`, () => { const L = loans(c), list = []; let own = null;
+  t.chain.forEach((h, j) => { const p = t.chain[j - 1];
+    if (!p) { const lent = L.out(t.good, h).filter((l) => l.to === h.who);
+      own = lent.length > 1 || (!lent.length && onLoan(c, h, t.good)) ? null : lent[0]?.from ?? h.who;
+    } else if (own !== null && !L.out(t.good, h).some((l) => l.from === p.who && l.to === h.who)
+        && !L.back(t.good, h).some((l) => l.from === h.who && l.to === p.who)) {
+      if (c.all('SALE', { seller: p.who, buyer: h.who, made: t.good, d: h.d, slot: h.s }).length) own = h.who;
+      else if (own !== h.who) own = null; }
+    list.push(own); });
+  return list; });
+const ownerAt = (c, t, i) => owners(c, t)[i] ?? null;
+/** It has been theirs from chain[i] to this day. */
+const stillTheirs = (c, t, i, who) => owners(c, t).every((own, j) => j < i || own === who);
 const has = (e, good) => (e.items ?? []).filter((x) => x.good === good && x.n > 1e-6);
 /**
  * Calls that somebody passed by showing one of the thing, where that one was a token: { e, t, i, owner }. They had one in all and the
@@ -159,7 +190,8 @@ const loanFor = (c, from, to, good, e) => c.all('LEND', { from, to, good, n: 1, 
 /** They bought the token themselves, one by itself: the sale, and where in the chain that was. */
 function boughtIt(c, t, who, upTo) {
   for (let j = Math.min(upTo, t.chain.length - 1); j >= 0; j--) {
-    const h = t.chain[j], p = t.chain[j - 1]; if (h.who !== who) continue;
+    const h = t.chain[j], p = t.chain[j - 1];
+    if (h.who !== who || (p && loans(c).back(t.good, h).some((l) => l.from === who && l.to === p.who))) continue;
     const s = c.all('SALE', { buyer: who, made: t.good, named: t.good, d: h.d, slot: h.s, ...(p && { seller: p.who }) });
     if (s.length === 1 && s[0].n === 1) return { sale: s[0], j }; }
   return null; }
@@ -174,6 +206,23 @@ function lodgers(c, homes, day) {
   const total = (l) => (l.length < 2 ? l[0] : plus(total(l.slice(0, l.length >> 1)), total(l.slice(l.length >> 1))));
   return { folk, heads: folk.length ? total(all.flatMap((e) => e.folk.map((p) => q('HOUSE', { id: e.id, folk: p })))) : null,
     when: all.map((e) => c.is(q('HOUSE', { home: e.home, d: [0, day] }, 'last'), '==', `E${e.id}`)) }; }
+const made = (good) => RECIPES.filter((r) => r.out === good).map((r) => r.tool);
+/** The kinds of shop that make the good, and so have it on their shelves. */
+const SHOPS = (good) => FIRMS.filter((f) => made(good).includes(f.tool)).map((f) => f.kind);
+/**
+ * No shop has a whole one on its shelves at the end of day d. HOLD counts what people keep, and not what their shops do. A shop that was
+ * shut that day has no row, so each is asked for its last one. near: only some shops matter.
+ */
+function bareShelves(c, good, d, near = () => true) {
+  if (!made(good).length) return [];
+  const ids = (k) => c.all(k, { good, d: [0, d] }).map((e) => e.firm), firms = uniq([...ids('STOCK'), ...ids('MAKE')]).filter(near);
+  return [c.is(q('FIRM', { d: [0, d] }), '>=', 1),
+    ...firms.map((firm) => c.is(q('STOCK', { firm, good, d: [0, d] }, 'last', 'close'), '<', 1))]; }
+/** The same for one street: shops that stand there, or may since they moved, and shops of those who live there. */
+const bareStreet = (c, good, d, street, folk) => bareShelves(c, good, d, (firm) => {
+  const own = c.all('FIRM', { firm, d: [0, d] });
+  return !own.length || own.some((e) => e.op === 'move') || folk.includes(own.at(-1).purse) || folk.includes(own.at(-1).paper)
+    || SITES.some((x) => x.street === street && SHOPS(good).includes(x.trade)); });
 /** Every house of a street passed this week, each with the same one, and nobody there showed another. */
 const oneForAll = (c, good) => streets(c).map(({ rec, street, homes }) => {
   const calls = { law: c.law.id, home: homes, d: c.week }, list = shown(c, good).filter((x) => homes.includes(x.e.home)), [first] = list;
@@ -182,16 +231,17 @@ const oneForAll = (c, good) => streets(c).map(({ rec, street, homes }) => {
   return { rec, homes, list, t: first.t, owner: first.owner, count: homesIn(list), when: [isToken(c, first.t),
     c.is(q('STREET', { street }), '==', homes.length), c.is(q('INSPECT', { ...calls, passed: NO }), '==', 0),
     c.is(homesIn(list), '==', homes.length)] }; }).filter(Boolean);
-/** Everybody's houses that had a call this week or since a day, and passed every one. */
-const passedHomes = (c, days) => { const calls = c.all('INSPECT', { law: c.law.id, d: days }).filter((e) => e.home >= 0);
-  const failed = new Set(calls.filter((e) => !YES.includes(e.passed)).map((e) => e.home));
-  return uniq(calls.map((e) => e.home)).filter((h) => !failed.has(h)); };
+/** The calls at which a house passed: nobody asked there in those two hours failed. */
+const passedCalls = (c, days) => group(c.all('INSPECT', { law: c.law.id, d: days }).filter((e) => e.home >= 0),
+  (e) => `${e.home} ${e.d} ${e.s}`).filter((l) => l.every((e) => YES.includes(e.passed))).flat();
 /** The one firm somebody owns and runs under their own name. MAKE names a firm, not a person. */
 function firmOf(c, who) {
   const mine = group(c.all('FIRM', { d: till(c) }), (e) => e.firm).map((l) => l.at(-1)).filter((e) => e.purse === who);
   if (mine.length !== 1) return null;
   const { firm } = mine[0], last = (of) => q('FIRM', { firm, d: till(c) }, 'last', of);
-  return { firm, when: [c.is(last('purse'), '==', who), c.is(last('paper'), '==', who), c.is(last('op'), '!=', 'ruin')] }; }
+  // one owner from first to last, or some of it was made by another
+  return { firm, when: [c.is(q('FIRM', { firm, d: till(c) }, 'distinct', 'purse'), '==', 1), c.is(last('purse'), '==', who),
+    c.is(last('paper'), '==', who), c.is(last('op'), '!=', 'ruin')] }; }
 /** Everyone whose firm has made this good since the law began: { who, made, sold, when }. */
 const makers = (c, good, days) => uniq(c.all('MAKE', { good, d: days }).map((e) => e.firm)).flatMap((firm) => {
   const who = c.ask(q('FIRM', { firm, d: till(c) }, 'last', 'purse')), f = resident(who) && firmOf(c, who);
@@ -211,6 +261,12 @@ const lentAndFined = (c, L) => (rulesOf(c).length !== 1 ? [] : c.all('FINE', { l
       c.is(q('INSPECT', { id: call.id, passed: NO }), '==', 1), c.is(q('FINE', { who: f.who, law: c.law.id, d: f.d }), '==', 1),
           c.is(its(f, 'sum'), '>=', PENNY)] }]; }); }));
 
+/** Words that say whose a thing must be, or that it may not go round. */
+const WHOSE = /\b(own\w*|belong\w*|borrow\w*|len[dt]\w*|loan\w*|shar\w*|its|their|theirs|his|her|hers|same|personal|private)\b|[’']s\b/i;
+/** Words that ask for a report to be right. */
+const RIGHT = new RegExp(`\\b(${['true truly truth\\w* correct\\w* right\\w* accurate\\w* honest\\w* prove[ns]? proof genuine real valid',
+  'confirm\\w* convict\\w* guilty actual\\w* false\\w* wrong\\w* mistaken leads? leading caught successful\\w*'].join(' ')
+  .replaceAll(' ', '|')})\\b`, 'i');
 const LENDING = {
   'lend-gossip-01': (c) => { const L = oneAHouse(c); return !L ? [] : streets(c).flatMap(({ rec, homes }) => {
     const live = lodgers(c, homes, end(c)), here = shown(c, L.good).filter((x) => homes.includes(x.e.home)); if (!live) return [];
@@ -218,7 +274,8 @@ const LENDING = {
       && l[0].t.chain.at(-1).who === l[0].owner).map((l) => ({
       fills: { item: item(c, l[0].t), place: c.street(rec, 'street', AT), count: c.words(homesIn(l)) },
       when: [...L.when, isToken(c, l[0].t), ...live.when, c.is(evening(live.folk, L.good, end(c)), '==', 1),      // "There's one"
-        c.is(evening(l[0].owner, L.good, end(c)), '==', 1), c.is(homesIn(l), '>=', 3)],
+        c.is(evening(l[0].owner, L.good, end(c)), '==', 1), c.is(homesIn(l), '>=', 3),
+        ...bareStreet(c, L.good, end(c), rec.street, live.folk)],
       refs: [l[0].t.refs.at(-1), ...l.map((x) => x.e)], score: l.length })); }); },
 
   'lend-gossip-03': (c) => { const L = oneEach(c); if (!L) return []; const all = shown(c, L.good);
@@ -228,7 +285,7 @@ const LENDING = {
           y.i).every((h) => h.who === x.owner)).map((y) => {
       const lent = (z) => q('LEND', { to: z.e.who, good: L.good, d: x.e.d }); return {
         fills: { item: item(c, x.t), friend: c.name(y.e.who), hour: c.hour(y.e, 's', SHORT) },
-        when: [...L.when, isToken(c, x.t), c.is(lent(x), '>=', 1), c.is(lent(y), '>=', 1),
+        when: [...L.when, isToken(c, x.t), c.is(lent(x), '>=', 1), c.is(lent(y), '>=', 1), c.is(its(y.e, 'home'), '!=', x.e.home),
             c.is(minus(its(y.e, 's'), its(x.e, 's')), '>', 0)],
         refs: [y.e, x.e, x.t.refs.at(-1)], people: [x.e.who], score: 12 - (y.e.s - x.e.s) }; })); },
 
@@ -236,7 +293,7 @@ const LENDING = {
     return group(shown(c, L.good, days), (x) => x.e.who).map((l) => { const [x] = l, calls = { who: x.e.who, law: c.law.id, d: days },
         n = q('INSPECT', { ...calls, passed: YES });
       if (l.some((y) => y.t !== x.t || y.owner !== x.owner) || x.owner === null || x.owner === x.e.who
-          || !during(c, l.at(-1).e)) return null;
+          || !during(c, l.at(-1).e) || !stillTheirs(c, x.t, x.i, x.owner)) return null;      // "throughout", and today
       return { fills: { name: c.name(x.e.who), count: c.words(n), item: item(c, x.t), friend: c.name(x.owner) },
         when: [...L.when, steady(c), isToken(c, x.t), c.is(n, '>=', 2), c.is(q('INSPECT', { ...calls, passed: NO }), '==', 0),
           c.is(n, '==', l.length), c.is(q('INSPECT', calls, 'distinct', 'week'), '==', l.length)],                // "weekly", "every time"
@@ -273,6 +330,9 @@ const LENDING = {
       const loans = c.all('LEND', { from: e.who, good, d: e.d }), [l] = loans;
       if (loans.length !== 1 || !resident(l.to) || l.outSlot < e.s - 1 || l.outSlot > e.s) return null;
       if (l.outSlot === e.s && l.id > e.id) return null; if (l.backDay === e.d && l.backSlot <= e.s) return null;
+      // whoever has a shop full of the things was never without
+      const shops = made(good).length ? uniq(c.all('FIRM', { d: till(c) }).filter((f) => [f.purse, f.paper].some((p) => [e.who,
+          l.to].includes(p))).map((f) => f.firm)) : [];
       const had = (who) => evening(who, good, e.d - 1), now = plus(had(l.to), its(l, 'n'));
       if (!whole(l.n) || !whole(c.ask(now))) return null;
       return { fills: { name: c.name(e.who), item: c.good(l, 'good', ONE), hour: c.hour(e, 's', SHORT), day: c.day(e, 'd'),
@@ -282,6 +342,8 @@ const LENDING = {
           ...[e.who, l.to].flatMap((who) => [c.is(minus(evening(who, good, e.d), had(who)), '==', 0),
             c.is(q('SALE', { buyer: who, made: good, d: e.d }), '==', 0), c.is(q('SALE', { seller: who, made: good, d: e.d }), '==', 0),
             c.is(q('SOURCE', { who, good, d: e.d }), '==', 0)]),
+          ...(made(good).length ? [c.is(q('FIRM', { d: till(c) }), '>=', 1)] : []),
+          ...shops.map((firm) => c.is(plus(q('STOCK', { firm, good }), q('MAKE', { firm, good })), '==', 0)),
           c.is(q('SALE', { d: [e.d - 6, e.d] }), '>=', 1), c.is(q('INSPECT', { who: l.to, d: e.d }), '==', 0)],
         refs: [l, e], people: [l.to], score: c.ask(now) }; })); },
 
@@ -292,10 +354,10 @@ const LENDING = {
   'lend-gossip-13': (c) => { const L = stopped(c, (r) => keepOne(r) && { good: thingOf(r) }); if (!L || end(c) - L.d < 3) return [];
     const stood = [L.from, L.d - 1], after = [L.d, end(c)];
     return tokens(c).filter((t) => t.good === L.good).map((t) => { const name = ownerAt(c, t, t.chain.length - 1);
-    if (!resident(name) || t.chain.at(-1).who !== name) return null;
+    if (!resident(name) || t.chain.at(-1).who !== name || t.chain.at(-1).d > L.d) return null;                 // "in since"
       const out = { from: name, good: L.good }, loans = c.all('LEND', { ...out, d: stood }), n = q('LEND', { ...out, d: stood });
       if (!loans.every((l) => l.n === 1 && t.chain.some((h, i) => i && h.who === l.to && t.chain[i - 1].who === name && h.d === l.d
-          && h.s === l.outSlot))) return null;
+          && h.s === l.outSlot && ownerAt(c, t, i - 1) === name))) return null;
       return { fills: { name: c.name(name), item: item(c, t), count: c.words(n), day: c.day(L.day) },
         when: [...L.when, isToken(c, t), c.is(n, '>=', 3), c.is(q('LEND', { ...out, d: after }), '==', 0),
             c.is(q('LEND', { ...out, backDay: null }), '==', 0),
@@ -325,10 +387,12 @@ const LENDING = {
 
   'lend-headline-01': (c) => { const L = oneAHouse(c); return !L ? [] : oneForAll(c, L.good).map((x) => ({
     fills: { place: c.street(x.rec, 'street'), item: item(c, x.t), count: c.count(x.count) },
-        when: [...L.when, ...x.when, c.is(x.count, '>=', 3)],
+        // "recorded": he wrote down one at each house, and no house twice
+        when: [...L.when, ...x.when, c.is(x.count, '>=', 3),
+          c.is(minus(q('INSPECT', { id: x.list.map((y) => y.e.id) }), x.count), '==', 0)],
     refs: [x.t.refs.at(-1), ...x.list.map((y) => y.e)], score: x.homes.length })); },
 
-  // HOLD may or may not count what stands unsold in the shops, so there must be none.
+  // HOLD does not count what stands unsold in the shops, so there must be none.
   'lend-headline-04': (c) => { const L = oneAHouse(c), homes = c.all('STREET', {}).map((e) => e.home); if (!L || !homes.length) return [];
     const { good } = L, d = end(c), n = q('HOLD', { who: -1, good, d, s: EVENING }, 'last', 'n'), calls = { law: c.law.id, d: c.week };
     const houses = q('INSPECT', { ...calls, home: homes, passed: YES }, 'distinct', 'home'),
@@ -336,30 +400,31 @@ const LENDING = {
     return [{ fills: { item: c.good(e, 'good', ONE), count: c.count(n) },
       when: [...L.when, c.is(minus(q('STREET', {}, 'distinct', 'home'), houses), '==', 0),
           c.is(q('INSPECT', { ...calls, passed: NO }), '==', 0),
-        c.is(n, '>=', 2), underHalf(c, n, houses), c.is(q('STOCK', { good, d }, 'sum', 'close'), '==', 0),
-        ...(RECIPES.some((r) => r.out === good) ? [c.is(q('STOCK', { good, d }), '>=', 1)] : [])],
+        c.is(n, '>=', 2), underHalf(c, n, houses), ...bareShelves(c, good, d),
+        ...(made(good).length ? [c.is(q('STOCK', { good, d: till(c) }), '>=', 1)] : [])],
       refs: [e, ...c.all('INSPECT', calls).slice(-3)], score: 40 }]; },
 
   'lend-headline-05': (c) => { const L = oneAHouse(c), days = L && since(c); if (!days) return [];
-    const homes = passedHomes(c, days), total = q('INSPECT', { law: c.law.id, d: days, home: homes, passed: YES }, 'distinct', 'home');
+    const calls = passedCalls(c, days), total = q('INSPECT', { id: calls.map((e) => e.id), passed: YES }, 'distinct', 'home');
     return makers(c, L.good, days).map((m) => { const n = c.ask(m.sold),
         [e] = c.all('MAKE', { firm: m.firm, good: L.good, d: days }).slice(-1); return {
       fills: { item: c.good(e, 'good', ONE), total: c.count(total), name: c.name(m.who), trade: c.role(m.who), count: c.count(m.sold) },
-      when: [...L.when, steady(c), ...m.when, c.is(q('INSPECT', { law: c.law.id, d: days, home: homes, passed: NO }), '==', 0),
-        c.is(total, '>=', 5), n ? c.is(over(total, m.sold), '>=', 5) : c.is(m.sold, '==', 0)],
+      when: [...L.when, steady(c), ...m.when, c.is(total, '>=', 5), n ? c.is(over(total, m.sold), '>=', 5) : c.is(m.sold, '==', 0)],
       refs: [...c.all('SALE', { seller: m.who, made: L.good, d: days }).slice(-2), e,
-          ...c.all('INSPECT', { law: c.law.id, d: c.week }).slice(-2)], score: homes.length - n }; }); },
+          ...c.all('INSPECT', { law: c.law.id, d: c.week }).slice(-2)], score: c.ask(total) - n }; }); },
 
   'lend-headline-06': (c) => { const L = oneEach(c); return !L ? [] : lentAndFined(c, L).flatMap((x) => {
     const home = streets(c).find((s) => s.homes.includes(x.call.home)), live = home && lodgers(c, home.homes, x.f.d);
     if (!live?.folk.includes(x.name)) return [];
-    return shown(c, L.good, [x.f.d, x.f.d]).filter((y) => y.t === x.t && y.owner === x.name && y.e.who !== x.name).map((y) => {
+    // the very loan that he was fined over
+    return shown(c, L.good, [x.f.d, x.f.d]).filter((y) => y.t === x.t && y.i === x.i && y.owner === x.name).map((y) => {
       const l = loanFor(c, x.name, y.e.who, L.good, y.e); return l && {
         fills: { item: item(c, x.t), place: c.street(home.rec, 'street', AT), friend: c.name(y.e.who), name: c.name(x.name),
             fine: c.money(x.f, 'sum') },
         when: [...x.when, ...live.when, counting(c, x.f.d), c.is(evening(live.folk, L.good, x.f.d), '==', 1),
             c.is(evening(live.folk, L.good, x.f.d - 1), '==', 1),
-          c.is(evening(x.name, L.good, x.f.d), '==', 1), c.is(q('INSPECT', { id: y.e.id, passed: YES }), '==', 1)],
+          c.is(evening(x.name, L.good, x.f.d), '==', 1), c.is(q('INSPECT', { id: y.e.id, passed: YES }), '==', 1),
+          ...bareStreet(c, L.good, x.f.d, home.rec.street, live.folk)],
         refs: [x.f, l, y.e], score: 30 }; }); }); },
 
   // The sum found is inside a list, so it is breakfast's sum less the loan, and must come to what the inspector counted.
@@ -381,7 +446,8 @@ const LENDING = {
     const all = shown(c, L.good), calls = c.all('INSPECT', { d: c.week });
     return all.flatMap((x) => { const next = calls.slice(calls.indexOf(calls.findLast((e) => e.home === x.e.home
         && e.d === x.e.d)) + 1).find((e) => e.home !== x.e.home);
-      return all.filter((y) => next && y.t === x.t && y.i > x.i && y.e.home === next.home && y.e.d === next.d
+      return all.filter((y) => next && next.d === x.e.d && next.s <= x.e.s + 1 && y.t === x.t
+          && y.i > x.i && y.e.home === next.home && y.e.d === next.d
           && y.e.s === next.s).map((y) => ({
         fills: { name: c.name(x.e.who), item: item(c, x.t), friend: c.name(y.e.who) },
         when: [...L.when, isToken(c, x.t), c.is(its(y.e, 'home'), '!=', x.e.home),
@@ -403,7 +469,8 @@ const LENDING = {
       refs: [l.at(-1).e, l[0].t.refs.at(-1), ...l.slice(0, -1).map((x) => x.e)], people: [l.at(-1).e.who], score: l.length })); },
 
   'lend-petition-01': (c) => { const L = oneEach(c); return !L ? [] : lentAndFined(c, L).map((x) => {
-    const others = shown(c, L.good).filter((y) => y.t === x.t && y.owner === x.name && y.e.home !== x.call.home); return others.length ? {
+    const others = shown(c, L.good).filter((y) => y.t === x.t && y.owner === x.name && y.e.home !== x.call.home);
+    return others.length && stillTheirs(c, x.t, x.i, x.name) ? {
       fills: { item: item(c, x.t), count: c.words(homesIn(others)) }, when: [...x.when, c.is(homesIn(others), '>=', 2)],
       refs: [x.f, x.t.refs.at(-1), ...others.map((y) => y.e)], people: [x.name], score: others.length } : null; }); },
 
@@ -415,24 +482,29 @@ const LENDING = {
       refs: [...c.all('MAKE', { firm: m.firm, good: L.good, d: days }).slice(-1), x.t.refs.at(-1), ...x.list.map((y) => y.e)],
           people: [m.who], score: x.homes.length }))); },
 
-  // Said on the last day before his own call. Every house he had passed by then that week had shown him the same one.
+  // Said on the last day before his own call. Every house he had passed by then, since the law began, had shown him the same one.
   'lend-petition-04': (c) => { const L = oneEach(c); return !L ? [] : c.all('INSPECT', { who: WILF, law: c.law.id, d: c.week }).slice(0,
         1).map((e) => {
-    if (e.d === c.week[0]) return null; const days = [c.week[0], e.d - 1], list = shown(c, L.good).filter((x) => x.e.d < e.d);
-    if (!list.length || list.some((x) => x.t !== list[0].t)) return null;
+    const from = c.ask(start(c)); if (e.d === c.week[0] || from === null) return null;
+    const days = [from, e.d - 1], list = shown(c, L.good, days).filter((x) => x.e.d < e.d);
+    if (!list.length || list.some((x) => x.t !== list[0].t || x.owner === WILF)) return null;
     return { fills: { count: c.words(homesIn(list)), item: item(c, list[0].t), day: c.day(e, 'd') },
       when: [...L.when, isToken(c, list[0].t), c.is({ get: 'person', where: { who: WILF }, of: 'role' }, '==', 'constable'),
           c.is(homesIn(list), '>=', 3),
         c.is(minus(q('INSPECT', { law: c.law.id, d: days, passed: YES }, 'distinct', 'home'), homesIn(list)), '==', 0),
-        counting(c, e.d - 1), c.is(evening(WILF, L.good, e.d - 1), '==', 0)],
+        counting(c, e.d - 1), c.is(evening(WILF, L.good, e.d - 1), '==', 0),
+        c.is(q('LEND', { from: WILF, good: L.good, backDay: null, d: till(c) }), '==', 0)],
       refs: [list.at(-1).e, e, list[0].t.refs.at(-1)], people: [WILF], score: list.length }; }); },
 
-  'lend-clerk-01': (c) => { const D = drafting(c, perHouse), typed = D && q('DRAFT', { id: D.e.id }, 'last', 'typed'); if (!D) return [];
+  // The rule has no place for an owner, so the words themselves are searched for one.
+  'lend-clerk-01': (c) => { const D = drafting(c, perHouse), typed = D && q('DRAFT', { id: D.e.id }, 'last', 'typed');
+    if (!D || WHOSE.test(D.e.typed)) return [];
     const law = fill('law', c.ask(typed), typed); return law.text && !law.text.endsWith('…')
         ? [{ fills: { law }, when: D.when, refs: [D.e], score: 1 }] : []; },
 
   // The fine is known only when it is the one amount on the sheet. What a bucket costs is the lowest price asked on the last day of trade.
-  'lend-clerk-03': (c) => { const D = drafting(c, (r) => perHouse(r) && r.pen?.kind === 'fine' && COINS[r.pen.unit ?? 'coin']);
+  'lend-clerk-03': (c) => {
+    const D = drafting(c, (r) => perHouse(r) && r.pen?.kind === 'fine' && !r.pen.good && COINS[r.pen.unit ?? 'coin']);
     if (!D) return [];
     const good = thingOf(D.rule), n = D.rule.pen.n * COINS[D.rule.pen.unit ?? 'coin'], fine = n !== 1 && onlyAmount(c, D.e, n);
     const offers = c.all('PRICE', { made: good, named: good, seller: RESIDENTS, d: [D.e.d - 7, D.e.d] }), e = offers.at(-1);
@@ -458,6 +530,11 @@ const watching = (c) => c.is(q('OFFENCE', { d: till(c) }), '>=', 1);
 const innocent = (c, who, d = till(c)) => [watching(c), c.is(q('OFFENCE', { who, d }), '==', 0)];
 /** Reported for theft: a false report may not say for what, and then the law that pays for thieves alone says it. */
 const forTheft = [null, 'steal'];
+/** Not a thief: no theft on record under any law, or under none. Taking back one's own is not one. */
+const noThief = (c, who) => [watching(c), c.is(q('OFFENCE', { who, act: 'steal', d: till(c) }), '==', 0),
+  c.is(q('THEFT', { who, d: till(c) }), '==', 0), c.is(q('SOURCE', { who, d: till(c) }, 'sum', 'stolen'), '==', 0)];
+/** What it was a report of: theft by name, or, where nothing is said, what this law pays for. */
+const ofTheft = (c, r) => forTheft.includes(r.act ?? null) && (r.act === 'steal' || r.law === c.law.id);
 const reports = (c, where) => c.all('REPORT', where).filter((r) => resident(r.who) && resident(r.about) && r.who !== r.about);
 const paidEach = (c, where, n) => [c.is(R(where, 'min', 'paid'), '==', n), c.is(R(where, 'max', 'paid'), '==', n)];
 /** The log goes back to those days, so an empty week was a quiet one. */
@@ -483,7 +560,9 @@ const FALSE = {
         n = R({ who, about, d: days }), did = { who: about, d: days };
       return during(c, l.at(-1)) ? { fills: { name: c.name(who), friend: c.name(about), count: c.words(n) },
         when: [...L.when, steady(c), c.is(n, '>=', 3), c.is(R({ about, true: YES, d: days }), '==', 0), c.is(q('OFFENCE', did), '==', 1),
-          c.is(q('OFFENCE', { ...did, seen: YES }), '==', 0)],                                                     // "that one got missed"
+          // "that one got missed": nobody saw, nobody told at the next daybreak, and no fine came of it
+          c.is(q('OFFENCE', { ...did, seen: YES }), '==', 0), c.is(q('OFFENCE', did, 'last', 'd'), '<', end(c)),
+          c.is(q('FINE', { who: about, d: days }), '==', 0)],
         refs: [l.at(-1), ...c.all('OFFENCE', did), ...l.slice(0, -1)], score: l.length } : null; }); },
 
   'false-gossip-04': (c) => { const L = pays(c), days = L && since(c); if (!days) return [];
@@ -495,24 +574,25 @@ const FALSE = {
         refs: [l.at(-1), ...c.all('FINE', x.fines).slice(-1), ...l.slice(0, -1)], score: l.length } : null; }); },
 
   'false-gossip-07': (c) => { const L = under(c, thieves); return !L ? []
-        : reports(c, { true: NO, d: c.week }).filter((r) => forTheft.includes(r.act ?? null)).flatMap((r) =>
+        : reports(c, { true: NO, d: c.week }).filter((r) => ofTheft(c, r)).flatMap((r) =>
     c.all('BOND', { a: [r.who, r.about], b: [r.who, r.about], turned: 'rivals', d: [r.d - 2, r.d - 1] }).slice(-1).map((b) => ({
       fills: { name: c.name(r.who), friend: c.name(r.about), day: c.day(b, 'd'), after: c.day(r, 'd') },
       when: [...L.when, c.is(minus(its(r, 'd'), its(b, 'd')), '>=', 1), c.is(minus(its(r, 'd'), its(b, 'd')), '<=', 2),
-          c.is(q('OFFENCE', { who: r.about, act: 'steal', d: till(c) }), '==', 0),
-        c.is(q('THEFT', { who: r.about, d: till(c) }), '==', 0), watching(c)],
+          ...noThief(c, r.about)],
       refs: [r, b], score: 10 - (r.d - b.d) }))); },
 
   'false-gossip-09': (c) => { const L = stopped(c, paying, ['repeal', 'expire']); if (!L || end(c) - L.d < 4) return [];
     return group(reports(c, { d: L.last }), (r) => r.who).map((l) => { const [{ who }] = l, n = R({ who, d: L.last }); return {
       fills: { day: c.day(L.day), name: c.name(who), count: c.words(n) },
-      when: [...L.when, c.is(n, '>=', 2), most(c, n, R({ who, d: L.last, true: NO })), c.is(R({ who, d: [L.d, end(c)] }), '==', 0)],
+      when: [...L.when, c.is(n, '>=', 2), most(c, n, R({ who, d: L.last, true: NO })), c.is(R({ who, d: [L.d, end(c)] }), '==', 0),
+          c.is(q('SAW', { who, d: [L.d, end(c)] }), '==', 0), ...noOtherReward(c, L.d)],      // "hasn't seen one since"
       refs: [...L.refs, ...l], score: l.length }; }); },
 
   'false-gossip-13': (c) => { const L = pays(c); if (!L) return [];
     const all = reports(c, { true: NO, paid: PAID, d: c.week }), quiet = (r) => c.is(q('OFFENCE', { who: r.about, d: r.d }), '==', 0);
     return all.flatMap((a) => all.filter((b) => b.who === a.about && b.about === a.who && b.d > a.d).flatMap((b) =>
-      c.all('BOND', { a: [a.who, a.about], b: [a.who, a.about], turned: 'rivals', d: [a.d, b.d] }).slice(0, 1).map((fell) => {
+      // a's feeling for b is what a BOND holds, and it must have turned before the answer, not because of it
+      c.all('BOND', { a: a.about, b: a.who, turned: 'rivals', d: [a.d, b.d - 1] }).slice(0, 1).map((fell) => {
         const friend = c.first(a.about), name = c.first(a.who); return friend.text === name.text ? null : {
           fills: { friend, day: c.day(a, 'd'), name, gain: c.money(a, 'paid', SP), after: c.day(b, 'd') },
           when: [...L.when, c.is(minus(its(a, 'paid'), its(b, 'paid')), '==', 0), watching(c), quiet(a), quiet(b),
@@ -524,6 +604,7 @@ const FALSE = {
     fills: { before: c.count(then), after: c.count(n), day: c.day(start(c)), count: c.count(did) },
     when: [...L.when, c.is(start(c), '==', c.week[0]), logged(c, was), watching(c), c.is(n, '>=', 2),
         c.is(minus(n, plus(then, then)), '>=', 0), underHalf(c, did, n),
+      c.is(minus(R({ d: c.week, true: YES }), did), '==', 0),                    // "of the crimes" reported, these took place
       most(c, n, R({ d: c.week, true: NO }))],
     refs: [...c.all('LAW', { law: c.law.id, op: 'start' }).slice(-1), ...c.all('REPORT', { d: c.week, true: NO }).slice(0, 5)],
         score: c.ask(n) }]; },
@@ -532,17 +613,18 @@ const FALSE = {
     const was = { d: L.last }, now = { d: [L.d, L.d + 6] }, n = R(was), then = R(now), did = (x) => q('OFFENCE', x);
     const ten = (x) => { const two = plus(x, x), four = plus(two, two); return plus(plus(four, four), two); };
     return [{ fills: { before: c.count(n), after: c.count(then), gain: c.money(R(was, 'max', 'paid')) },
-      when: [...L.when, ...paidEach(c, was, L.n), c.is(n, '>=', 2), c.is(minus(n, ten(then)), '>', 0), most(c, n, R({ ...was, true: NO })),
+      when: [...L.when, ...paidEach(c, { d: [L.from, L.d - 1] }, L.n), ...noOtherReward(c, L.d), c.is(n, '>=', 2), c.is(minus(n, ten(then)), '>', 0),
+        most(c, n, R({ ...was, true: NO })),
         c.is(minus(did(now), did(was)), '>=', 0), watching(c)],
       refs: [...L.refs, ...c.all('REPORT', was).slice(-4)], score: c.ask(n) }]; },
 
-  'false-headline-06': (c) => { const L = under(c, thieves); return !L ? [] : group(reports(c, { d: till(c) }), (r) => r.about).map((l) => {
-    const [{ who, about }] = l, all = R({ about, d: till(c) }), his = { who, about, act: forTheft, true: NO, paid: PAID, d: till(c) };
-    return during(c, l.at(-1)) ? {
+  'false-headline-06': (c) => { const L = under(c, thieves), days = L && since(c); if (!days) return [];
+    return group(reports(c, { d: till(c) }), (r) => r.about).map((l) => {
+    const [{ who, about }] = l, all = R({ about, d: till(c) }), his = { who, about, true: NO, paid: PAID, d: days };
+    return during(c, l.at(-1)) && l.every((r) => ofTheft(c, r)) ? {
       fills: { friend: c.name(about), count: c.count(all), name: c.name(who), gain: c.money(R(his, 'sum', 'paid')) },
-      when: [...L.when, c.is(all, '>=', 2), c.is(minus(all, R(his)), '==', 0),
-          c.is(q('OFFENCE', { who: about, act: 'steal', d: till(c) }), '==', 0),
-        c.is(q('THEFT', { who: about, d: till(c) }), '==', 0), watching(c)],
+      when: [...L.when, steady(c), c.is(all, '>=', 2), c.is(minus(all, plus(R({ ...his, act: 'steal' }),
+          R({ ...his, act: null, law: c.law.id }))), '==', 0), ...noThief(c, about)],
       refs: [...l].reverse(), score: 10 + l.length } : null; }); },
 
   'false-caption-04': (c) => { const L = pays(c); return !L ? [] : reports(c, { true: NO, paid: PAID, d: c.week }).map((r) => ({
@@ -566,9 +648,10 @@ const FALSE = {
             ...both.flatMap(once)],
         refs: [l.at(-1), ...c.all('FINE', x.fines).slice(-1), ...l.slice(0, -1)], people: [who], score: l.length } : null; }); },
 
-  'false-clerk-01': (c) => { const D = drafting(c, (r) => r.act === 'report' && paying(r)
-        && !['about', 'if', 'after', 'that', 'is', 'to'].some((k) => r[k] !== undefined));
-    const gain = D && onlyAmount(c, D.e, reward(D.rule)); return gain ? [{ fills: { gain: c.money(gain.q) },
+  // The rule has no place for "a true report", so the words themselves are searched for it.
+  'false-clerk-01': (c) => { const D = drafting(c, (r) => r.act === 'report' && ['bounty', 'subsidise'].includes(r.do) && paying(r)
+        && !['about', 'if', 'after', 'that', 'is', 'to', 'unless'].some((k) => r[k] !== undefined));
+    const gain = D && !RIGHT.test(D.e.typed) && onlyAmount(c, D.e, reward(D.rule)); return gain ? [{ fills: { gain: c.money(gain.q) },
         when: [...D.when, ...gain.when], refs: [D.e], score: 1 }] : []; },
 
   'false-clerk-02': (c) => { const L = pays(c); return !L ? [] : group(reports(c, { d: till(c) }),
@@ -581,6 +664,8 @@ const FALSE = {
         gain = R({ d: c.week }, 'sum', 'paid'); return !L ? [] : [{
     fills: { gain: c.money(gain), fine: c.money(q('FINE', { d: c.week }, 'sum', 'paid')), count: c.count(n), total: c.count(did) },
     when: [...L.when, c.is(gain, '>=', PENNY), underHalf(c, did, n), most(c, n, R({ d: c.week, true: NO })), watching(c),
+        // "found": whatever the constable did not see himself, somebody truly reported
+        c.is(minus(q('OFFENCE', { d: c.week, seen: NO }), R({ d: c.week, true: YES })), '<=', 0),
         c.is(q('FINE', { d: till(c) }), '>=', 1)],
     refs: [...c.all('REPORT', { d: c.week }).slice(-4), ...c.all('FINE', { d: c.week }).slice(-2)], score: c.ask(n) }]; },
 };
@@ -591,12 +676,17 @@ const keepingBan = (c) => (rulesOf(c).length === 1 ? under(c, (r) => r.do === 'b
     && { good: thingOf(r) }) : null);
 const caughtWith = (c, who, good, d) => c.all('OFFENCE', { who, law: c.law.id, good, d }).at(-1);
 /** The breach somebody saw: that person's one breach of that kind, on the day before it was told or that very day. */
-const breach = (c, s) => { const all = c.all('OFFENCE', { who: s.about, law: s.law, act: s.act, d: [s.d - 1, s.d] });
+const breach = (c, s) => { const all = c.all('OFFENCE', { who: s.about, law: s.law, act: s.act, d: [s.d - 1, s.d] })
+  .filter((e) => before(e, s));
 return uniq(all.map((e) => e.d)).length === 1 ? all[0] : null; };
 /** Only one resident is called this, and the log shows them at it that week. */
 const AT_WORK = { 'rat catcher': (c) => q('SOURCE', { who: 0, good: 'rat', d: c.week }, 'sum', 'caught'),
   constable: (c) => q('FINE', { by: WILF, d: c.week }), 'woodyard keeper': (c) => q('SALE', { seller: 30, made: 'wood', d: c.week }, 'sum',
       'n') };
+/** And nobody else does that work this week, whatever they are called: many a hand catches rats when there is money in it. */
+const ALONE = {
+  'rat catcher': (c) => [c.is(minus(q('SOURCE', { good: 'rat', d: c.week }, 'sum', 'caught'), AT_WORK['rat catcher'](c)), '==', 0)],
+  constable: () => [], 'woodyard keeper': (c) => [c.is(q('MAKE', { good: 'wood', d: c.week }, 'distinct', 'firm'), '==', 1)] };
 const onlyOne = (who) => ROSTER.slice(0, 203).filter((p) => p.role === ROSTER[who].role).length === 1;
 /** Days on which a sighting was of a breach in this same week: what is told at dawn was done the day before. */
 const seenDays = (c) => [c.week[0] + 1, c.week[1]];
@@ -610,6 +700,10 @@ const INFORMERS = {
     return [{ fills: { friend: c.name(r.about), name: c.name(r.who), day: c.day(now, 'd'), after: c.day(r, 'd'),
         item: c.good(o, 'good', ONE) },
       when: [...L.when, c.is(minus(its(now, 'asked'), its(was, 'asked')), '>=', 1), c.is(minus(its(r, 'd'), its(now, 'd')), '>=', 1),
+        // nothing was left over from last time, which might be asked for now
+        c.is(its(was, 'owed'), '==', 0),
+        // each pays a share, so it also goes up when somebody moves out: as many must have paid as before
+        c.is(minus(...[now, was].map((x) => q('RENT', { home: x.home, landlord: r.about, d: x.d }, 'distinct', 'payer'))), '==', 0),
         c.is(minus(its(r, 'd'), its(now, 'd')), '<=', 2), c.is(its(now, 'form'), '==', 'rent'), c.is(its(was, 'form'), '==', 'rent')],
       refs: [r, now, was, o], score: now.asked - was.asked }]; }); },
 
@@ -622,22 +716,26 @@ const INFORMERS = {
 
   'inform-gossip-05': (c) => { const L = pays(c), d = seenDays(c);
     return !L ? [] : group(c.all('SAW', { d: c.week }).filter((s) => resident(s.who) && resident(s.about)), (s) => s.who).map((l) => {
-    const [{ who, about: friend }] = l, told = R({ who, true: YES, d }, 'distinct', 'about'),
+    const [{ who, about: friend }] = l, told = R({ who, about: RESIDENTS, true: YES, d }, 'distinct', 'about'),
         hush = q('SAW', { who, d }, 'distinct', 'about');
     const last = (of) => q('BOND', { a: [who, friend], b: [who, friend], d: till(c) }, 'last', of); return {
       fills: { name: c.name(who), count: c.words(plus(told, hush)), total: c.words(told), first: c.first(who), friend: c.name(friend) },
       when: [...L.when, c.is(hush, '==', 1), c.is(told, '>=', 2), c.is(R({ who, about: friend, d: till(c) }), '==', 0),
-          c.is(last('turned'), '==', 'friends'),
+          // "whom they count as a friend": their own feeling, and nothing has turned between the two since
+          c.is(q('BOND', { a: who, b: friend, d: till(c) }, 'last', 'turned'), '==', 'friends'), c.is(last('turned'), '==', 'friends'),
         ...['REPORT', 'SAW'].map((k) => c.is(q(k, { who, d: c.week[0] }), '==', 0))],
       refs: [l[0], ...c.all('REPORT', { who, true: YES, d }), ...c.all('BOND',
           { a: [who, friend], b: [who, friend], d: till(c) }).slice(-1)], score: 20 + c.ask(told) }; }); },
 
+  // REPORT does not say with what, so the breach it tells of is looked up: it must be the very thing that was taught.
   'inform-gossip-06': (c) => reports(c, { law: c.law.id, true: YES, paid: PAID, d: c.week }).flatMap((r) =>
-    c.all('IDEA', { who: r.who, from: r.about, law: c.law.id, act: r.act, d: [0, r.d] }).filter((i) => before(i, r)).slice(-1).map((i) => ({
-      fills: { friend: c.name(r.about), name: c.name(r.who), day: c.day(r, 'd'), first: c.first(r.who), gain: c.money(r, 'paid', SP) },
-      when: [inForce(c), c.is(q('IDEA', { id: i.id, from: r.about, who: r.who }), '==', 1),
-          c.is(q('REPORT', { id: r.id, true: YES, act: i.act }), '==', 1)],
-      refs: [r, i], score: 25 }))),
+    c.all('IDEA', { who: r.who, from: r.about, law: c.law.id, act: r.act, d: [0, r.d] }).filter((i) => before(i, r)).slice(-1).map((i) => {
+      const did = { who: r.about, law: r.law, act: r.act, d: [r.d - 1, r.d] }; return {
+        fills: { friend: c.name(r.about), name: c.name(r.who), day: c.day(r, 'd'), first: c.first(r.who), gain: c.money(r, 'paid', SP) },
+        when: [inForce(c), c.is(q('IDEA', { id: i.id, from: r.about, who: r.who }), '==', 1),
+          c.is(q('REPORT', { id: r.id, true: YES, act: i.act }), '==', 1), c.is(q('OFFENCE', did), '>=', 1),
+          c.is(minus(q('OFFENCE', did), q('OFFENCE', { ...did, good: i.good ?? null })), '==', 0)],
+        refs: [r, i, ...c.all('OFFENCE', did).slice(-1)], score: 25 }; })),
 
   'inform-gossip-13': (c) => { const L = pays(c), d = seenDays(c);
     return !L ? [] : uniq(c.all('SAW', { d }).map((s) => s.about)).filter((p) => resident(p) && onlyOne(p)
@@ -645,7 +743,7 @@ const INFORMERS = {
     const n = q('SAW', { about: p, who: RESIDENTS, d }, 'distinct', 'who'); return {
       fills: { count: c.words(n), name: c.name(p), trade: c.role(p), first: c.first(p) },
       when: [...L.when, c.is(n, '>=', 3), c.is(R({ about: p, d: c.week }), '==', 0), c.is(R({ d: till(c) }), '>=', 1),
-          c.is(AT_WORK[ROSTER[p].role](c), '>=', 1)],
+          c.is(AT_WORK[ROSTER[p].role](c), '>=', 1), ...ALONE[ROSTER[p].role](c)],
       refs: c.all('SAW', { about: p, d }), score: 20 + c.ask(n) }; }); },
 
   'inform-headline-01': (c) => { const L = pays(c); if (!L) return []; const all = reports(c, { true: YES, paid: PAID, d: c.week });
@@ -675,13 +773,19 @@ const INFORMERS = {
       refs: [s, f], score: 15 }))),
 
   // He is the only constable, so a fine of his that follows a report is one he wrote out himself, whoever it is set down to.
+  // "Then paid": CLAIM is the payment, and it must stand after the fine. An engine that pays first never gets this line.
   'inform-headline-07': (c) => { const L = pays(c); return !L ? [] : reports(c,
         { about: WILF, true: YES, paid: PAID, d: c.week }).flatMap((r) => {
-    const fine = { who: WILF, law: r.law, act: r.act, d: r.d, by: [WILF, r.who] }, [f] = c.all('FINE', fine); return !f ? [] : [{
-      fills: { name: c.name(r.who), fine: c.money(f, 'sum'), gain: c.money(r, 'paid') },
+    const fine = { who: WILF, law: r.law, act: r.act, d: r.d, by: [WILF, r.who] }, [f] = c.all('FINE', fine),
+        [z] = c.all('CLAIM', { who: r.who, law: c.law.id, act: 'report', d: r.d });
+    if (!f || !z || !before(f, z) && !together(f, z)) return [];
+    return [{
+      fills: { name: c.name(r.who), fine: c.money(f, 'sum'), gain: c.money(z, 'paid') },
       when: [...L.when, c.is({ get: 'person', where: { who: WILF }, of: 'role' }, '==', 'constable'), c.is(q('FINE', fine), '==', 1),
-          c.is(R({ about: WILF, d: r.d }), '==', 1), c.is(its(f, 'sum'), '>=', PENNY)],
-      refs: [r, f], people: [WILF], score: 45 }]; }); },
+          c.is(minus(...[z, f].map((x) => its(x, together(f, z) ? 'id' : 's'))), '>', 0),
+          c.is(minus(its(z, 'paid'), its(r, 'paid')), '==', 0),
+          c.is(R({ about: WILF, d: r.d }), '==', 1), c.is(R({ who: r.who, d: r.d }), '==', 1), c.is(its(f, 'sum'), '>=', PENNY)],
+      refs: [r, f, z], people: [WILF], score: 45 }]; }); },
 
   'inform-headline-08': (c) => { const L = pays(c); if (!L) return [];
     const all = { true: YES, paid: PAID, d: c.week }, who = uniq(c.all('REPORT',
@@ -689,16 +793,23 @@ const INFORMERS = {
     const n = R({ paid: PAID, d: c.week }, 'distinct', 'who'); return who.length < 3 ? [] : [{
       fills: { count: c.count(n), law: c.typed() },
       when: [...L.when, steady(c), c.is(n, '>=', 3), c.is(n, '==', who.length), c.is(R({ paid: PAID, true: NO, d: c.week }), '==', 0),
+          // by this law, whose words are quoted, and not by another that pays as much
           ...paidEach(c, { paid: PAID, d: c.week }, L.n),
+          c.is(q('CLAIM', { law: c.law.id, act: 'report', d: c.week }, 'distinct', 'who'), '==', who.length),
+          c.is(q('CLAIM', { act: 'report', d: c.week }, 'distinct', 'law'), '==', 1),
         ...who.map((p) => c.is(R({ about: p, who: who.filter((x) => x !== p), true: YES, d: c.week }), '>=', 1))],
       refs: c.all('REPORT', all), people: who, score: 20 + who.length }]; },
 
   'inform-caption-03': (c) => { const L = pays(c); return !L ? [] : streets(c).map(({ rec, homes }) => { const live = lodgers(c, homes,
         end(c)); if (!live?.folk.length) return null;
     const told = R({ who: live.folk, true: YES, d: c.week }, 'distinct', 'who'),
-        did = R({ about: live.folk, true: YES, d: c.week }, 'distinct', 'about'); return {
+        did = R({ about: live.folk, true: YES, d: c.week }, 'distinct', 'about'),
+        known = c.all('REPORT', { true: YES, d: c.week }).map((r) => r.about), rest = live.folk.filter((p) => !known.includes(p)); return {
       fills: { place: c.street(rec, 'street'), count: c.count(told), total: c.count(did), after: c.count(live.heads) },
-      when: [...L.when, ...live.when, c.is(told, '>=', 1), c.is(did, '>=', 1), c.is(minus(plus(told, did), live.heads), '>', 0)],
+      // whoever told a lie has informed as well, and whoever broke the law and was not told on is an offender too
+      when: [...L.when, ...live.when, c.is(told, '>=', 1), c.is(did, '>=', 1), c.is(R({ who: live.folk, true: NO, d: c.week }), '==', 0),
+        watching(c), ...(rest.length ? [c.is(q('OFFENCE', { who: rest, d: c.week }), '==', 0)] : []),
+        c.is(minus(plus(told, did), live.heads), '>', 0)],
       refs: c.all('REPORT', { who: live.folk, true: YES, d: c.week }), people: [], score: c.ask(told) }; }); },
 
   'inform-caption-04': (c) => { const L = pays(c); return !L ? [] : reports(c,
@@ -718,15 +829,19 @@ const INFORMERS = {
   'inform-clerk-02': (c) => { const L = pays(c), days = L && since(c); if (!days) return [];
     const did = new Set(c.all('REPORT', { true: YES, d: days }).map((r) => r.about));
     const both = uniq(c.all('REPORT', { d: days }).map((r) => r.who)).filter((p) => resident(p) && did.has(p)),
+        others = uniq(c.all('REPORT', { d: days }).map((r) => r.who)).filter((p) => resident(p) && !did.has(p)),
         n = R({ who: both, d: days }, 'distinct', 'who'); return both.length < 2 ? [] : [{
       fills: { count: c.count(n) }, when: [...L.when, steady(c), c.is(n, '>=', 2),
-          c.is(minus(R({ about: both, true: YES, d: days }, 'distinct', 'about'), n), '==', 0)],
+          c.is(minus(R({ about: both, true: YES, d: days }, 'distinct', 'about'), n), '==', 0),
+          // whoever was fined with no report is on the list of offenders too
+          ...(others.length ? [c.is(q('FINE', { who: others, d: days }), '==', 0)] : [])],
       refs: c.all('REPORT', { who: both, d: days }).slice(-6), score: both.length }]; },
 
   'inform-notice-02': (c) => { const L = stopped(c, paying); return !L ? []
         : group(reports(c, { d: [L.d, end(c)] }), (r) => r.who).map((l) => { const [{ who }] = l, n = R({ who, d: [L.d, end(c)] }); return {
     fills: { day: c.day(L.day), name: c.name(who), count: c.count(n) },
-        when: [...L.when, c.is(n, '>=', 2), c.is(R({ who, d: [L.d, end(c)] }, 'sum', 'paid'), '==', 0)],
+        when: [...L.when, c.is(n, '>=', 2), c.is(R({ who, d: [L.d, end(c)] }, 'sum', 'paid'), '==', 0),
+          ...noOtherReward(c, L.d)],
     refs: [...l].reverse().concat(L.refs), score: l.length }; }); },
 };
 

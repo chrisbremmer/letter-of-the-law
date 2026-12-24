@@ -53,6 +53,7 @@ const inspect = (d, s, who, items, passed = true) =>
 const fine = (d, s, who, good, sum) => ['fine', { d, s, who, law: 'L1', act: 'keep', good, sum, paid: sum, spot: 3 }];
 const ship = (d, grain = 90) => ['ship', { d, s: 4, cargo: { grain }, price: { grain: 3 } }];
 const make = (d, firm, n, unitCost, good = 'bread') => ['make', { d, s: 3, firm, good, n, unitCost }];
+const larder = (d, baked = 0) => ['larder', { d, s: 11, food: baked ? 'bread' : 'fish', made: baked || 5 }];
 const job = (d, firm, who, op) => ['job', { d, s: 3, firm, who, op }];
 const takings = (d, who, sum) => ['income', { d, s: 11, who, source: 'takings', sum }];
 const hours = (d, firm, from, to) => ['hours', { d, s: 0, firm, mask: range(from, to).reduce((m, s) => m | 1 << s, 0), usual: 0 }];
@@ -87,10 +88,10 @@ function changed(scene, { law: l = scene.law, week = scene.week, fed = scene.fed
     out[key] = x === null || Array.isArray(x) ? x : [out[key][0], { ...out[key][1], ...x }]; }
   return { ...scene, law: l, week, fed, rows: out };
 }
-const seen = new Set();
+const seen = new Set(), FIRST = new Map();                                                 // the first scene of each line
 /** true: [[scene, sentence], ...], two or more. no: { why: changes to the first scene, after which the line says nothing } */
 function line(id, yes, no) {
-  seen.add(id);
+  seen.add(id); FIRST.set(id, yes[0][0]);
   test(id, () => {
     assert.ok(yes.length >= 2);
     for (const [scene, says] of yes) {
@@ -152,15 +153,15 @@ function line(id, yes, no) {
     ...many('buy', range(from, SUN).map((d) => sale(d, 5, ODO, HECTOR, good, n))), held: hold(SUN, HECTOR, good, left) } });
   line('hoarding-10', [[scene('Two loaves each a day', 'ration - bread amt=2i/day', 'bread', 2, WED, 6),
     '"Two loaves each a day." Hector\'s bought exactly that every day for five days, and has six loaves left over.'],
-    [scene('One fish each a day', 'ration - fish amt=1i/day', 'fish', 1, FRI, 4),
-      '"One fish each a day." Hector\'s bought exactly that every day for three days, and has four fish left over.']], {
+    [scene('Two fish each a day', 'ration - fish amt=2i/day', 'fish', 2, FRI, 4),
+      '"Two fish each a day." Hector\'s bought exactly that every day for three days, and has four fish left over.']], {
     'he missed a day': { buy2: null }, 'he bought more on one': { buy3: { n: 3 } }, 'he has three left': { held: { n: 3 } },
       'nobody counted what he has': { held: null },
     'it is by the week': { law: law('Two loaves each a week', 'ration - bread amt=2i/week') },
       'the figure in force is another': { change: after('amend', MON, 'L1', { do: ['ration'], amounts: [3] }) } }); }
 
 { const scene = (who, d, good, n, limit = 3) => ({ law: law('Shops sell that many', `cap sell ${good} amt=${limit}i/day who=shopkeeper`),
-  rows: { a: sale(d, 4, SHIP, who, good, n, 4, { spot: 14 }), call: ship(d) } });
+  rows: { a: sale(d, 4, SHIP, who, good, n, 4, { spot: 14 }), call: ship(d), home: hold(d, who, good, n) } });
   line('hoarding-12', [[scene(IVO, TUE, 'hen', 8), "The limit's for shops. Ivo met the ship on Tuesday and walked home with eight hens."],
     [scene(PEG, FRI, 'bucket', 4), "The limit's for shops. Peg met the ship on Friday and walked home with four buckets."]], {
     'he bought three': { a: { n: 3 } }, 'it is within the limit': { law: scene(IVO, TUE, 'hen', 8, 8).law },
@@ -170,7 +171,7 @@ function line(id, yes, no) {
 
 { const scene = (who, good, limit, had, sum, prices, d = TUE) =>
   ({ law: KEEP(good, limit), rows: { eve: hold(d - 1, who, good, had), then: hold(d, who, good, had), fine: fine(d, 5, who, good, sum),
-    ...many('sold', prices.map(([n, p]) => sale(d + 1, 5, who, NED, good, n, p))), day: sale(d, 3, ODO, PEG, 'cake', 1) } });
+    ...many('sold', prices.map(([n, p]) => sale(d + 1, 5, who, NED, good, n, p, { spot: 7 }))), day: sale(d, 3, ODO, PEG, 'cake', 1) } });
   line('hoarding-14', [[scene(IVO, 'bread', 4, 12, 4, [[5, 1.5], [3, 1.5]]),
     'Ivo was fined two shillings for eight loaves over the limit, then sold them for six shillings.'],
     [scene(PEG, 'cloth', 2, 4, 4, [[2, 3]], THU),
@@ -232,7 +233,7 @@ function line(id, yes, no) {
 
 { const scene = (who, good, d, n, was, now, coins) =>
   ({ law: law('That price and no more', `cap sell ${good} amt=${now}s`), rows: { a: sale(d, 5, ODO, who, good, n - 1, was),
-  b: sale(d, 6, ODO, who, good, 1, was), now: price(MON, ODO, good, coins ?? now) } });
+  b: sale(d, 6, ODO, who, good, 1, was), eve: price(20, ODO, good, was), now: price(MON, ODO, good, coins ?? now) } });
   line('hoarding-20', [[scene(DORCAS, 'bread', 18, 8, 9, 4),
     'Price of loaves falls to two shillings\nIt was four shillings and sixpence on Friday, when Dorcas Tull, landlord, bought eight.'],
     [scene(PEG, 'cake', 16, 4, 8, 5),
@@ -298,7 +299,7 @@ function line(id, yes, no) {
       'it began last week': { law: law('Three from sunset', 'cap buy bread amt=3i/day h=20-0', 14) } }); }
 
 { const scene = (who, good, d, n, was, now) => ({ law: law('That price and no more', `cap sell ${good} amt=${now}s`), people: [who],
-  rows: { a: sale(d, 5, ODO, who, good, n, was), now: price(SUN, ODO, good, now), left: hold(SUN, who, good, 1) } });
+  rows: { a: sale(d, 5, ODO, who, good, n, was), eve: price(20, ODO, good, was), now: price(SUN, ODO, good, now), left: hold(SUN, who, good, 1) } });
   line('hoarding-28', [[scene(DORCAS, 'bread', 18, 8, 9, 4),
     'I bought eight loaves at four shillings and sixpence each, and your law has made them two shillings. I ask for a law that puts mine back.'],
     [scene(NED, 'cloth', 15, 4, 12, 6),
@@ -354,7 +355,8 @@ function line(id, yes, no) {
 
 { const scene = (who, good, n, typed) =>
   ({ law: law(typed, `ration - ${good} amt=${n}i/day`),
-  rows: { a: sale(SUN, 4, ODO, who, good, n), back: queue(SUN, 7, 0, [[who, 7, 0]], [who]) } });
+  rows: { a: sale(SUN, 4, ODO, who, good, n), back: queue(SUN, 7, 0, [[who, 7, 0]], [who]),
+    before: queue(16, 4, 0, [[NED, 4, 1]]), sold: sale(16, 4, ODO, NED, 'bread', 1) } });
   line('hoarding-36', [[scene(DORCAS, 'bread', 2, 'Two loaves a day'),
     "BAKERY. By law, two loaves a day to each customer. Dorcas Tull has been back, and has had today's."],
     [scene(LUSK, 'cake', 3, 'Three cakes a day'),
@@ -392,7 +394,7 @@ const served = (d, s, ids, got, p = 4, seller = ODO) =>
 
 { const ids = [HECTOR, NED, RUTH], scene = (who, p, d) =>
   ({ law: BREAD(), rows: { line: waiting(d, 4, ids, [1, 1]), ...served(d, 4, ids, [1, 1]),
-  back: sale(d, 5, who, JORY, 'bread', 1, p, { spot: 3, covert: 1 }) } });
+  back: sale(d, 5, who, JORY, 'bread', 1, p, { spot: 3, covert: 1 }), home: house(40, [who]), door: street(40, 3) } });
   line('queues-04', [[scene(IVO, 9, TUE),
     "It's two shillings at the bakery and there's a queue. It's four shillings and sixpence at Ivo's back door and there isn't."],
     [scene(PEG, 5, FRI), "It's two shillings at the bakery and there's a queue. It's two shillings and sixpence at Peg's back door and there isn't."]], {
@@ -451,7 +453,7 @@ const served = (d, s, ids, got, p = 4, seller = ODO) =>
     'nobody counted that day': { now: null }, 'nobody counted before the cap': { was: null }, 'the law is a ration': { law: RATION() } }); }
 
 { const ids = [HECTOR, NED, PEG, RUTH, LUSK], scene = (d, all, got) =>
-  ({ law: BREAD(), rows: { line: waiting(d, 4, all, got), ...served(d, 4, all, got), shop0: stock(d, 0, 3, 0, 4),
+  ({ law: BREAD(), rows: { line: waiting(d, 4, all, got), ...served(d, 4, all, got), shop0: stock(d, 0, got.reduce((x, y) => x + y, 0), 0, 4),
   shop1: stock(d, 1, 0, 0) } });
   line('queues-14', [[scene(TUE, range(20, 113), [6, 4, 2]),
     'Every loaf sold at the lawful price\nOn Tuesday the bakeries had twelve. They had 94 customers.'],
@@ -555,7 +557,7 @@ const served = (d, s, ids, got, p = 4, seller = ODO) =>
       ...many(`none${i}x`, folk.map((who) => missed(d, who))) }; })); };
   const scene = (on, sizes, d) =>
     ({ law: null, rows: { ...homes(on, sizes), had: stock(d, 0, 40, 0, 5),
-    ...many('empty', range(d + 1, SUN).map((x) => stock(x, 0, 0, 0))) } });
+    ...many('empty', range(d + 1, SUN).map((x) => stock(x, 0, 0, 0))), ...many('food', range(d + 1, SUN).map((x) => larder(x))) } });
   const no = { 'one of them ate': { ate: null, none0x0: { ate: 1 } }, 'they live on two streets': { street0: { street: 5 } },
     'one house was empty': { home0: { folk: [] } }, 'they have moved': { later: house(40, [GUEST], 15) } };
   line('hunger-02', [[scene(3, [2, 1], TUE), "There's been no bread since Tuesday. Last night two houses on Hook Street had no supper."],
@@ -642,7 +644,7 @@ const served = (d, s, ids, got, p = 4, seller = ODO) =>
       'one could not': many('none', range(20, 41).map((who, i) => (i ? null : missed(TUE, who)))) }); }
 
 { const scene = (d, p, cost, n) =>
-  ({ law: BREAD(p), rows: { baked: make(d, 0, 40, cost), stopped: make(d + 1, 0, 0, cost), now: price(WED, ODO, 'bread', p),
+  ({ law: BREAD(p), rows: { baked: make(d, 0, 40, cost), stopped: make(d + 1, 0, 0, cost), ...many('food', range(d + 1, SUN).map((x) => larder(x))), now: price(WED, ODO, 'bread', p),
   ...many('none', range(20, 19 + n).map((who) => missed(SUN, who))) } });
   line('hunger-12', [[scene(TUE, 4, 6, 31),
     'No bread baked since Tuesday\nThe lawful price, two shillings, is less than a loaf costs to make. Last night 31 residents had no supper.'],
@@ -712,11 +714,11 @@ const served = (d, s, ids, got, p = 4, seller = ODO) =>
 { const scene = (giver, who, on) =>
   ({ law: null, people: [giver, who], rows: { ...many('ate', on.map((d) => fedBy(d, who, giver))), held: hold(SUN, giver, 'cloth', 3),
   others: hold(SUN, PEG, 'bread', 2), a: missed(SUN, 98), b: missed(SUN, 99) } });
-  line('hunger-19', [[scene(MAGDA, JORY, [MON, TUE, THU, SUN]),
+  line('hunger-19', [[scene(DORCAS, JORY, [MON, TUE, THU, SUN]),
     'I have given Jory Bick supper on four nights this week. I have no food left for tonight, and I ask the town to help.'],
     [scene(LUSK, OTTILIE, [WED, SAT]),
       'I have given Ottilie Marsh supper on two nights this week. I have no food left for tonight, and I ask the town to help.']], {
-    'it was once': { ate1: null, ate2: null, ate3: null }, 'he has a fish': { fish: hold(SUN, MAGDA, 'fish', 1) },
+    'it was once': { ate1: null, ate2: null, ate3: null }, 'he has a fish': { fish: hold(SUN, DORCAS, 'fish', 1) },
       'nobody counted': { held: null, others: null }, 'nobody missed supper': { a: null, b: null } }); }
 
 { const scene = (seller, d, p, cost, n) =>
@@ -731,11 +733,116 @@ const served = (d, s, ids, got, p = 4, seller = ODO) =>
       'one went without': many('none', range(20, 50).map((who, i) => (i ? null : missed(SUN, who)))),
       'the law is a ration': { law: RATION() } }); }
 
-test('every line of the file is bound and tested, or dropped with a reason', async () => {
-  const { readFileSync } = await import('node:fs'),
-    file = JSON.parse(readFileSync(new URL('../../lab/writing/shortage.json', import.meta.url)));
+// ---- caught by the fact-checker ------------------------------------------------------------------------------------------
+// Each of these logs once made the line come out, and the sentence was false. Changes to the first scene of the line.
+const two = law, AMENDED = after('amend', MON, 'L1', { do: ['ration'], amounts: [2] });
+const amended = (kind, amounts) => after('amend', MON, 'L1', { do: [kind], amounts }), shipPays = (d, p = 1) => price(d, SHIP, 'bread', p);
+const firm = (who) => ['firm', { d: 3, s: 3, firm: 1, op: 'front', paper: who, purse: ODO }];
+const CAUGHT = [
+  // hoarding
+  ['hoarding-02', 'a sailor lodges with him', { home: house(HECTOR, [HECTOR, 210]) }],
+  ['hoarding-06', 'one was born and one was eaten on the same day', { born: ['source',
+    { d: 18, s: 3, who: NESSA, good: 'bucket', born: 1 }] }],
+  ['hoarding-06', 'they were banned at the same time', { other: another('ban') }],
+  ['hoarding-06', 'the law was about something else when she bought them', { turned: after('amend', 14, 'L1', { do: ['cap'],
+    amounts: [3] }) }],
+  ['hoarding-07', 'the same law limits what cakes one may keep', { law: two('Two loaves, four cakes',
+    'ration - bread amt=2i/day ; cap own cake amt=4i') }],
+  ['hoarding-10', 'he had one before, so not all are left over', { held: { n: 11 } }],
+  ['hoarding-10', 'the law was changed to two, and he quotes the old one', { change: AMENDED }],
+  ['hoarding-10', 'the law also allows a fish', { law: two('Two loaves and a fish each a day',
+    'ration - bread amt=2i/day ; ration - fish amt=1i/day') }],
+  ['hoarding-12', 'he bought them for a shop, and took none home', { home: { n: 0 } }],
+  ['hoarding-12', 'the law limits buyers too', { law: two('Three hens',
+    'cap sell hen amt=3i/day who=shopkeeper ; cap buy hen amt=3i/day') }],
+  ['hoarding-12', 'another law limits buyers', { other: another('ration') }],
+  ['hoarding-14', 'he was fined for buying', { law: two('Four to keep, two to buy', 'cap own bread amt=4i ; cap buy bread amt=2i/day') }],
+  ['hoarding-14', 'he sold loaves from a bakery', { sold0: { spot: 10 }, sold1: { spot: 10 } }],
+  ['hoarding-16', 'the town sold them to the ship', { now0: { buyer: SHIP }, now1: { buyer: SHIP } }],
+  ['hoarding-17', 'he had come back, and the last loaves were two', { a: { n: 6 }, b: null,
+    peg: sale(MON, 5, ODO, PEG, 'bread', 1), again: sale(MON, 5, ODO, DORCAS, 'bread', 2), line: queue(MON, 5, 0, [[DORCAS, 5, 6],
+    [PEG, 5, 1], [DORCAS, 5, 2], [HECTOR, 5, 0]], [HECTOR]) }],
+  ['hoarding-18', 'the two figures do not add up to the third', { shop0: { close: 3.4 }, shop1: { close: 0 }, home0: { n: 400.4 } }],
+  ['hoarding-19', 'somebody was fined for keeping more', { fine: fine(FRI, 4, HECTOR, 'bread', 4) }],
+  ['hoarding-19', 'he called on more for another law', { more: ['inspect', { d: FRI, s: 5, home: 60, who: 60, law: 'L2', items: [],
+    passed: true }] }],
+  ['hoarding-20', 'it was as cheap the day before the law', { eve: { price: 4 } }],
+  ['hoarding-20', 'it fell by less than a penny', { a: { price: 4.05 }, b: { price: 4.05 }, eve: { price: 4.05 } }],
+  ['hoarding-20', 'four coins is what one may spend in a week', { law: two('Two shillings a week on bread', 'cap buy bread amt=4s/week') }],
+  ['hoarding-21', 'they were sailors', Object.assign({}, ...range(0, 4).map((i) => ({ [`ate${i}`]: fedBy(WED, 210 + i, DORCAS) })))],
+  ['hoarding-22', 'the same law limits what cakes one may keep', { law: two('Two loaves, four cakes',
+    'ration - bread amt=2i/day ; cap own cake amt=4i') }],
+  ['hoarding-25', 'he had lent his own three away', { lent: lend(TUE, JORY, NED, 'bread', 3, 4) }],
+  ['hoarding-28', 'it was as cheap the day before the law', { eve: { price: 4 } }],
+  ['hoarding-28', 'he ate those, and bought another since', { more: sale(SAT, 5, ODO, DORCAS, 'bread', 1) }],
+  ['hoarding-29', 'the law limits everything', { law: { ...law('Two of anything each', 'cap buy bucket amt=2i/day'),
+    record: { ...law('Two', 'cap buy bucket amt=2i/day').record, rules: [{ do: 'cap', act: 'buy', obj: ['goods', 'bucket'],
+    amt: { n: 2, unit: 'item' } }] } } }],
+  ['hoarding-30', 'he was fined for buying', { law: two('Four to keep, two to buy', 'cap own bread amt=4i ; cap buy bread amt=2i/day') }],
+  ['hoarding-31', 'she has signed the register as a baker', { trade: ['trade',
+    { d: MON, s: 5, who: DORCAS, from: 'landlord', to: 'baker', law: 'L1' }] }],
+  ['hoarding-31', 'a bakery took her on', { shop: stock(MON, 0, 9, 9), job: job(MON, 0, DORCAS, 'hire') }],
+  ['hoarding-31', 'a second rule caps everybody', { law: two('Bakers two shillings, all three',
+    'cap sell bread amt=4s who=baker ; cap sell bread amt=6s') }],
+  ['hoarding-32', 'another law limits keeping', { other: another('cap') }],
+  ['hoarding-35', 'he had eaten those, and bought others',
+    { m1: sale(FRI, 5, ODO, IVO, 'bread', 2, 5), m2: sale(SAT, 5, ODO, IVO, 'bread', 2, 5) }],
+  ['hoarding-35', 'it is a bakery he lends his name to', { paper: firm(IVO) }],
+  ['hoarding-36', 'she had them at a back door, and it was her first visit', { a: { seller: IVO, spot: 3 } }],
+  ['hoarding-36', 'it is two of any food', { law: two('Two meals a day', 'ration - food amt=2i/day') }],
+  // queues
+  ['queues-01', 'it had been open at dawn', { open: ['hours', { d: TUE, s: 0, firm: 0, mask: 0b1111110100, usual: 0 }] }],
+  ['queues-02', 'the law was changed, and he quotes the old one', { change: amended('ban', []) }],
+  ['queues-02', 'they queued elsewhere at four',
+    { other: queue(WED, 4, 1, [[RUTH, 2, 1]]), sold: sale(WED, 4, LAVINIA, RUTH, 'bread', 1) }],
+  ['queues-04', 'it was in a street where he does not live', { door: { street: 5 } }],
+  ['queues-04', 'nobody knows where he lives', { home: null }],
+  ['queues-04', 'it is dearer by less than a penny', { back: { price: 4.05 } }],
+  ['queues-06', 'the law was changed, and he quotes the old one', { change: AMENDED }],
+  ['queues-07', 'it was dearer by less than a penny', { old: { price: 4.05 } }],
+  ['queues-07', 'the law was no cap when it began', { change: amended('cap', [4]) }],
+  ['queues-08', 'she had sold two that day', { less: sale(TUE, 4, DORCAS, NED, 'bread', 2, 4, { spot: 7 }) }],
+  ['queues-12', 'a longer queue once came as it opened',
+    { old: waiting(9, 3, range(20, 29), [1]), oldSale: sale(9, 3, ODO, 20, 'bread', 1) }],
+  ['queues-14', 'the baker ate three', { shop0: { open: 15 } }],
+  ['queues-14', 'more were baked than sold', { baked: make(TUE, 0, 5, 3) }],
+  ['queues-14', 'some customers never queued, and came for cake', { cake: sale(TUE, 7, ODO, HECTOR, 'cake', 1) }],
+  ['queues-17', 'another baker still asks the old price', { other: price(SUN, LAVINIA, 'bread', 4) }],
+  ['queues-17', 'another bakery sold it for less', { less: sale(20, 3, LAVINIA, NED, 'bread', 1, 3) }],
+  ['queues-22', 'she had rented two rooms', { c: sale(TUE, 5, DORCAS, DORCAS, 'lodging', 6) }],
+  ['queues-28', 'I was served by two bakers in one hour', { more: sale(TUE, 4, LAVINIA, HECTOR, 'bread', 1) }],
+  ['queues-32', 'somebody had a cake before her', { early: sale(TUE, 3, ODO, JORY, 'cake', 1) }],
+  ['queues-32', 'the law says how many one may be sold', { law: two('Two at two shillings',
+    'cap sell bread amt=4s ; cap sell bread amt=2i/sale') }],
+  ['queues-33', 'there was some on Wednesday, baked at ten and gone by noon', { empty2: { soldOutSlot: 6 } }],
+  ['queues-33', 'the next is a week from today',
+    { next: stock(34, 0, 40, 9), more: stock(31, 0, 0, 0), m2: stock(32, 0, 0, 0), m3: stock(33, 0, 0, 0) }],
+  // hunger
+  ['hunger-02', 'loaves were sold at the market', { some: sale(THU, 5, IVO, NED, 'bread', 1, 9, { spot: 7 }) }],
+  ['hunger-02', 'somebody has baked at home', { home: larder(THU, 2) }],
+  ['hunger-12', 'somebody has baked at home', { home: larder(FRI, 2) }],
+  ['hunger-06', 'he has left since', { left: job(FRI, 2, JORY, 'quit') }],
+  ['hunger-08', 'the law was not about bread when it began', { change: amended('cap', [4]) }],
+  ['hunger-12', 'grain is cheap again, and it costs less now', { stopped: { unitCost: 3 } }],
+  ['hunger-17', 'he has what a loaf costs, to the penny', { purse: { coins: 9 }, now: { price: 9.05 } }],
+  ['hunger-19', 'the giver keeps a bakery', Object.assign({ held: hold(SUN, ODO, 'cloth', 3) },
+    ...[MON, TUE, THU, SUN].map((d, i) => ({ [`ate${i}`]: fedBy(d, JORY, ODO) })))],
+  ['hunger-20', 'grain is cheap again, and it costs less now', { stopped: make(SAT, 0, 0, 3) }],
+];
+for (const [id, why, change] of CAUGHT) test(`${id}, though ${why}`, () => {
+  assert.deepEqual(claims(id, changed(FIRST.get(id), change)).map((m) => m.text), []); });
+test('what the ship pays for a loaf is not what a loaf costs', () => {
+  for (const [id, rows, text] of [
+    ['hunger-04', { s0: shipPays(20), s1: shipPays(SUN, 2) }, FIRST.get('hunger-04')],
+    ['hunger-17', { s1: shipPays(SUN, 2) }, FIRST.get('hunger-17')]]) {
+    const [plain] = claims(id, text), [made] = claims(id, changed(text, rows)); assert.equal(made?.text, plain.text, id); } });
+test('what she ate at supper was in the house when she came home', () => {
+  const [made] = claims('queues-08', changed(FIRST.get('queues-08'), { ate: supper(TUE, DORCAS) }));
+  assert.match(made.text, /went home to eight loaves/); });
+
+test('every line of the file is bound and tested, or dropped with a reason', () => {
   const ids = Object.keys(LINES).filter((id) => /^(hoarding|queues|hunger)-/.test(id)).sort(), bound = Object.keys(binders).sort();
-  assert.ok(file); assert.deepEqual([...bound, ...Object.keys(DROPPED)].sort(), ids); assert.deepEqual([...seen].sort(), bound);
+  assert.deepEqual([...bound, ...Object.keys(DROPPED)].sort(), ids); assert.deepEqual([...seen].sort(), bound);
 });
 test('a town with no laws and no records has nothing to say', () => {
   const c = binder(createLog([]), { law: null, days: [MON, SUN], speech: true });

@@ -3,6 +3,7 @@
 // The logs are small ones, written by the real recorder in the fields of CONTRACTS 7.3. Weeks 0 to 2 are days 14 to 34.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createLog, createRecords } from '../../game/sim/records.js';
 import { addFrames, binder, check, failed } from '../../game/story/claims.js';
 import { LINES } from '../../game/story/lines.js';
@@ -56,13 +57,13 @@ function logOf(w) {
   for (let d = 14; d <= w.until; d++) for (const f of w.firms) if (f.op === 'open') {
     const now = hoursOf(w, OWNER[f.firm], d); if (w.uncounted?.(f.firm, d)) continue;
     rec.hours({ firm: f.firm, mask: mask(now), usual: mask(w.usual[OWNER[f.firm]] ?? USUAL[f.spot] ?? []), d, s: 3 });
-    rec.job({ firm: f.firm, staff: 2, wage: 3, startSlot: Math.min(...now), d, s: 3 }); }
+    rec.job({ firm: f.firm, staff: w.alone ? 0 : 2, wage: 3, startSlot: now.length ? Math.min(...now) : 5, d, s: 3 }); }
   for (const [k, f] of w.recs) rec[k](f);
   return createLog([0, 1, 2].map((n) => rec.week(n)));
 }
 /** Every sentence a line can say of this town, each one checked by the claim's own check. */
 function said(id, w, week = WEEK) {
-  const log = logOf(w), law = { id: LAW, n: 1, typed: w.typed, rules: w.rules, history: w.history, laws: [], start: { day: MON },
+  const log = logOf(w), law = { id: w.id ?? LAW, n: 1, typed: w.typed, rules: w.rules, history: w.history, laws: [], start: { day: MON },
     end: null };
   const c = binder(log, { law, days: week, speech: ['gossip', 'petition'].includes(LINES[id].kind) });
   return binders[id](c).map((x) => c.make(id, x)).filter(Boolean).map((made) => {
@@ -136,10 +137,11 @@ const CASES = {
     [2, 8, 9, 10]), 'shuts earlier than the law asks': (w) => w.keep(MAGDA, 22, [2, 8]),
     'the law ends at that very hour': (w) => { w.rules[0].when.hours = [20, 4]; } } },
   'sh-gossip-02': { towns: [
-    [() => comply(comply(shifted({ d: 21 }), CLEM, 10), OSBERT, 10).visit(JORY, MAGDA, 23, 2).visit(NED, MAGDA, 24, 2),
+    [() => comply(comply(shifted({ d: 21 }), CLEM, 10), OSBERT, 10).visit(JORY, MAGDA, 23, 2).visit(NED, MAGDA, 24, 2).sell(MAGDA, 23, 2)
+      .sell(MAGDA, 24, 2, { buyer: NED }),
       'You can\'t get a drink at eight at night now. You can get one at four in the morning. Ned and I have both checked.'],
     [() => comply(comply(shifted({ who: CLEM, ban: [22, 6], h: 7, d: 21 }), MAGDA, 11), OSBERT, 11).visit(PEG, CLEM, 23, 7).visit(WILF,
-      CLEM, 26, 7), 'You can\'t get a drink at ten at night now. You can get one at two in the afternoon. Wilf and I have both checked.']]
+      CLEM, 26, 7).sell(CLEM, 23, 7, { buyer: PEG }).sell(CLEM, 26, 7, { buyer: WILF }), 'You can\'t get a drink at ten at night now. You can get one at two in the afternoon. Wilf and I have both checked.']]
     .map(([f, s]) => [() => { const w = f();
       for (const who of [MAGDA, CLEM, OSBERT]) if (!w.recs.some(([k, x]) => k === 'why' && x.who === who)) w.add('why',
       { who, act: 'shift', law: LAW, change: null, d: 21, s: 3 }); return w; }, s]),
@@ -193,20 +195,10 @@ const CASES = {
     'the change left that hour alone': (w) => { w.rules = [{ ...w.rules[0], when: { hours: [20, 0] } }]; },
       'they still open then': (w) => w.keep(MAGDA, 28, [2, 6, 8, 9]), 'the new hour is an old one': (w) => w.keep(MAGDA, 26, [2, 6, 8, 9]),
     'the new hour is forbidden too': (w) => { w.rules = [{ ...w.rules[0], when: { hours: [20, 14] } }]; } } },
-  'sh-gossip-12': { towns: [
-    [() => priced(shifted({ ban: [18, 0] }), MAGDA, 4, 6),
-      'Magda\'s ale was two shillings in the evenings. Evenings are banned, so now it\'s three shillings, at four in the morning.'],
-    [() => priced(shifted({ who: OSBERT, ban: [18, 6], h: 6 }), OSBERT, 3, 5),
-      'Osbert\'s ale was one shilling and sixpence in the evenings. Evenings are banned, so now it\'s two shillings and sixpence, at noon.']],
-  spoil: { ...spoilMove, 'the price fell': but('price', (f) => f.d === SUN, { price: 3 }),
-    'the price stood still': but('price', (f) => f.d === SUN, { price: 4 }),
-    'it is not sold as ale': but('price', (f) => f.d === SUN, { named: 'cordial' }),
-    'they were shut in the evenings before': (w) => w.keep(MAGDA, 20, [7, 8]),
-      'half the evening is left': (w) => { w.rules[0].when.hours = [20, 0]; } } },
   'sh-gossip-13': { towns: [
-    [() => shifted().visit(JORY, MAGDA, 24, 2),
+    [() => alone(shifted().visit(JORY, MAGDA, 24, 2)),
       'Magda opens at four in the morning now, to keep the law. I looked in on Thursday. That made two of us.'],
-    [() => shifted({ who: OSBERT, ban: [22, 6], h: 5 }).visit(PEG, OSBERT, 26, 5),
+    [() => alone(shifted({ who: OSBERT, ban: [22, 6], h: 5 }).visit(PEG, OSBERT, 26, 5)),
       'Osbert opens at ten in the morning now, to keep the law. I looked in on Saturday. That made two of us.']],
   spoil: { ...spoilMove, 'somebody else was there': (w) => w.visit(NED, MAGDA, 24, 2),
     'it was the keeper': but('visit', () => true, { who: MAGDA }), 'it was a sailor': but('visit', () => true, { who: 230 }),
@@ -223,15 +215,15 @@ const CASES = {
   'sh-headline-01': { towns: [
     [() => inStep(),
       'Evening ban kept by every tavern\nAll three were shut at eight at night. All three were open at four in the morning.'],
-    [() => inStep({ ban: [22, 6], h: 6 }),
-      'Evening ban kept by every tavern\nAll three were shut at ten at night. All three were open at noon.']],
+    [() => inStep({ ban: [18, 6], h: 6 }),
+      'Evening ban kept by every tavern\nAll three were shut at six in the evening. All three were open at noon.']],
   spoil: { ...spoilMove, 'one opened late one night': (w) => { w.keep(CLEM, 24, [2, 8, 9, 10]).keep(CLEM, 25, [2, 8, 9]); },
     'one keeps another hour': (w) => w.keep(CLEM, 21, [3, 8, 9]), 'one moved for reasons of its own': without('why', (f) => f.who === CLEM),
     'there are only two': (w) => { w.firms = w.firms.filter((f) => f.firm !== 6); },
       'the ban begins in the afternoon': (w) => { w.rules[0].when.hours = [16, 0]; },
       'one day was not counted': (w) => { w.uncounted = (f, d) => f === 5 && d === 24; } } },
   'sh-headline-03': { towns: [
-    [() => noisy({ h: 2 }),
+    [() => noisy({ ban: [18, 0], h: 2 }),
       'Quiet evening on Net Lane\nNobody broke the noise law. Magda Quist, tavern keeper, opened at four in the morning and woke three residents.'],
     [() => noisy({ who: OSBERT, ban: [18, 0], h: 1, home: 9, folk: days(30, 45) }),
       'Quiet evening on Bell Street\nNobody broke the noise law. Osbert Ingleby, tavern keeper, opened at two in the morning and woke 16 residents.']],
@@ -262,8 +254,8 @@ const CASES = {
   'sh-headline-06': { towns: [
     [() => copying(),
       'Second tavern discovers four in the morning\nClemency Burdock opened then on Thursday. Magda Quist had the hour alone for three days.'],
-    [() => copying({ a: OSBERT, b: MAGDA, ban: [22, 6], h: 6, d1: 22, d2: 27 }),
-      'Second tavern discovers noon\nMagda Quist opened then on Sunday. Osbert Ingleby had the hour alone for five days.']],
+    [() => copying({ a: OSBERT, b: MAGDA, h: 1, d1: 22, d2: 27 }),
+      'Second tavern discovers two in the morning\nMagda Quist opened then on Sunday. Osbert Ingleby had the hour alone for five days.']],
   spoil: { ...spoilCopy, 'they were third': but('idea', (f) => f.nth === 2, { nth: 3 }),
     'the first has given it up': (w) => w.keep(MAGDA, 26, [8, 9]) } },
   'sh-headline-08': { towns: [
@@ -277,19 +269,19 @@ const CASES = {
     'they hammered by day at first': (w) => w.keep(AGNES, 21, [5]),
       'the law is about the evening': (w) => { w.rules[0].when.hours = [18, 0]; } } },
   'sh-caption-01': { towns: [
-    [() => shifted({ h: 0, d: 21 }), 'The law stops at midnight. Magda Quist starts.'],
-      [() => shifted({ who: OSBERT, ban: [22, 6], h: 3 }), 'The law stops at six in the morning. Osbert Ingleby starts.']],
+    [() => shifted({ h: 0, d: 21 }).sell(MAGDA, 22, 0), 'The law stops at midnight. Magda Quist starts.'],
+      [() => shifted({ who: OSBERT, ban: [22, 6], h: 3 }).sell(OSBERT, 22, 3), 'The law stops at six in the morning. Osbert Ingleby starts.']],
   spoil: { ...spoilMove, 'they start later': (w) => w.keep(MAGDA, 22, [1, 8, 9]),
     'they never stopped': (w) => w.keep(MAGDA, 21, [8, 9, 10, 11]) } },
   'sh-caption-02': { towns: [
-    [() => shifted(), 'Closed by law. Open by four in the morning.'],
-      [() => shifted({ who: CLEM, ban: [22, 6], h: 7 }), 'Closed by law. Open by two in the afternoon.']],
+    [() => shifted().sell(MAGDA, 22, 2), 'Closed by law. Open by four in the morning.'],
+      [() => shifted({ who: CLEM, ban: [22, 6], h: 7 }).sell(CLEM, 22, 7), 'Closed by law. Open by two in the afternoon.']],
   spoil: { ...spoilMove, 'it is not closed': (w) => w.keep(MAGDA, 22, [2, 8, 9, 10]),
     'it never opened late': (w) => w.keep(MAGDA, 20, [7, 8, 9]), 'the law is about the morning': (w) => { w.rules[0].when.hours = [8, 14];
     } } },
   'sh-caption-05': { towns: [
-    [() => shifted(), '"Taverns must shut in the evening". It is four in the morning.'],
-    [() => { const w = shifted({ ban: [20, 6], h: 6 }); w.typed = w.laws[0].typed = 'no drinking at night!!'; return w; },
+    [() => shifted().sell(MAGDA, 22, 2), '"Taverns must shut in the evening". It is four in the morning.'],
+    [() => { const w = shifted({ ban: [20, 6], h: 6 }).sell(MAGDA, 22, 6); w.typed = w.laws[0].typed = 'no drinking at night!!'; return w; },
       '"no drinking at night!!". It is noon.']],
   spoil: { ...spoilMove, 'the log has other words': (w) => { w.laws[0].typed = 'Something else.'; },
     'the law is longer': (w) => { w.typed = w.laws[0].typed = 'Taverns must be shut in the evening, please.'; },
@@ -298,8 +290,8 @@ const CASES = {
   'sh-petition-01': { towns: [
     [() => rivals(),
       'I was first to open at four in the morning. Now Clemency Burdock does it too, quite legally. I ask for a law against four in the morning, beginning with Clemency Burdock.'],
-    [() => rivals({ a: CLEM, b: OSBERT, ban: [22, 6], h: 6 }),
-      'I was first to open at noon. Now Osbert Ingleby does it too, quite legally. I ask for a law against noon, beginning with Osbert Ingleby.']],
+    [() => rivals({ a: CLEM, b: OSBERT, h: 1 }),
+      'I was first to open at two in the morning. Now Osbert Ingleby does it too, quite legally. I ask for a law against two in the morning, beginning with Osbert Ingleby.']],
   spoil: { ...spoilCopy, 'takings rose': but('income', (f) => f.d >= 24, { sum: 90 }),
     'they were copied too late to tell': (w) => { w.alter('idea', (f) => f.nth === 2, { d: 27 }).alter('why', (f) => f.who === CLEM,
     { d: 27 }).keep(CLEM, 24, [8, 9]).keep(CLEM, 27, [2, 8, 9]); },
@@ -382,18 +374,6 @@ const CASES = {
     'somebody else had them fined': but('fine', () => true, { by: WILF }),
     'they shut the night after': (w) => w.keep(MAGDA, 23, [8, 9]), 'the speaker stayed away': without('visit', (f) => f.who === NED),
       'nobody else came': without('visit', (f) => f.who !== NED), 'more came after midnight': (w) => w.visit(50, MAGDA, 24, 0) } },
-  'ff-gossip-09': { towns: [
-    [() => dearer(),
-      'They put the fine up to twenty shillings, so Magda put the ale up to four shillings. There were three of us in on Thursday.',
-      [28, 34]],
-    [() => dearer({ who: OSBERT, to: 24, cost: 6, d: 33, folk: days(30, 41) }),
-      'They put the fine up to twelve shillings, so Osbert put the ale up to three shillings. There were twelve of us in on Saturday.',
-      [28, 34]]],
-  spoil: { ...without2(spoilLaw, 'the law was struck out', 'the log saw a change that the book did not'), ...nobodysShop,
-    'the fine came down': (w) => { w.laws[1].fine = 10; }, 'the ale came down': but('price', (f) => f.d > 28, { price: 3 }),
-    'one came': without('visit', (f) => f.who !== 30),
-    'they came by day': but('visit', () => true, { slot: 8 }), 'they were never fined': without('fine'),
-      'they were shut': (w) => w.keep(MAGDA, 31, [8, 9]) } },
   'ff-gossip-12': { towns: [
     [() => afterHours(),
       'There were twenty of us in Magda\'s after hours, and one fine, ten shillings. That\'s sixpence each. Nobody\'s asked me for mine.'],
@@ -403,13 +383,6 @@ const CASES = {
     'a customer was fined': (w) => w.fine(31, 23, 10), 'the speaker was fined that week': (w) => w.fine(30, 25, 5),
     'they came by day': but('visit', () => true, { slot: 8 }),
     'more came after midnight': (w) => w.visit(90, MAGDA, 24, 0), 'the fine was for the afternoon': but('fine', () => true, { s: 7 }) } },
-  'ff-gossip-13': { towns: [
-    [() => lawless(), 'Magda\'s paid the fine again. That\'s three this week, and it\'s only Thursday.'],
-      [() => lawless({ who: CLEM, nights: [21, 22, 23, 24, 25] }),
-      'Clemency\'s paid the fine again. That\'s five this week, and it\'s only Friday.']],
-  spoil: { ...unpaid, 'two fines': without('fine', (f) => f.d === 22),
-    'one under another law': but('fine', (f) => f.d === 22, { law: 'L2' }), 'somebody else pays': but('fine', () => true, { payer: 40 }),
-    'the third was on Saturday': but('fine', (f) => f.d === 24, { d: 26 }) } },
   'ff-gossip-15': { towns: [
     [() => reward(), 'Ned reported Magda on Tuesday and got five shillings for it. It all went over Magda\'s bar on Thursday.'],
       [() => reward({ who: OSBERT, by: PEG, paid: 6, d: 22, spent: 26, n: 3, price: 2 }),
@@ -487,8 +460,8 @@ const CASES = {
   spoil: { ...without2(spoilLaw, 'the law was of another kind'), ...nobodysShop, 'took less': but('income', () => true, { sum: 19 }),
     'some of it was lawful': (w) => w.sell(MAGDA, 23, 8), 'took it another day': but('income', () => true, { d: 24 }) } },
   'ff-caption-05': { towns: [
-    [() => raise(lawless(), 40), 'The fine is now 20 shillings. Magda Quist is open.', [28, 34]],
-      [() => raise(lawless({ who: CLEM, ban: [22, 6], sum: 4 }), 6), 'The fine is now three shillings. Clemency Burdock is open.',
+    [() => raise(lawless(), 40).sell(MAGDA, 28, 10), 'The fine is now 20 shillings. Magda Quist is open.', [28, 34]],
+      [() => raise(lawless({ who: CLEM, ban: [22, 6], sum: 4 }), 6).sell(CLEM, 28, 11), 'The fine is now three shillings. Clemency Burdock is open.',
       [28, 34]]],
   spoil: { ...without2(spoilLaw, 'the law was struck out', 'the log saw a change that the book did not'), ...nobodysShop, ...unpaid,
     'the fine came down': (w) => { w.laws[1].fine = 10; }, 'they were never fined': without('fine'),
@@ -558,17 +531,10 @@ const CASES = {
       'Fines paid this week: 14. Persons paying them: two.']],
   spoil: { ...unpaid, 'one each': (w) => w.alter('fine', (f) => f.d === 23, { payer: 40, who: 40 }).alter('fine', (f) => f.d === 24,
     { payer: 41, who: 41 }), 'one fine': without('fine', (f) => f.d !== 22) } },
-  'ff-notice-02': { towns: [
-    [() => priced(lawless({ nights: [22, 24, 27] }), MAGDA, 4, 6, 22),
-      'Owing to the fine, ale is now three shillings. Owing to the ale, the fine is paid. Magda Quist, tavern keeper.'],
-    [() => priced(lawless({ who: OSBERT, nights: [23, 27] }), OSBERT, 4, 9, 23),
-      'Owing to the fine, ale is now four shillings and sixpence. Owing to the ale, the fine is paid. Osbert Ingleby, tavern keeper.']],
-  spoil: { ...nobodysShop, ...unpaid, 'the ale was dear already': but('price', (f) => f.d === 22, { price: 6 }),
-    'has stopped': without('offence', (f) => f.d === SUN), 'nobody was fined': without('fine'),
-    'the law was struck out': spoilLaw['the law was struck out'] } },
 };
 
 // ---- more towns: function declarations, so that the table above may stand first ---------------------------------------------
+function alone(w) { w.alone = true; return w; }
 function without2(spoils, ...names) { return Object.fromEntries(Object.entries(spoils).filter(([k]) => !names.includes(k))); }
 function amended({ who = MAGDA, first = 2, ban = [20, 8], second = 6 } = {}) {
   const w = shifted({ who, h: first }); return w.amend(28, { rules: [{ ...w.rules[0], when: { hours: ban } }] }).keep(who, 28,
@@ -609,10 +575,6 @@ function informer({ who = MAGDA, d = 22, sum = 20, folk = [NED, 30, 31] } = {}) 
   const w = lawless({ who, nights: [], sum }).add('report', { who: NED, about: who, act: 'open', law: LAW, paid: 0, true: true, d,
     s: 3 }).fine(who, d, 3, { by: NED, sum, paid: sum });
   for (const x of folk) w.visit(x, who, d + 1, 10); return w; }
-function dearer({ who = MAGDA, to = 40, cost = 8, d = 31, folk = [30, 31, 32] } = {}) {
-  const w = raise(lawless({ who }), to).add('price', { seller: who, made: 'ale', named: 'ale', price: 4, d: 27, s: 3 }).add('price',
-    { seller: who, made: 'ale', named: 'ale', price: cost, d, s: 3 });
-  for (const x of folk) w.visit(x, who, d, 10); return w; }
 function afterHours({ who = MAGDA, sum = 20, folk = days(30, 49) } = {}) { const w = lawless({ who, sum, nights: [23] });
   for (const x of folk) w.visit(x, who, 23, 10); return w; }
 function reward({ who = MAGDA, by = NED, paid = 10, d = 22, spent = 24, n = 3, price = 4 } = {}) {
@@ -642,8 +604,9 @@ function racket({ who = MAGDA, nights = [22, 23, 24] } = {}) { const w = lawless
   w.rules[0].who = undefined; return w.take(who, 22, 400).wake(NED, who, 24, 10); }
 
 // ---- the tests ---------------------------------------------------------------------------------------------------------------
-const NOT_BOUND = ['ff-gossip-05', 'ff-clerk-04', 'sh-headline-09', 'sh-headline-11', 'sh-petition-02'];
-test('every line of the file is bound, or is one of the five that cannot be proved', () => {
+const NOT_BOUND = ['ff-gossip-05', 'ff-clerk-04', 'sh-headline-09', 'sh-headline-11', 'sh-petition-02',
+  'sh-gossip-12', 'ff-gossip-09', 'ff-gossip-13', 'ff-notice-02'];
+test('every line of the file is bound, or is one of the nine that cannot be proved', () => {
   const file = Object.values(LINES).filter((l) => l.file === 'hours').map((l) => l.id);
   assert.deepEqual(Object.keys(binders).sort(), file.filter((id) => !NOT_BOUND.includes(id)).sort());
     assert.deepEqual(Object.keys(CASES).sort(), Object.keys(binders).sort());
@@ -661,7 +624,7 @@ for (const [id, { towns, spoil }] of Object.entries(CASES)) test(id, () => {
 
 test('a keeper who is written down in the tavern is not one of the guests', () => {
   const keeps = { 'sh-gossip-04': [[20, 9], [SAT, 2]], 'sh-gossip-13': [[24, 2]], 'ff-gossip-06': [[23, 10]], 'ff-gossip-12': [[23, 10]],
-    'ff-gossip-09': [[31, 10]], 'sh-headline-05': [[33, 2]] };
+    'sh-headline-05': [[33, 2]] };
   for (const [id, at] of Object.entries(keeps)) {
     const [town, sentence, week] = CASES[id].towns[0], w = town(); for (const [d, slot] of at) w.visit(MAGDA, MAGDA, d, slot);
     assert.ok(said(id, w, week).some((x) => x.text === sentence), id); }
@@ -679,4 +642,112 @@ test('people whom no slot names are in the claim', () => {
     assert.deepEqual(who('sh-petition-04'), [ODO]);
   assert.deepEqual(who('ff-petition-05'), [JORY]); assert.deepEqual(who('ff-petition-06'), [MAGDA, NED]);
     assert.ok(who('ff-petition-02').includes(CLEM));
+});
+
+// ---- caught by the second reader: each of these towns once had the line said of it, and in each of them it is false --------------
+const town = (id, n = 0) => CASES[id].towns[n][0]();
+/** The same law under another id: L0 was here before the player, and C1 is the Crown's. */
+const renamed = (id) => (w) => { w.id = id; for (const l of w.laws) if (l.law === LAW) l.law = id;
+  w.recs = w.recs.map(([k, f]) => [k, f.law === LAW ? { ...f, law: id } : f]); };
+const another = (id, more) => (w) => { w.laws.push({ law: id, op: 'start', typed: 'x', oldText: '', newText: 'x', fine: 0,
+  d: 21, ...more }); };
+const inJail = but('fine', () => true, { sum: 0, paid: 0, days: 2 });
+const hidden = (w) => { w.firms.find((f) => f.firm === 6).paper = 40; w.keep(OSBERT, 14, [2, 8, 9]); };
+const elsewhere = (w) => w.add('offence', { who: MAGDA, law: 'L2', act: 'open', good: null, seen: false, d: SUN, s: 2 });
+// line, what is wrong, how the town differs, and then: the lie if it is not the first sentence of CASES, the week, the town.
+const CAUGHT = [
+  ['sh-gossip-01', 'the tavern was shut before too, and sold at the back door',
+    (w) => w.alter('sale', () => true, { covert: true }).keep(MAGDA, 20, [8, 9])],
+  ['sh-gossip-01', 'another rule of the law names that hour',
+    (w) => w.rules.push({ do: 'require', act: 'work', when: { hours: [4, 12] } })],
+  ['sh-gossip-01', 'the tavern has moved, and may be past the stone',
+    (w) => w.firms.push({ firm: 4, op: 'move', paper: MAGDA, purse: MAGDA, spot: 9, d: 15 })],
+  ['sh-gossip-02', 'they went and got nothing', without('sale', (f) => f.d > 20)],
+  ['sh-gossip-02', 'nobody opens then any more', (w) => w.keep(MAGDA, 26, [8, 9])],
+  ['sh-gossip-02', 'one tavern had no such reason until next week', but('why', (f) => f.who === OSBERT, { d: 29 })],
+  ['sh-gossip-03', 'slept under the arch', but('sleep', () => true, { spot: 18 })],
+  ['sh-gossip-13', 'two hands were at work there', (w) => { w.alone = false; }],
+  ['sh-headline-03', 'the taverns were loud until the ban began', (w) => { w.rules[0].when.hours = [20, 0]; w.keep(CLEM, 21, [8, 9]); }],
+  ['sh-headline-03', 'one of those woken was a sailor', (w) => w.wake(210, MAGDA, SUN, 2), /woke four residents/],
+  ['sh-gossip-10', 'the change was about something else as well', (w) => { w.rules = [...w.rules, { do: 'tax', act: 'sell', obj: 'ale',
+    amt: { n: 1, unit: 'coin' } }]; }],
+  ['sh-headline-01', 'the ban begins at ten at night',
+    (w) => { w.rules[0].when.hours = [22, 0]; w.recs = w.recs.concat([MAGDA, CLEM, OSBERT]
+    .map((x) => ['sale', { seller: x, buyer: JORY, made: 'ale', named: 'ale', n: 1, price: 4, spot: 9, d: 20, slot: 11 }])); },
+    /Evening ban[^]*ten at night/],
+  ['sh-headline-06', 'the bakery was open then', (w) => w.keep(ODO, 14, [2, 3, 4, 5])],
+  ['sh-headline-06', 'a tavern in another name had the hour first', hidden],
+  ['sh-petition-01', 'the bakery was open then', (w) => w.keep(ODO, 14, [2, 3, 4, 5])],
+  ['sh-petition-01', 'a tavern in another name had the hour first', hidden],
+  ['sh-petition-01', 'a third had the hour a week before', (w) => w.keep(OSBERT, 14, [2, 8]).keep(OSBERT, 16, USUAL[9])],
+  ['sh-petition-01', 'the rival breaks another law',
+    (w) => w.add('offence', { who: CLEM, law: 'L2', act: 'open', good: null, seen: true, d: 25, s: 2 })],
+  ['sh-headline-08', 'nobody counted the other smithy', (w) => { w.uncounted = (f, d) => f === 19 && d === 24; }],
+  ['sh-notice-03', 'another law was broken by it', elsewhere],
+  ['sh-notice-03', 'another law has a ban in it', another('L2', { do: ['ban'] })],
+  ['sh-notice-03', 'the law has a rule for taverns alone',
+    (w) => w.rules.push({ do: 'ban', act: 'noise', who: ['tavernkeeper'], when: { hours: [2, 6] } })],
+  ['sh-caption-05', 'another law was broken by it', (w) => elsewhere(w).alter('offence', () => true, { d: 22 })],
+  ['sh-petition-03', 'it is not your law', renamed('L0')],
+  ['sh-notice-01', 'the magistrate did not order it', renamed('C1')],
+  ['sh-petition-03', 'they went last week',
+    (w) => w.alter('job', () => true, { d: 34 }).alter('visit', (f) => f.d === 25, { d: 33 }), null, [28, 34]],
+  ['sh-petition-03', 'they have left that shop', (w) => w.add('job', { firm: 0, who: JORY, op: 'quit', why: 'x', d: 26, s: 3 })],
+  ['sh-petition-03', 'the shop is shut today',
+    (w) => w.keep(ODO, SUN, []), /start work at ten in the morning/, WEEK, () => commuter({ h: 4 })],
+  ['sh-petition-04', 'the bakery is shut today',
+    (w) => w.keep(ODO, SUN, []), /empties at ten in the morning/, WEEK, () => town('sh-petition-04', 1)],
+  ['sh-petition-04', 'one of them was a sailor',
+    (w) => w.alter('visit', (f) => f.who === NED, { who: 210 }).alter('sale', (f) => f.buyer === NED,
+    { buyer: 210 })],
+  ['sh-petition-04', 'one of them keeps the tavern', (w) => w.alter('visit', (f) => f.who === NED, { who: CLEM }).alter('sale',
+    (f) => f.buyer === NED, { buyer: CLEM })],
+  ['sh-clerk-04', 'it was passed on another Monday', () => {}, null, [28, 34]],
+  ['sh-clerk-04', 'somebody was caught, and only the fine is on record', (w) => w.fine(CLEM, 24, 10)],
+  ['sh-headline-03', 'somebody was caught, and only the fine is on record', (w) => w.fine(REUBEN, SAT, 10)],
+  ['sh-petition-01', 'the rival was caught at it', (w) => w.fine(CLEM, 25, 2, { law: 'L2' })],
+  ['ff-clerk-02', 'the offences are others, that nobody saw', but('offence', () => true, { seen: false, s: 11 })],
+  ['ff-gossip-04', 'those were days of last week', () => {}, null, [28, 34]],
+  ['ff-gossip-06', 'they went to the cells instead', inJail, /The fine was nothing/],
+  ['ff-headline-02', 'the law taxes as well', (w) => w.rules.push({ do: 'tax', act: 'sell', obj: 'ale', amt: { n: 1, unit: 'coin' } })],
+  ['ff-headline-04', 'there were two fines that night', (w) => w.fine(MAGDA, 22, 11)],
+  ['ff-headline-04', 'another fine is still owed', (w) => w.fine(MAGDA, 21, 5, { law: 'L2', paid: 0 })],
+  ['ff-headline-04', 'the takings may be those of a second tavern',
+    (w) => w.firms.push({ firm: 7, op: 'split', paper: MAGDA, purse: MAGDA, spot: 9, d: 15 })],
+  ['ff-headline-06', 'another tavern still opens late', (w) => w.keep(CLEM, 28, [8, 9, 10])],
+  ['ff-headline-08', 'somebody was fined more, and friends paid',
+    (w) => { for (const p of [60, 61, 62, 63]) w.fine(50, 23, 5, { payer: p }); }],
+  ['ff-headline-11', 'the cap is for some hours only', (w) => { w.rules[0].when = { hours: [18, 20] }; }],
+  ['ff-headline-11', 'the cap is on a week', (w) => { w.rules[0].amt.per = 'week'; }],
+  ['ff-headline-11', 'the law forbids selling at that hour too',
+    (w) => w.rules.push({ do: 'ban', act: 'sell', obj: 'bread', when: { hours: [6, 10] } })],
+  ['ff-headline-11', 'some went as cake', (w) => w.sell(ODO, 23, 5, { made: 'bread', named: 'cake', n: 3, price: 6 }), /sold all 64/],
+  ['ff-caption-01', 'they went to the cells instead', inJail, /pays nothing/],
+  ['ff-caption-03', 'they were fined twice', (w) => w.fine(MAGDA, 23, 11)],
+  ['ff-caption-06', 'it is open at daybreak, when this is shown', (w) => w.keep(MAGDA, 28, [3, 8, 9])],
+  ['ff-notice-01', 'nobody wrote down who paid the other',
+    (w) => w.fine(50, 25, 5, { payer: undefined }), /four. Persons paying them: one/],
+  ['ff-petition-02', 'the law is about one street', (w) => { w.rules[0].at = ['cod_row']; }],
+  ['ff-petition-02', 'there were two fines that night', (w) => w.fine(MAGDA, 22, 11)],
+  ['ff-petition-02', 'the petitioner shuts earlier now', (w) => { for (const t of [CLEM, OSBERT]) w.keep(t, 26, [7, 8]); }],
+  ['ff-petition-05', 'one week it was for a cat', but('fine', (f) => f.d === 24, { good: 'cat' })],
+  ['ff-clerk-02', 'they owe a fine under another law', (w) => w.fine(MAGDA, 25, 5, { law: 'L2', paid: 0 })],
+];
+for (const [id, what, change, lie, week, make] of CAUGHT) test(`${id}: not when ${what}`, () => {
+  const [first, sentence, usual] = CASES[id].towns[0], w = (make ?? first)(); change(w);
+  const left = said(id, w, week ?? usual).map((x) => x.text);
+  assert.deepEqual(left.filter((x) => (lie ? lie.test(x) : x === sentence)), []);
+});
+
+test('a caption with an hour in it is shown at that hour', () => {
+  for (const id of ['sh-caption-01', 'sh-caption-02', 'sh-caption-05', 'ff-caption-05']) for (const [make, , week] of CASES[id].towns) {
+    const w = make(), log = logOf(w), made = said(id, w, week); assert.ok(made.length, id);
+    for (const x of made) { const e = log.get(x.refs[0]); assert.equal(e.k, 'SALE', id);
+      if (x.fills.hour) assert.equal(e.slot, x.fills.hour.value, id); } }
+});
+
+test('every line that is signed is bound, and every line that is bound is signed by somebody who did not write it', () => {
+  const signed = JSON.parse(readFileSync(new URL('./hours.reviewed.json', import.meta.url), 'utf8'));
+  assert.deepEqual(signed.map((x) => x.id).sort(), Object.keys(binders).sort());
+  for (const x of signed) assert.equal(x.by, 'factcheck-hours');
 });

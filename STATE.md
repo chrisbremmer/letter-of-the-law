@@ -10,8 +10,7 @@
 | `wf_26c3e857-b59` | Newsroom: ten reporters, ten fact-checkers, `story/paper.js`, editor | Commit `game/story/bind`, `tests/writers` |
 | `wf_66f5034b-39d` | Early pieces: built page, newspaper view, statute book and menu, tiles, packed script | Commit `game/ui` |
 | `wf_418f131f-c09` | Last step: `clerk:fix` in `lab/clerk` | Copy newer reader, rules and prompt into `game/clerk`, run `tests/clerk`, mend the read-back faults of CONTRACTS 5.2 |
-| `wf_d60c1dc7-b04` | `sound:cues`: soundtrack into `game/sound` | Commit |
-| `wf_6662ea49-329` | Real instruments into `lab/audio/best`, tunes locked | Copy over `game/sound`, update the private listening page `b9208711-d9e6-4a28-bc5b-29c59f0a7d80` from `lab/audio/listen` |
+| `wf_6662ea49-329` | Real instruments into `lab/audio/best`, tunes locked | Move the new instruments into `game/sound`, but keep that folder's own `audio.js` change (a sleeping context holds only the newest sound) and `cues.js`. Update the private listening page `b9208711-d9e6-4a28-bc5b-29c59f0a7d80` from `lab/audio/listen` |
 
 ## Order of work until morning
 1. **Playable week** (wave 1) through its testers.

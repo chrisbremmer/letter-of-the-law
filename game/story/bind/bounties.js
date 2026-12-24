@@ -199,7 +199,7 @@ const breeding = {
 
   'breeding-for-bounty-gossip-12': forGood((v, good, c, is) => { const now = v.holders(good);
     return pick(v, grouped(v.claims(good, v.since)).filter((x) => { const left = v.holders(good, x.d).get(x.who);
-      return left >= 2 && now.get(x.who) >= left + x.n; }),
+      return left >= 2 && now.get(x.who) >= left + x.n && v.holders(good, x.d - 1).get(x.who) <= left + x.n; }),
       (x) => now.get(x.who), ({ who, d, refs }) => { const left = v.evening(who, good, d), handed = v.claimed(good, d, 'n', who),
         again = v.evening(who, good);
         return { get fills() { return { first: c.first(who), count: c.words(left), item: things(c, refs[0]), weeks: c.weeks(v.ago(d), SAY),

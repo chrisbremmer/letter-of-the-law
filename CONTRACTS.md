@@ -1549,6 +1549,15 @@ also there:   hover back toggle tick open close crumple wax coin bell
 - **`main.js` creates the `AudioContext` at loading step 2,** suspended, because creating it can block for 250 ms or more. The band's code loads at step 7 and is given that context. The first tap resumes it.
 - If audio fails, the game plays silently and says nothing. Every meaningful sound has a caption in `ui/access.js`.
 
+**Plugging it in (for the joiner).** `game/sound/` is finished and tested against the real controller and director.
+
+1. At loading step 7, inside a `try`, after the papers mount: `off = wire(game, () => director, createAudio(ctx), { caption, onError: stats.slip })`, with `caption` from `ui/access.js`.
+2. Pass `onSpeaking: off.speaking` to `createCrier`.
+3. `cues.js` handles the sound setting, hidden tabs and waking on touch. `main.js` must not also suspend or resume.
+4. The wax thud of the seal comes at 1.08 s: in the sheet's styles, `.stamped` needs a delay of `.73s`, not `.25s`.
+5. `cues.js` reads the director's `segments`, `state` and `snapshot`. **show** keeps those three names.
+6. At the ending, wait for `win` or `loss` to finish before `newspaper`. Resigning also gets `loss`.
+
 ---
 
 ## 14. Saves and town codes

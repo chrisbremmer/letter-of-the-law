@@ -58,7 +58,7 @@ function logOf(l, events, dos) {
   return createLog(range(-2, 1).map((w) => rec.week(w)));
 }
 function run(id, l, events, { short = l.short, dos } = {}) {
-  const rules = fromShort(short), log = logOf(l, events, dos ?? rules.map((r) => r.do));
+  const rules = [short].flat().flatMap((x) => fromShort(x)), log = logOf(l, events, dos ?? rules.map((r) => r.do));
   const c = binder(log, { law: record(l, rules), days: WEEK, speech: ['gossip', 'petition'].includes(LINES[id].kind) });
   return { log, all: binders[id](c).map((x) => c.make(id, x)).filter(Boolean) };
 }
@@ -132,12 +132,6 @@ const CASES = {
     say: ['Odo Pell creates three new jobs\nJory Bick has held every one of them.',
       'Magda Quist creates two new jobs\nPeg Rudd has held every one of them.'], not: { 'somebody else held one': add(hire(1, NED, 25)),
         'only once': drop({ op: 'hire', d: [23, 25] }), 'has a second firm': add(open(2, ODO, 10)) } },
-  'work-hire-and-sack-headline-03': { law: GRANT, town: (v) => [...base(v, v === A ? from(9, 8) : 8), ...base(v === A ? B : A, 4),
-    ...paid(v.own, v === A ? 50 : 20, 22, 23)], say: ['Town spends 50 shillings on new jobs\nPeople in work last week: 15. This week: 14.',
-      'Town spends 20 shillings on new jobs\nPeople in work last week: 14. This week: 14.'],
-    not: { 'more in work': edit({ ...ROW, firm: 1, d: 27 }, { staff: 10 }), 'a firm not counted': drop({ ...ROW, firm: 5, d: 20 }),
-      'a firm nobody knows the owner of': drop({ op: 'open', firm: 5 }), 'one sold up': ruin(5, MAGDA), 'nothing paid': edit({ k: 'claim' },
-      { paid: 0 }) } },
   'work-hire-and-sack-headline-04': { law: GRANT, town: (v) => [...base(v, 3), ...range(21, v === A ? 25 : 23).flatMap((d) =>
     [...hire(v.firm, 20 + d, d), ...paid(v.own, 20, d), ...(v === A && d === 25 ? [] : sack(v.firm, 20 + d, d + 1))])],
     say: ['Odo Pell gives work to five people\nStill there on Sunday: one.',
@@ -162,7 +156,8 @@ const CASES = {
     not: { 'only one': drop({ op: 'dismiss', d: [23, 24] }), 'paid for letting go': add(CLAIM(23, { who: ODO, law: 'L2', act: 'dismiss',
       n: 1, paid: 4, owed: 0 })), 'part of it owed': edit({ k: 'claim' }, { owed: 2 }), 'hired nobody': drop({ k: 'claim' }),
       'paid two sums': add(paid(ODO, 10, 25)), 'paid for two at once': edit({ k: 'claim' }, { n: 2 }) }, who: [ODO, MAGDA] },
-  'work-hire-and-sack-clerk-02': { law: { ...GRANT, d: 14, ends: true }, town: (v) => [...range(14, v === A ? 18 : 16).flatMap((d) =>
+  'work-hire-and-sack-clerk-02': { law: { ...GRANT, d: 14, ends: true }, town: (v) => [open(v.firm, v.own, v.spot), ...range(14, v === A
+    ? 18 : 16).flatMap((d) =>
     [...hire(v.firm, 40 + d, d), ...paid(v.own, 20, d), ...(v === A && d === 18 ? [] : sack(v.firm, 40 + d, d + 1))])],
     say: ['Five people were hired under this law. Still with the same employer: one.',
       'Three people were hired under this law. Still with the same employer: none.'],
@@ -175,14 +170,8 @@ const CASES = {
     not: { 'the last one is still there': drop({ op: 'dismiss', who: NED }), 'the staff grew': edit({ ...ROW, d: 27 }, { staff: 3 }),
       'filled once': drop({ op: 'hire', who: JORY }) } },
 
-  'work-lay-offs-gossip-03': { law: NO_SACK, town: (v) => [...base(v), ...hire(v.firm, v.who, v === A ? 15 : 18), because(v.own, 'keep', 21,
-    { instead: 'hire' })], say: ['There\'s a fine for letting anybody go now. The last person Odo took on was Jory, on Tuesday.',
-      'There\'s a fine for letting anybody go now. The last person Magda took on was Peg, on Friday.'],
-    not: { 'took somebody on since': add(hire(1, NED, 23)), 'weeks before the law': edit({ op: 'hire' }, { d: 9 }),
-      'the law did not stop him': drop({ k: 'why' }), 'it stopped a dismissal': edit({ k: 'why' }, { instead: 'dismiss' }) },
-      bad: ['ban dismiss d=mon', null] },
   'work-lay-offs-gossip-06': { law: HEADS, town: (v) => [...base(v, from(3, 3, ...(v === A ? [2, 1] : [2]))), ...sack(v.firm, NED, 22),
-    ...suppers(NED, 22), ...(v === A ? [...sack(v.firm, JORY, 23), ...suppers(JORY, 23)] : []), ev('tax')(24, { who: v.own, law: 'L1', n: 3,
+    ...suppers(NED, 22), ...(v === A ? [...sack(v.firm, JORY, 23), ...suppers(JORY, 23)] : []), ev('tax')(21, { who: v.own, law: 'L1', n: 3,
     sum: 12 })], say: ['The town wants two shillings for everybody Odo employs. On Monday that was three people. Now it\'s one.',
       'The town wants two shillings for everybody Magda employs. On Monday that was three people. Now it\'s two.'],
     not: { 'one missed supper': edit({ k: 'supper', who: JORY, d: 25 }, { ate: 0 }), 'nobody watched the suppers': drop({ k: 'supper',
@@ -222,7 +211,8 @@ const CASES = {
       'You set the wage at four shillings a day. I let one go, and now do the work myself. I ask to be paid it.'],
     not: { 'one is still there': edit({ ...ROW, d: 27 }, { staff: 1 }), 'there were more': edit({ ...ROW, d: 20 }, { staff: 4 }),
       'the shop is shut': edit({ k: 'hours' }, { mask: 0 }), 'not because of the law': drop({ k: 'why' }) }, who: [ODO, MAGDA] },
-  'work-lay-offs-petition-02': { law: NO_SACK, second: { ...NO_SACK, fine: 30 }, town: (v) => [...base(v, 1), ...hire(v.firm, v.who, 15),
+  'work-lay-offs-petition-02': { law: NO_SACK, second: { ...NO_SACK, short: 'ban dismiss pen=fine:15', fine: 30 }, town: (v) => [...base(
+    v, 1), ...hire(v.firm, v.who, 15),
     because(v.own, 'keep', 21, { instead: 'dismiss' })],
     say: ['It would cost Odo Pell thirty shillings to let me go. Kindly tell Odo Pell that I would leave for half.',
       'It would cost Magda Quist fifteen shillings to let me go. Kindly tell Magda Quist that I would leave for half.'],
@@ -237,7 +227,8 @@ const CASES = {
     not: { 'has found work': add(hire(5, JORY, 25)), 'came after the law': [edit({ op: 'dismiss' }, { d: 23 }),
       edit({ k: 'why' }, { d: 23 }), add(hire(1, JORY, 22))], 'not because of the law': drop({ k: 'why' }),
       'the wage did not rise': edit({ ...ROW, d: 20 }, { wage: 8 }) }, who: [JORY, PEG] },
-  'work-lay-offs-clerk-02': { law: { ...NO_SACK, d: 14, ends: true }, second: { ...NO_SACK, d: 7, ends: true, fine: 40 }, town: (v) =>
+  'work-lay-offs-clerk-02': { law: { ...NO_SACK, d: 14, ends: true }, second: { ...NO_SACK, short: 'ban dismiss pen=fine:20', d: 7,
+    ends: true, fine: 40 }, town: (v) =>
     [because(ODO, 'keep', 14, { instead: 'dismiss' }), because(MAGDA, 'keep', 15, { instead: 'dismiss' }),
     ...(v === A ? [because(LAVINIA, 'keep', 16, { instead: 'dismiss' })] : [])],
     say: ['Letting a person go costs 30 shillings. Three owners have kept someone on for that reason.',
@@ -268,13 +259,6 @@ const CASES = {
       'Peg owned the tavern for a week. They scrapped the law on Monday, and now it\'s Magda\'s again.'],
     not: { 'still in his name': drop({ op: 'back' }), 'not a whole number of weeks': edit({ op: 'back' }, { d: 24 }),
       'somebody else in between': add(front(1, NED, ODO, 15)), 'not because of the law': drop({ k: 'why' }) }, live: false },
-  'work-paper-firms-headline-02': { law: SIZE, town: (v) => [...base(A, from(8, 8, 4)), ...base(B, 3), ...[[21, 1, JORY, ODO, 22, 4],
-    ...(v === A ? [[22, 5, PEG, MAGDA, 23, 0]] : [[22, 1, NED, ODO, 23, 0]])].flatMap(([f, o, p, u, d, n]) => [split(f, o, p, u, d),
-    ...daily(f, n).filter((e) => e.d >= d)])],
-    say: ['Town gains two new firms in a week\nFirms last week: two. This week: four. People in work, both weeks: 13.',
-      'Town gains two new firms in a week\nFirms last week: two. This week: four. People in work, both weeks: 13.'],
-    not: { 'one more in work': edit({ ...ROW, firm: 5, d: 27 }, { staff: 4 }), 'only one split': drop({ firm: 22 }),
-      'a firm closed': drop({ ...ROW, firm: 5, d: 27 }) } },
   'work-paper-firms-headline-04': { law: SIZE, second: { ...SIZE, short: 'tax hire amt=5c/week if=qty>3' }, town: (v) =>
     [...base(v, from(9, v === A ? 5 : 3)), split(21, v.firm, v.who, v.own, 16), ...daily(21, v === A ? 4 : 3),
     ...(v === A ? [split(22, 1, NED, ODO, 23), ...daily(22, 2)] : [])],
@@ -325,7 +309,8 @@ const CASES = {
     not: { 'not because of the law': drop({ k: 'why' }), 'not this week': edit({ d: 22, k: ['firm', 'why'] }, { d: 18 }),
       'sold up since': ruin(1, ODO), 'back again': add(FIRM(27, { firm: 1, op: 'back', paper: ODO, purse: ODO })) } },
 
-  'work-licences-gossip-01': { law: PERMIT('ale'), second: PERMIT('cloth'), town: (v) => [permit(v === A ? HECTOR : PEG, v === A ? 21 : 23,
+  'work-licences-gossip-01': { law: PERMIT('ale'), second: PERMIT('cloth'), town: (v) => [open(5, MAGDA, 9), permit(v === A
+    ? HECTOR : PEG, v === A ? 21 : 23,
     v === A ? 40 : 10), sale(MAGDA, NED, v === A ? 'ale' : 'cloth', 22), ...(v === A ? [] : [sale(PEG, NED, 'cloth', 24),
     sale(PEG, ODO, 'cloth', 25)])], say: ['Hector paid twenty shillings on Monday for a licence to sell ale. Sales so far, none.',
       'Peg paid five shillings on Wednesday for a licence to sell cloth. Sales so far, two.'],
@@ -347,7 +332,8 @@ const CASES = {
       'They put up "Give every smith five shillings" on Monday. We\'ve had two new smiths since.'],
     not: { 'one only': drop({ who: [NED, PEG, HECTOR] }), 'not because of the law': drop({ k: 'why' }),
       'two trades': edit({ k: 'trade', who: NED }, { to: 'smith' }) } },
-  'work-licences-gossip-08': { law: { ...PERMIT('ale'), d: 14 }, town: (v) => [permit(HECTOR, 15, v === A ? 80 : 40, null),
+  'work-licences-gossip-08': { law: { ...PERMIT('ale'), d: 14, amounts: [80] }, second: { ...PERMIT('ale'), d: 14 }, town: (v) => [permit(
+    HECTOR, 15, v === A ? 80 : 40, null),
     ...[16, 18, 23].map((d) => ev('fine')(d, { who: v.own, law: 'L1', act: 'sell', good: 'ale', sum: v === A ? 8 : 4, paid: true, spot: 9,
     by: 6, payer: null })), sale(v.own, NED, 'ale', 25)],
     say: ['Odo\'s been fined twelve shillings this month for having no licence. A licence is forty shillings.',
@@ -355,14 +341,16 @@ const CASES = {
     not: { 'has one after all': add(permit(ODO, 26, 80)), 'fined more than half': edit({ k: 'fine' }, { sum: 20 }),
       'stopped selling': drop({ k: 'sale' }), 'nobody bought one': drop({ k: 'licence' }), 'fined for something else': edit({ k: 'fine' },
       { act: 'make' }) } },
-  'work-licences-gossip-09': { law: PERMIT('ale'), second: PERMIT('bread'), town: (v) => [permit(v === A ? HECTOR : ODO, 21, 40),
+  'work-licences-gossip-09': { law: PERMIT('ale'), second: PERMIT('bread'), town: (v) => [open(5, MAGDA, 9), permit(v === A
+    ? HECTOR : ODO, 21, 40),
     ...[MAGDA, CLEM, 18].slice(0, v === A ? 3 : 2).map((who, i) => sale(who, NED, v === A ? 'ale' : 'bread', 22 + i))],
     say: ['Hector\'s the only person with a licence to sell ale. There\'s three other people selling it.',
       'Odo\'s the only person with a licence to sell bread. There\'s two other people selling it.'],
     not: { 'two hold one': add(permit(MAGDA, 24, 40)), 'one other seller': drop({ k: 'sale', seller: [CLEM, 18] }),
       'last week': edit({ k: 'sale' }, { d: 18 }), 'one of them is the ship': [drop({ k: 'sale', seller: 18 }),
       edit({ k: 'sale', seller: CLEM }, { seller: -2 })] } },
-  'work-licences-headline-01': { law: PERMIT('ale'), second: PERMIT('cake'), town: (v) => [...range(40, v === A ? 53 : 41).map((who, i) =>
+  'work-licences-headline-01': { law: PERMIT('ale'), second: PERMIT('cake'), town: (v) => [open(5, MAGDA, 9), ...range(40, v === A
+    ? 53 : 41).map((who, i) =>
     permit(who, 21, 40, 30 - i)), sale(40, NED, v === A ? 'ale' : 'cake', 23), ...(v === A ? [sale(41, NED, 'ale', 24)] : [])],
     say: ['Town sells 14 licences to sell ale\nHolders who have sold any since: two.',
       'Town sells two licences to sell cake\nHolders who have sold any since: one.'],
@@ -388,7 +376,7 @@ const CASES = {
       'has left': add(sack(5, JORY, 25)), 'changed again': add(ev('trade')(25, { who: JORY, from: 'baker', to: 'fisher', law: 'L2' })) } },
   'work-licences-petition-01': { law: PERMIT('ale'), second: PERMIT('cloth'), town: (v) => [open(5, MAGDA, 9),
     permit(v === A ? HECTOR : RUTH, 22, v === A ? 40 : 30), ...larder(v === A ? HECTOR : RUTH, range(21, 27)),
-    ...larder(MAGDA, range(21, 27), { ale: 9, cloth: 2 })],
+    ...larder(MAGDA, range(21, 27), { ale: 9, cloth: 2 }), sale(MAGDA, NED, 'bread', 23)],
     say: ['I have paid twenty shillings for a licence to sell ale. It did not come with any ale. I ask when to expect it.',
       'I have paid fifteen shillings for a licence to sell cloth. It did not come with any cloth. I ask when to expect it.'],
     not: { 'had some since': add(larder(HECTOR, [25], { ale: 1 })), 'had some then': add(larder(HECTOR, [21], { ale: 1 })),
@@ -407,9 +395,70 @@ const CASES = {
     not: { 'none left': edit({ k: 'licence', who: 53 }, { left: 0 }), 'every buyer had some': add(larder(40, [23], { ale: 2 })),
       'no limit': edit({ k: 'licence' }, { left: null }) } },
 };
+/** Found by the second reader: towns in which these lines were once said, and were false. law: what is different about it. evs: the change.
+ *  Nothing at all may be said there. */
+const TWO = (short) => [short, 'ban sell rat pen=fine:30'], AMENDED = add(LAW(21, { law: 'L1', op: 'amend', typed: 'x' }));
+const WRONG = {
+  'work-hire-and-sack-gossip-01': { 'worked there on Monday, so there was a second day': { evs: (evs) => [...sack(1, JORY, 22),
+    ...evs.map((e) => (['hire', 'dismiss'].includes(e.op) ? { ...e, d: e.d + 1 } : e))] },
+  'the grant is by the week, not by the hire': { short: 'subsidise hire amt=10c/week' } },
+  'work-hire-and-sack-gossip-07': { 'the law has a second rule, which may be the reason': { short: TWO(GRANT.short) } },
+  'work-hire-and-sack-headline-04': { 'it paid for hires only since a change': { law: { d: 14 }, evs: AMENDED } },
+  'work-hire-and-sack-clerk-02': { 'the firm was sold, so it is another employer': { evs: add(FIRM(19, { firm: 1, op: 'ruin', paper: PEG,
+    purse: PEG })) }, 'it was set aside for a while': { evs: add(LAW(15, { law: 'L1', op: 'suspend' }), LAW(18, { law: 'L1',
+      op: 'resume' })) },
+  'she was lent half of a firm, and left': { evs: add(FIRM(20, { firm: 9, op: 'split', from: 5, paper: 58, purse: MAGDA })) } },
+  'work-lay-offs-gossip-06': { 'so much for the firm, not for each': { evs: edit({ k: 'tax' }, { n: 1, sum: 4 }) },
+    'one let go on Monday went hungry': { evs: add(sack(1, PEG, 21)) } },
+  'work-lay-offs-headline-01': { 'the law is about hours': { short: 'floor work amt=8h/day' },
+    'the sum in the law is for something else': { short: 'floor pay amt=5c/day', law: { amounts: [10, 8] } },
+    'the other half pays it too': { evs: add(split(21, 1, PEG, ODO, 22)) } },
+  'work-lay-offs-headline-02': { 'it was another law at first': { law: { d: 7 }, evs: (evs) => [...evs, ...range(7, 13).map((d) => JOB(d,
+    { firm: 5, staff: 2, wage: 6, startSlot: 3 })), LAW(14, { law: 'L1', op: 'amend', typed: 'x' })] },
+  'a warning first': { short: 'ban dismiss pen=warn,fine:30' } },
+  'work-lay-offs-headline-03': { 'the law has a second rule': { short: TWO(WAGE.short) } },
+  'work-lay-offs-caption-03': { 'one left by himself': { evs: add(JOB(23, { firm: 1, who: 41, op: 'quit' })) } },
+  'work-lay-offs-petition-01': { 'the law has a second rule': { short: TWO(WAGE.short) } },
+  'work-lay-offs-petition-02': { 'a warning first': { short: 'ban dismiss pen=warn,fine:30' },
+    'the fine is for something else': { short: ['ban dismiss pen=jail:2', 'ban sell rat pen=fine:30'] },
+    'he was lent half of a firm, and left': { evs: add(FIRM(24, { firm: 9, op: 'split', from: 5, paper: JORY, purse: MAGDA })) } },
+  'work-lay-offs-petition-03': { 'the law has a second rule': { short: TWO(WAGE.short) } },
+  'work-lay-offs-clerk-02': { 'the law has a second rule': { short: TWO(NO_SACK.short) }, 'the fine was another at first': { evs: add(LAW(
+    18,
+    { law: 'L1', op: 'amend', typed: 'x', fine: 60 })) } },
+  'work-paper-firms-gossip-01': { 'the charge is for taking somebody on': { short: 'tax hire amt=5c' } },
+  'work-paper-firms-headline-04': { 'nobody counted the smithy': { evs: add(open(9, LAVINIA, 11)) },
+    'the charge is for bakeries only': { short: 'tax hire amt=5c/week if=qty>5 who=baker' } },
+  'work-paper-firms-headline-05': { 'he has a fourth, for another reason': { evs: add(FIRM(22, { firm: 30, op: 'front', paper: JORY,
+    purse: CLEM, fee: 5, spot: 11 })) } },
+  'work-paper-firms-caption-03': { 'he was lent half of another, and left': { evs: add(FIRM(24, { firm: 9, op: 'split', from: 5,
+    paper: JORY,
+    purse: MAGDA })) } },
+  'work-licences-gossip-01': { 'the one behind his name paid': { evs: add(front(5, HECTOR, MAGDA, 21)) },
+    'he sells it as cordial': { evs: add(sale(HECTOR, NED, 'ale', 23, { named: 'cordial' })) },
+    'he sells it under another name': { evs: add(open(6, HECTOR, 9), front(6, JORY, HECTOR, 21), sale(JORY, NED, 'ale', 23)) } },
+  'work-licences-gossip-04': { 'there were more, and the law was changed': { law: { d: 14 }, evs: AMENDED } },
+  'work-licences-gossip-07': { 'another came to it for his own reasons': { evs: add(ev('trade')(24, { who: 77, from: 'weaver', to: 'baker',
+    law: null })) }, 'bakers are left out of a grant': { short: 'subsidise sell bread amt=2c un.who=baker' } },
+  'work-licences-gossip-08': { 'the price is another now': { law: { amounts: [100] } } },
+  'work-licences-gossip-09': { 'two shops of one owner': { evs: add(open(6, MAGDA, 9), front(6, CLEM, MAGDA, 21)) },
+    'a fourth sells it as cordial': { evs: add(sale(19, NED, 'ale', 23, { named: 'cordial' })) } },
+  'work-licences-headline-01': { 'one had sold it that morning, and not since': { evs: (evs) => evs.map((e) => (
+    e.k === 'sale' && e.seller === 41
+    ? { ...e, d: 21, s: 1, slot: 1 } : e)) }, 'one sells it as cordial': { evs: add(sale(45, NED, 'ale', 23, { named: 'cordial' })) } },
+  'work-licences-headline-06': { 'it asked for no licence before': { law: { d: 14 }, evs: (evs) => AMENDED(evs).concat(sale(MAGDA, NED,
+    'ale',
+    9)) } },
+  'work-licences-petition-01': { 'bought a pint at the tavern': { evs: add(sale(MAGDA, HECTOR, 'ale', 24)) } },
+  'work-licences-petition-02': { 'a fourth pays too': { evs: add(FIRM(22, { firm: 30, op: 'front', paper: JORY, purse: NESSA, fee: 5,
+    spot: 11 })) } },
+  'work-licences-notice-01': { 'more were printed since': { law: { d: 14 }, evs: add(LAW(27, { law: 'L1', op: 'amend', typed: 'x', do: [
+    'license'] })) } },
+};
 const second = (x) => x.second ?? x.law, change = (f, evs) => [f].flat().reduce((e, g) => g(e), evs);
 
-const DROPPED = ['work-hire-and-sack-clerk-01', 'work-lay-offs-gossip-02', 'work-lay-offs-caption-02', 'work-lay-offs-clerk-01',
+const DROPPED = ['work-hire-and-sack-clerk-01', 'work-hire-and-sack-headline-03', 'work-lay-offs-gossip-02', 'work-lay-offs-gossip-03',
+  'work-paper-firms-headline-02', 'work-lay-offs-caption-02', 'work-lay-offs-clerk-01',
   'work-paper-firms-clerk-01', 'work-licences-headline-04', 'work-licences-clerk-02', 'work-licences-clerk-03'];
 test('every line of work.json is bound, or listed as dropped', () => {
   const all = Object.values(LINES).filter((l) => l.file === 'work').map((l) => l.id);
@@ -435,6 +484,21 @@ for (const [id, x] of Object.entries(CASES)) test(id, () => {
   for (const [label, f, want] of x.also ?? []) assert.match(without(x.law, change(f, town)).join('\n'), want, label);
   if (x.bad) assert.deepEqual(without(x.law, town, { short: x.bad[0] }), [], x.bad[0]);
   assert.equal(failed.n, 0, `a claim was made and failed its check: ${JSON.stringify(failed.last)}`);
+});
+
+for (const [id, all] of Object.entries(WRONG)) test(`${id}: silent where it was once false`, () => {
+  for (const [label, { law, evs = (x) => x, short }] of Object.entries(all)) {
+    const x = CASES[id], l = { ...x.law, ...law }; assert.deepEqual(run(id, l, evs(x.town(A)), { short: short ?? l.short }).all.map((
+      m) => m.text),
+      [], label); }
+});
+
+test('the book knows the goods of a law only as they are now, so a law that has changed since is left alone', () => {
+  const x = CASES['work-licences-gossip-01'], log = logOf(x.law, x.town(A), ['license']), old = fromShort(x.law.short);
+  const now = { ...record({ ...x.law, good: 'gin' }, fromShort('license sell gin amt=20c')),
+    history: [{ week: 2, op: 'amend', oldText: 'x', newText: 'y', oldRules: old, newRules: [], text: 'z' }] };
+  const said = (law) => binders['work-licences-gossip-01'](binder(log, { law, days: WEEK, speech: true })).length;
+  assert.equal(said(record(x.law, old)), 1); assert.equal(said(now), 0);
 });
 
 test('an empty log, and a law that is no law, give nothing and never throw', () => {
@@ -465,6 +529,21 @@ test('no clause is idle: each can be made false by some small change to the log'
       ...people.flatMap((who) => [town.filter((e) => e.who === who || e.op !== 'hire'), ...shops.flatMap((firm) =>
         [[...town, ...hire(firm, who, 27)], [...hire(firm, who, 21), ...town], [...town, ...sack(firm, who, 27)]])]),
       ...town.filter((e) => e.k === 'licence').map((e) => [...town, sale(e.who, NED, x.law.good, 25)]),
+      ...[...new Set(town.flatMap((e) => (e.k === 'licence' ? [e.who] : e.k === 'sale' ? [e.seller] : [])))].concat(people).filter((
+        w) => w >= 0)
+        .flatMap((who) => [[...town, FIRM(20, { firm: 70, op: 'split', from: 71, paper: who, purse: 61 })],
+          [...town, FIRM(20, { firm: 70, op: 'front', paper: 61, purse: who })], [...town, FIRM(20, { firm: 70, op: 'ruin', paper: 61,
+            purse: who })],
+          [...town, FIRM(20, { firm: 70, op: 'front', paper: who, purse: 61 })]]),
+      ...shops.map((firm) => [...town, FIRM(20, { firm: 70, op: 'split', from: firm, paper: 61, purse: 61 })]),
+      ...['amend', 'resume'].map((op) => [LAW(20, { law: 'L1', op, typed: 'x' }), ...town]),
+      ...(x.law.good ? town.filter((e) => e.k === 'sale').flatMap((e) => [21, 17, 25].flatMap((d) => [{ made: x.law.good, named: 'gin' },
+        { made: 'gin', named: x.law.good }].flatMap((as) => [e.seller, ...people, ...town.filter((y) => y.k === 'licence').map((
+          y) => y.who)]
+          .map((who) => [...town, sale(who, NED, 'gin', d, as)])))) : []),
+      ...town.filter((e) => e.k === 'licence').flatMap((e) => [[...town, sale(e.who, NED, x.law.good, e.d, { slot: 1 })],
+        [...town, sale(NED, e.who, x.law.good, 25)]]),
+      ...town.filter((e) => e.k === 'trade').map((e) => [...town, { ...e, who: 77 }]),
       ...shops.flatMap((firm) => [20, 26].map((d) => [...town, FIRM(d, { firm, op: 'ruin', paper: 60, purse: 60 })])),
         town.filter((e) => e.op !== 'dismiss'), town.filter((e) => e.op !== 'hire')];
     const alone = new Set(), ever = new Set();
