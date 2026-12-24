@@ -28,7 +28,7 @@ const EMPTY = { screen: 'curtain', code: null, week: 1, of: 5, monday: null, dra
   fault: null };            // { op, text } when the simulation failed: the recovery curtain, and then recover()
 
 /**
- * host: createHostClient(). saves: createSaves(). claude: { status, consult(question) }, or lend() it later. Never used before week two.
+ * host: createHostClient(). saves: createSaves(). claude: { status, consult(question) }, or lend() it later. In week one he is offered only where the clerk has no reading.
  * check is for tests. opening: every new town begins with the film, unless begin() is told otherwise. Nothing happens until begin().
  * edition: a function that loads story/paper.js. Without it, as for the bots, no newspaper is set.
  * trials: the worker also lives each week without its laws, for UP and PAID FOR BY. Bots do without: it costs up to three weeks a week.
@@ -253,10 +253,12 @@ export function createGame({ host, saves, claude = null, now = () => performance
     }, { offer: null, panel: null });
   }
 
-  // ---- live Claude, from week two ------------------------------------------------------------------------
-  /** Whether the paper may mention him. Not in week one, not where he is absent, and not twice for the same words. */
+  // ---- live Claude ---------------------------------------------------------------------------
+  /** Whether the paper may mention him: in any week when the clerk could not read the law, from week two under his readings too.
+   * Not where he is absent, and not twice for the same words. */
   function offerClaude() {
-    const on = claude?.status === 'ready' && S.settings.claude !== false && S.week > 1 && !(READ.includes(S.screen) && tried === S.draft);
+    const on = claude?.status === 'ready' && S.settings.claude !== false && (S.week > 1 || S.screen === 'offers')
+      && !(READ.includes(S.screen) && tried === S.draft);
     if (S.claude !== (on ? 'ready' : 'off')) S = Object.freeze({ ...S, claude: on ? 'ready' : 'off' });
   }
   /** The question goes with the reading it was about. */

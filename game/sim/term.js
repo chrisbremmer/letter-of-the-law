@@ -13,21 +13,23 @@ import { hear, letter as herLetter, sell, study, TUESDAY } from './schemes.js';
 import { GOODS, TOWN } from './data.js';
 import { fromShort, changeFromShort, applyChange, validateRule, validateChange } from '../clerk/rules.js';
 import { createClerk, overlaps } from '../clerk/clerk.js';
+import { OBJ } from '../clerk/words.js';
 import { CAST } from '../data/roster.js';
 import { binder } from '../story/claims.js';
 import { gift, warningsOf, wordsThen } from './letters.js';
 import { stops as tell } from '../story/stops.js';
 
 /** Changes whenever the same laws could give another town. tests/term/version.mjs says if it is out of date, and writes it. */
-export const SIM_VERSION = 'fac64184';
+export const SIM_VERSION = '04239cfc';
 const SLOTS = 84, PEN = { chest: 1600, bread: 5 }, WIN = { purse: 0, bread: 2, trust: 40 }, TOLERATED = 46, MISSED = 52, RUNOUT = 25;
 /** What Dorcas lends, and what she takes for it each Monday if there is no law she would rather be let off. The ship: loaves. */
 const LOAN = 600, INTEREST = 40, RELIEF = 600;
 /**
  * How much two weeks must differ before the law gets the credit or the blame. The same week lived twice under the same laws, with other
- * luck, differs in a street by 146 coins and 12 hours of sleep in the middle case, and by more than this in one case of ten.
+ * luck, differs in a street by 122 coins and 12 hours of sleep in the middle case. But the card names the worst of six streets, and the
+ * worst of six by luck alone is above 40 hours in one week of five. No figure of 46 pairs of weeks passed these by luck.
  */
-const CHANCE = { coin: 500, sleep: 40, purse: 40 };
+const CHANCE = { coin: 1000, sleep: 90, purse: 40 };
 /**
  * What everybody thinks the less of a magistrate who hears the week's petition and writes nothing: in the town of the film, where the rats
  * do the rest, and in others. Each silent Monday straight after another costs a point more. One alone is forgiven.
@@ -244,6 +246,24 @@ export function createTerm({ code, history = [], without = [], trials = true }) 
   const standsAs = (r) => live().some((l) => !l.asleep && l.rules.some((x) => ['do', 'act', 'obj', 'who', 'at', 'when', 'that'].every((k) =>
     same(x[k] ?? null, r[k] ?? null)) && x.amt?.n === r.amt?.n && x.amt?.unit === r.amt?.unit));
   /** What the petitioner says. Some lines speak of a law, or of the speaker, and are only true while that is so. */
+  /**
+   * The ready-made way out: a law that pays people, and last week took so much that the chest cannot stand another such week or two. None
+   * of a week's own tickets ends it, and whoever came to learn the game may not think of ending a law they did not write.
+   */
+  function leaking() {
+    if (week < 2) return []; const last = { d: [town.day - 7, town.day - 1], why: 'payment', sum: [-1e9, 0] }, sums = new Map();
+    for (const e of log.list('TREASURY', last)) if (e.law) sums.set(e.law, (sums.get(e.law) ?? 0) - e.sum);
+    const [id, sum] = [...sums].filter(([k]) => live().some((l) => l.id === k && !l.asleep)).sort((a, b) => b[1] - a[1] ||
+      (a[0] < b[0] ? -1 : 1))[0] ?? [];
+    if (!id || sum < 200 || sum < now.purse * 0.7) return [];
+    const l = live().find((x) => x.id === id), [r] = l.rules, thing = l.rules.length === 1 && r.do === 'bounty' && OBJ[[].concat(r.obj)[0]];
+    const said = String(l.typed ?? '').replace(/[.!\s]+$/, ''), named = said && said.length <= 44 ? `Strike out “${said}”.` : null;
+    return [{ text: thing ? `Stop paying for ${thing.many}.` : named ?? 'Strike out the law that empties the chest.', short: [`repeal id=${id}`],
+      signer: CAST.DORCAS }];
+  }
+  /** Everything that may be pinned to the desk this week, the likeliest first. */
+  const ready = (p) => { const own = p.tickets.concat(p.spare), out = leaking(); 
+    return [...out, ...own.filter((t) => t.text !== out[0]?.text)]; };
   const lineOf = (p, who) => p.lines?.find((x) => (x.when ? x.when(town,
     who) : fromShort(x.law).every((r) => live().some((l) => !l.asleep &&
     l.rules.some((y) => y.do === r.do && y.act === r.act && same(y.obj, r.obj))))))?.line ?? p.line;
@@ -258,7 +278,7 @@ export function createTerm({ code, history = [], without = [], trials = true }) 
     settle(); const { p, who } = desk, isChange = (s) => /^(repeal|suspend|amend|exempt) /.test(s), ctx = { book: live(), problem: p.id,
       week };
     // A ticket the book has no use for any more, or that cannot run yet, is left out.
-    const tickets = [], partly = []; for (const t of p.tickets.concat(p.spare)) { if (tickets.length === 3) break;
+    const tickets = [], partly = []; for (const t of ready(p)) { if (tickets.length === 3) break;
       const rules = t.short.filter((s) => !isChange(s)).flatMap(fromShort), changes = t.short.filter(isChange).map(changeFromShort);
       // nor is one offered that says what the book says already
       if (rules.length && !changes.length && rules.every(standsAs)) continue;
@@ -395,7 +415,11 @@ export function createTerm({ code, history = [], without = [], trials = true }) 
   /** New RERUN records are part of the log from here on. */
   function written(refs) {
     log.add(rec.week(again.week)); again.events.push(...refs.map((r) => log.get(r)));
-    const r = results.at(-1), better = []; r.stops = r.stops.map((s) => { const card = s.change ? null : balance(s, r); if (!card) return s;
+    // what a law cost a street is said once: under every card of the week it reads like a stamp
+    const r = results.at(-1), better = [], said = new Set(r.stops.map((s) => s.card.paidBy?.text).filter(Boolean));
+    r.stops = r.stops.map((s) => { const card = s.change ? null : balance(s, r); if (!card) return s;
+      if (card.paidBy !== s.card.paidBy) { if (said.has(card.paidBy.text)) card.paidBy = s.card.paidBy; else said.add(card.paidBy.text); }
+      if (card.up === s.card.up && card.paidBy === s.card.paidBy) return s;
       const n = { ...s, card }; better.push(n); return n; });
     return better;
   }
@@ -493,7 +517,9 @@ export function createTerm({ code, history = [], without = [], trials = true }) 
     history: () => results.map((r) => ({ sheet: r.sheet, schemes: deals.filter((d) => d.week === r.week), heard: true,
       excused: r.excused, reruns: structuredClone(r.reruns) })),
     /** The book as the clerk reads it, without what the player may not touch. */
-    ctx: () => ({ book: live(), problem: desk?.p.id ?? (first ? 'rats' : null), week: Math.max(1, week) }),
+    // with the week's own tickets, for whoever types what nobody can read
+    ctx: () => ({ book: live(), problem: desk ? { id: desk.p.id, tickets: ready(desk.p) } : first ? 'rats' : null,
+      week: Math.max(1, week) }),
     get town() { return town; }, get before() { return before; }, get log() { return log; }, get book() { return book;
       }, 
     get week() { return week; }, get over() { return over; }, code, base, of };

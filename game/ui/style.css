@@ -285,6 +285,9 @@ body:has(.pv:not([hidden])) #caption{display:none}
   .leaf.main,.leaf.side{max-height:min(27.5rem,76dvh)}
   .leaf.main[data-screen=reading],.leaf.main[data-screen=change],.leaf.case{max-height:min(34rem,66dvh)}
   .leaf.main[data-screen=writing]{max-height:min(35.5rem,68dvh)}
+  .leaf.main[data-screen=offers]{max-height:min(40rem,76dvh)}
+  .offers{gap:.4rem}
+  .offers .ticket{padding:.3rem .5rem .35rem}
   .leaf.sunday{max-height:min(38rem,76dvh)}
   /* the stamp and the question share a line, and the red action has the next one to itself */
   .foot:has(.asks-back) .act{order:1;flex-basis:100%}

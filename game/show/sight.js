@@ -32,9 +32,8 @@ export function clear(x, y, z, dx, dy, dz, from, to, posts = []) {
 }
 
 // What ought to be seen of somebody 1.4 tall: aside, height, what it costs if it is not. The first four are the face.
-const FACE = 4, HEART = 0.8, BODY = [[0, 1.02, 7], [-0.17, 1.0, 4], [0.17, 1.0, 4], [0, 1.24, 3], [0, 0.62, 3], [-0.34, 0.66, 1.2], [0.34,
-  0.66, 1.2],
-  [0, 0.15, 0.7]];
+const FACE = 4, HEART = 0.8, BODY = [[0, 1.02, 7], [-0.17, 1.0, 4], [0.17, 1.0, 4], [0, 1.24, 3], [-0.3, 1.14, 2], [0.3, 1.14, 2],
+  [0, 0.62, 3], [-0.34, 0.66, 1.2], [0.34, 0.66, 1.2], [0, 0.15, 0.7]];
 // and what stands beside them: nothing large should hang across the picture. In shares of the picture's height at that distance
 const ROUND = [[-0.28, 0.3], [0.28, 0.3], [-0.5, 0.2], [0.5, 0.2], [-0.25, 0.62], [0.25, 0.62], [0, 0.72], [-0.5, 0.55], [0.5, 0.55]];
 // and the ground between: roofs and awnings that rise into the picture from below. Aside as above, and steps towards the lens
@@ -62,7 +61,7 @@ export function choose(x, z, { d = 6.5, fov = 30, from = { az: -0.14, el: 0.22 }
     const ex = x + dx * d, ey = y + HEART + dy * d, ez = z + dz * d, free = (px, py, pz, from) => { const u = ex - px, v = ey - py,
       w = ez - pz,
       l = Math.hypot(u, v, w); return clear(px, py, pz, u / l, v / l, w / l, from, l - NEAR, near); };
-    for (let i = 0; i < BODY.length && c < best.cost; i++) { const [s, up, price] = BODY[i]; if (quick && i === 5) break;
+    for (let i = 0; i < BODY.length && c < best.cost; i++) { const [s, up, price] = BODY[i]; if (quick && i === 7) break;
       if (free(x + ca * s, y + up * scale, z - sa * s, 0.3)) continue;
       c += price; if (i < FACE) lost = true; }
     if (lost) c += 8; if (quick && !lost && c < 3) return { az, el, cost: c, hidden: false };

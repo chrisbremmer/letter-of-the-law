@@ -60,7 +60,9 @@ function doors(x) {
 }
 const back = (lent) => (lent.backSlot === undefined ? '' : lent.n > 1.01 ? 'them' : 'it');
 
-const were = (x) => (x.c.ask(x.q('WHY', x.same, 'distinct', 'who')) === 1 ? 'was' : 'were');
+/** One person did it, so Sunday says who. */
+const alone = (x) => x.c.ask(x.q('WHY', x.same, 'distinct', 'who')) === 1;
+const were = (x) => (alone(x) ? 'was' : 'were');
 
 /** The first of several lines that holds, as a checked claim. */
 export function tell(x, id, lines, more = []) {
@@ -210,7 +212,8 @@ export const DEEDS = {
         1)]), line('Swapped {n} instead of selling.', { n: f.n }, [x.c.is(n, '>=', 1)])]; },
     many: (x) => [line('{who} swapped {n} instead of selling.', { who: x.people('SWAP', { gaveGood: x.good }, 'a'), n: x.lot('SWAP',
       { gaveGood: x.good }, 'gaveN') })],
-    got: (x) => DEEDS.swap.many(x) },
+    got: (x) => [alone(x) && line('{who}, swapped {n} instead of selling.', { who: x.c.introduce(x.who), n: x.lot('SWAP',
+      { a: x.who, gaveGood: x.good }, 'gaveN') }), ...DEEDS.swap.many(x)] },
   covert: { charm: 8, gag: 'back door', at: (x) => x.first('SALE', { seller: x.who, made: x.good, covert: 1 }),
     one: (x) => { const n = x.q('SALE', { seller: x.who, made: x.good, covert: 1 }, 'sum', 'n');
       return [line('Sold {n} at the back door.', { n: x.c.count(n, { good: x.good, a: true }) }, [x.c.is(n, '>=', 1)])]; },
@@ -223,6 +226,8 @@ export const DEEDS = {
     one: (x) => {
       const sold = x.c.all('SALE', { d: x.w, seller: x.who, made: x.good }), other = sold.find((s) => isPerson(s.buyer) &&
         x.first('SALE', { seller: s.buyer, buyer: x.who, made: x.good })), away = x.first('GIFT', { from: x.who, good: x.good });
+      const forIt = (s) => x.q('CLAIM', { who: s.buyer, d: s.d, s: s.s, good: x.good, law: x.e.law, act: 'buy' }),
+        paidFor = x.pays && sold.find((s) => isPerson(s.buyer) && x.c.ask(forIt(s)) >= 1);
       const pair = (k, a, b, n) => x.c.count(x.q(k, a, 'sum', n), { good: x.good, a: true }), as = { d: x.w, made: x.good };
       const gift = away && x.first('GIFT', { from: away.to, to: x.who, good: x.good });
       return [other && line('Sold {n} to {who}. Bought {m} back.', { n: pair('SALE', { ...as, seller: x.who, buyer: other.buyer }, null,
@@ -230,6 +235,9 @@ export const DEEDS = {
         [other]),
       gift && line('Gave {n} to {who}. Was given {m} back.', { n: pair('GIFT', { from: x.who, to: away.to, good: x.good }, null, 'n'),
         who: x.c.name(away, 'to'), m: x.c.count(x.q('GIFT', { from: away.to, to: x.who, good: x.good }, 'sum', 'n')) }, [], [away]),
+      // the friend is the one with the right to it
+      paidFor && line(`Sold {n} to {who}. The town paid${x.free ? '' : ' part of the price'}.`, { n: x.c.count(paidFor, 'n', { good: x.good,
+        a: true }), who: x.c.name(paidFor, 'buyer') }, [x.c.is(forIt(paidFor), '>=', 1)], [paidFor]),
       sold.length > 0 && isPerson(sold[0].buyer) && x.pays && line(`The town paid ${x.free ? 'for' : 'towards'} {n}. Sold {m} to {who}.`,
         { n: x.c.count(x.q('CLAIM', { who: x.who, good: x.good, law: x.e.law, act: 'buy' }, 'sum', 'n'), { good: x.good, a: true }),
           m: x.c.count(x.q('SALE', { ...as, seller: x.who, buyer: sold[0].buyer }, 'sum', 'n')), who: x.c.name(sold[0], 'buyer') },
@@ -265,7 +273,9 @@ export const DEEDS = {
   front: { charm: 9, gag: 'new name', at: (x) => x.first('FIRM', { purse: x.who, op: 'front' }),
     one: (x) => { const m = x.first('FIRM', { purse: x.who, op: 'front' });
       return [m && line('Put {paper}’s name over the door. Kept the takings.', { paper: x.c.name(m, 'paper') }, [], [m])]; },
-    many: (x) => [line('{n} put somebody else’s name over the door.', { n: x.crowd() })], got: (x) => DEEDS.front.many(x) },
+    many: (x) => [line('{n} put somebody else’s name over the door.', { n: x.crowd() })], got: (x) => {
+      const m = x.first('FIRM', { purse: x.who, op: 'front' }); return [alone(x) && m && line('{who}, put {paper}’s name over the door.',
+        { who: x.c.introduce(x.who), paper: x.c.name(m, 'paper') }, [], [m]), ...DEEDS.front.many(x)]; } },
   register: { charm: 10, gag: null, at: (x) => x.first('TRADE', { who: x.who }),
     one: (x) => { const t = trade(x); return [t && line(`Went to the courthouse, and came out ${t.a}.`, {}, t.when, [t.e])]; },
     many: (x) => [became(x), line('{n} changed trade at the courthouse.', { n: x.crowd() })], got: (x) => { const t = trade(x);

@@ -78,3 +78,10 @@ test('the tiles of a card count what the log says, day by day, and are left out 
 test('the picture to keep breaks its lines inside the page, and a word without end is cut', () => {
   const size = (t) => t.length * 10; assert.deepEqual(wrap('one two three', 80, size), ['one two', 'three']); assert.ok(wrap('x'.repeat(50), 100, size).every((l) => size(l) <= 100)); assert.deepEqual(wrap('', 100, size), []);
 });
+test('in week one Claude is offered where the clerk refused, and only there', async () => {
+  const host = fakeHost(), c = { status: 'ready', asked: 0, consult: async () => { c.asked++; return { ok: true, reading: await host.send('take', { reply: {}, text: 'be nice to each other' }) }; } };
+  const saves = createSaves({ store: () => fakeStore(), hot: () => null }), g = createGame({ host, saves, check: yes, now: () => 1000, claude: c }); await g.do('loaded'); await g.begin({ code: 1234 });
+  await g.do('write'); await g.do({ do: 'type', text: 'No noise after eight' }); await g.do('read'); assert.equal(g.state.claude, 'off');
+  await g.do('reword'); await g.do({ do: 'type', text: 'be nice to each other' }); await g.do('read'); assert.equal(g.state.screen, 'offers'); assert.equal(g.state.week, 1); assert.equal(g.state.claude, 'ready');
+  await g.do('consult'); assert.equal(c.asked, 1); assert.equal(g.state.claude, 'slip'); assert.ok(g.state.reading.offers.length, 'the clerk’s own offers are still there');
+});

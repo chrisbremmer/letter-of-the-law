@@ -79,7 +79,7 @@ sew sow row low law lawn dawn draw drawn drink drunk think thing king sick stick
 track lack luck lick click quick quit quite quiet write white while whole hole role rule ruler sure pure cure care car cars card hard
 yard ward warm harm farm form from firm film fill full pull fool pool cool school wool tool roof proof loaf leaf leave left lift gift
 shift shirt short sport shop stop step ship chip hip hop top pop pope hope rope robe more bore sore store story stay stray tray pray
-prayer player layer lazy crazy`.trim().split(/\s+/));
+prayer player layer lazy crazy wins won winner loser lose loses lost dance dances hats caps vote votes grow grows growing`.trim().split(/\s+/));
 function slip(a, b) {                                                    // one letter wrong, missing or extra, or two changed about
   if (Math.abs(a.length - b.length) > 1) return false;
   let i = 0; while (i < a.length && a[i] === b[i]) i++;

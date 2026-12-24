@@ -6,7 +6,7 @@ import { EYE } from '../stage/eye.js';
 import { clear } from '../show/sight.js';
 import { nameOf } from '../story/text.js';
 
-const FACE = 1.05, HIDDEN = 1, SIZE = 1100;
+const FACE = 1.05, HIDDEN = 1, SIZE = 1400;
                    // where a face is on somebody 1.4 tall; the long side of a photograph, in pixels
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 

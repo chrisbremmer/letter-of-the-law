@@ -134,7 +134,7 @@ export const PARTS = {
     ['(work|working|labour)', () => ({ act: 'work' })], ['(trade|trading|business)', () => ({ act: 'sell', obj: 'goods' })],
     ['(evictions|eviction)', () => ({ act: 'evict' })], ['(theft|thefts|robbery|burglary)', () => ({ act: 'steal' })],
     ['(fights|brawls|violence)', () => ({ act: 'fight' })], ['(loans)', () => ({ act: 'lend' })],
-    ['(singing|dancing and music)', () => ({ act: 'music' })],
+    ['dancing and music', () => ({ act: 'music' })], ['(singing|songs)', () => ({ act: 'custom', words: 'sing' })],
     ['{animal} (farms|farming|breeding)', ({ animal }) => ({ act: 'breed', obj: animal.obj })],
     ['(rubbish|litter) in (the)? (street|streets)', () => ({ act: 'dump', obj: 'rubbish', at: ['street'] })],
     ['(grain|{thing}) exports', ({ thing }) => ({ act: 'export', obj: thing?.obj ?? 'grain' })],

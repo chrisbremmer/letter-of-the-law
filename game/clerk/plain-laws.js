@@ -101,7 +101,9 @@ export const doneFor = (v, m, who) => (v.lim || v.quiet || v.flip || ['goto', 'h
 export const give = (who, m) => (m.p > 0 ? { mode: 'fix', rules: [{ do: 'subsidise', ...omit(who, 'each'), amt: { m } }] } : null);
 const help = (t, n, who = {}) => (all(t.obj, new Set([...WARES, ...HELD])) ?
   { mode: 'fix', rules: [{ do: 'subsidise', act: 'buy', obj: t.obj, ...omit(who, 'each'), amt: { n, unit: 'pct' } }] } : null);
-const gift = (t, n, who) => ({ mode: 'fix', rules: [{ do: 'subsidise', obj: t.obj, ...omit(who, 'each'), amt:
+/** What a house gets on its table is given. A cat it gets is a cat it has to keep. */
+const EATEN = new Set(['bread', 'fish', 'ale', 'food', 'meat', 'cheese', 'cake', 'grain', 'eggs', 'egg', 'soup', 'drink', 'wood', 'coal']);
+const gift = (t, n, who) => ({ ...(BEASTS.has(t.obj) && { soft: 'I have none to hand out. The town can pay for one.' }), mode: 'fix', rules: [{ do: 'subsidise', obj: t.obj, ...omit(who, 'each'), amt:
   { ...LIMIT(n), ...(who.each && { each: 'household' }) } }] });
 /** A price, a rent or a wage, held to a figure. x: { obj } | { rent } | { wage, who? } */
 export function price(x, op, m, sure = true) {
@@ -249,8 +251,8 @@ export const LAWS = [
   [`(a|one|{n}) {thing} (in|for|at|per) (every|each) ${HOUSE}`,
     ({ n, thing }) => (thing.obj === 'goods' || Array.isArray(thing.obj) ? null :
     { mode: 'fix', rules: [{ do: 'require', act: 'own', obj: thing.obj, amt: { ...LIMIT(n ?? 1), ...each } }] })],
-  [`{homes} (gets|get|needs|need|has|have|with|:)? (a|one|its own|{n}) {thing}`,
-    ({ n, thing }) => (thing.obj === 'goods' ? null : { mode: 'fix', rules:
+  [`{homes} (gets|get|receives|receive|needs|need|has|have|with|:)? (a|one|its own|{n}) {thing}`,
+    ({ n, thing }, i, j, T) => (thing.obj === 'goods' ? null : EATEN.has(thing.obj) && T.slice(i, j).some((x) => /^(?:gets?|receives?)$/.test(x.w)) ? gift(thing, n ?? 1, each) : { mode: 'fix', rules:
     [{ do: 'require', act: 'own', obj: thing.obj, amt: { ...LIMIT(n ?? 1), ...each } }] })],
   ['(everyone|{folk}) (needs|need) (a|one|{n}) {thing}', ({ folk: f, n, thing }) =>
     ({ mode: 'fix', rules: [{ do: 'require', act: 'own', obj: thing.obj, ...f, ...(n && { amt: LIMIT(n) }) }] })],

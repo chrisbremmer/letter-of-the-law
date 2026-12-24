@@ -37,7 +37,9 @@ export const onTerrace = (x, z, pad = 0) => { let y = 0; for (const t of TERRACE
 // Timber jetties: x, from z, to z, width. Lower than the quay by a plank.
 export const JETTIES = [[-8.4, -2, 2, 1.4], [13.5, 11, 15.2, 1.5]];
 const onJetty = (x, z) => { for (const j of JETTIES) if (z > j[1] && z < j[2] && Math.abs(x - j[0]) < j[3] / 2) return true; return false; };
-export const ground = (x, z) => { if (onJetty(x, z)) return 0.9; const s = stairAt(x, z); const h = Math.max(1, onTerrace(x, z), Math.floor(mound(x, z) * 2) / 2); return (s !== null && s > onTerrace(x, z) - 0.01 ? s : h) + 0.07; };
+// The crier's box on the square (stage.js builds it): whoever stands there stands on it.
+const onBox = (x, z) => Math.abs(x - 14.4) < 0.46 && Math.abs(z - 7) < 0.38;
+export const ground = (x, z) => { if (onJetty(x, z)) return 0.9; if (onBox(x, z)) return 1.96; const s = stairAt(x, z); const h = Math.max(1, onTerrace(x, z), Math.floor(mound(x, z) * 2) / 2); return (s !== null && s > onTerrace(x, z) - 0.01 ? s : h) + 0.07; };
 // outline of a rounded box as [x, z, nx, nz, arc length], counter-clockwise from the back left corner
 export function outline([cx, cz, hx, hz, r], step = 0.4) {
   const P = []; let l = 0; const add = (x, z, nx, nz) => { const q = P[P.length - 1]; if (q) l += Math.hypot(x - q[0], z - q[1]); P.push([x, z, nx, nz, l]); };

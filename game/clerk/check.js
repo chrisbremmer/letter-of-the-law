@@ -37,7 +37,7 @@ const PAID = re(`pay|pays|paid|paying|payment|reward|rewards|bounty|bounties|pri
   subsid\\w+|grant|bonus|half price|help\\w*|cheap\\w*|fund|funds|allowance|costs?`);
 const TAKEN = re(`(?:give|pay) (?:me|us)|tax\\w*|toll|duty|levy|charge|charged|fee|pays?|owes?|costs?|tithe`),
   TAX = re(`tax|taxes|taxed|taxing|toll|levy|tithe`),
-  HANDED = /\b(?:hands?|give|gives|turn) (?:\w+ ){0,8}(?:over|up|to the town)\b|\bbelongs? to the town\b|\bpaid by\b/;
+  HANDED = /\b(?:hands?|give|gives|turn) (?:\w+ ){0,8}(?:over|up|to the town)\b|\b(?:belongs?|goes|go) to (?:the town|me|us)\b|\bpaid by\b/;
 /** Somebody other than the town is told to pay. */
 const OWES = /\b(?:anyone|whoever|everyone|people|who|rich|landlords?|merchants?|bakers?|bosses|shops?|sailors?|visitors?|must|shall|should|has to|have to)\b(?: \w+){0,6} (?:pays?|owes?|be fined|fined)\b/,
   TOWN = /(?<!\b(?:to|in|of|into|enter|entering|leaving|leave) (?:the |this |our )?)(?<!\bto (?:the|this|our) )\b(?:the )?town(?: \w+)? (?:pays?|gives?)\b|^(?:pay|give|reward)\b(?! (?:me|us|the town|the clerk)\b)/;
@@ -47,16 +47,20 @@ const DONE_TO = { evict: done('evicted|thrown out|kicked out|turned out'), dismi
 const ENDING = /\b(?:stop|end|no more|cancel|scrap|abolish|repeal|do not|quit|cease|undo|withdraw|remove)\b(?: (?:the|all|any|this|that))? (?:\w+ )?(?:pay\w*|tax\w*|bount\w+|rewards?|curfew|laws?|rules?|bans?)\b/;
 const EACHONE = /\b(?:for|per) (?:every|each|any|all|a|an|dead)\b/, SUM = /#money/;
 
+const KEPT = /\b(?:must|has to|have to|should|shall|needs? to) (?:all )?(?:be|stay|remain|keep) (?:wide )?(?:up|awake|sober)\b/;
+const UNDONE = /\b(?:nobody|no one|no \w+) (?:is |are )?(?:may |can |must |shall |should |to |allowed |permitted |ever )*(?:be|stay|remain|go|stand)? ?(?:sober|awake|up|without)\b/;
 /** 2: the law turns the text round. 1: it may. 0: it does not. */
 function direction(rules, changes, text) {
   // "open at nine, not eight" and "do it or a fine" forbid nothing
-  const low = text.replace(/ ?, not #\w*/g, ''), no = NO.test(low.replace(OR_ELSE, '')), must = MUST.test(low) || EVERY.test(low), limit = LIMIT.test(low), shut = SHUT.test(low),
+  // nobody may be sober: everybody must drink
+  const low = text.replace(/ ?, not #\w*/g, '').replace(UNDONE, 'everyone must drink sleep keep ').replace(KEPT, 'may not sleep drink'), no = NO.test(low.replace(OR_ELSE, '')), must = MUST.test(low) || EVERY.test(low), limit = LIMIT.test(low), shut = SHUT.test(low),
     open = OPEN.test(low); let bad = 0; const say = (n) => { bad = Math.max(bad, n); };
   if (ENDING.test(low) && !changes.length && !/\b(?:less|more|under|over|until|unless|working|bosses)\b/.test(low)) say(2);
   if (changes.some((c) => c.op === 'repeal') && !no &&
     !/\b(?:cancel\w*|scrap\w*|repeal\w*|remov\w+|undo\w*|drop\w*|revok\w+|delet\w+|withdr\w+|rid|again|legal\w*|lift\w*|forget|allow|allowed|reopen|over|gone|void|bin|tear|strike|struck|cross)\b/.test(low)) say(2);
+  const unrefused = /\b(?:not|never|nobody|no \w+)\b.*\brefuse/.test(low);
   for (const r of rules) {
-    const ban = FORBIDS.has(r.do), order = ORDERS.has(r.do), pays = PAYS.has(r.do), tax = r.do === 'tax', price = Boolean(r.amt) &&
+    if (unrefused && FORBIDS.has(r.do) && r.act !== 'custom') { say(2); continue; } const ban = FORBIDS.has(r.do), order = ORDERS.has(r.do), pays = PAYS.has(r.do), tax = r.do === 'tax', price = Boolean(r.amt) &&
       ['coin', 'sixpence', 'pct'].includes(r.amt.unit), turned = TURNED[r.act]?.test(low) || REFUSE.test(low) ||
       (must && !r.who && r.unless?.some((s) => s.at)), owes = OWES.test(low);
     if (r.act === 'open' && shut !== open) { if (shut ? (NOT_SHUT.test(low) && !/\b(?:fine|fined|jail)\b/.test(low) ? r.do === 'ban' : order ||
@@ -121,7 +125,7 @@ function sums(rules, changes, T, low, told) {
     const F = [...rules, ...changes.flatMap((c) => [c.set, c.scope].filter(Boolean))].flatMap(figures), some = (f) => F.some(f),
     near = (f, p) => f.kind === 'sum' && Math.abs(f.n - p) <= 6, lost = [], made = [];
   const hits = (t) => { const n = t.n; switch (t.w) {
-    case '#money': return some((f) => near(f, t.p)); case '#pct':
+    case '#money': return some((f) => near(f, t.p) || (f.own === 'if' && f.n * 12 === t.p)); case '#pct':
       return some((f) => f.kind === 'pct' && [n, 100 - n, 100 + n].includes(f.n));
     case '#hour': return some((f) => f.kind === 'hour' && [0, 1, 11, 12, 13, 23].includes((f.n - t.h + 24) % 24));
     default: return some((f) => (f.kind === 'hour' ? [0, 1, 11, 12, 13, 23].includes((f.n - n + 48) % 24) : f.kind === 'sum' ?

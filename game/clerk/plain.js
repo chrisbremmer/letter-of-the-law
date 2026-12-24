@@ -225,6 +225,8 @@ function hoursOf(t, r, only) {
     pour = [].concat(r.obj ?? []).some((o) => POURED.has(o));
   const both = (x) => (x.sure ? [x.h] : [x.h % 12, (x.h % 12) + 12]), round = (h, x, up) => (x.m && up ? (h + 1) % 24 : h);
   if (t.set) return [t.set]; const { from, to } = t;
+  // "open between 12 and 6": from noon, and not from midnight
+  if (only && r.act === 'open' && from && to && !from.sure && !to.sure && from.h % 12 === 0 && to.h % 12 > 1) return [[12, (to.h % 12) + 12]];
   if (from && to) {
     let l = both(from).flatMap((a) => both(to).map((b) => [a, b])).filter(([a, b]) => a !== b);
       if (from.sure && to.sure) return l.map(([a, b]) => [round(a, from), round(b, to, true)]);
@@ -474,7 +476,7 @@ function parse(text, t, { book = [], down = false }, most = 6) {
       const rules = a.rules.map(tidy); if (a.bad || rules.length > 4 || a.changes.length > 2 ||
         rules.some((r) => validateRule(r).length) || a.changes.some((c) => validateChange(c).length)) continue;
       const o = { rules, changes: a.changes, left: uniq(a.left), guesses: [...a.notes], own: rules.some((r) => r.act === 'custom'),
-        ...(list.some((c) => c.d.soft) && { soft: true }), ...(list.some((c) => c.d.guess) && { guess: true }),
+        ...(list.some((c) => c.d.soft) && { soft: true }), ...(list.some((c) => c.d.spare) && { spare: true }), ...(list.some((c) => c.d.guess) && { guess: true }),
         ...(list.every((c) => !c.d.custom || c.d.known) && { known: true }), ...(a.notes.rough && { rough: true }) };
         if (o.rules.length + o.changes.length && !options.some((x) => same(x, o))) options.push(o);
     }
@@ -494,6 +496,8 @@ function parse(text, t, { book = [], down = false }, most = 6) {
   // what he would swear to goes before what he only offers
   if (options.every((o) => o.guess || (stands && o.soft)) && (allow.length || stands || say)) options.length = 0;
   if (options.some((o) => !o.soft)) for (let k = options.length; k--;) if (options[k].soft) options.splice(k, 1);
+  // two ways to say one thing: the older one stands
+  if (options.some((o) => !o.spare)) for (let k = options.length; k--;) if (options[k].spare) options.splice(k, 1);
   if (options.length) return { options: options.map((o) => omit(o, 'own')), say: '' };
   if (allow.length) return { options: [], say: 'allow', ...allow[0] }; if (stands) return { options: [], say: 'stands', find: stands };
   return say ? { options: [], say } : null;

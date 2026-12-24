@@ -39,10 +39,12 @@ export const examplesFor = have => EXAMPLES.map(([law, r], i) => {
 }).filter(Boolean);
 const ruled = r => [r, ...(r.offers ?? [])].flatMap(x => x.rules ?? []), runs = (rules, have) => !have || rules.every(r => needs(r).every(f => have.has(f)));
 
+/** In the language, but no law with them runs in sim/features.js, whatever it needs: Claude is not told of them. tests/clerk/prompt.test.mjs asks the engine. */
+export const UNRUN = new Set(['borrow', 'accept', 'leave', 'hide', 'mislabel']);
 export function makePrompt(built = null) {
   const have = setOf(built);
   const w = (f, t) => !have || f.split(' ').every(x => have.has(x)) ? t : '', can = need => !have || need.every(f => have.has(f));
-  const acts = g => Object.keys(ACT).filter(k => k !== 'custom' && ACT[k].goods === g && (k === 'pay' || can(ACT[k].need))).join(' ');
+  const acts = g => Object.keys(ACT).filter(k => k !== 'custom' && !(have && UNRUN.has(k)) && ACT[k].goods === g && (k === 'pay' || can(ACT[k].need))).join(' ');
   const who = Object.keys(WHO).filter(k => WHO[k].trade?.[0] !== '!' || k === 'guard' || can([WHO[k].trade.slice(1)])).join(' '), l = k => [...V[k]].join(' ');
   const that = w('purse', Object.keys(THAT).filter(k => can([THAT[k].need])).join(' '));
   return `You are Mr Tench, clerk of a harbour town in a comedy game about laws obeyed to the letter. The player, the magistrate, has typed a law. Write it as rules in the closed language below. Read what the words SAY, not what was hoped, and leave every gap in the wording open. A simulation decides what happens, never you.
@@ -70,7 +72,7 @@ who, a list: ${who}
   Nobody here is: ${none(WHO, x => !x.trade)}.
 is, a list: ${Object.keys(STATE).filter(k => k === 'idle' || can(['state'])).join(' ')}
 ${that && `that, about a thing: ${that}\n`}at, a list: ${l('at')}
-${w('other', `to, a list: the other person, from who or is, for give sell lend help hire rent evict teach pay insult accept.\n`)}${w('kind', 'for: the obj it is paid in, with ban or require of sell rent pay swap.\n')}when: {"hours":[20,6],"days":["sun"]${w('weather', ',"season":"winter","weather":"storm"')}} Night is [20,6]. Time runs in two-hour blocks: write even hours, and if the player's hour was odd or shorter, say in lost what it became. days: ${l('day')}${w('weather', `; weather: ${l('weather')}; season: ${l('season')}`)}
+${w('other', `to, a list: the other person, from who or is, for give sell lend help hire rent evict teach pay insult${have ? '' : ' accept'}.\n`)}${w('kind', 'for: the obj it is paid in, with ban or require of sell rent pay swap.\n')}when: {"hours":[20,6],"days":["sun"]${w('weather', ',"season":"winter","weather":"storm"')}} Night is [20,6]. Time runs in two-hour blocks: write even hours, and if the player's hour was odd or shorter, say in lost what it became. days: ${l('day')}${w('weather', `; weather: ${l('weather')}; season: ${l('season')}`)}
 if, a list, all must hold: {"k":"wealth|age${w('gauge', '|price|stock|qty|hours')}${w('stored', '|kept')}","op":"gt|gte|lt|lte","n":5}${w('gauge', ' price, stock: also obj, "of":"now|usual". qty: which one this is, with "per":"day|week": "after the third" is gt 3, "the first two are free" is unless lte 2. For "at most 5 a day" use cap or ration.')} {"k":"owns","obj":"cat"} {"k":"licensed"}
   It tests the person who acts, never the other person.
 ${w('after', `after: {"ev":"fire","days":7} within 7 days of it; "none":true if there has been none. ev: an act, or ${Object.keys(EVENT).join(' ')}\n`)}unless: list of exceptions, each inside what the law covers, each with keys from who is obj${w('purse', ' that')}${w('other', ' to')} at when if${w('after', ' after')}.

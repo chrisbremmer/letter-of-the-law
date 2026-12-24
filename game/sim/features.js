@@ -23,6 +23,10 @@ export const ofPeople = (r, c) => !r.obj || c.n >= 10;
 /** What the firms make, and so what the town can buy to give away. */
 const SINGLE = list('shop boat'), MADE = new Set(RECIPES.map((c) => c.out)), EMPTY = list('square granary courthouse church lockup');
 const gift = (r) => r.amt?.unit === 'item' && !r.amt.good && !r.amt.each && !r.at && !r.when?.hours && r.amt.per !== 'month' && r.amt.per !== 'year' && !!r.obj && !Array.isArray(r.obj) && r.obj !== 'goods' && (!r.act || list('own buy give').has(r.act)) && (OBJ[r.obj].goods ?? []).some((g) => MADE.has(g) && !GOODS[g].live);
+/** The counter stops taking them: so many from each person, or each house, in a day or a week. */
+const quota = (r) => r.do === 'cap' && list('surrender kill').has(r.act) && r.amt?.unit === 'item' && r.amt.n >= 1 && !!r.obj && !r.amt.of && !r.at;
+/** A reward for beasts caught out of doors, not for those bred at home. The clerk at the counter judges by looking: cashIn() in people.js. */
+const wildOnly = (r) => r.that === 'loose' && ['bounty', 'subsidise'].includes(r.do) && list('surrender kill catch').has(r.act) && [].concat(r.obj ?? []).some((o) => OBJ[o].goods?.some((g) => GOODS[g]?.live && GOODS[g].wild));
 const HOLDING = list('own hoard'), REPEATS = list('thief smuggler'), penalties = (r) => [].concat(r.pen ?? []);
 /** Nobody could do it, so it would only bring fines: at a place where nobody has any business, or handing money about. Tried, two weeks on two seeds. */
 const hopeless = (r) => !!r.at?.every((w) => EMPTY.has(w)) || (r.act === 'give' && [].concat(r.obj ?? []).includes('coin'));
@@ -47,12 +51,12 @@ const BUILT = {
   name: (r) => every(r, (s) => !s.that) && ((r.act === 'smuggle' && ['ban', 'schedule', 'license'].includes(r.do)) || (r.act === 'lend' && (r.do === 'ban' || (r.do === 'cap' && r.amt.unit === 'pct')))),
   property: (r) => HOLDING.has(r.act) && [].concat(r.obj).every((o) => o === 'house') && (r.do === 'ban' || r.do === 'cap' || r.do === 'tax') || (r.do === 'cap' && r.amt.n >= 1 && SINGLE.has([].concat(r.obj).join())),
   streets: (r) => every(r, (s) => !s.after),
-  each: (r) => r.amt?.each === 'household' && list('own hoard live').has(r.act),
+  each: (r) => r.amt?.each === 'household' && (list('own hoard live').has(r.act) || quota(r)),
   relative: (r) => r.amt?.unit !== 'item' && r.obj !== 'goods',
   raise: (r) => r.act === 'raise' && (r.do === 'ban' || r.do === 'cap') && r.amt?.unit !== 'time' && r.obj !== 'goods' && every(r, (s) => !s.after),
   duty: (r) => (habits.HABITS.includes(r.act) && habit(r)) || whereabouts(r) || (DUTIES.has(r.act) && !hopeless(r) && r.amt?.unit !== 'coin' && r.amt?.unit !== 'sixpence' && !r.amt?.of) || curfew(r),
-  strays: (r) => r.act === 'release' && every(r, (s) => !s.that),
-  gauge: (r) => (r.do !== 'cap' || r.amt.unit === 'coin' || r.amt.unit === 'sixpence' || LIMITS.has(r.act) || HOLDING.has(r.act) || (r.act === 'sell' && r.amt.per === 'person')) && every(r, (s) => !s.if || s.if.every((c) => (s === r && weighed(r, c)) || known(r, s, c))),
+  strays: (r) => every(r, (s) => !s.that || (s === r && wildOnly(r))) && (r.act === 'release' || wildOnly(r)),
+  gauge: (r) => (r.do !== 'cap' || r.amt.unit === 'coin' || r.amt.unit === 'sixpence' || LIMITS.has(r.act) || HOLDING.has(r.act) || quota(r) || (r.act === 'sell' && r.amt.per === 'person')) && every(r, (s) => !s.if || s.if.every((c) => (s === r && weighed(r, c)) || known(r, s, c))),
   be: (r) => (r.act === 'hire' && r.do === 'cap' && r.amt.unit === 'person') || curfew(r) || whereabouts(r) || (r.act === 'fight' && habit(r)),
   custom: (r) => habit(r),
   state: (r) => (r.act === 'work' && r.do === 'ban' && r.is?.join() === 'unpaid') || (r.act === 'carry' && every(r, (s) => s === r || !s.obj) && !r.is && (!everyday(r) || (r.do === 'ban' && !!r.at && r.at.every((w) => EMPTY.has(w)))) && habit(r)),

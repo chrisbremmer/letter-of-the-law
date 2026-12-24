@@ -80,14 +80,15 @@ export function validate(l, data) {
   if (!EFFECTS.includes(l.effect)) bad.push('effect');
   if (!plain(l.on) || !some(l.on.verb, v => VERBS.includes(v))) bad.push('verb');
   else {
-    for (const k of Object.keys(l.on)) if (!['verb', 'good', 'noise', 'covert', 'above', 'below', 'about'].includes(k)) bad.push('unknown on.' + k.slice(0, 20));
+    for (const k of Object.keys(l.on)) if (!['verb', 'good', 'noise', 'covert', 'above', 'below', 'about', 'wild'].includes(k)) bad.push('unknown on.' + k.slice(0, 20));
     if (l.on.good !== undefined && !isGoods(l.on.good)) bad.push('good');
     if (l.on.noise !== undefined && !(Number.isFinite(l.on.noise) && l.on.noise >= 0 && l.on.noise <= 10)) bad.push('noise');
     if ((l.habit !== undefined) !== l.on.verb.some(v => HABITS.includes(v)) || (l.habit !== undefined && !(typeof l.habit === 'string' && l.habit.length < 81 && l.on.verb.length === 1)) || (l.door !== undefined && l.door !== true)) bad.push('habit');
     if (l.crowd !== undefined && !(l.effect === 'ban' && l.on.verb.join() === 'roam')) bad.push('crowd');
     if (l.on.covert !== undefined && l.on.covert !== true) bad.push('covert');
+    if (l.on.wild !== undefined && !(l.on.wild === true && l.effect === 'subsidy' && l.on.verb.join() === 'surrender')) bad.push('wild');                      // paid only for what was caught out of doors
     for (const k of ['above', 'below']) if (l.on[k] !== undefined && !(Number.isFinite(l.on[k]) && l.on[k] >= 0)) bad.push(k);
-    if (l.each !== undefined && !(l.each === 'household' && l.on.verb.every(v => v === 'hold'))) bad.push('each');          // built for what a house holds, and nothing else yet
+    if (l.each !== undefined && !(l.each === 'household' && (l.on.verb.every(v => v === 'hold') || (l.effect === 'ration' && l.on.verb.join() === 'surrender')))) bad.push('each');          // built for what a house holds, and what it may hand in
   }
   if (l.who !== undefined) facts(l.who, 'who', WHOM);
   if (Array.isArray(l.exempt)) { if (!l.exempt.length || l.exempt.length > 12) bad.push('exempt'); l.exempt.forEach(e => facts(e, 'exempt', EXCEPT)); }
@@ -141,6 +142,8 @@ export class LawBook {
     this.asked = null;     // the law somebody was last asked about by name
     this.full = false;     // no bed left in the lock-up, as everybody can see. Renewed every two hours
     this.heads = new Map(); // how many have been seen in each place since the block began. Only while `crowds`
+    this.tame = 0;         // of the lot being handed in, how many are owned up to as bred indoors
+    this.fresh = false;    // weigh a limit at the counter as if nothing had been handed in yet
     this.ctx = { book: this, place: 0, good: -1, slot: -1 }; this.index();
   }
   /**
@@ -193,11 +196,18 @@ export class LawBook {
     this.kinds = this.laws.some(l => l.kind !== undefined); this.heirs = [...new Map(this.laws.filter(l => l.heirs !== undefined).reverse().map(l => [l.statute, l])).values()];          // one for each typed law
     this.limits = this.laws.some(l => l.effect === 'ban' && l.counts && l.over > 0 && l.on.verb.some(v => ['sell', 'swap', 'operate', 'make'].includes(v)));
     this.crowds = this.laws.some(l => l.crowd !== undefined);
+    this.choosy = this.laws.some(l => l.on.wild === true); this.quotas = this.laws.some(l => l.effect === 'ration' && l.on.verb[0] === 'surrender');          // does the counter ask where a beast came from, and does it stop taking them?
     this.penal = this.laws.some(l => l.pen !== undefined || l.reward !== undefined);                             // is any penalty more than a plain fine?
     this.dole = this.laws.some(l => trades(l).some(w => w.jobless !== undefined));
   }
   /** The law with this id, if it is still in force. A breach remembers the id, and is judged a day later, perhaps by a new book. */
   law(key) { return this.asked = this.keys.get(key); }
+  /** In whose name a law keeps count: the person's, or the whole house's. */
+  tab(l, who) { return l.each && who.house >= 0 ? -1000 - who.house : who.id; }
+  /** How many more of these the counter will take from somebody, and which law says so: { n, law }. week: how many in a whole week, instead. */
+  quota(who, g, week = false) {
+    let n = Infinity, law = null; if (this.quotas) for (const l of this.by.surrender) if (l.effect === 'ration' && (!l.goodSet || l.goodSet.has(g)) && !this.asleep(l) && this.covers(l, who, this.home(who), g)) {
+      const q = week ? l.limit * (l.daily ? 7 : 1) : Math.max(0, l.limit - (l.used.get(this.tab(l, who)) || 0)); if (q < n) { n = q; law = l; } } return { n, law }; }
   /** The statute with this id: { id, bit, news, laws }. */
   statute(id) { return this.statutes.find(s => s.id === id); }
   /** An errand in two: what is also in `some`, or null if nothing is, and the rest. */
@@ -275,7 +285,7 @@ export class LawBook {
       if (l.on.covert && !covert) continue; if ((l.on.above !== undefined && !(price > l.on.above)) || (l.on.below !== undefined && !(price < l.on.below))) { if (l.effect === 'subsidy' && l.on.below > 1) { if (out === null) out = blank(); out.touched |= 1 << l.bit; this.bits |= 1 << l.bit; out.cap = Math.min(out.cap, l.on.below - 0.5); } continue; }
       const other = PAID.has(verb), priced = l.effect === 'cap' || l.effect === 'floor'; if (side === 1 && !priced) continue;
       if (out === null) out = blank(); out.touched |= 1 << l.bit; this.bits |= 1 << l.bit;
-      const qty = l.each ? mine + household(this.town, who, g) : mine, over = l.over || 0, had = l.counts ? l.used.get(who.id) || 0 : 0;
+      const qty = l.each && !l.counts ? mine + household(this.town, who, g) : l.on.wild ? mine - this.tame : mine, over = l.over || 0, had = l.counts ? l.used.get(l.each ? this.tab(l, who) : who.id) || 0 : 0;
       switch (l.effect) {
         case 'subsidy': case 'tax': {
           const n = l.flat ? (had <= over && had + qty > over ? 1 : 0) : Math.max(0, had + qty - over) - Math.max(0, had - over), sum = (l.amount || 0) * n + (l.percent || 0) / 100 * n * price;
@@ -284,7 +294,7 @@ export class LawBook {
           break; }
         case 'cap': if (price > l.amount + 1e-9 && (side === 1 || !other)) this.breach(out, l, who, brain, covert, slot, stake); if (l.amount < out.cap) out.cap = l.amount; break;
         case 'floor': if (price < l.amount - 1e-9 && (side === 1 || !other)) this.breach(out, l, who, brain, covert, slot, stake); if (l.amount > out.floor) out.floor = l.amount; break;
-        case 'ration': { const left = Math.max(0, l.limit - had); if (left < out.maxQty) out.maxQty = left; if (qty > left + 1e-9) this.breach(out, l, who, brain, covert, slot, stake); break; }
+        case 'ration': { const left = this.fresh ? l.limit : Math.max(0, l.limit - had); if (left < out.maxQty) out.maxQty = left; if (qty > left + 1e-9) this.breach(out, l, who, brain, covert, slot, stake); break; }
         case 'require':
           if (!l.counts || STATES.has(verb)) { if (qty < l.limit) this.breach(out, l, who, brain, covert, slot, stake); }
           else if (had < l.limit && !covert) out.push += this.fear(this.sting(l, who, brain), brain, 0.4 * l.enforce) / l.limit * Math.min(qty, l.limit - had);
@@ -320,7 +330,7 @@ export class LawBook {
   /** Add to the running count of every law that keeps one, but only where, when and for whom that law applies. */
   use(verb, who, g, qty, slot, place, noise = 0) {
     const a = this.list(verb, g); if (a === undefined || this.data.PLACES[place & 3].outside) return;
-    for (const l of a) if (l.counts && this.hits(l, verb, who, g, slot, place, noise)) l.used.set(who.id, (l.used.get(who.id) || 0) + qty);
+    for (const l of a) if (l.counts && this.hits(l, verb, who, g, slot, place, noise)) { const k = l.each ? this.tab(l, who) : who.id; l.used.set(k, (l.used.get(k) || 0) + qty); }
   }
   /** Quantities at which some law about this verb and good starts or stops to bite. */
   marks(verb, g) {

@@ -7,7 +7,7 @@
 import * as routes from './routes.js';
 import * as snapshots from './snapshot.js';
 import { createStaging as makeStaging, ordinary } from './staging.js';
-import { createGags, shares, slotOf } from './gags.js';
+import { createGags, shares, slotOf, GAG_IDS } from './gags.js';
 import { createLead, mark } from './lead.js';
 import { choose, visible } from './sight.js';
 import * as DATA from '../sim/data.js';
@@ -45,7 +45,7 @@ const CRIER = [ROSTER.findIndex((r) => r.role === 'former magistrate'), ROSTER.f
 const POSE = Object.keys(POSES).findIndex((n) => /^crier$/i.test(n)), SCROLL = PROPS.indexOf('scroll');
 // nobody has their portrait taken bent double, or from behind a stack of cages
 const POSE_AT = (n) => Object.keys(POSES).indexOf(n), BENT = new Set([POSE_AT('feed'), POSE_AT('crouch')]), UP = POSE_AT('stand'),
-  BARROW = PROPS.indexOf('barrow');
+  BARROW = PROPS.indexOf('barrow'), CART = GAG_IDS.indexOf('barrows');
 /** Can somebody who stands here be seen from the front, from anywhere the camera may go? */
 export const inView = visible;
 
@@ -315,7 +315,7 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
       place = lead.star(snap, crew, one, { on: true, site: siteAt(play, hour, one), held: held.has(one), sweep, cut,
         face: s.shot === 'hero' }, dt);
       if (who === one && s.shot === 'hero' && p.speed[who] < 0.2) { if (BENT.has(p.pose[who])) p.pose[who] = UP;
-        if (p.prop[who] === BARROW) p.yaw[who] = EYE.hero.az + 1.15; }
+        if (p.prop[who] === BARROW || pushes(who)) p.yaw[who] = EYE.hero.az + 1.15; }
       if (!(p.marks[one] & HIDDEN) && who === one) { p.marks[who] |= CHOSEN; const x = p.x[who], z = p.z[who];
         for (let j = 0; j < p.n; j++) {
           if (j === who || p.look[j] >= 0 || p.marks[j] & HIDDEN || p.speed[j] > 0.2) continue;
@@ -348,6 +348,9 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     if (was < READ_MS && cried.ms >= READ_MS) { Object.assign(EYE.hero, { x: NAIL.x, y: NAIL.y, z: NAIL.z, d: 6.5,
       fov: ask(phone) ? 16 : 12, ap: 0.1,
       az: NAIL.az, el: NAIL.el }); stage.shot('hero', { ms: 900, cut: true }); } }
+  /** Is there a barrow with a tower of cages in front of them? (gags.js says how a row of sets is read) */
+  const pushes = (who) => { const q = snap.sets; for (let i = 0; i < q.n; i++) if (q.gag[i] === CART && q.b[i] % 256 === who) return true;
+    return false; };
   /** Does this journey lead to a stop, and not to a look round? */
   const towards = (s) => { for (let i = at + 1; i < segs.length; i++) if (segs[i].kind !== 'sweep') return !segs[i].look &&
     segs[i].focus.who === s.focus.who; return false; };

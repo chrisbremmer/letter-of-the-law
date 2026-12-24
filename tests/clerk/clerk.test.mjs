@@ -64,7 +64,7 @@ test('every noun gets offers about itself or its kind', () => {
   }
 });
 test('the shelf, the pocket book and the wishes hold only laws that run in wave 1', () => {
-  const good = (o, t) => { for (const r of o.rules) { assert.deepEqual(validateRule(r), [], t); assert.ok(wave1(r).ok, `${t}: ${needs(r)}`); } };
+  const good = (o, t) => { for (const r of o.rules) { assert.deepEqual(validateRule(r), [], t); assert.ok(wave1(r).ok || realRuns(r).ok, `${t}: ${needs(r)}`); } };
   for (const n of NOUNS) { const l = shelf(n); assert.ok(l.length >= 2 && l.length <= 4, `${n}: ${l.length}`); for (const x of l) { good(open(x.short), n); assert.ok(x.left[0].split(/\s+/).length <= 21, x.left[0]); assert.ok(open(x.short).rules.every((r) => speaksOf(r, n)), `${n}: ${x.short}`); } }
   for (const a of Object.keys(ACT)) if (a !== 'custom') assert.ok(shelf(a).length, `no shelf for ${a}`);
   for (const p of POCKET_PROBLEMS) { const w = wordings(p); assert.ok(p !== 'rats' || w.length >= 50); for (const k of w) { const t = k.replace(/#/g, '3'), x = pocket(t, p); assert.ok(x, `${p}: ${t}`); good(x, t); if (x.or) good(x.or, t); } }

@@ -92,7 +92,7 @@ magistrate | magistrate, mayor
 child | child, children, kid, kids, minor, minors, youngster, youngsters
 adult | adult, adults, grownup, grownups, grown up, grown ups
 elder | elderly, pensioner, pensioners
-parent | parent, parents
+parent | parent, parents, people with children, families with children, people with kids, those with children, families with kids
 widow | widow, widows
 newcomer | newcomer, newcomers
 miller | miller, millers
@@ -150,6 +150,7 @@ has | hath
 your | ur, thy, thine
 are | r, iz
 and | n, &, +, an'
+allowed | aloud, alowed, allowd, alloud
 please | pls, plz, plse, pleese
 because | cuz, coz, cos, bc, bcuz, becuase, becos
 except | xcept, exept, excpet, expect

@@ -101,3 +101,5 @@
 @container pv (min-width:46em){.pv-one:not(.pv-lawless):not(.pv-wordy){grid-template:"mast mast mast" auto "date date date" auto "head head head" auto "pic pic pic" minmax(17em,1fr) "lead lead pairs" auto "best best best" auto "corr ads ads" auto "verd verd hook" auto/1fr 1fr 1.05fr}}
 /* a story of a few sentences beside a tall picture is set larger, so that the column is not half empty */
 @container pv (min-width:46em){.pv-wordy .pv-lead:is(.pv-brief,.pv-mid){font-size:1.5em;line-height:1.3}}
+/* a word is never broken in a link; what does not fit goes on a second row */
+.pv-links{overflow-wrap:normal}@container pva (min-width:46em){.pv-links{flex-wrap:wrap;gap:0}.pv-links .pv-link{flex:0 0 auto;white-space:nowrap;padding:.2em .25em;font-size:1em!important}}

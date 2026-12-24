@@ -57,7 +57,7 @@ const desk = (answer) => { const c = { status: 'ready', asked: [], consult: (q) 
 const good = (host) => async () => ({ ok: true, reading: await host.send('take', { reply: {}, text: 'be nice to each other' }) });
 const toWeekTwo = async (t) => t.go('write', ...WEEK, 'write', { do: 'type', text: 'be nice to each other' }, 'read');
 
-test('never in week one, never when it is switched off or away', async () => {
+test('in week one only where the clerk has no reading; never when it is switched off or away', async () => {
   const host = fakeHost(), c = desk(good(host)), t = await open({ host, claude: c }); await t.go('write', { do: 'type', text: 'No noise after eight' }, 'read');
   assert.equal(t.game.state.claude, 'off'); await t.go('consult'); assert.equal(c.asked.length, 0); await t.go('seal', 'cried', 'ended', 'next', 'write', { do: 'type', text: 'be nice' }, 'read');
   assert.equal(t.game.state.claude, 'ready'); assert.equal((await t.go({ do: 'set', key: 'claude', value: false })).claude, 'off'); await t.go('consult'); assert.equal(c.asked.length, 0);

@@ -121,8 +121,10 @@ function chest(x, now, was, left, lent) {
   const all = neg(q('TREASURY', spent, 'sum', 'sum')), lines = [[`${state} {cost} went out this week.${rule}`, { ...fills,
     cost: c.money(all) }, when, most(spent)]];
   if (law) { const cost = neg(q('TREASURY', { ...spent, law }, 'sum', 'sum'));
-    lines.unshift([`${state} “{law}” paid out {cost} this week.${rule}`, { ...fills, law: x.quoted(law), cost: c.money(cost) },
-      [...when, c.is(cost, '>=', 20)], most({ ...spent, law })]); }
+    // what ends it is said as well: the reader may not have written that law, and may not know that it can be struck out
+    const line = (way) => [`${state} “{law}” paid out {cost} this week.${way}${rule}`, { ...fills, law: x.quoted(law),
+      cost: c.money(cost) }, [...when, c.is(cost, '>=', 20)], most({ ...spent, law })];
+    lines.unshift(...(left ? [line(' It pays until you strike it out.')] : []), line('')); }
   x.write('purse', CLERK, now.purse < 0 ? 90 : 40, law, lines);
 }
 

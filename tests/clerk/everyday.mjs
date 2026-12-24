@@ -13,6 +13,10 @@
 //   everyday-6.txt   54 laws  first: sure 53.7%  taps 68.5%  wrong 1 (right by eye)        last, real engine: sure 85.2%  taps 92.6%  wrong 0
 //   everyday-7.txt   49 laws  first: sure 57.1%  taps 73.5%  wrong 1 (right by eye)        last, real engine: sure 87.8%  taps 91.8%  wrong 0
 //   everyday-8.txt   31 laws  first: sure 67.7%  taps 74.2%  wrong 2                       last, real engine: sure 90.3%  taps 96.8%  wrong 0
+// Judged by eye against what the typist wanted, on the real engine (words only; run them with any loop over clerk.read):
+//   fresh-pub.json   80 laws  first, by its own typist: sure 25.0%  taps 43.8%  wrong 1
+//   fresh-clever.json 80 laws first, by its own typist: sure 32.5%  taps 43.8%  wrong 1
+//   strangers-9.json 80 laws  first: sure 13.8% (11)  taps 63.8% (51)  wrong 1 ("say please" became "say"). Its causes were mended afterwards, so a second run proves nothing.
 // The other laws in each file have no single answer (?), and only count as shown sure or asked. lab:dev is mostly such laws, and jokes.
 import { runs } from '../../game/sim/features.js';
 import { translate } from '../../game/sim/translate.js';

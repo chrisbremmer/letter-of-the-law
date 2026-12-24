@@ -589,7 +589,7 @@ export function createGags({ play, log, routes, stops = [], phone = false }) {
   let people0 = null, now = -1, waiting = [], active = [], stand = [], calm = 1;
   const way = (site, to) => {
     const key = `${site} ${to ?? ''}`; if (ways.has(key)) return ways.get(key);
-    const from = routes.door(site), end = to !== undefined ? routes.door(to) : site === ARCH ? { x: 4.2, z: -3.7 } : wayOut(from),
+    const from = routes.door(site), end = to !== undefined ? routes.door(to) : site === ARCH ? { x: 8.6, z: 8 } : wayOut(from),
       way = routes.path(from, end, 60) ?? (to !== undefined && routes.path(from, wayOut(from), 60));
     const t = way && track([...inside(site), ...way, ...(to !== undefined ? inside(to) : [])]); ways.set(key, t); return t; };
   /** A point just behind a door, so that whoever uses it is seen to come out or go in. */

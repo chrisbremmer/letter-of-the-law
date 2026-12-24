@@ -186,8 +186,8 @@ const BROKE = { charm: 7, gag: null, at: (x) => x.e, size: (x) => (x.e.caught ? 
       line(`Broke it {times}.${end}`, { times: x.c.times(n), ...last }, when)];
     return [w && x.e.act !== 'keep' && line(`${put} on {n}.${end}`, { ...f, n: x.c.count(days, { unit: night ? 'night' : 'day' }),
       ...last },
-      [...when, x.c.is(days, '>=', 2)]), !k.word && w && line(`${w.past} on {day}. Was not caught.`, { ...f, day }, when),
-    !k.word && line('Broke it on {day}. Was not caught.', { day }, when)]; },
+      [...when, x.c.is(days, '>=', 2)]), !k.word && w && line(`${w.past} on {day}.${m ? end : ' Was not caught.'}`, { ...f, day, ...last }, when),
+    !k.word && line(`Broke it on {day}.${m ? end : ' Was not caught.'}`, { day, ...last }, when)]; },
   many: (x) => { const k = caught(x), n = x.people('OFFENCE', mine(x), 'who');
     return [line(k.word ? `{n} broke it. {k} ${were(x.c.ask(k.people))} ${k.word}.` : '{n} broke it. Nobody was caught.', { n,
       ...(k.word && { k: x.c.count(k.people) }) },
@@ -310,6 +310,8 @@ const REASONS = [
     {}), got: (x) => line(`The register lists no ${WHO[missing(x.c.law)].many}. The law is obeyed.`, {}) },
   { of: (law) => !law.laws.length && gone(law), card: (x) => line(`Had nobody to fine. There ${gone(x.c.law)} in town.`, {}),
     got: (x) => line(`There ${gone(x.c.law)} in town. The law is obeyed.`, {}) },
+  { of: (law) => !law.laws.length && hoarded(law), card: (x) => line(`Had nobody to fine. Nobody here has more than one ${hoarded(x.c.law)}.`,
+    {}), got: (x) => line(`Nobody here has more than one ${hoarded(x.c.law)}. The law is obeyed.`, {}) },
   { of: (law) => !law.laws.length, card: () => line('Had nobody to fine. The law fits nobody in this town.', {}),
     got: () => line('The law fits nobody in this town. It is obeyed.', {}) },
   { of: (law) => law.rules.some((r) => r.act === 'steal'), card: (x) => line('Had nobody to fine. Nobody stole last week either.', {},
@@ -322,6 +324,13 @@ const REASONS = [
   { of: (law) => law.rules.some((r) => r.do === 'license'), card: (x) => line('Had nobody to fine. Nobody asked for a licence.', {},
     [x.c.is(x.q('LICENCE', mine(x)), '==', 0)]),
     got: (x) => line('Not one licence was taken out, and nobody broke the law.', {}, [x.c.is(x.q('LICENCE', mine(x)), '==', 0)]) },
+  // a limit on a price that nobody went over
+  { of: (law) => capped(law), who: (x) => dearest(x)?.seller, card: (x) => { const s = dearest(x); return line(
+    'Sold the dearest {one}, at {price}. That is allowed.', { one: x.c.good(s, 'made', { one: true }),
+      price: x.c.money(s, 'price') }, [under(x, s), idle(x)], [s]); },
+    got: (x) => { const s = dearest(x); return s ? line('The dearest {one} cost {price}. That is allowed, so nobody had to change a thing.',
+      { one: x.c.good(s, 'made', { one: true }), price: x.c.money(s, 'price') }, [under(x, s), idle(x)], [s])
+      : line('Nobody broke the law.', {}); } },
   { of: () => true, card: (x) => { const all = x.q('INSPECT', mine(x)), bad = x.q('INSPECT', { ...mine(x), passed: false }),
     ok = x.q('INSPECT', his(x)); return line('Was inspected, and passed. So was everybody else.', {}, [x.c.is(ok, '>=', 1), x.c.is(bad,
     '==', 0), x.c.is(all, '>=', 10)]); },
@@ -334,6 +343,13 @@ const REASONS = [
     got: (x) => line('Nobody broke the law, and nobody had to change a thing.', {}, [idle(x)]) },
   { of: () => true, card: () => line('Had nobody to fine. Everybody obeyed.', {}), got: () => line('Nobody broke the law.', {}) },
 ];
+/** The boat or shop that a law allows one of, which is what everybody has: sim/translate.js, actAndThing(). */
+const hoarded = (law) => law.rules.flatMap((r) => (r.do === 'cap' && r.act === 'own' && r.amt?.n >= 1 ? list(r.obj) : []))
+  .find((o) => o === 'boat' || o === 'shop');
+const capped = (law) => law.laws.find((l) => l.effect === 'cap' && l.on.verb.includes('sell') && l.on.good?.length === 1 && l.amount > 0);
+const dearest = (x) => x.c.all('SALE', { d: x.w, made: capped(x.c.law).on.good[0] }).filter((s) => isPerson(s.seller))
+  .reduce((a, s) => (!a || s.price > a.price + 1e-6 ? s : a), null);
+const under = (x, s) => x.c.is({ k: 'SALE', where: { d: x.w, made: s.made }, get: 'max', of: 'price' }, '<=', capped(x.c.law).amount + 1e-6);
 /** The first trade a law names that the register does not have. */
 const missing = (law) => (law.rules.every((r) => list(r.who).length) ? law.rules.flatMap((r) => list(r.who)).find((w) => WHO[w] &&
   WHO[w].trade === null && w !== 'child') : undefined);

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { play } from './weeks.mjs';
 import { check } from '../../game/story/claims.js';
 import { stops, sunday } from '../../game/story/stops.js';
+import { bend } from '../../game/story/verbs.js';
 import { readFileSync } from 'node:fs';
 
 // gags.js needs three.js, which only the page has, so its list is read as text
@@ -14,7 +15,9 @@ const terms = [
   play({ code: 1234, laws: ['Stop paying for rats.', 'No noise after eight at night. Fine: 100 shillings.', 'Every house must own a bucket.'] }),
   play({ code: 2210, laws: ['Stop paying. Every house must keep a cat.', 'No tavern may open after eight at night.', 'Pay one shilling for every rat.', 'Nobody may sell cake.'] }),
   play({ code: 4021, laws: ['Nobody may keep rats.', null, 'Nobody may keep more than one cat.'] }),
-  play({ code: 1234, laws: ['Everyone must dance on Tuesdays.'] })];
+  play({ code: 1234, laws: ['Everyone must dance on Tuesdays.'] }),
+  play({ code: 7402, laws: ['the vicar has to dance on the quay every morning'] }),
+  play({ code: 1860, laws: ['Landlords pay the town 20 shillings a week.'] })];
 const each = (f) => { for (const { log, weeks } of terms) for (const w of weeks) f(w.result, w.sunday, log, w); };
 const cards = (r) => r.stops.flatMap((s) => [s.card.who, s.card.did, s.card.up, s.card.paidBy]).filter(Boolean);
 const words = (text) => text.split(/\s+/).length, time = (s) => s.day * 12 + s.slot;
@@ -90,7 +93,7 @@ const refsOf = (log, c) => [...new Set(c.refs.map((r) => log.get(r)?.law).filter
 test('the law sealed this week is on the first or the second stop, and Sunday\'s "What you got" is about it', () => {
   let n = 0;
   each((r, sun, log, w) => { if (!w.sheet || sun.plain) return; n++;
-    const all = log.list('LAW', { d: r.days }).filter((e) => e.typed && e.op !== 'expire'), begun = all.filter((e) => e.op === 'start');
+    const all = log.list('LAW', { d: r.days }).filter((e) => e.typed && e.op !== 'expire' && (e.op !== 'start' || /^L[1-9]/.test(e.law))), begun = all.filter((e) => e.op === 'start');
     const mine = (begun.length ? begun : all).map((e) => e.law), at = r.stops.findIndex((s) => mine.includes(s.law));
     assert.ok(at === 0 || at === 1, `${w.sheet.typed}: ${r.stops.map((s) => s.dodge)}`);
     assert.ok(refsOf(log, sun.got).every((l) => mine.includes(l)), `${w.sheet.typed} => ${sun.got.text}`); });
@@ -98,9 +101,31 @@ test('the law sealed this week is on the first or the second stop, and Sunday\'s
 
 test('a custom is told, in the words of the player: everyone must dance on Tuesdays', () => {
   const [{ result: r, sunday: sun }] = terms[3].weeks, own = r.stops.filter((s) => s.card.words.text === 'Everyone must dance on Tuesdays.');
-  assert.ok(own.some((s) => /^Did (not )?dance /.test(s.card.did.text)), own.map((s) => s.card.did.text).join()); assert.match(sun.got.text, /did dance/); });
+  assert.ok(own.some((s) => /^(Danced|Did not dance) /.test(s.card.did.text)), own.map((s) => s.card.did.text).join()); assert.match(sun.got.text, /danced/); });
 
 test('a card about the last day of an old law says so first, and a week without a new law names the old one', () => {
   let n = 0; each((r, sun, log, w) => { for (const s of r.stops) if (s.change || s.dodge.startsWith('ended')) { n++; assert.match(s.card.did.text, /^(The old law (ended|changed)|No law now|New words)\. /); }
     if (!w.sheet && refsOf(log, sun.got).length) assert.match(sun.got.text, /^(“.+” still stands|An older law still stands|The old law ended)\. /); });
   assert.ok(n >= 2); });
+
+test('where the old law begins on the same Monday, the week is still about what the player typed', () => {
+  const { result: r, sunday: sun } = terms[4].weeks[0]; assert.equal(r.book.find((l) => l.id === 'L0').start.day, r.days[0], 'this town no longer shows it');
+  assert.ok(r.stops.findIndex((s) => s.law === 'L1') >= 0); assert.match(sun.got.text, /vicar/);
+  assert.doesNotMatch(JSON.stringify(r.stops), /fits nobody/, 'there is a vicar'); });
+
+test('whoever changes trade to be out of a law, or in it, is on a card', () => {
+  const { result: r, sunday: sun } = terms[5].weeks[0], s = r.stops.find((x) => x.dodge === 'register');
+  assert.ok(s, r.stops.map((x) => x.dodge).join()); assert.match(s.card.did.text, /^Went to the courthouse, and came out an? /); assert.match(sun.got.text, /courthouse/); });
+
+test('a shop that moves its hours into hours that are forbidden too is not stamped legal', () => {
+  const { weeks, log } = play({ code: 5170, laws: ['taverns can only open from midnight till 2 in the morning'] }), r = weeks[0].result; let n = 0;
+  for (const s of r.stops.filter((x) => x.dodge === 'shift')) { const at = log.list('OFFENCE', { d: [s.day, r.days[1]], who: s.who, act: 'open' });
+    if (at.some((o) => o.s === s.slot)) { n++; assert.equal(s.legal, false); } }
+  assert.ok(n, 'nobody did it, so this test shows nothing'); });
+
+test('the words of a custom are bent, or left alone', () => {
+  const past = (w) => bend(w)?.past ?? null;
+  assert.deepEqual(['hug a stranger', 'cry', 'be nice', 'sing at noon', 'eat with your mouth open', 'queue'].map(past),
+    ['Hugged a stranger', 'Cried', 'Was nice', 'Sang at noon', 'Ate with their mouth open', 'Queued']);
+  assert.deepEqual(['say', 'point at', 'carts in the middle', 'drink on the job or take bribes', 'say sorry if you bump', '', null].map(past), Array(7).fill(null));
+  assert.equal(bend('whistle').ing, 'whistling'); assert.equal(bend('lie').ing, 'lying'); assert.equal(bend('be nice').many, 'were nice'); });

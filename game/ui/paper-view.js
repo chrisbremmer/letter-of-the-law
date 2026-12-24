@@ -78,9 +78,10 @@ export function prepare(src, w, hgt, part) {
   let dim = 0, n = 0;                                    // how light the face itself is: half way down the tones is where lines tell most
   if (F) for (let i = 0; i < d.length; i += 64) { const p = i / 4; if (Math.hypot(p % w - fx, Math.floor(p / w) - fy) < reach * 0.3) {
     dim += light(d, i); n++; } }
+  const much = n ? Math.max(0, Math.min(1, (0.56 - dim / n) / 0.2)) : 0;        // a face in full sun has its lines already
   const open = n ? Math.max(0.35, Math.min(1, Math.log(0.6) / Math.log(Math.min(0.9, Math.max(0.04, dim / n))))) : 1;
   for (let i = 0; i < d.length; i += 4) {
-    const near = F ? Math.max(0, Math.min(1, 2 - 2 * Math.hypot((i / 4) % w - fx, Math.floor(i / 4 / w) - fy) / reach)) : 0;
+    const near = much ? much * Math.max(0, Math.min(1, 2 - 2 * Math.hypot((i / 4) % w - fx, Math.floor(i / 4 / w) - fy) / reach)) : 0;
     const round = light(wide, i), most = Math.max(fine[i], fine[i + 1], fine[i + 2]), least = Math.min(fine[i], fine[i + 1], fine[i + 2]);
     const grey = 1 - Math.min(1, ((most - least) / (most + 12)) * 1.9);
     const v = Math.min(1, (light(d, i) / (round + 0.12)) * (0.35 + round * 0.3)) ** 1.25;

@@ -22,7 +22,8 @@ export const spotMask = (ruleAt) => ruleAt.flatMap((w) => AT[w] ?? []).reduce((m
 export const ACTIONS = ['sleep', 'idle', 'work', 'buy', 'sell', 'swap', 'gift', 'lend', 'visit', 'make', 'gather', 'breed', 'release',
   'surrender', 'export', 'steal', 'queue', 'hide', 'relabel', 'covert', 'hoard', 'resell', 'hire', 'dismiss', 'shift', 'relocate', 'split',
   'register', 'rehouse', 'permit', 'report', 'caught', 'hungry', 'home', 'reopen', 'falseReport', 'empty', 'nightrun', 'front', 'circle',
-  'evict', 'rough', 'shelter', 'quit', 'underpay', 'let', 'share', 'import', 'burnt', 'brawl', 'vacate', 'jail', 'soup', 'parcel', 'ruin'];
+  'evict', 'rough', 'shelter', 'quit', 'underpay', 'let', 'share', 'import', 'burnt', 'brawl', 'vacate', 'jail', 'soup', 'parcel', 'ruin',
+  'passoff', 'proxy'];          // handing in a bred beast as a wild one; having a friend hand in what one may not hand in oneself. New ones go last: the numbers are kept
 export const AX = Object.fromEntries(ACTIONS.map((a, i) => [a, i]));
 // What a person does without needing a new idea. Everything else, when a law is the reason for it, must be thought of or copied.
 const ORDINARY = new Set(['sleep', 'idle', 'work', 'buy', 'visit', 'queue', 'home', 'steal', 'permit', 'hire', 'dismiss', 'evict', 'let', 'report', 'vacate', 'release']);
@@ -34,7 +35,7 @@ export const NIGHT = h => h >= 10 || h <= 2;
 // base: ordinary price in engine coins, sixpence each.   food / fun: what one unit does for you.   shelf: days it keeps.
 // kin: things it could honestly be mistaken for.   bulk: how awkward it is to move or hide.
 // live: young per head per day, room at home, share of the staple it eats.
-// wild: exists outdoors (carrying capacity, regrowth, catch per 2 h at full density).
+// wild: exists outdoors (carrying capacity, regrowth, catch per 2 h at full density). tell: how plainly one bred indoors shows, at a glance.
 // eats: spoils that good in store.  hunts: thins out that good.  pest: how much 1000 loose ones annoy people a day.
 // din: loose ones that make one place too loud to sleep in.  burns / douses: feeds or fights a fire at home.
 // at: the spot where it is found out of doors; without one, in the finder's own street.
@@ -48,8 +49,8 @@ export const GOODS = {
   fish:   { base: 4.2, food: 1, kin: 'sea', shelf: 2, bulk: 0.4, wild: { k: 2400, grow: 0.25, take: 0.55 }, at: 14 },
   hen:    { base: 7, food: 2, kin: 'beast', bulk: 1, live: { grow: 0.11, room: 12, feed: 0.08 } },
   pig:    { base: 16, food: 5, kin: 'beast', bulk: 4, live: { grow: 0.05, room: 6, feed: 0.3 } },
-  goose:  { base: 8, food: 2, kin: 'beast', bulk: 1.5, live: { grow: 0.05, room: 8, feed: 0.14 }, wild: { k: 60, grow: 0.03, take: 0.12, start: 50 }, flock: 1 / 6, eats: 'grain', pest: 3.6, din: 90 },
-  rat:    { base: 0.4, kin: 'beast', bulk: 0.2, live: { grow: 0.3, room: 24, feed: 0.03 }, wild: { k: 400, grow: 0.16, take: 4 }, eats: 'grain', pest: 0.45 },
+  goose:  { base: 8, food: 2, kin: 'beast', bulk: 1.5, live: { grow: 0.05, room: 8, feed: 0.14 }, wild: { k: 60, grow: 0.03, take: 0.12, start: 50, tell: 0.3 }, flock: 1 / 6, eats: 'grain', pest: 3.6, din: 90 },
+  rat:    { base: 0.4, kin: 'beast', bulk: 0.2, live: { grow: 0.3, room: 24, feed: 0.03 }, wild: { k: 400, grow: 0.16, take: 4, tell: 0.12 }, eats: 'grain', pest: 0.45 },
   cat:    { base: 4, kin: 'beast', bulk: 0.6, live: { grow: 0.05, room: 6, feed: 0.1 }, hunts: 'rat' },
   ale:    { base: 2.4, fun: 1, kin: 'drink', shelf: 40, bulk: 0.6, brew: 1 },
   cordial:{ base: 2.8, fun: 0.8, kin: 'drink', shelf: 40, bulk: 0.6 },

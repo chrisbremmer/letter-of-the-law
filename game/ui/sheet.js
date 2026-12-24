@@ -175,9 +175,9 @@ export function mount(root, game, stage) {
     sheet.down({ label: 'What the clerk can do', body: [r.typed && h('p', { class: `yours ${r.typed.length > 90 ? 'long' : ''}` }, h('q',
         {}, typed(r.typed))), h('p', { class: 'says' }, r.say || 'I can do one of these.'), h('p', { class: 'by' }, TENCH),
       h('h3', { class: 'or' }, r.offers.length > 1 ? 'He can do one of these' : 'He can do this'), h('div', { class: 'offers' },
-          r.offers.map((o, i) => ticket(o, () => go('offer', { i }), { wide: true, book }))), own ? [mine, h('div', { hidden: !building },
-          bench)] : null, larger],
-    foot: [link('Put it another way', () => go('reword'))] });
+          r.offers.map((o, i) => ticket(o, () => go('offer', { i }), { wide: true, book }))), own ? h('div', { hidden: !building },
+          bench) : null, larger],
+    foot: [link('Put it another way', () => go('reword')), own ? mine : null] });
     say(`${TENCH} says: ${r.say}`, 'He can do one of these:', r.offers.map((o) => o.text));
   }
 
@@ -190,7 +190,7 @@ export function mount(root, game, stage) {
     const now = !['reading', 'change', 'offers'].includes(state.screen) || (state.claude === 'ready' && !his) ? 'off' : state.claude;
     const key = `${now}|${now === 'slip' ? words(state.slip) : ''}`; if (key === lying) return; lying = key; larger.hidden = now === 'off';
     const held = larger.contains(document.activeElement); let to = null;
-    if (now === 'ready') larger.replaceChildren(link('Let Mr Tench consult Claude.', () => go('consult')), h('i', {}, ' It uses your own allowance.'));
+    if (now === 'ready') larger.replaceChildren(link(state.screen === 'offers' ? 'Ask Claude to read it.' : 'Let Mr Tench consult Claude.', () => go('consult')), h('i', {}, ' It uses your own allowance.'));
     else if (now === 'thinking' || now === 'slow') {
       larger.replaceChildren(h('p', { role: 'status' }, 'Mr Tench sighs, and fetches a larger book.'),
         ...(now === 'slow' ? [link('Use the clerk’s own book', () => go('useClaude'))] : []));

@@ -38,7 +38,7 @@ const ODD = { person: 'people', loaf: 'loaves', goose: 'geese', fish: 'fish', wi
 export function plural(noun) {
   const at = noun.search(/ (of|with) /); if (at > 0) return plural(noun.slice(0, at)) + noun.slice(at);     // "loaves of bread"
   const [, head, last] = /^(.*?)([^ ]*)$/.exec(noun);
-  return head + (ODD[last] ?? (/(s|x|ch|sh)$/.test(last) ? `${last}es` : /[^aeiou]y$/.test(last) ? `${last.slice(0, -1)}ies` : `${last}s`));
+  return head + (ODD[last] ?? (/[a-z]{2}man$/.test(last) ? `${last.slice(0, -2)}en` : /(s|x|ch|sh)$/.test(last) ? `${last}es` : /[^aeiou]y$/.test(last) ? `${last.slice(0, -1)}ies` : `${last}s`));
 }
 /** count(13, 'person', { open: true }): "Thirteen people". count(0, 'rat'): "no rats". count(1, 'hen', { a: true }): "a hen". */
 export function count(n, noun, form = {}) {

@@ -57,6 +57,8 @@ const PRICE = [
 export const PRICED = PRICE;
 const EACH = '(each|apiece|a (piece|loaf|pint|glass|sack)|per (loaf|pint|glass|sack|item|piece|sale)|for each one)';
 export const TAILS = [
+  // "the rest goes to the treasury": what is above the figure is taken
+  ['(,)? (and|with|but)? (the|any|all)? (rest|surplus|excess|remainder|extra|more|anything (more|over|above|over that|above that)) (goes|go|going|is paid|is given|belongs|shall go|must go|is taken|will go) (to|by) (the)? (town|treasury|chest|poor|me|us|clerk|public purse)', () => ({ pen: { kind: 'seize' } })],
   ['{when}', ({ when: w }) => w], ['only {when}', ({ when: w }) => ({ ...w, only: true })],
     ['{when} only', ({ when: w }) => ({ ...w, only: true })],
   ['(in|at|on|inside) {where}', ({ where }) => ({ at: where })],
@@ -93,7 +95,8 @@ export const TAILS = [
     'no exceptions|until further notice|without exception|immediately|starting (now|today)|from today|as of today|' +
     'under any circumstances|anywhere|in (the)? (town|city)|in port verbatim|on (the|this) island|in this town|of any kind|around here|' +
     'everywhere)',
-    () => ({ fill: true })],
+    // "you must say please" says what must be said
+    (c, i, j, T) => (/^(?:please|thanks|thank|always|never)$/.test(T[i].w) && /^(?:say|says|saying|said|word|words)$/.test(T[i - 1]?.w ?? '') ? null : { fill: true })],
   ['(not|and not|rather than|instead of) {hour}', () => ({ fill: true })], ['{scope} (excepted|excluded|aside|exempted)', ({ scope }) => ({ unless: [scope] })],
   ['(by|from|out of) the (town|treasury|chest|town chest|town purse|public purse|clerk|court|magistrate)', () => ({ fill: true })],
   ['(a|per|for a|for each|for every) (loaf|pint|glass|sack|bottle|cup|piece|slice|item|jug|bucket|bag|barrel)', (c, i, j, T) => (T[i - 1]?.w[0] === '#' ? { fill: true } : null)],

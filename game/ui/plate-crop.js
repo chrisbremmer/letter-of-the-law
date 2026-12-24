@@ -10,7 +10,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
  */
 export function crop(W, H, aspect, { at = null, heads = null, close = 1 } = {}) {
   let w = Math.min(W, H * aspect), h = w / aspect, cx = W / 2, cy = H / 2;
-  if (at) { cx = at.x * W; cy = at.y * H + h * 0.08; }
+  if (at) { if (W > H * 1.15) { w *= 0.7; h *= 0.7; } /* a wide window shows a lot of wall */ cx = at.x * W; cy = at.y * H + h * 0.08; }
   else if (heads?.length) {
     w *= 0.62; h *= 0.62; let most = -1;
     for (const [x, y] of heads) {

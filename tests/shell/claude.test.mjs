@@ -85,10 +85,12 @@ test('town crier: every code, viewer stop, long text, platform-owned button', as
 
 // ---- the prompt ---------------------------------------------------------------------------------------------------
 const ALL = Object.keys(FEATURES), TIER1 = ALL.filter((f) => FEATURES[f].tier === 1);
-test('the prompt is word for word the one tried in the lab, whatever is built', () => {
+// Some acts in the lab's prompt are in the language and in no law that the town can run: the game leaves them out. tests/clerk/prompt.test.mjs asks the engine which.
+const cut = (p) => p.split('\n').map((l) => (/^act, (?:needs|never|either)/.test(l) ? l.split(' ').filter((w) => !P.UNRUN.has(w)).join(' ') : l.replace('pay insult accept.', 'pay insult.'))).join('\n');
+test('the prompt is word for word the one tried in the lab, but for the acts that no law can run, whatever is built', () => {
   for (const have of [null, [], ALL, TIER1, ...ALL.map((f) => ALL.filter((x) => x !== f))]) {
     const was = LAB.buildPrompt('No <b>noise', { have: have && new Set(have), book: M.book.map((b) => ({ id: b.id, text: b.typed })) });
-    for (const h of [have, have && new Set(have)]) assert.equal(P.buildPrompt('No <b>noise', { have: h, book: M.book.map((b) => ({ id: b.id, text: b.typed })) }), was);
+    for (const h of [have, have && new Set(have)]) assert.equal(P.buildPrompt('No <b>noise', { have: h, book: M.book.map((b) => ({ id: b.id, text: b.typed })) }), have ? cut(was) : was);
     assert.ok(!/undefined|NaN|\[object/.test(was)); for (const [law, r] of P.examplesFor(have && new Set(have))) { assert.ok(validateReply(r).ok, law); assert.deepEqual(P.openReply(r, { have }).dropped, [], law); }
   }
 });

@@ -24,3 +24,4 @@ Facts only. One entry per phase or round.
 - **2026-12-24, 04:42, every law gets its story.** Weeks with a stop about the law you just wrote: 54% before, 100% now. "Everyone must dance on Tuesdays." Somebody did dance on Tuesday, at midnight.
 - **2026-12-24, 05:15, the whole game connects.** Opening film, sound, five weeks, a loan from the landlord, a newspaper with a verdict. "BOUNTY ENDS, 216 RATS RELEASED."
 - **2026-12-24, 05:35, five weeks with an end.** A landlord lends 300 shillings once and wants something for it. Of 60 sensible newcomers played by script, 42 survive; of 16 who do nothing, none.
+- **2026-12-24, 06:01, the art critic.** Told to hate it, he listed ten giveaways and mended seven himself: the town used to stop dead at the right-hand edge, and lamplight on the sea looked like smoke.

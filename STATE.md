@@ -16,7 +16,7 @@
 | `wf_6662ea49-329` | Real instruments into `lab/audio/best`, tunes locked | Move the new instruments into `game/sound`, but keep that folder's own `audio.js` change (a sleeping context holds only the newest sound) and `cues.js`. Update the private listening page `b9208711-d9e6-4a28-bc5b-29c59f0a7d80` from `lab/audio/listen` |
 
 ## Patches waiting for their owners (from w1-fix-view-1, 05:38, in `tmp/patches/`)
-`director` and `lead` for `w3-camera`, `layout` for `w2-art-critic`, `claims` for `w1-fix-sim-1`. When each owner reports, check that its patch was taken or refused with a reason; otherwise `w3-camera-check` applies it. They bring: Sunday within 5 seconds of the last card, a camera that follows a named person with a caption, a crier who stands on his box.
+`director` and `lead` for `w3-camera`, `layout` (applied by the lead at 06:10, stage and cast tests 59 of 59), `claims` for `w1-fix-sim-1`. When each owner reports, check that its patch was taken or refused with a reason; otherwise `w3-camera-check` applies it. They bring: Sunday within 5 seconds of the last card, a camera that follows a named person with a caption, a crier who stands on his box.
 
 ## First testers (round 1, 03:40 to 03:50, frozen copy of 03:19)
 Friend on a phone: playable, fun 6.5, looks 9, clarity 5.5; would send it on "to two or three friends". Art director: fun 5, looks 6.5, clarity 6. Worst: mends the game itself hints at ("wild rat") are refused by the clerk; silly laws leave no trace; Sunday joins unrelated things; bankrupt in week 3 without warning; the ending gives nothing to share; the camera hides the hero; shadow hatching. Tester with three browsers still running.

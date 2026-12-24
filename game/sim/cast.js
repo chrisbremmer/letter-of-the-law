@@ -26,7 +26,7 @@ const DORCAS_LETS = 9, EMPTY = 6;
 
 /** One resident, with a temper dealt by the town's own chance. The founding fills in the rest. */
 export const person = (T, id, name) => ({ id, name, role: '', post: false, stipend: 0, owe: 120, age: 0, named: false, home: 0, street: 0, house: -1, left: -1, trade: T.D.IDLE_TRADE, job: -1, firm: -1, money: 40 + T.rnd() * 60,
-  stock: T.Z(), hunger: 0, fatigue: 3 + T.rnd() * 3, bored: T.rnd() * 6, out: 0, fav: -1, missed: -1, worked: 0, prio: 0, stall: null, tag: null, called: -1, asks: null, fond: -1, fondness: 0,
+  stock: T.Z(), bred: T.Z(), hunger: 0, fatigue: 3 + T.rnd() * 3, bored: T.rnd() * 6, out: 0, fav: -1, missed: -1, worked: 0, prio: 0, stall: null, tag: null, called: -1, asks: null, fond: -1, fondness: 0,
   honesty: T.rnd(), daring: T.rnd(), sloth: T.rnd(), wit: T.rnd(), owl: T.rnd() < 0.25 ? 1 : 0,
   ties: new Map(), friends: [], trust: T.D.TOWN.trust - 8 + T.rnd() * 16, wary: 0, jail: 0, permits: new Set(), wish: new Map(), itch: 0, asked: -9, leisure: false, taxed: 0, given: 0, lets: 0, sums: new Map(), caught: new Map(),
   know: new Uint8Array(T.codes), from: new Map(), did: new Int16Array(T.codes).fill(-99), mused: new Int16Array(T.codes).fill(-9), told: new Int16Array(T.codes).fill(-9),
@@ -39,7 +39,7 @@ export function found(T) {
   const { ROSTER, CAST } = T.D, folk = ROSTER.slice(0, T.n);
   T.R = folk.map((p, i) => Object.assign(person(T, i, p.name), { role: p.role, trade: p.trade, age: p.age })); T.F = []; T.H = []; T.constable = CAST.WILF;
   for (const [key, t] of Object.entries(TWELVE)) { const r = T.R[CAST[key]], { coins, flock, friends, ...own } = t; Object.assign(r, own, { named: true, money: coins }); }
-  cupboards(T); workplaces(T, folk); households(T);
+  cupboards(T); for (const r of T.R) for (const g of T.lives) r.bred[g] = r.stock[g]; workplaces(T, folk); households(T);
   T.befriend(); const tie = (a, b, v) => { if (a !== b) { T.R[a].ties.set(b, v); T.R[b].ties.set(a, clamp(v + (T.rnd() - 0.5) * 0.2, -1, 1)); } };
   for (const [a, b] of couples(CAST)) tie(a, b, 0.9);
   for (const [key, t] of Object.entries(TWELVE)) for (let i = 0; i < (t.friends ?? 0); i++) tie(CAST[key], (T.rnd() * T.n) | 0, 0.4 + T.rnd() * 0.3); T.refriend();

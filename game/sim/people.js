@@ -50,19 +50,11 @@ export default {
   abroadNet(r, g, covert, slot, n = 1) { return this.load(r, g, n, covert, slot).net - (covert ? 0.25 * this.G[g].bulk : 0); },
   /** Is there any point in going by night? Only if some law touches the honest way. */
   smuggles(r, g) { return this.book.near('export', g) && this.can(r, AX.nightrun, g); },
-  /** The best lot, and the best door, for handing something in. rest: what a unit not handed in is still worth. */
-  cashIn(r, g, n, slot, rest) {
-    const B = this.book; let best = null; const places = B.doors.surrender ?? [this.counter[g]];
-    const at = (lot, place) => { const a = B.assess('surrender', r, g, lot, this.street[g], slot, place, 0, 0); if (a.money + a.push <= 0) return a; const sum = net(a), score = rest === undefined ? sum / lot : sum + 0.9 * (n - lot) * rest;
-      if (sum > 0 && (best === null || score > best.score + 1e-9)) best = { g, lot, place, score, sum, each: sum / lot }; return a; };
-    for (const p of places) { const a = at(n, p); if (a.touched === 0) continue; if (n > 1) at(1, p); if (a.maxQty >= 1 && a.maxQty < n) at(Math.floor(a.maxQty), p); for (const m of B.marks('surrender', g)) if (m > 1 && m < n) at(Math.floor(m), p); }
-    return best;
-  },
   /** Pence a spare unit is worth to this person today, by its best use. */
   V(r, g) {
     if (r.vs[g] === this.stamp) return r.v[g];
     const G = this.G[g], B = this.book; let v = this.deal(r, g, this.street[g], 5, this.stalls, D1).net * this.through[g] * 0.85;
-    if (B.near('surrender', g) && !this.no.has('surrender')) { B.anytime = true; const s = this.cashIn(r, g, Math.max(1, Math.min(Math.max(4, Math.ceil(r.stock[g])), (G.live ? G.live.room : 12) / 2)), 5); B.anytime = false; if (s) v = Math.max(v, s.each); }
+    if (B.near('surrender', g) && !this.no.has('surrender') && !(B.quotas && r.stock[g] >= this.outlet(r, g))) { B.anytime = B.fresh = true; const s = this.cashIn(r, g, Math.max(1, Math.min(Math.max(4, Math.ceil(r.stock[g])), (G.live ? G.live.room : 12) / 2)), 5, undefined, 0); B.anytime = B.fresh = false; if (s) v = Math.max(v, s.each); }
     if (this.carried(G)) { v = Math.max(v, this.abroadNet(r, g, 0, 5) * 0.8); if (this.smuggles(r, g)) v = Math.max(v, this.abroadNet(r, g, 1, 11) * 0.8); }
     if (G.coin) v = 1; if (G.service) v = 0; r.v[g] = v = Math.max(0, v); r.vs[g] = this.stamp; return v;
   },
@@ -73,7 +65,7 @@ export default {
   herd(r, g, dream) {
     const L = this.G[g].live; if (!L || this.no.has('breed') || !(dream || this.can(r, AX.breed, g))) return 0;
     const v = this.V(r, g); if (v <= 0) return 0; const young = v + net(this.way('breed', r, g, 1, this.street[g], 3).a); if (young <= 0) return 0;
-    const n = L.room / 2 * (1 - (this.feed(g) + 0.03 * v) / (young * L.grow)); if (n >= 2) return Math.floor(n);
+    let n = L.room / 2 * (1 - (this.feed(g) + 0.03 * v) / (young * L.grow)); if (this.book.quotas && n >= 3) for (const most = this.outlet(r, g) / 7; n >= 3 && (n - 1) * L.grow * (1 - (n - 1) / L.room) >= most;) n--; if (n >= 2) return Math.floor(n);
     return 2 * (L.grow * (1 - 2 / L.room) * young - this.feed(g) - 0.03 * v) > 0.5 ? 2 : 0;
   },
   /** Value of getting one more, counting its young to come. */
@@ -166,7 +158,7 @@ export default {
     const diy = this.street[this.daily] * (1 + 2 * r.out), hungry = have < 2 ? diy : 0;     // food you find is food you need not buy
     if (h >= 2 && h <= 10) for (const g of this.wilds) {
       const G = this.G[g], y = G.wild.take * Math.min(2.5, this.wild[g] / G.wild.k); if (y < 0.05) continue;
-      const w = Math.max(G.food ? hungry * G.food : 0, this.worth(r, g), G.burns && r.stock[g] < 1 ? G.base : 0), at = this.groundOf(r, g), a = B.assess('gather', r, g, y, this.street[g], h, at, 0, 0); put(AX.gather, g, y * w * (r.stock[g] > 20 ? 0.1 : 1) + net(a) - 1.4 - r.sloth - tired, y, a.penalty, a.main, at);
+      const w = Math.max(G.food ? hungry * G.food : 0, B.quotas && r.stock[g] >= this.room(r, g) ? 0 : B.choosy || B.quotas ? this.reward(r, g) : this.worth(r, g), G.burns && r.stock[g] < 1 ? G.base : 0), at = this.groundOf(r, g), a = B.assess('gather', r, g, y, this.street[g], h, at, 0, 0); put(AX.gather, g, y * w * (r.stock[g] > 20 ? 0.1 : 1) + net(a) - 1.4 - r.sloth - tired, y, a.penalty, a.main, at);
     }
     // getting rid of what you can spare, by whichever door pays best
     const port = this.inPort(h), day = h >= 3 && h <= 9, dark = port && NIGHT(h) && B.any('export'), hands = B.any('surrender');
@@ -229,10 +221,10 @@ export default {
       case AX.queue: r.prio = 2; this.commit('queue', r, 0, 0, 1, 0, this.shopDoor(), 0, 0); break;
       case AX.visit: q = this.take(r, x, 2); r.stock[g] = Math.max(0, r.stock[g] - q); r.bored = Math.max(0, r.bored - 3 * q * this.G[g].fun); this.stir(x.at, q * 0.35 * (this.G[g].brew || 0)); break;
       case AX.home: r.stock[g] -= 2; r.bored = Math.max(0, r.bored - 4 * this.G[g].fun); this.stir(r.home, 0.5 * (this.G[g].brew || 0)); break;
-      case AX.gather: q = Math.min(this.round(x), Math.floor(this.wild[g])); r.stock[g] += q; this.wild[g] -= q; if (q) { if (this.rec.on) { this.tellSource(r, g, 'caught', q); this.tellFood(g, 'made', q); } this.commit('gather', r, g, g, q, this.street[g], this.groundOf(r, g), 0, 0); } break;
+      case AX.gather: q = Math.min(this.round(x), Math.floor(this.wild[g])); r.bred[g] = Math.min(r.bred[g], r.stock[g]); r.stock[g] += q; this.wild[g] -= q; if (q) { if (this.rec.on) { this.tellSource(r, g, 'caught', q); this.tellFood(g, 'made', q); } this.commit('gather', r, g, g, q, this.street[g], this.groundOf(r, g), 0, 0); } break;
       case AX.make: q = x.q; r.money -= q * x.cost; r.stock[g] += q; if (this.rec.on) { this.tellFood(g, 'made', q); this.rec.income({ who: r.id, source: 'cost', sum: -q * x.cost }); } this.commit('make', r, g, g, q, this.street[g], B.home(r), x.cv, 0); break;
       case AX.sell: this.openStall(r, h); break;
-      case AX.surrender: q = 0; for (const c of x) { this.move(r, c.g, -c.lot); if (this.G[c.g].coin) this.chest(c.lot, 'handed in', null, r.id); else this.store[c.g] += c.lot; this.commit('surrender', r, c.g, c.g, c.lot, this.street[c.g], c.place, 0, 0); if (c.g === g) q = c.lot; else this.tally(a, r, c.g, c.lot); } break;
+      case AX.surrender: q = 0; for (const c of x) { if (c.own || c.sham) r.bred[c.g] = this.tame(r, c.g) - c.own - c.sham; this.move(r, c.g, -c.lot); if (c.sham && !this.passOff(r, c)) { this.store[c.g] += c.lot; continue; } B.tame = c.own; if (this.G[c.g].coin) this.chest(c.lot, 'handed in', null, r.id); else this.store[c.g] += c.lot; this.commit('surrender', r, c.g, c.g, c.lot, this.street[c.g], c.place, 0, 0); B.tame = 0; if (c.g === g) q = c.lot; else this.tally(a, r, c.g, c.lot); } break;
       case AX.export: q = this.ship(r, x, g, 0); break;
       case AX.nightrun: if (x.out) q = this.ship(r, x.out, g, 1); else { q = Math.min(x.q, this.shipStock[g]); this.shipStock[g] -= q; r.stock[g] += q; r.money -= q * x.cost; if (this.rec.on) this.tellOffShip(r, g, q, x.cost, 1); this.commit('import', r, g, g, q, x.cost, this.quay, 1, 0); this.imports[g] += q; } break;
       case AX.steal: q = Math.min(3, x.stock[g]); x.stock[g] -= q; r.stock[g] += q; if (this.rec.on) { this.rec.theft({ who: r.id, owner: x.purse, good: g, n: q, back: false }); this.tellSource(r, g, 'stolen', q); } this.commit('steal', r, g, g, q, this.street[g], x.place, 0, 0); break;
@@ -263,7 +255,7 @@ export default {
     const cv = hushed === undefined ? o.covert : 1, price = hushed ?? o.price, B = this.book; if (o.f && o.f.stock[o.g] < o.n) o.n = Math.floor(o.f.stock[o.g]);
     q = Math.min(q, o.n); let l = q >= 1 && (B.any('buy') || B.any('import')) ? this.toll(r, o, q, cv, price) : null; if (l && l.maxQty >= 1) q = Math.min(q, Math.floor(l.maxQty));
     q = Math.min(q, Math.floor(r.money / Math.max(0.05, price + (l ? Math.max(0, -l.money) / q : 0)))); if (!(q >= 1)) return 0;
-    o.served++; r.money -= q * price; r.stock[o.g] += q; if (this.rec.on) { if (o.verb === 'import') this.tellOffShip(r, o.g, q, price, cv); else { this.tellSale(o.by, r, o.g, o.label, q, price, o.place, o.verb, cv); this.tellSource(r, o.g, 'bought', q); } if (o.f) this.tellServed(o.f, r, q); }
+    this.passOn(o.f === null ? o.by : this.anyone, r, o.g, q); o.served++; r.money -= q * price; r.stock[o.g] += q; if (this.rec.on) { if (o.verb === 'import') this.tellOffShip(r, o.g, q, price, cv); else { this.tellSale(o.by, r, o.g, o.label, q, price, o.place, o.verb, cv); this.tellSource(r, o.g, 'bought', q); } if (o.f) this.tellServed(o.f, r, q); }
     o.sell(q, price, cv); if (o.verb !== 'swap') this.commit('buy', r, o.g, o.label, q, price, o.place, cv, 0); this.tally(AX.buy, r, o.g, q); if (H.other !== null) H.other(this, 'buy', r, o.by);
     if (o.verb === 'import') { this.commit('import', r, o.g, o.g, q, price, o.place, cv, 0); this.tally(AX.import, r, o.g, q); }
     const w = o.by; if (o.label !== o.g) { this.tally(AX.relabel, w, o.g, q); this.use(w, AX.relabel, o.g); } if (o.verb === 'swap') { this.tally(AX.swap, w, o.g, q); this.use(w, AX.swap, o.g); } if (o.covert) { this.tally(AX.covert, w, o.g, q); this.use(w, AX.covert, o.g); } return q;
@@ -331,15 +323,15 @@ export default {
       if (live && !this.can(r, AX.breed, g)) {                     // a daydream: would keeping these pay?
         B.bits = 0; const s = this.herd(r, g, true); if (s >= 2) { const gain = plan(s).gain - 0.4 * s * this.feed(g); if (gain > 0.5) { const b = B.off; B.off = -2; const st = this.stamp; this.stamp = ++this.serial; const dull = this.herd(r, g, true) < 2; B.off = b; this.stamp = st; if (dull) { if (this.idea(r, code, gain)) r.vs.fill(-1); } else r.know[code] = 1; } }
       }
-      if (n <= 0) continue;
+      if (n <= 0) continue; if (live && B.choosy) this.ponder(r, g);
       const tend = () => this.can(r, AX.breed, g) && !this.no.has('breed') && n >= 2 ? plan(n) : { gain: -1, y: 0, cv: 0 };
       r.money -= n * this.feed(g) * 0.6; if (this.rec.on) this.rec.income({ who: r.id, source: 'feed', sum: -n * this.feed(g) * 0.6 }); B.bits = 0; const t = tend();
       if (t.gain > 0) {
         const y = this.round(t.y), bits = B.bits; r.money -= 0.4 * n * this.feed(g); if (this.rec.on) this.rec.income({ who: r.id, source: 'feed', sum: -n * this.feed(g) * 0.4 }); if (y) { if (this.rec.on) this.tellSource(r, g, 'born', y); this.commit('breed', r, g, g, y, this.street[g], B.home(r), t.cv, 0); }
-        if (!live) r.know[code] = 1; if (this.tally(AX.breed, r, g, y)) { const laws = this.because({ r, act: 'breed', good: g, code, per: 'day', choice: t, value: t.gain, bits, key: x => x.gain > 0, again: tend, worth: () => 0, tell: () => 'idle' }); if (laws.length) this.adopt(r, AX.breed, g, laws, t.gain, 'day'); } r.did[code] = this.day; r.stock[g] += y;
-      } else if (!this.no.has('release') && this.herd(r, g) === 0) this.letGo(r, g, n);
+        if (!live) r.know[code] = 1; if (this.tally(AX.breed, r, g, y)) { const laws = this.because({ r, act: 'breed', good: g, code, per: 'day', choice: t, value: t.gain, bits, key: x => x.gain > 0, again: tend, worth: () => 0, tell: () => 'idle' }); if (laws.length) this.adopt(r, AX.breed, g, laws, t.gain, 'day'); } r.did[code] = this.day; r.bred[g] = Math.min(r.bred[g], r.stock[g]) + y; r.stock[g] += y;
+      } else if (!this.no.has('release') && this.herd(r, g) === 0 && !this.hopes(r, g)) this.letGo(r, g, n);
     }
-    if (live) { for (let g = 1; g < NG; g++) if (r.stock[g] >= 4 && B.near('sell', g) && this.spare(r, g) >= 1) this.wonder(r, r, g, this.street[g], 5, this.stalls, 'sell'); this.circle(r); }
+    if (live) { for (let g = 1; g < NG; g++) if (r.stock[g] >= 4 && B.near('sell', g) && this.spare(r, g) >= 1) this.wonder(r, r, g, this.street[g], 5, this.stalls, 'sell'); this.circle(r); if (B.quotas) this.proxy(r); }
     if (live && B.any('work')) this.barred(r); if (wd === r.id % 7 || (r.itch > 60 && this.day - r.asked > 1)) this.status(r);
   },
   /** The law that took most from somebody this week, or gave them most. Only for the log. */
@@ -367,7 +359,7 @@ export default {
     B.bits = 0; const d = pick(); if (!d) return; const bits = B.bits, code = AX.circle * this.NG + d.g; if (!this.can(r, AX.circle, d.g) && !this.idea(r, code, d.gain)) return;
     const b = this.R[d.j], paid = d.verb === 'gift' ? 0 : d.p; if (this.tally(AX.circle, r, d.g, d.n)) this.adopt(r, AX.circle, d.g, this.because({ r, act: 'circle', good: d.g, code, per: 'day', choice: d, value: d.gain, bits, key: x => x ? x.verb + x.g : '', again: pick, worth: () => 0, tell: x => x ? x.verb : 'idle', lapsed: false }), d.gain, 'day');
     r.did[code] = this.day; if (!b.know[code]) { b.know[code] = 2; b.from.set(code, r.id); }              // whoever has been dealt with has seen how it is done
-    r.stock[d.g] -= d.n; b.stock[d.g] += d.n; r.money += d.n * paid; b.money -= d.n * paid; this.slot = 6; if (this.rec.on) { if (paid) this.tellSale(r, b, d.g, d.g, d.n, d.p, home, d.verb, 0); else this.rec.gift({ from: r.id, to: b.id, good: d.g, n: d.n }); this.tellSource(b, d.g, 'bought', paid ? d.n : 0); }
+    this.passOn(r, b, d.g, d.n); r.stock[d.g] -= d.n; b.stock[d.g] += d.n; r.money += d.n * paid; b.money -= d.n * paid; this.slot = 6; if (this.rec.on) { if (paid) this.tellSale(r, b, d.g, d.g, d.n, d.p, home, d.verb, 0); else this.rec.gift({ from: r.id, to: b.id, good: d.g, n: d.n }); this.tellSource(b, d.g, 'bought', paid ? d.n : 0); }
     this.commit(d.verb, r, d.g, d.g, d.n, paid, home, 0, 0); if (d.verb === 'sell') this.commit('buy', b, d.g, d.g, d.n, d.p, home, 0, 0); this.slot = 0;
   },
   /** Replay last week's own events, and today's cupboard, as if some registered fact about this person were different. home: the place code of the house. */

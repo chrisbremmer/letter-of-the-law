@@ -269,11 +269,19 @@ function goodsOf(list, act) {
   }
   return { goods: uniq(goods), none, odd };
 }
+/** "Every wild rat": paid only for those caught out of doors. The clerk judges by looking, so some bred ones are passed off as wild. */
+function wildOnes(t) {
+  const { r } = t; if (r.that !== 'loose' || !['bounty', 'subsidise'].includes(r.do) || !['surrender', 'gather'].includes(t.verbs[0]))
+    no(`I cannot tell which ones are ${THAT[r.that].say}.`);
+  const wild = t.goods?.filter((g) => GOODS[g].live && GOODS[g].wild) ?? []; if (!wild.length) nobody(`There are no wild ${named(objs(r)[0])} in Port Verbatim.`);
+  t.goods = wild; if (t.verbs[0] === 'surrender') { t.on = { wild: true }; t.figure('my clerk looks at each one, and can be fooled');
+    if (!r.pen) t.figure('passing off a bred one as wild costs six shillings'); }
+}
 /** What only the word itself says, and nobody in the town could: who is at the other end, what is paid, what came before. */
 function unsaid(t) {
   const { r } = t; if (r.act === 'report' && r.do === 'bounty' && ABOUT[r.about]) { t.on = { about: ABOUT[r.about] }; t.figure('there is nothing to tell until a law is broken that forbids it'); }
   for (const k of ['to', 'for', 'about', 'after']) if (r[k] !== undefined && !(k === 'to' && r.do === 'tax') && !(k === 'about' && t.on?.about)) no(NOTE[k]);
-  if (r.that) no(`I cannot tell which ones are ${THAT[r.that].say}.`);
+  if (r.that) wildOnes(t);
   if (r.do === 'tax' && r.to) { if (r.to.every((x) => x === 'town')) delete r.to; else if (reaches(r, r.to, ROLE_NAMES)) { t.to = people(t, { who: r.to }, true); t.figure('shared out the next morning'); } else { t.drop('The money goes to the town.'); delete r.to; } }
 }
 /** Something people are seen to do that changes nothing else: sim/habits.js. Its things are only words, so nothing need be in the shops. */
@@ -306,7 +314,7 @@ function actAndThing(t) {
     if (r.at || r.when?.hours || r.amt.each === 'street') no('It is handed out at the town’s own counter, in the morning.'); if (r.amt.each) no(NOTE.goods); r.act = r.act === 'own' || r.act === 'buy' || r.act === 'give' ? undefined : r.act; if (r.act) no(NOTE.goods); delete r.act; t.verbs = ['dole']; unsaid(t); return; }
   else if (!A) { if (goods) { r.act = 'buy'; t.verbs = ['buy']; } else t.verbs = [r.amt.each === 'household' ? 'dwell' : 'reside']; }
   else if (A === 'kill' || A === 'surrender') {
-    const both = A === 'kill' && ['ban', 'schedule', 'license', 'cap'].includes(r.do); t.verbs = both ? ['gather', 'surrender']
+    const both = A === 'kill' && ['ban', 'schedule', 'license', 'cap'].includes(r.do) && !(r.do === 'cap' && r.amt?.unit === 'item'); t.verbs = both ? ['gather', 'surrender']
       : ['surrender'];
     if (!both) r.act = 'surrender';
   } else if (A === 'smuggle') { t.verbs = ['import', 'export']; t.on = { covert: true }; t.figure('nobody smuggles until another law makes it pay');
@@ -560,7 +568,7 @@ function limit(t) {
   if (a.unit === 'hour') { if (!BLOCKS.has(v)) no(unseen(r.act)); const { n, period } = inBlocks(t, !cap); return cap ? most(n, period)
     : least(n, period); }
   if (a.unit === 'person') { if (v !== 'dwell' && v !== 'employ') no(NOTE.crowd); return cap ? most(a.n) : least(a.n); }
-  if (a.unit === 'item') { const { n, period } = counted(t, cap ? undefined : 'week');
+  if (a.unit === 'item') { const over = cap && v === 'surrender', { n, period } = counted(t, over || !cap ? 'week' : undefined); if (over) return [{ effect: 'ration', limit: n, period }];
     return !cap ? least(n, period) : v === 'buy' && period ? [{ effect: 'ration', limit: n, period }] : most(n, period); }
   return no(NOTE[a.unit] ?? NOTE.share);
 }
@@ -592,14 +600,16 @@ function build(t) {
   const { r } = t; if (childless(r)) nobody('There are no children in the register.'); plainer(t); actAndThing(t);
   const pays = r.do === 'subsidise' || r.do === 'bounty';
   if (pays && r.reward !== undefined) { delete r.reward; t.drop(NOTE.reward); }
-  if (pays && r.pen) { delete r.pen; t.drop('Nobody can break this law, so I have left out the penalty.'); }
-  const fine = pays ? {} : { ...penaltyOf(t), ...rewardOf(t) }, by = r.amt?.each;
+  const sham = pays && t.on?.wild === true, turned = r.do === 'cap' && t.verbs.join() === 'surrender';
+  if (turned) { delete r.pen; delete r.reward; t.figure('the counter stops there, so nobody is fined'); }
+  if (pays && !sham && r.pen) { delete r.pen; t.drop('Nobody can break this law, so I have left out the penalty.'); }
+  const fine = turned || (pays && !(sham && r.pen)) ? {} : { ...penaltyOf(t), ...rewardOf(t) }, by = r.amt?.each;
   if (by === 'person') r.amt = omit(r.amt, 'each');
-  else if (by && !(by === 'household' && ['hold', 'dwell'].includes(t.verbs[0]))) {
+  else if (by && !(by === 'household' && (turned || ['hold', 'dwell'].includes(t.verbs[0])))) {
     if (by !== 'household') no(`I count people and houses. I cannot count by the ${by}.`);
     r.amt = omit(r.amt, 'each'); t.drop('I count each person, not each house.');
   }
-  const each = r.amt?.each && t.verbs[0] === 'hold' ? { each: 'household' } : {};
+  const each = r.amt?.each && (turned || t.verbs[0] === 'hold') ? { each: 'household' } : {};
   const who = people(t, r, false, t.more); if (t.shops && !who.some((f) => f.trade || f.role)) for (const f of who) f.trade = SHOPS;
   const place = where(t, r.at); if (!place) nobody(`No one in Port Verbatim has any business ${PLACE[r.at[0]].say}.`);
   const let_ = exceptions(t), hours = when(t, r.when, r.do === 'schedule'), what = effects(t), laws = [];

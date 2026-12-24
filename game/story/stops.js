@@ -151,7 +151,9 @@ export function stops({ log, week, book, play, guilt = () => null, seen = [] }) 
     return null; };
   const spread = (g, after) => {
     const list = g.list.filter(good(g)).sort((a, b) => known(b.who) - met(b.who) - known(a.who) + met(a.who) ||
-      b.gain - a.gain || a.id - b.id), n = g.who.size; if (n < 3 || !list.length) return;
+      b.gain - a.gain || a.id - b.id), n = g.who.size;
+    // three people who broke a law are on the first card already
+    if (n < (g.dodge.startsWith('broke ') ? 6 : 3) || !list.length) return;
     // the crowd is shown after whoever began it, with somebody the player knows in front
     const views = list.slice(0, 12).map((o) => { const y = scene(log, g.law, days, o); return { o, y, at: g.deed.at(y) ?? o }; }),
       time = (a) => a.d * 12 + a.s;
@@ -258,7 +260,7 @@ function famine(log, days, book) {
 }
 function gotOf(log, week, days) {
   const book = new Map(week.book.map((l) => [l.id, l])), groups = groupsOf(log, week.book, days, new Set());
-  const first = week.stops?.find((s) => groups.some((g) => g.own && g.law.id === s.law))?.dodge;
+  const first = groups.find((g) => g.own && week.stops?.some((s) => s.dodge === g.dodge))?.dodge;      // the best of those on a card
   const worth = (g) => (g.own ? 1000 : 0) + (g.own && g.dodge === first && !plainDeed(g) ? 200 : 0) + g.score;
   const stopOf = (e, g) => week.stops?.find((s) => s.who === e.who && s.dodge === g.dodge && s.kind !== 'spread');
   const cast = (e, g) => (stopOf(e, g) ? 1 : 0), shops = (e, g) => stopOf(e,

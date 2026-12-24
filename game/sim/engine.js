@@ -1,5 +1,5 @@
 // The town itself: time, events, prices, and the loop that runs a day. Made by sim/term.js, which seals laws into it and steps it;
-// sim/people.js, firms.js, homes.js and talk.js are its other methods, sim/cast.js founds it, sim/laws.js says what a law makes of an act.
+// sim/people.js, counter.js, firms.js, homes.js and talk.js are its other methods, sim/cast.js founds it, sim/laws.js says what a law makes of an act.
 // No good, trade, place, problem or loophole is named in this file or its siblings (a test checks), and no branch asks which law is
 // in force: people see only what LawBook.assess says an event pays or costs. Only + - * / and sqrt are used on floats.
 //
@@ -9,6 +9,7 @@ import { H } from './features.js';
 import { nullRecorder } from './records.js';
 import DATA, { ACTIONS, AX, SPOTS, NIGHT, clamp } from './data.js';
 import people from './people.js';
+import counter from './counter.js';
 import firms from './firms.js';
 import homes from './homes.js';
 import talk, { blankNotes } from './talk.js';
@@ -319,7 +320,7 @@ export class Town {
     for (const x of this.H) [x.owner, x.ask, x.arrears, x.burnt, x.folk.length].forEach(put); return (h >>> 0).toString(16).padStart(8, '0');
   }
 }
-Object.assign(Town.prototype, people, firms, homes, talk);
+Object.assign(Town.prototype, people, counter, firms, homes, talk);
 export const makeTown = opt => new Town(opt);
 
 // ---- a copy of the town ------------------------------------------------------------------------------------------------
@@ -334,7 +335,7 @@ export function forkTown(t) {
   const T = Object.create(Town.prototype); for (const k of [...SAME, ...PLAIN]) T[k] = t[k]; for (const k of LISTS) T[k] = t[k].slice();
   T.sum = { ...t.sum }; T.mood = { ...t.mood }; T.dial = structuredClone(t.dial); T.crises = t.crises.map(c => structuredClone(c)); T.firsts = new Set(t.firsts);
   T.lastPaid = map(t.lastPaid, x => ({ ...x })); T.reckon = map(t.reckon, x => ({ ...x, who: new Map(x.who) })); T.schemes = map(t.schemes, x => ({ ...x, laws: x.laws.slice(), followers: x.followers.map(f => ({ ...f })) })); T.sins = t.sins.map(x => ({ ...x }));
-  T.R = t.R.map(r => ({ ...all({ ...r }, 'stock', 'friends', 'know', 'did', 'mused', 'told', 'v', 'vs'), ties: new Map(r.ties), permits: new Set(r.permits), wish: new Map(r.wish), sums: new Map(r.sums), caught: new Map(r.caught), from: new Map(r.from), ledger: map(r.ledger, e => ({ ...e })), old: map(r.old, e => ({ ...e })), asks: r.asks && r.asks.slice(), stall: null, tag: r.tag && { ...r.tag } }));
+  T.R = t.R.map(r => ({ ...all({ ...r }, 'stock', 'bred', 'friends', 'know', 'did', 'mused', 'told', 'v', 'vs'), ties: new Map(r.ties), permits: new Set(r.permits), wish: new Map(r.wish), sums: new Map(r.sums), caught: new Map(r.caught), from: new Map(r.from), ledger: map(r.ledger, e => ({ ...e })), old: map(r.old, e => ({ ...e })), asks: r.asks && r.asks.slice(), stall: null, tag: r.tag && { ...r.tag } }));
   T.strangers = t.strangers.map(r => ({ ...r, stock: r.stock.slice(), permits: new Set(r.permits), ties: new Map(r.ties), friends: r.friends.slice() }));
   T.F = t.F.map(f => ({ ...all({ ...f }, 'staff', 'open', 'usual', 'stock', 'price', 'dem', 'sold', 'unmet', 'paid', 'soldAt'), view: [], need: f.need && { ...f.need } })); T.H = t.H.map(x => ({ ...x, folk: x.folk.slice() }));
   T.book = t.book.copy(); T.book.town = T; T.was = t.was.map(w => { const book = w.book.copy(); book.town = T; return { ...w, book }; }); T.loans = t.loans.map(x => ({ ...x, ids: x.ids && x.ids.slice(), ref: 0 }));

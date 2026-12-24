@@ -104,8 +104,11 @@ export class StageCamera {
       g.d = F ? Math.exp(mix(Math.log(F.d), Math.log(d1))) : d1; for (const n of KEYS) g[n] = mix(F?.[n], w[n]);
     // the free shots know how large they want their subject, so paper moves them aside but does not send them back
     g.back = mix(F?.back ?? 1, free ? 0 : 1); const hump = F ? 4 * e * (1 - e) * this.climb : 0;
-    const I = this.inset, W = this.want, q = this.set ? Math.min(1, dt * 4) : 1; this.set = true; I.x += (W.x - I.x) * q;
-      I.y += (W.y - I.y) * q; I.k += (W.k - I.k) * q;
+    // paper that comes and goes moves the picture aside: starting gently as well as stopping gently
+    const I = this.inset, W = this.want, v = (this.push ??= { x: 0, y: 0, k: 0 }), s = Math.min(dt, 0.05);
+    for (const n of ['x', 'y', 'k']) if (!this.set || this.calm) { I[n] = W[n]; v[n] = 0; }
+      else { v[n] += (49 * (W[n] - I[n]) - 14 * v[n]) * s; I[n] += v[n] * s; }
+    this.set = true;
     const dr = this.calm ? 0 : g.drift, az = g.az + Math.sin(t * 0.07) * dr, el = Math.min(1.2,
       g.el + hump * 0.55) + Math.sin(t * 0.05 + 1) * dr * 0.2,
       D = g.d * (1 + (I.k - 1) * g.back) * (1 + hump * 0.7),
