@@ -1,7 +1,7 @@
 {
  "repo": "https://github.com/chrisbremmer/letter-of-the-law",
  "headline": "The town simulation is taking shape, and the newsroom is open",
- "runAgents": 194,
+ "runAgents": 195,
  "steps": [
   {
    "name": "Prototypes and contests",
@@ -382,7 +382,8 @@
   "factcheck:endings": "Fact-checker: endings",
   "news:desk": "Getting the newsroom ready",
   "news:paper": "Choosing the front page",
-  "news:editor": "Editor in chief"
+  "news:editor": "Editor in chief",
+  "sound:cues": "Sound and music in the game"
  },
  "stageStart": 0,
  "phases": {
@@ -408,7 +409,8 @@
   "Try it": "Playable week: testers and fixes",
   "Early pieces": "Full game: early pieces",
   "Town": "Playable week: the living town",
-  "Newsroom": "Full game: newspaper lines from real events"
+  "Newsroom": "Full game: newspaper lines from real events",
+  "Sound in game": "Full game: sound"
  },
  "paused": {
   "wf_179c9c57-ce3": 1798065393159,

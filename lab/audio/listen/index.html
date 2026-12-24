@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Letter of the Law listening test</title>
+<meta name="claude:search" content="A listening test for the soundtrack of Letter of the Law, a toy-theatre town game. Press a step to hear music, night air, a crisis or the endings, each with a question to answer while listening. All sound is made in code as it plays. Paper playbill look over a lamplit harbour town.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Holtwood+One+SC&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f5ead0;color:#2b1c15;font:18px/1.45 "Old Standard TT",Georgia,serif;overflow-x:clip}
+header{background:#14203c;color:#f5ead0}
+header img{display:block;width:100%;height:min(46vh,420px);object-fit:cover;object-position:35% 60%}
+.in{max-width:1040px;margin:auto;padding:20px 16px}
+h1{font:400 clamp(30px,6vw,48px)/1.05 "Holtwood One SC",Georgia,serif;margin:0 0 10px}
+h2{font:700 24px/1.2 "Old Standard TT",Georgia,serif;margin:28px 0 8px}
+p{margin:0 0 12px;max-width:62ch}
+button{font:700 18px/1.2 "Old Standard TT",Georgia,serif;min-height:48px;padding:10px 16px;border:2px solid #2b1c15;background:#fffaf0;color:#2b1c15;cursor:pointer;border-radius:2px}
+button.red{background:#9c2a1d;border-color:#9c2a1d;color:#fff8e8}button.on{background:#2b1c15;color:#f5ead0}
+button:focus-visible{outline:3px solid #dc9f52;outline-offset:3px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 40px}
+li{padding:16px 0;border-top:2px dotted #6a5341}li button{width:100%;text-align:start;margin-bottom:8px}li p{margin:0}
+#one{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:40px}
+</style></head><body>
+<header><img src="town.jpg" alt="The toy theatre town at night, windows lit, boats in the harbour"><div class="in"><h1>Listen to the town</h1>
+<p>The band, the gulls and every bump and rustle are made by code as you listen. The agents who wrote it cannot hear, so you are the first audience. Try a phone speaker as well as headphones.</p>
+<div class="bar"><button class="red" id="go">Start the band</button><span id="st" role="status">Silent</span></div></div></header>
+<main class="in"><h2>Ten things to listen for</h2><ol id="tour"></ol><h2>Single sounds</h2><div id="one"></div></main>
+<script type="module">
+import { createAudio, NAMES } from './audio.js';
+const $ = (i) => document.getElementById(i), CALM = { hour: 11, trust: 0.6, trouble: 0, dodge: 0, crisis: 0, rain: 0, crowd: 0.5 };
+let a = null, run = 0, on = false;
+const say = (t) => { $('st').textContent = t; };
+const face = () => { $('go').textContent = on ? 'Stop' : 'Start the band'; };
+async function start() {
+  try {
+    if (!a) { say('Tuning up'); const ctx = new AudioContext(); a = createAudio(ctx); a.setState(CALM); a.resume(); await a.ready; } else await a.resume();
+    on = true; face(); say('Playing'); return true;
+  } catch { say('This browser would not start the sound'); return false; }
+}
+const set = (s) => a.setState({ ...CALM, ...s });
+const TOUR = [
+  ['Daytime tune', 'Does the clarinet sound like a clarinet, or like a buzzer? Would you hum it? Does it remind you of a tune you know?', () => set({})],
+  ['A crisis', 'Tense and clear, or muddy and tiring?', () => set({ hour: 14, trust: 0.4, crisis: 1 })],
+  ['Night', 'Calm, with a tune you can still follow? Do you believe the crickets, the owl and the buoy?', () => set({ hour: 1, crowd: 0.2 })],
+  ['Trust slipping, then gone', 'One note of the tune sinks, and after 20 seconds it turns sour. Sad and funny, or just out of tune?', async (w) => { set({ trust: 0.4 }); if (await w(20)) set({ trust: 0.1 }); }],
+  ['The town is broke', 'No accordion, coins counted down, a clarinet key that only clicks. Poor, or broken?', () => set({ trouble: 1 })],
+  ['Somebody is dodging the law', 'Tiptoeing bass and muttered slides. Sly, or fussy?', () => set({ dodge: 1 })],
+  ['Caught, then stamped', 'The band stops dead, waits six seconds, and comes back after the stamp. Is the joke clear?', async (w) => { set({ dodge: 1 }); if (await w(5)) { a.play('loophole', { hold: true }); if (await w(6)) a.play('stamp'); } }],
+  ['Just the air', 'Gulls, crowd and waves for 25 seconds with the band silent. These are the likeliest to sound false.', async (w) => { set({ crowd: 1 }); a.setVolume('music', 0); await w(25); a.setVolume('music', 1); }],
+  ['Room for the town crier', 'Everything drops for five seconds, then returns. Smooth?', async (w) => { set({}); await w(2); a.duck(true); await w(5); a.duck(false); }],
+  ['The end: a loss, then a win', 'Is the loss touching? Is the win a proper finish?', async (w) => { set({}); a.play('loss'); if (await w(11)) a.play('win'); }],
+];
+const mark = (b) => document.querySelectorAll('#tour button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+for (const [name, ask, go] of TOUR) {
+  const li = document.createElement('li'), b = document.createElement('button'), p = document.createElement('p');
+  b.textContent = name; p.textContent = ask;
+  b.onclick = async () => { const me = ++run; mark(b); if (!await start() || me !== run) return; a.setVolume('music', 1); a.duck(false); go((s) => new Promise((r) => setTimeout(() => r(me === run), s * 1000))); };
+  li.append(b, p); $('tour').append(li);
+}
+for (const n of NAMES) { const b = document.createElement('button'); b.textContent = n; b.onclick = async () => { if (await start()) a.play(n); }; $('one').append(b); }
+$('go').onclick = async () => { if (on) { ++run; mark(null); on = false; face(); say('Silent'); await a.suspend(); } else await start(); };
+window.__ready = true;
+</script></body></html>

@@ -10,3 +10,4 @@ Facts only. One entry per phase or round.
 - **2026-12-23, the exam that passed too easily.** On 150 unseen laws, live-style reading was fair or honestly declined 93% of the time. But 81 of the 150 were refusals, many about geese. The rules were rebuilt before the game was.
 - **2026-12-23, the final look.** One agent refined the winning toy theatre over six rounds, from 52 residents to 200. On an overloaded machine it held 60 frames a second at 2560 by 1440 in daylight.
 - **2026-12-23, the landlords.** Told that nobody may own more than one home, landlords in the test town signed their houses over to friends for the two hours of the inspection, then took them back.
+- **2026-12-23, a band nobody had heard.** Three soundtracks were written in code and judged by measurements, because no agent can hear. The theatre pit band won and took the best ideas of the other two.
