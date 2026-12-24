@@ -21,16 +21,19 @@ const LIST = `act aim apologise applaud argue arm-wrestle ask babble bang bark b
   trot trudge twerk twirl twist undress urinate use vomit wail wait wake walk wander wash water wave wee weep whine whinge whisper whistle whittle wiggle wink
   wobble work-out worship wrestle write yawn yell yodel take bring put leave wear carry throw drop say tell curse pray speak lend-a-hand look
   come stay move turn hide shut-up visit watch write admire decorate dust sweep vacuum recycle flush floss jaywalk gloat bully prank dodge bite lunge
-  spray squash stuff swat tidy tuck unlock wrap zip bless boo coo hiss hoot hoover iron kowtow curtsy curtsey bend blink sneak spy tattle tip toot`.split(/\s+/)
+  spray squash stuff swat tidy tuck unlock wrap zip bless boo coo hiss hoot hoover iron kowtow curtsy curtsey bend blink sneak spy tattle tip toot
+  marry respect invite grow:grows/growing obey study celebrate send:sends/sending introduce escort snuggle flatter congratulate bury mow rake chop fry grill roast pickle swallow burp trim dye:dyes/dyeing
+  tattoo sew darn embroider memorise sketch doodle photograph vape ski sail box bowl belch gobble taste suck spill smear scribble vandalise bribe threaten stalk scare frighten startle surprise propose divorce
+  adopt babysit moisturise volunteer copy mimic imitate impersonate pretend sharpen clean swap leapfrog conga waltz tango jive salsa limbo haunt boil butter sprinkle wax queue pinky-swear babysit rap beatbox`.split(/\s+/)
   .filter((x) => !x.includes('-'));
 const DOUBLE = /^(?:chat|hit|run|shut|put|sit|swap|stop|drop|cut|rub|hug|beg|get|set|chop|nap|clap|skip|hop|dig|swim|spit|jog|nod|hum|pat|pet|tap|trip|trot|wrap|zip|grin|brag|drag|drip|drum|knit|knot|mop|nag|plot|scrub|shrug|slam|slap|slip|snap|snog|sob|spin|squat|step|stir|strum|strut|tip|tug|wag|flap|flog|flop|gab|blab|bob|cram|dab|dip|dub|fib|hog|quip|rip|rob|sip|skid|swat|jig|yap)$/;
 const ing = (v) => (/[^aeiou]e$|[aeiou][aeiou]?[^aeiou]e$|ue$/.test(v) && !/(?:ee|ye|oe)$/.test(v) ? v.slice(0, -1) : DOUBLE.test(v) ? v + v.at(-1) : v) + 'ing';
-const does = (v) => (/[^aeiou]y$/.test(v) ? `${v.slice(0, -1)}ies` : /(?:s|sh|ch|x|z|o)$/.test(v) ? `${v}es` : `${v}s`);
-const BASE = new Set(), DOES = new Map(), DOING = new Map();
+export const does = (v) => (/[^aeiou]y$/.test(v) ? `${v.slice(0, -1)}ies` : /(?:s|sh|ch|x|z|o)$/.test(v) ? `${v}es` : `${v}s`);
+export const BASE = new Set(), DOES = new Map(), DOING = new Map();
 for (const x of LIST) { const [v, odd] = x.split(':'), [s, g] = odd?.split('/') ?? [does(v), ing(v)]; BASE.add(v); DOES.set(s, v); DOING.set(g, v); }
 /** These are ours in their usual sense, and habits when what follows is no ware of ours: "carry an umbrella". */
 export const HABITUAL = BASE, HABIT_WORDS = [...BASE, ...DOES.keys(), ...DOING.keys()];
-const DONE = new Map(Object.entries({ swept: 'sweep', rung: 'ring', sung: 'sing', worn: 'wear', thrown: 'throw', fed: 'feed', kept: 'keep', shaken: 'shake', blown: 'blow', drawn: 'draw',
+export const DONE = new Map(Object.entries({ swept: 'sweep', rung: 'ring', sung: 'sing', worn: 'wear', thrown: 'throw', fed: 'feed', kept: 'keep', shaken: 'shake', blown: 'blow', drawn: 'draw',
   written: 'write', said: 'say', told: 'tell', taken: 'take', brought: 'bring', left: 'leave', bent: 'bend', shut: 'shut', worshipped: 'worship', hidden: 'hide', eaten: 'eat', ridden: 'ride', driven: 'drive' }));
 for (const v of BASE) DONE.set(ing(v).replace(/ing$/, 'ed').replace(/([^aeiou])yed$/, '$1ied'), v);
 /** Words that end in -ing and are no deed. */

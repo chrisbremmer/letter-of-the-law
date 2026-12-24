@@ -19,7 +19,7 @@ import { gift, warningsOf, wordsThen } from './letters.js';
 import { stops as tell } from '../story/stops.js';
 
 /** Changes whenever the same laws could give another town. tests/term/version.mjs says if it is out of date, and writes it. */
-export const SIM_VERSION = '542560c9';
+export const SIM_VERSION = 'fac64184';
 const SLOTS = 84, PEN = { chest: 1600, bread: 5 }, WIN = { purse: 0, bread: 2, trust: 40 }, TOLERATED = 46, MISSED = 52, RUNOUT = 25;
 /** What Dorcas lends, and what she takes for it each Monday if there is no law she would rather be let off. The ship: loaves. */
 const LOAN = 600, INTEREST = 40, RELIEF = 600;

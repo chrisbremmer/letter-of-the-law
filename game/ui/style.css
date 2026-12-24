@@ -12,6 +12,7 @@ html{font-size:calc(100% * var(--text) * var(--big,1))}
 @media (min-width:1700px) and (min-height:900px){:root{--big:1.14}}
 @media (min-width:2200px) and (min-height:1100px){:root{--big:1.34}}
 @media (min-width:3000px) and (min-height:1500px){:root{--big:1.7}}
+
 html,body{margin:0;height:100%;overflow:hidden;background:#0a0807;color:var(--ink);font-family:var(--book);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;border-radius:0;-webkit-tap-highlight-color:#9c2a1d22;touch-action:manipulation}
 h2,h3,p,ul,ol,dl,dd,dt{margin:0;padding:0;font:inherit}
@@ -103,6 +104,9 @@ q{quotes:"“" "”"}
 .ticket b{font-size:1rem;line-height:1.16;font-weight:700;overflow-wrap:break-word;hyphens:manual}
 .ticket i{font-size:1rem;line-height:1.25;color:var(--ink2)}
 .ticket em{font:400 .875rem/1 var(--wood);color:var(--red)}
+.tickets .wide{grid-column:1/-1;padding:.35rem .7rem .4rem}
+.tickets .wide em{margin-bottom:-.15rem}
+.tickets .wide .tiles{width:auto;flex-wrap:nowrap}
 .tickets .ticket:nth-child(odd){transform:rotate(-.8deg)}
 .tickets .ticket:nth-child(even){transform:rotate(.6deg)}
 .ticket:hover{transform:translateY(-3px)!important;box-shadow:0 7px 9px #2b1c1540;border-color:var(--red)}
@@ -176,10 +180,12 @@ q{unicode-bidi:isolate}
 .ring{position:relative;display:inline;font:inherit;color:var(--red);background:none;padding:.05em .25em;margin:0 .02em;border:2.5px solid var(--red);border-radius:52% 46% 55% 44%/62% 54% 60% 52%;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 button.ring:after{content:"";position:absolute;inset:-.6rem}
 .missing{display:block;font-size:1.06rem;font-weight:400;color:var(--red2)}
-.flips{display:flex;align-items:center;justify-content:center;gap:.35rem}
-.flips b{min-width:3rem;padding:.35rem .5rem .25rem;text-align:center;font:400 1.6rem/1 var(--wood);background:linear-gradient(#fffaf0 49%,#2b1c1533 49% 51%,#f7ecd2 51%);border:1.5px solid var(--ink)}
-.flips b+b{animation:flip .5s calc(var(--i)*.55s) both}
-.flips b+b:before{content:none}
+.flips{display:flex;align-items:flex-start;justify-content:center;gap:.5rem}
+.flips p{align-self:center;flex:1 1 5rem;max-width:7rem;font:400 .875rem/1.2 var(--wood);color:var(--red2)}
+.flips span{text-align:center}
+.flips b{display:block;min-width:3.2rem;padding:.35rem .5rem .25rem;font:400 1.5rem/1 var(--wood);background:linear-gradient(#fffaf0 49%,#2b1c1533 49% 51%,#f7ecd2 51%);border:1.5px solid var(--ink)}
+.flips i{font-size:1rem;line-height:1.2;color:var(--ink2)}
+.flips span+span{animation:flip .5s calc(var(--i)*.55s) both}
 @keyframes flip{from{transform:rotateX(90deg);opacity:0}}
 .stamp{padding:.42rem .5rem .3rem;font:400 min(.875rem,20px)/1.05 var(--wood);color:var(--teal);border:3px double currentColor;max-width:8.6rem;text-align:center;text-transform:uppercase;transform:rotate(-5deg);animation:stamp .38s .9s cubic-bezier(.5,0,.9,.4) both}
 .stamp.against{color:var(--red);border-style:solid;border-width:2.5px}
@@ -252,9 +258,21 @@ button.ring:after{content:"";position:absolute;inset:-.6rem}
 @keyframes drop{from{transform:translateY(-30px) scale(.6);opacity:0}}
 #caption{position:fixed;left:50%;bottom:calc(var(--foot) + 4.4rem);transform:translateX(-50%);z-index:7;max-width:80vw;padding:.4rem .9rem;background:var(--ink);color:var(--paper);font-size:1.06rem;font-style:italic;text-align:center}
 
-/* ---- phones, upright: the paper lies along the bottom ---- */
+#hurry{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:var(--foot);z-index:3;min-height:48px;padding:0 1.1rem;background:var(--paper);color:var(--ink);font:italic 700 1.06rem var(--book);box-shadow:0 2px 3px #0005,0 8px 14px #0004}
+#hurry:hover{color:var(--red)}
+
+/* a wide window: the card comes in from the side of the stage to whoever it is about. It lands large, and settles once it has been stamped */
+@media (min-width:1200px) and (min-height:760px){
+  .leaf.case{top:11vh;right:5vw;width:24rem;max-height:80vh;transform-origin:100% 20%}
+  .case .facts dd{font-size:1.3rem}
+  .leaf.case.down{animation:land 1.7s both}
+}
+@keyframes land{0%{transform:translate(12vw,-6vh) scale(1.5) rotate(3deg);opacity:0}18%,72%{transform:translate(-3vw,2vh) scale(1.2) rotate(-.6deg);opacity:1}to{transform:rotate(.35deg)}}
+
 /* the paper is the picture of its own noises, and a caption would lie across its headline or its verdict */
 body:has(.pv:not([hidden])) #caption{display:none}
+
+/* ---- phones, upright: the paper lies along the bottom ---- */
 @media (max-width:760px) and (orientation:portrait){
   :root{--left:max(8px,env(safe-area-inset-left));--top:max(8px,env(safe-area-inset-top));--foot:max(8px,env(safe-area-inset-bottom))}
   #bill{right:8px;flex-wrap:wrap}
@@ -266,6 +284,7 @@ body:has(.pv:not([hidden])) #caption{display:none}
   .leaf.main.down,.leaf.case.down,.leaf.side.down{transform:none}
   .leaf.main,.leaf.side{max-height:min(27.5rem,76dvh)}
   .leaf.main[data-screen=reading],.leaf.main[data-screen=change],.leaf.case{max-height:min(34rem,66dvh)}
+  .leaf.main[data-screen=writing]{max-height:min(35.5rem,68dvh)}
   .leaf.sunday{max-height:min(38rem,76dvh)}
   /* the stamp and the question share a line, and the red action has the next one to itself */
   .foot:has(.asks-back) .act{order:1;flex-basis:100%}
@@ -286,6 +305,7 @@ body:has(.pv:not([hidden])) #caption{display:none}
   #strip{right:8px;justify-content:center}
   #strip ol{flex:1;justify-content:space-between}
   #strip .seats,#strip.under{display:none}
+  #hurry{right:8px;bottom:calc(var(--foot) + 3.7rem)}
   #caption{bottom:auto;top:calc(var(--top) + 5rem);width:max-content}
   /* the keyboard is up: a slice of town, the box, the button, and tickets in a row */
   [data-kb] .leaf.main{bottom:calc(var(--kb) + 4px);max-height:calc(100dvh - var(--kb) - 120px)}

@@ -9,7 +9,9 @@ import { createHostClient } from './host-client.js';
 import { createSaves } from './save.js';
 import { randomTown } from './town-code.js';
 
-const ALL = 400, DODGING = 8, READ = ['reading', 'offers', 'change'], WRITING = ['writing', ...READ], WEEK = ['playing', 'card', 'sunday'];
+const ALL = 400, WHOLE = 170, DODGING = 8, READ = ['reading', 'offers', 'change'], WRITING = ['writing', ...READ], WEEK = ['playing', 'card', 'sunday'];
+/** The hour of a stop on the week's clock, 0 to 83. */
+const slotOf = (stop, play) => (stop.slot >= 12 || stop.day === undefined ? stop.slot : (stop.day - play.firstDay) * 12 + stop.slot);
 const RECOPIED = 'The archive has been recopied. Some details may differ.';
 const JAMMED = 'That law jammed the machinery. It is back on your desk, unsealed.';
 /** What is printed when the press breaks: the masthead, the verdict and the statute book, which the page has without it. */
@@ -54,7 +56,7 @@ export function createGame({ host, saves, claude = null, now = () => performance
     // A week that has come but is still behind the sealing scene is already history, so it is saved as playing.
     const screen = S.screen === 'sealing' && S.result ? 'playing' : S.screen;
     return { v: 1, sim, code: S.code, screen, stop: S.stop, draft: S.draft, reading: S.reading?.sheet ?? null, pin: S.pinned, history,
-      hashes, reruns: [], live, ended: S.ending };
+      hashes, reruns: [], live, ended: S.ending, letters: S.letters.length };
   }
   const keep = () => { if (S.code !== null && S.screen !== 'curtain') saves.put(record()); };
   function fail(op, e) { slip(`${op}: ${e?.message ?? e}`); return set({ busy: null, fault: { op, text: String(e?.message ?? e) } }); }
@@ -95,7 +97,7 @@ export function createGame({ host, saves, claude = null, now = () => performance
         const monday = await newWeek(); if (mine !== life) return S;
         S = Object.freeze({ ...S, monday, week: monday.week, of: monday.of });
         if (resigned) to = { screen: 'ending', ending: await closing('resign') };
-        else if (again) to = await relive(past.at(-1), back, save.stop);
+        else if (again) to = await relive(past.at(-1), back, save);
         else if (back === 'sealing') to = { screen: 'sealing', reading: save.reading && await rebuild(save.reading) };
         else if (WRITING.includes(back)) to = await desk(save);
       }
@@ -124,14 +126,17 @@ export function createGame({ host, saves, claude = null, now = () => performance
     } catch (e) { slip(`desk: ${e?.message}`); }
     return { screen: 'writing' };
   }
-  async function relive(last, back, stop) {
+  async function relive(last, back, { stop, letters: unread }) {
     const mine = life, result = await host.send('seal', { sheet: last.sheet }); if (mine !== life) return null;
     take(result, last);
     const at = { result: weeks.at(-1), stops: S.stops, stop: Math.max(0, Math.min(S.stops.length, Number(stop) || 0)), slot: null };
+    // the counters show the hour on stage, and until the director reports it this is the hour of the card, or of the last one seen
+    const by = at.stops[back === 'card' ? at.stop : at.stop - 1]; if (by && ['playing', 'card'].includes(back)) at.slot = slotOf(by, at.result.play);
     if (back === 'playing') return { ...at, screen: 'playing' };
     if (back === 'card') return { ...at, screen: at.stop < at.stops.length ? 'card' : 'playing' };
     if (back === 'sunday') return { ...at, screen: 'sunday', sunday: tally() };
-    const letters = back === 'letters' ? await post() : [];
+    // those already read stay read
+    const all = back === 'letters' ? await post() : [], letters = unread > 0 ? all.slice(-unread) : all;
     return letters.length ? { ...at, screen: 'letters', letters } : onwards();
   }
   /** After a failure: a fresh worker, and the town rebuilt from what is in memory. A law that jams it twice goes back to the desk. */
@@ -270,6 +275,12 @@ export function createGame({ host, saves, claude = null, now = () => performance
   }
 
   // ---- the newspaper -------------------------------------------------------------------------------------
+  /** The paper quotes eight words of a law. Here the player's words are printed whole, unless they would fill the page. */
+  function exact(quoted) {
+    const start = /^(.*\S)\s*(?:…|\.\.\.)$/s.exec(quoted ?? '')?.[1]; if (!start) return quoted;
+    const whole = history.map((x) => x.sheet?.typed ?? '').concat((weeks.at(-1)?.book ?? []).map((l) => l.typed)).find((t) => t.startsWith(start));
+    return whole && whole.length <= WHOLE ? whole.replace(/\s*\.\s*$/, '') : quoted;
+  }
   /** Set once the ending is on the screen, because it takes a moment. A line the log does not bear out is not printed. */
   async function print() {
     const mine = life; let paper = null;
@@ -277,9 +288,10 @@ export function createGame({ host, saves, claude = null, now = () => performance
       const { ready, compose } = await edition(); await ready(); if (mine !== life || S.screen !== 'ending') return;
       const { ending } = S, p = compose({ log, book: weeks.at(-1)?.book ?? S.monday?.book ?? [], ending, code: S.code, weeks });
       const [headline, lead, best, correction, verdict, hook] = ['headline', 'lead', 'best', 'correction', 'verdict', 'hook'].map((k) => vet(p[k]));
-      const pairs = p.pairs.map((x) => ({ ...x, did: vet(x.did) }));
+      const pairs = p.pairs.map((x) => ({ ...x, wrote: exact(x.wrote), did: vet(x.did) }));
       paper = { ...p, headline, lead, best, correction, verdict, hook, pairs, ads: p.ads.map(vet).filter(Boolean),
-        later: p.later.map(vet).filter(Boolean) };
+        later: p.later.map(vet).filter(Boolean),
+        copyText: p.pairs.reduce((t, x) => t.replace(x.wrote, () => exact(x.wrote)), p.copyText ?? '') };
       // the words for a friend were made from the same lines
       if ((p.headline && !headline) || pairs.some((x, i) => p.pairs[i].did && !x.did)) paper.copyText = '';
     } catch (e) { slip(`paper: ${e?.message ?? e}`); paper = BLANK; }
@@ -360,7 +372,7 @@ export function createGame({ host, saves, claude = null, now = () => performance
     },
     next: () => {
       if (S.screen === 'card') return set({ screen: 'playing', stop: S.stop + 1 });
-      if (S.screen === 'letters' && S.letters.length > 1) return set({ letters: S.letters.slice(1) });
+      if (S.screen === 'letters' && S.letters.length > 1) return saveAfter(set({ letters: S.letters.slice(1) }));
       return move('monday', async () => { const letters = S.screen === 'sunday' ? await post() : []; return letters.length
         ? { screen: 'letters', letters } : onwards(); });
     },

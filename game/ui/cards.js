@@ -168,6 +168,27 @@ const line = (label, ...what) => (what.flat().some(Boolean) ? h('div', {}, h('dt
 const lawOf = (state, id) => (state.result?.book ?? state.monday?.book ?? []).find((l) => l.id === id);
 export const lawName = (state, id) => { const l = lawOf(state, id); return l ? `“${quote(l.typed)}”` : ''; };
 
+const SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+/**
+ * How a trick caught on, from the log: [{ n, day }], the number of people who had done it by the end of that day. The first day, one from
+ * the middle and the last. Empty if everybody did it on one day, for then nothing spread. claim: the card's own count of people.
+ */
+export function spreadOf(claim, log) {
+  const all = Object.values(claim?.fills ?? {}).find((x) => x.form?.unit === 'person' && x.q?.get === 'distinct'), d = all?.q.where?.d;
+  if (!Array.isArray(d)) return [];
+  const out = [];
+  for (let day = d[0]; day <= d[1]; day++) { const n = Number(log.ask({ ...all.q, where: { ...all.q.where, d: [d[0], day] } })) || 0;
+    if (n > (out.at(-1)?.n ?? 0)) out.push({ n, day: day % 7 }); }
+  if (out.length < 2 || out.at(-1).n !== all.value) return [];
+  const mid = out.slice(1, -1).sort((a, b) => Math.abs(a.n - Math.sqrt(all.value)) - Math.abs(b.n - Math.sqrt(all.value)))[0];
+  return [out[0], mid, out.at(-1)].filter(Boolean);
+}
+/** The week in which these words were written, if that was not the one on stage. */
+function writtenIn(law, text, week) {
+  const n = law?.history?.findLast((x) => x.text === text || x.newText === text)?.week ?? (law?.typed === text ? law.week : null);
+  return Number.isInteger(n) && n > 0 && n < week ? n : null;
+}
+
 /** The player's words, with the guilty one ringed, or a caret where a word was missing. */
 function words(stop, game) {
   const { text, from, to, omitted } = stop.card.words, mendable = Boolean(stop.guilt), open = () => game.do({ do: 'open', panel: 'mend',
@@ -202,15 +223,17 @@ export function mount(root, game, stage, { thread = () => null } = {}) {
         'oddity'].includes(stop.kind) || !stop.legal;
     // a law from elsewhere is quoted as theirs only while it is their wording: what repealed or changed it is the player's own
     const theirs = law && w.text === law.typed ? law.via : null;
-    const whose = offered ? 'The clerk’s words' : theirs === 'inherited' ? 'The old law' : theirs === 'crown' ? 'The Crown’s words' : 'Your words';
+    const whose = offered ? 'The clerk’s words' : theirs === 'inherited' ? 'The old law' : theirs === 'crown' ? 'The Crown’s words'
+      : writtenIn(law, w.text, state.week) ? `Your words, week ${writtenIn(law, w.text, state.week)}` : 'Your words';
+    let grew = []; if (many) try { grew = spreadOf(stop.card.did, game.log); } catch { /* the sentence below says how many */ }
     const [name, role] = who.text.split(/, (.*)/s), chain = thread()?.offer(stop);
     card.el.classList.toggle('still', reduced());
     card.down({ label: `Case: ${who.text}`, body: [
       h('header', { class: 'who' }, h('button', { class: 'face', 'aria-label': `About ${nameOf(id)}`, onclick: () => game.do({ do: 'open',
           panel: 'person', id }) }, bust(id, stop.legal ? 'glee' : 'sly')),
         h('h2', {}, h('b', {}, name), role && h('i', {}, role))),
-      stop.spreadCount?.length ? h('p', { class: 'flips', 'aria-label': `First ${stop.spreadCount.join(', then ')}` },
-          stop.spreadCount.map((n, i) => h('b', { style: `--i:${i}` }, String(n)))) : null,
+      grew.length ? h('div', { class: 'flips', role: 'img', 'aria-label': `How it caught on: ${grew.map((g) => `${g.n} by ${LONG[g.day]}`).join(', ')}` },
+        h('p', {}, 'How it caught on'), grew.map((g, i) => h('span', { style: `--i:${i}` }, h('b', {}, String(g.n)), h('i', {}, `by ${SHORT[g.day]}`)))) : null,
       h('dl', { class: 'facts' }, line(offered ? 'The clerk’s words, your seal' : whose, h('q',
           { class: w.text.length > 90 ? 'long' : null }, words(stop, game)),
           w.omitted && h('em', { class: 'missing' }, `did not say ${w.omitted}`)),

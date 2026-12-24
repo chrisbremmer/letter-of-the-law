@@ -8,7 +8,7 @@ export const BOARDS = {
   bread: ['Bread', '#426a50', BONE, '#1e3627', RULE], cake: ['Cakes', '#7c5266', BONE, '#38202c', RULE], bakery: ['Bakery', '#c79a38', '#3b2414', '#ecd08a', '#3b2414'],
   cloth: ['Cloth', '#7c5266', BONE, '#38202c', RULE], weaver: ['Weaver', '#2f4664', BONE, '#14202f', RULE], ale: ['Ale', '#2f6a70', BONE, '#123338', RULE],
   tavernsign: ['Tavern', '#8a3b2b', BONE, '#4c1d14', RULE], bucket: ['Buckets', '#3f4a50', BONE, '#1b2226', RULE], smith: ['Smithy', '#a8482f', BONE, '#4c1d14', RULE],
-  fish: ['Fish', '#2f6a70', BONE, '#123338', RULE], grain: ['Grain', '#c79a38', '#3b2414', '#ecd08a', '#3b2414'], wood: ['Wood', '#5b4226', BONE, '#2a1c0e', RULE], blank: ['', '#7a5a3a', '', '', '#5b4226'],
+  fish: ['Fish', '#2f6a70', BONE, '#123338', RULE], grain: ['Grain', '#c79a38', '#3b2414', '#ecd08a', '#3b2414'], wood: ['Wood', '#5b4226', BONE, '#2a1c0e', RULE], rooms: ['Rooms', '#3f4a50', BONE, '#1b2226', RULE],
 };
 export const PLATES = { codrow: 'Cod Row', netlane: 'Net Lane', hook: 'Hook Street', well: 'Well Lane', bell: 'Bell Street', chapel: 'Chapel Rise' };
 export function makeLettering() {

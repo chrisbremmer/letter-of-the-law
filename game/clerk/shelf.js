@@ -353,7 +353,7 @@ everyone must catch rat / poison rat / poison all rat / burn rat / burn all rat 
 everyone must eat rat / hunt rat / rat must die / death to rat / death to all rat / all rat must die / rat should die /
 all rat should die / no more rat / stop rat / fight rat / smash rat / shoot rat / shoot all rat / set trap / rat trap / buy trap /
 more trap
-  = require own cat amt=1i#household >> I cannot order a killing. I can order a cat.
+  = require kill rat || require own cat amt=1i#household >> I count the rats that are brought to me. It does not say how many each.
 no breeding rat / no rat breeding / ban breeding rat / ban rat breeding / no one may breed rat / nobody may breed rat /
 no one can breed rat / nobody can breed rat / do not breed rat / stop breeding rat / stop rat breeding / stop people breeding rat /
 it is illegal to breed rat / illegal to breed rat / breeding rat is illegal / breeding rat is banned / breeding rat is forbidden /
@@ -387,7 +387,7 @@ hide grain / cover grain / move grain / build better granary / fix granary
 no noise at night / no noise night / quiet at night / be quiet at night / silence at night / no noise after dark /
 no loud noise at night / let people sleep / let us sleep / everyone must be quiet at night
   = ban noise h=20-6
-no noise / ban noise / silence / be quiet / quiet / shut up / no loud noise / no shouting / no singing / everyone be quiet /
+no noise / ban noise / silence / be quiet / quiet / shut up / no loud noise / no shouting / everyone be quiet /
 everyone must be quiet
   = ban noise >> ~ You gave no hours. I have put all of them.
 close tavern / close all tavern / shut tavern / ban tavern / no tavern / no pub / close pub / ban pub / no bar

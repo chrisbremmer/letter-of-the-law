@@ -23,3 +23,4 @@ Facts only. One entry per phase or round.
 - **2026-12-24, 03:50, the first players.** "The suggested cards give a better game than the text box, and the text box is the promise." Looks 9, fun 6.5. Everything now goes into typed laws.
 - **2026-12-24, 04:42, every law gets its story.** Weeks with a stop about the law you just wrote: 54% before, 100% now. "Everyone must dance on Tuesdays." Somebody did dance on Tuesday, at midnight.
 - **2026-12-24, 05:15, the whole game connects.** Opening film, sound, five weeks, a loan from the landlord, a newspaper with a verdict. "BOUNTY ENDS, 216 RATS RELEASED."
+- **2026-12-24, 05:35, five weeks with an end.** A landlord lends 300 shillings once and wants something for it. Of 60 sensible newcomers played by script, 42 survive; of 16 who do nothing, none.

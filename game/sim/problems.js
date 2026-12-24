@@ -163,7 +163,7 @@ export const problemOf = (id) => PROBLEMS.find((p) => p.id === id);
  * Five-week towns from this code on are other towns: another granary, law and order of problems, and no film. 5000: there are none yet.
  * It becomes 3000 in the same step in which main.js and shell/town-code.js know the difference (tmp/requests/w1-join.md).
  */
-export const OTHERS_FROM = 5000;
+export const OTHERS_FROM = 3000;
 /** The town of the film, with its rats. All of them share one prologue. */
 export const isFirstTerm = (code) => code < OTHERS_FROM;
 /** Five weeks, with the mercies of a first term. */

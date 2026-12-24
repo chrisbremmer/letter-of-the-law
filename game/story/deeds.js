@@ -1,7 +1,7 @@
 // What people do because of a law, and how each deed is told: on a case card, for a crowd, and on Sunday. Used by stops.js and own.js.
 // A deed is one act on one good because of one law, read from a WHY record. A line whose proof fails is passed over for the next.
 import { binder, fill } from './claims.js';
-import { goodName, isPerson, pronouns, tradeName } from './text.js';
+import { goodName, isPerson, plural, pronouns, tradeName } from './text.js';
 import { GOODS } from '../sim/data.js';
 
 const NIGHT = new Set([0, 1, 2, 11]);
@@ -17,7 +17,8 @@ export function scene(log, law, days, e) {
     { unit: 'person' }), coins: (k, where, of) => c.money(q(k, where, 'sum', of)), lot: (k, where, of) => c.count(q(k, where, 'sum', of),
     { good }), first: (k, where) => c.all(k, { d: w, ...where })[0] ?? null, sets: (effect,
     verb) => does.some((l) => l.effect === effect && (!verb || l.on.verb.includes(verb))),
-    pays: does.some((l) => l.effect === 'subsidy') };
+    pays: does.some((l) => l.effect === 'subsidy'),
+    free: does.some((l) => l.effect === 'subsidy' && l.percent >= 100) };
 }
 export const line = (frame, fills, when = [], refs = [], people = []) => ({ frame, fills, when, refs, people });
 /** What somebody would otherwise have been, and what they were instead, for the acts that fill a day. */
@@ -37,6 +38,14 @@ const dayPart = {
     return [ELSE[x.e.instead] && f && line(`{n} were ${WERE[x.e.act]}, and not ${ELSE[x.e.instead]}.`,
       { n: x.crowd({ instead: x.e.instead }), ...f }, [x.c.is({ ...x.q('WHY', here, 'distinct', 'who') }, '>=', 2)])]; } };
 
+/** How many changed their hours, and what became of everybody else under the same law. */
+function hours(x) {
+  const n = x.crowd(), two = x.c.is(x.q('WHY', x.same, 'distinct', 'who'), '>=', 2),
+    off = x.q('OFFENCE', { law: x.e.law }, 'distinct', 'who'),
+    paid = x.q('FINE', { law: x.e.law }, 'distinct', 'payer');
+  return [line('{n} changed their opening hours. {m} broke the law, and {f} were fined.', { n, m: x.c.count(off, { unit: 'person' }),
+    f: x.c.count(paid) }, [two, x.c.is(off, '>=', 2), x.c.is(paid, '>=', 2)]), line('{n} changed their opening hours.', { n }, [two])];
+}
 /** The shops somebody owns. The page has no records from before the first week, so there a stop's card tells which shop it was. */
 const shopsOf = (x) => [...new Set([...x.c.all('FIRM', { purse: x.who, d: [0, x.w[1]] }).map((f) => f.firm), ...(x.shops ?? [])])];
 /** The daily rows of the shop whose opening hour changed, now and before, and the two hours in words. */
@@ -50,6 +59,8 @@ function doors(x) {
   return null;
 }
 const back = (lent) => (lent.backSlot === undefined ? '' : lent.n > 1.01 ? 'them' : 'it');
+
+const were = (x) => (x.c.ask(x.q('WHY', x.same, 'distinct', 'who')) === 1 ? 'was' : 'were');
 
 /** The first of several lines that holds, as a checked claim. */
 export function tell(x, id, lines, more = []) {
@@ -91,7 +102,7 @@ export const DEEDS = {
       [x.c.is(x.q('WHY'), '<', 0)])],
     got: (x) => {
       const n = x.q('CLAIM', { law: x.e.law, good: x.good }, 'sum', 'n');
-      return [line('The town bought {n} for {sum}. {who} were breeding them.', { n: x.c.count(n, { good: x.good }), who: x.crowd(),
+      return [line(`The town bought {n} for {sum}. {who} ${were(x)} breeding them.`, { n: x.c.count(n, { good: x.good }), who: x.crowd(),
         sum: x.coins('CLAIM', { law: x.e.law, good: x.good }, 'paid') }, [...(x.pays ? [] : [x.c.is(n, '<', 0)]), x.c.is(n, '>=', 2)])];
         } },
   gather: { charm: 5, gag: null, at: (x) => x.e, size: (x) => (NIGHT.has(x.e.s) && x.e.instead === 'sleep' ? 6 : 0),
@@ -219,11 +230,15 @@ export const DEEDS = {
         [other]),
       gift && line('Gave {n} to {who}. Was given {m} back.', { n: pair('GIFT', { from: x.who, to: away.to, good: x.good }, null, 'n'),
         who: x.c.name(away, 'to'), m: x.c.count(x.q('GIFT', { from: away.to, to: x.who, good: x.good }, 'sum', 'n')) }, [], [away]),
+      sold.length > 0 && isPerson(sold[0].buyer) && x.pays && line(`The town paid ${x.free ? 'for' : 'towards'} {n}. Sold {m} to {who}.`,
+        { n: x.c.count(x.q('CLAIM', { who: x.who, good: x.good, law: x.e.law, act: 'buy' }, 'sum', 'n'), { good: x.good, a: true }),
+          m: x.c.count(x.q('SALE', { ...as, seller: x.who, buyer: sold[0].buyer }, 'sum', 'n')), who: x.c.name(sold[0], 'buyer') },
+        [x.c.is(x.q('CLAIM', { who: x.who, good: x.good, law: x.e.law, act: 'buy' }, 'sum', 'n'), '>=', 1)], [sold[0]]),
       away && x.pays && line('Gave {n} to {who}, for the reward.', { n: x.c.count(away, 'n', { good: x.good, a: true }),
         who: x.c.name(away, 'to') }, [], [away])]; },
     many: (x) => [line('{n} passed {good} back and forth between friends.', { n: x.crowd(), good: x.c.good(x.e, 'good') })],
     got: (x) => { const own = { law: x.e.law, good: x.good };
-      return [line('The town paid {sum} for {n}. {who} were passing them between friends.',
+      return [line(`The town paid {sum} for {n}. {who} ${were(x)} passing them between friends.`,
       { sum: x.coins('CLAIM', own, 'paid'),
       n: x.lot('CLAIM', own, 'n'), who: x.crowd() }, [x.c.is(x.q('CLAIM', own, 'sum', 'n'), '>=', 2)])]; } },
   shift: { charm: 9, gag: 'dawn lamps', at: (x) => { const d = doors(x); return d ? { ...d.now, s: d.now.startSlot } : null; },
@@ -235,8 +250,7 @@ export const DEEDS = {
       const d = doors(x), a = { k: 'WOKEN', where: { d: x.last }, get: 'count' }, b = x.q('WOKEN'), who = d && x.c.introduce(x.who);
       return [d && x.sets('ban', 'operate') && line('{who}, opened at {now}. Sleep was broken {b} times, against {a} the week before.',
         { who, now: d.f.now, a: x.c.count(a), b: x.c.count(b) }, [x.c.is(a, '>=', 2), x.c.is(b, '>=', 2)], [d.now]), d &&
-        line('{who}, opened at {now}, not at {old}.', { who, ...d.f }, [], [d.now, d.old]), line('{n} changed their opening hours.',
-          { n: x.crowd() }, [x.c.is(x.q('WHY', x.same, 'distinct', 'who'), '>=', 2)])]; } },
+        line('{who}, opened at {now}, not at {old}.', { who, ...d.f }, [], [d.now, d.old]), ...hours(x)]; } },
   relocate: { charm: 9, gag: 'procession', at: (x) => x.first('FIRM', { purse: x.who, op: 'move' }),
     one: (x) => { const m = x.first('FIRM', { purse: x.who, op: 'move' }); if (!m || m.from === m.spot) return [];
       return [m.spot === 0 ? line('Moved the whole business past {spot}.', { spot: x.c.place(m, 'spot') }, [], [m]) :
@@ -254,8 +268,16 @@ export const DEEDS = {
     many: (x) => [line('{n} put somebody else’s name over the door.', { n: x.crowd() })], got: (x) => DEEDS.front.many(x) },
   register: { charm: 10, gag: null, at: (x) => x.first('TRADE', { who: x.who }),
     one: (x) => { const t = trade(x); return [t && line(`Went to the courthouse, and came out ${t.a}.`, {}, t.when, [t.e])]; },
-    many: (x) => [line('{n} changed trade at the courthouse.', { n: x.crowd() })], got: (x) => { const t = trade(x);
-      return [t && line(`{who}, went to the courthouse and came out ${t.a}.`, { who: x.c.introduce(x.who) }, t.when, [t.e])]; } },
+    many: (x) => [became(x), line('{n} changed trade at the courthouse.', { n: x.crowd() })], got: (x) => { const t = trade(x);
+      return [became(x), t && line(`{who}, went to the courthouse and came out ${t.a}.`, { who: x.c.introduce(x.who) }, t.when, [t.e])]; } },
+  /** A landlord who may not let, or not for enough. The people in the room are in the TRUST records, with who turned them out. */
+  vacate: { charm: 8, gag: null, at: (x) => x.first('TRUST', { why: 'eviction', other: x.who, law: x.e.law }),
+    size: (x) => x.c.ask(out(x, { other: x.who })),
+    one: (x) => [line('Turned {n} out, rather than let to them.', { n: x.c.count(out(x, { other: x.who }), { unit: 'person' }) },
+      [x.c.is(out(x, { other: x.who }), '>=', 1)])],
+    many: (x) => [line('{who} turned {n} out of their rooms.', { who: x.crowd(), n: x.c.count(out(x)) }, [x.c.is(out(x), '>=', 2)])],
+    got: (x) => [line('{who} turned {n} out, rather than let to them.', { who: x.crowd(), n: x.c.count(out(x), { unit: 'person' }) },
+      [x.c.is(out(x), '>=', 1)])] },
   permit: { charm: 5, gag: null, at: (x) => x.first('LICENCE', { who: x.who }),
     one: (x) => { const l = x.first('LICENCE', { who: x.who, law: x.e.law }), n = { k: 'LICENCE', where: { law: x.e.law,
       d: [0, x.w[1]] }, get: 'count' }, f = l && { price: x.c.money(l, 'price') };
@@ -317,6 +339,13 @@ export const DEEDS = {
 const trade = (x) => { const e = x.first('TRADE', { who: x.who }), word = e && tradeName(e.to);
   return e && { e, a: `${/^[aeiou]/.test(word) ? 'an' : 'a'} ${word}`, when: [x.c.is({ k: 'TRADE', where: { id: e.id }, get: 'first',
     of: 'to' }, '==', e.to)] }; };
+/** Three or more who all came out of the courthouse with the same new trade. */
+const became = (x) => { const e = x.first('TRADE', { law: x.e.law }), all = x.q('TRADE', { law: x.e.law }, 'distinct', 'who'),
+  same = e && x.q('TRADE', { law: x.e.law, to: e.to }, 'distinct', 'who');
+  return e && line(`{n} went to the courthouse and came out ${plural(tradeName(e.to))}.`, { n: x.c.count(all, { unit: 'person' }) },
+    [x.c.is(all, '>=', 2), x.c.is({ get: 'minus', a: all, b: same }, '==', 0)], [e]); };
+/** Those whom landlords turned out because of the law. */
+const out = (x, where = {}) => x.q('TRUST', { why: 'eviction', law: x.e.law, ...where }, 'distinct', 'who');
 const others = (good) => Object.keys(GOODS).filter((g) => g !== good);
 /** The loan behind a WHY. Whoever must have a thing borrows it, and whoever may not leaves it with a friend. */
 export const loan = (x) => { const l = x.c.all('LEND', { d: x.e.d, good: x.good }).filter((r) => (x.sets('require') ? r.to

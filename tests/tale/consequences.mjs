@@ -18,7 +18,7 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.bin')).sort()) {
     log.add(w.log); const seen = told.flatMap((r) => r.stops.map((s) => s.dodge)); let t = performance.now();
     const cards = stops({ log, week: w.week, book: w.book, play: w.play, guilt: guilty, seen }); ms.stops.push(performance.now() - t);
     const r = { ...w, stops: cards }; t = performance.now(); const sun = sunday(r, told); ms.sunday.push(performance.now() - t); told.push(r);
-    const mine = w.book.filter((l) => l.start.day === w.days[0] && l.via !== 'crown').map((l) => l.id), at = cards.findIndex((s) => mine.includes(s.law));
+    const mine = w.book.filter((l) => l.start.day === w.days[0] && /^L[1-9]/.test(l.id)).map((l) => l.id), at = cards.findIndex((s) => mine.includes(s.law));
     const why = lawsOf(log, sun.got), names = sun.got && (why.length > 0 && why.every((l) => mine.includes(l)) || OLD.test(sun.got.text));
     sum.weeks++; if (at >= 0) sum.stop++; else silent.push(`${code} ${w.text}`); if (at === 0 || at === 1) sum.first++; if (names) sum.sunday++; else lost.push(`${code} ${w.text.slice(0, 50)} => ${sun.got?.text}`);
     if (!cards.length) sum.none++; if (cards.some((s) => seen.includes(s.dodge))) sum.again++;

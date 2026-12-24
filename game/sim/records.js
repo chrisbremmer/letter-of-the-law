@@ -172,8 +172,8 @@ export function createRecords(town, { base = 21, strict = false } = {}) {
     const way = town.F?.[firm]?.mine.find((c) => town.names[c.out] === good); if (!way) return;
     for (const [i, k] of way.ins) if (town.G[i].food) write('LARDER', { food: i, used: n * k }); }
   /**
-   * Which counter was it? A SALE names the owner, and one owner may have two shops in one street, or a shop in somebody else's name. But the
-   * town counts the customers of each counter, so it is the one that has just served one more.
+   * Which counter was it? A SALE names the owner, and one owner may have two shops in one street, or a shop in somebody else's name. But
+   * the town counts the customers of each counter, so it is the one that has just served one more.
    */
   function counter(d, s, seller, buyer, made, n) {
     if (part === 'dawn' || !(seller >= 0) || !town.offers) return;

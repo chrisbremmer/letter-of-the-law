@@ -27,7 +27,7 @@ export function install({ game, host, clock, stage, director }) {
   const settled = () => new Promise((ok) => { const ready = (s) => s.screen !== 'curtain' || s.fault;
     if (ready(game.state)) return ok(game.state); const off = game.on((s) => { if (ready(s)) { off(); ok(s); } }); });
   window.__game = Object.freeze({
-    get state() { return game.state; }, get log() { return game.log; }, get weeks() { return game.weeks; }, get stage() { return stage(); },
+    get state() { return game.state; }, get log() { return game.log; }, get weeks() { return game.weeks; }, get stage() { return stage(); }, get director() { return director(); },
     do: (action) => game.do(action),
     seed: async (code) => { await game.begin({ code, film: false }); return settled(); },
     time: Object.freeze({ pause: () => { clock.paused = true; }, resume: () => { clock.paused = false; },

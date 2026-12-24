@@ -6,6 +6,7 @@ import { canon, findLaws, validateChange, validateRule } from './rules.js';
 import { learn, PEOPLE, PLACES, STATES, THINGS, tokens, UNITS } from './plain-words.js';
 import { DAYLIST, dayOf, FILL, FREES, LAWS, PARTS, PEN, PRICED, SCOPES, TAILS, TIMES, VERBS } from './plain-laws.js';
 import { MORE, MOREPARTS } from './plain-more.js';
+import { ODD } from './plain-odd.js';
 import { swung } from './plain-turns.js';
 import { leaveBe } from './plain-spelling.js';
 import { CLOTHES, HABIT_WORDS, habitSlots } from './plain-habits.js';
@@ -163,7 +164,7 @@ const PRICES = ready(PRICED), PENS = ready(PEN), SCOPE = ready(SCOPES), LICENCE 
   SPAN = ready(DAYLIST.range.map((x) => [x, (c) => c]));
 for (const [k, l] of Object.entries({ ...PARTS, ...MOREPARTS })) { const p = ready(l); SLOTS[k] = (i) => attempt(p, i); }
 SLOTS.d1 = SLOTS.d2 = (i) => oneDay(i);
-const PER = ready(TIMES.per), TIME = ready(TIMES.when), TAIL = ready(TAILS), LAW = ready([...LAWS, ...MORE]);
+const PER = ready(TIMES.per), TIME = ready(TIMES.when), TAIL = ready(TAILS), LAW = ready([...LAWS, ...MORE, ...ODD]);
 
 /** One day by name, and lists of them: "on Mondays and Fridays", "monday to friday". */
 const oneDay = (i) => attempt(ONEDAY, i).map(([j]) => { let k = i; while (!dayOf([T[k].w])) k++; return [j, dayOf([T[k].w])]; });
@@ -522,13 +523,15 @@ function tidy(r0) {
   if (r.at?.join() === 'town') delete r.at; if (r.who?.join() === 'everyone') delete r.who; return r;
 }
 /** The law in the book that this speaks of: "scrap the tax on gin", "double the bounty". missing: there is none. */
-function inBook({ op, find, set, scope, that }, notes) {
+function inBook({ op, find, set, scope, that, act }, notes) {
   const { do: kinds, ...rest } = find, tries = kinds ? kinds.map((k) => ({ do: k, ...rest })) : Object.keys(rest).length ? [rest] :
     BOOK.length === 1 ? [{ id: BOOK[0].id }] : []; if (!tries.length) return BOOK.length ? null : { missing: true };
   const f = tries.find((x) => findLaws(x, BOOK).length); if (!f) return { missing: true };
   // the same law again, for the wild ones only: it takes the old one's place
-  if (that) { const r = findLaws(f, BOOK).flatMap((l) => l.rules).find((x) => x.do === f.do); return r ? { rule: { ...structuredClone(r), that } } : null; } if (!set) return { op, find: f, ...(scope && { scope }) };
-  if (set.when) return { op, find: f, set };
+  if (that) { const r = findLaws(f, BOOK).flatMap((l) => l.rules).find((x) => x.do === f.do); return r ? { rule: { ...structuredClone(r), that } } : null; }
+  // paid for the catching, and no longer for the handing in
+  if (act) { const r = findLaws(f, BOOK).flatMap((l) => l.rules).find((x) => x.do === f.do); return r ? { rule: { ...structuredClone(r), act } } : null; } if (!set) return { op, find: f, ...(scope && { scope }) };
+  if (set.when || set.at) return { op, find: f, set };
   const old = findLaws(f, BOOK).flatMap((l) => l.rules).find((r) => (!f.do || r.do === f.do) && r.amt)?.amt;
     if (!old || !['coin', 'sixpence'].includes(old.unit)) return null;
   const amt = set.amt ? sum(set.amt.m, notes) : sum({ p: Math.max(6, (old.unit === 'coin' ? old.n * 12 : old.n * 6) * set.times) },

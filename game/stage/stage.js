@@ -311,7 +311,7 @@ export async function createStage(canvas, { tier = 'high', first = [] } = {}) {
         dt = Math.min(0.1, Math.max(0, dt)); clock += dt; if (fit) size();
       c.light(snap, dt); env.t = clock; env.wet = U.uFall.value * (1 - U.uSnow.value);
       for (let i = 0; i < c.crew.length; i++) c.crew[i].apply(snap, dt, env);
-      moveScenery(M, c.puffs, snap, clock, dt); c.fixtures.apply(snap, still ? 99 : dt); c.lights.apply(snap, M.boats, BOAT_LAMP);
+      moveScenery(M, c.puffs, snap, clock, dt, cam.position); c.fixtures.apply(snap, still ? 99 : dt); c.lights.apply(snap, M.boats, BOAT_LAMP);
         c.lh.rotation.y = clock * 0.35;
       let chosen = null; const p = snap.people; for (let i = 0; i < p.n && !chosen; i++) if (p.marks[i] & CHOSEN) chosen = personAt(i);
       if (chosen) { c.mark.sleep = false; c.mark.scale.setScalar(1); c.mark.position.set(chosen.position.x, chosen.position.y - 0.035,

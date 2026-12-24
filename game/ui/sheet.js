@@ -84,7 +84,7 @@ export function mount(root, game, stage) {
         (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && (box.value.trim() || e.ctrlKey
         || e.metaKey)) { e.preventDefault(); read(); } });
     const tickets = h('div', { class: 'tickets', role: 'group', 'aria-label': 'Ready-made laws' },
-      mend.slice(0, 1).map((m, i) => ticket(m, () => go('mend', state.pinned ? { pinned: true } : { stop: m.stop, i }), { tag: 'Mend it', book })), p.tickets.map((t,
+      mend.slice(0, 1).map((m, i) => ticket(m, () => go('mend', state.pinned ? { pinned: true } : { stop: m.stop, i }), { tag: 'Mend it', wide: true, book })), p.tickets.map((t,
           i) => ticket(t, () => { hush(); go('ticket', { i }); }, { book })));
     sheet.down({ label: 'Write a law', focus: matchMedia('(hover: hover) and (pointer: fine)').matches ? box : true, body: [note(state),
         petitioner(p),
@@ -154,7 +154,7 @@ export function mount(root, game, stage) {
       own && h('p', { class: `yours ${r.typed.length > 90 ? 'long' : ''}` }, h('q', {}, typed(r.typed))), wish && h('p', { class: 'wit' },
           'to wit:'),
       change && markup(state), laws.map(law), r.figures.length ? h('p', { class: 'sum' }, capital(stop(r.figures.join(', ')))) : null,
-      h('div', { class: 'not' }, tiles(r.pictures) ?? tiles(picture(s, standing(state))) ?? h('span', {}), ask), did,
+      h('div', { class: 'not' }, tiles(picture(s, standing(state))) ?? tiles(r.pictures) ?? h('span', {}), ask), did,
           remark(remarkText),
       r.guesses.length ? h('div', { class: 'guess' }, r.guesses.map((g) => h('p', {}, g))) : null,
       r.left.length ? h('div', { class: 'out' }, h('h3', {}, 'Left out'), r.left.map((t) => h('p', {},

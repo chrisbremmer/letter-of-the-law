@@ -235,9 +235,10 @@ function mouthShape(b, mouth, f, at, gloss) {
 }
 
 function hat(b, s, r, fine, { cloth, wool, gloss, col }) {
-  const c = col(s.hatc, 'brown'), 
-    // the ribbon has fewer corners than the crown under it, so it stands off a little: closer, the crown shows through in dashes
-    ring = (R0, R1, y, h, mat) => { mat(); b.lathe([[R0 + 0.011, y], [R1 + 0.017, y + 0.004], [R1 + 0.011, y + h]], 24); };
+  const c = col(s.hatc, 'brown'),
+    // the ribbon has fewer corners than the crown under it, so it stands off by what its flat sides cut away: else the crown shows in dashes
+    ring = (R0, R1, y, h, mat) => { mat(); const e = 0.003 + R1 * (1 / Math.cos(Math.PI / Math.max(5, Math.round(24 * b.q))) - 1);
+      b.lathe([[R0 + e, y], [R1 + e + 0.006, y + 0.004], [R1 + e, y + h]], 24); };
   switch (s.hat) {
     case 'tricorne': { wool(c); const up = (a) => Math.pow(0.5 + 0.5 * Math.cos(a * 3 + Math.PI), 0.8),
       rim = (a, v) => { const u = up(a), R = 0.2 + v * (0.17 - 0.09 * u);

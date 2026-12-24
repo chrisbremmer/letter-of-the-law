@@ -1,12 +1,15 @@
 // The page's end of the simulation worker: requests become promises, pushes go to listeners (CONTRACTS section 9). Used by main.js and
 // playTerm.
 // If the worker cannot start, the same handler runs on the page. That code is fetched only then.
-const PATIENCE = 15000;          // a worker that says nothing at all for this long is taken for one that never started
+// A healthy worker speaks as soon as its files have come. One that has said nothing for PATIENCE is not waited for blindly, because the
+// connection may only be slow: the page fetches the same files itself, and if they are here and the worker is still silent after GRACE,
+// it will never speak.
+const PATIENCE = 2500, GRACE = 1500, simulation = () => import('../sim/worker.js');
 
 /** host.mode is 'worker' or 'page'. restart() throws the worker away, for the recovery curtain: afterwards the town must be booted again.
  * */
 export function createHostClient({ inline = false, Worker = globalThis.Worker, url = new URL('../sim/worker.js', import.meta.url),
-  patience = PATIENCE } = {}) {
+  patience = PATIENCE, grace = GRACE, load = simulation } = {}) {
   let worker = null, handle = null, alive = false, timer = 0, ids = 0, life = 0, gone = false, dead = false;
   const waits = new Map(), hears = new Set(), client = { mode: 'worker', send, on, restart, dispose };
 
@@ -23,10 +26,14 @@ export function createHostClient({ inline = false, Worker = globalThis.Worker, u
   async function onPage() {      // same messages, same results, on the page's own thread
     stop(); client.mode = 'page'; const mine = life;
     try {
-      const { createHost } = await import('../sim/worker.js'); if (mine !== life || gone) return;
+      const { createHost } = await load(); if (mine !== life || gone) return;
       handle = createHost((m) => queueMicrotask(() => { if (mine === life) hear(m); }), { page: true });
       for (const [id, w] of [...waits]) handle({ id, op: w.op, args: w.args });
     } catch (e) { if (mine !== life) return; dead = true; failAll(`the simulation did not load: ${e?.message ?? e}`); }
+  }
+  async function doubt() {
+    const mine = life; await load().catch(() => { /* onPage will say so */ });
+    if (mine === life && !alive) timer = setTimeout(() => { if (!alive) onPage(); }, grace);
   }
   function start() {
     client.mode = 'worker'; dead = false;
@@ -36,7 +43,7 @@ export function createHostClient({ inline = false, Worker = globalThis.Worker, u
       worker.onmessage = (e) => hear(e.data);
       worker.onmessageerror = () => crash('a message could not be read');
       worker.onerror = (e) => { e.preventDefault?.(); if (alive) crash(e.message ?? 'the worker stopped'); else onPage(); };
-      timer = setTimeout(() => { if (!alive) onPage(); }, patience);
+      timer = setTimeout(doubt, patience);
     } catch { onPage(); }
   }
   function crash(why) { stop(); dead = true; failAll(why); for (const fn of [...hears]) fn({ push: 'crashed', text: why }); }

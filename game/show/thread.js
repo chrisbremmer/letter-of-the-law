@@ -10,8 +10,10 @@
 import { binder } from '../story/claims.js';
 import { firstName, goodName, introduce, isPerson, nameOf, pronouns, roleOf, tradeName } from '../story/text.js';
 import { SITES } from '../data/sites.js';
+import { EYE, LIMITS } from '../stage/eye.js';
 import { createDirector, inView } from './director.js';
 import { slotOf } from './gags.js';
+import { createLead } from './lead.js';
 import { path } from './routes.js';
 import { MARKS } from './snapshot.js';
 
@@ -168,21 +170,25 @@ export function chainFor(stop, result, log) {
 
 // ---- where to look ---------------------------------------------------------------------------------------------------------
 const INSIDE = 1, ASLEEP = 2;
-/** Slots at which to show somebody, the best first: doing it if they can be seen, else out and about by daylight, on that day or near. */
+/** Slots at which to show somebody, the best first: doing it if they can be seen, else out before bedtime, on that day or near. */
 export function moments(step, stop, play) {
   if (step.who < 0) return [DAWN];
   const t = (step.day - play.firstDay) * 12 + (step.hour ?? 3), old = !(t >= 0 && t < play.slots);
   const here = Math.floor(old ? slotOf(stop, play) : t), far = old ? 0.04 : 0.4;                // an older deed ties nobody to a day
   const cues = new Set((play.cues ?? []).filter((x) => x.who === step.who && x.ref === step.ref).map((x) => x.slot)), list = [];
   for (let s = 3; s < play.slots; s++) {
-    const f = play.flags[s * play.P + step.who], h = s % 12; if (f & ASLEEP || h < 3 || h > 9) continue;
+    const f = play.flags[s * play.P + step.who], h = s % 12; if (f & ASLEEP || h < 3 || h > 10) continue;
     list.push([(cues.has(s) ? 6 : 0) - (f & INSIDE ? 3 : 0) + (h > 3 && h < 9 ? 3 : 0) - Math.abs(s - here) * far, s]); }
-  return list.sort((a, b) => b[0] - a[0]).slice(0, 6).map((x) => x[1]);
+  // two hours at one place at the most: whoever cannot be seen there at ten will not be seen there at noon
+  const met = {}, spot = (s) => play.spot[s * play.P + step.who];
+  return list.sort((a, b) => b[0] - a[0]).filter(([, s]) => (met[spot(s)] = (met[spot(s)] ?? 0) + 1) <= 2).slice(0, 6).map((x) => x[1]);
 }
 
 /** How badly somebody can be seen from in front: 9 behind a house, otherwise how many people stand in the way. */
 function hidden(p, who) {
   if (p.marks[who] & MARKS.HIDDEN || !inView(p.x[who], p.z[who])) return 9; let n = 0;
+  // the wood on the hill lies beyond the point to which the camera goes: it would show the trees next to them
+  if (p.x[who] < LIMITS.x[0] || p.x[who] > LIMITS.x[1] || p.z[who] < LIMITS.z[0] || p.z[who] > LIMITS.z[1]) return 8;
   for (let j = 0; j < p.n; j++) if (j !== who && !(p.marks[j] & MARKS.HIDDEN)) { const dz = p.z[j] - p.z[who];
     if (dz > 0.15 && dz < 2.4 && Math.abs(p.x[j] - p.x[who] + dz * 0.14) < 0.55) n++; }
   return n;
@@ -249,7 +255,15 @@ export function createThread({ stage, director, result, log, root, paper, reduce
     if (on !== best) put(best); s.seen = least < 9; const p = now.held.people;
     return s.who < 0 ? { x: COURT.x, z: COURT.z } : { x: p.x[s.who], z: p.z[s.who] };
   }
-  function look(name, focus, ms) { stage.shot(name, { focus, ms, cut: reduced() }); }
+  // The two shots without a place of their own (stage/eye.js), aimed like the director's: from where no roof or tree hides the face.
+  const lead = createLead({ phone: () => phone }); let kept = null;
+  function look(name, s, ms) {
+    const cut = reduced(); stage.shot(name, { focus: cut && s.who >= 0 ? s.place : focus(s), ms, cut }); }
+  /** Goes to them; near: close up, if there is anywhere to see the face from. */
+  function visit(s, near, ms) {
+    const p = now.held.people, x = p.x[s.who], z = p.z[s.who], aim = (name) => lead.aim(name, x, z, now.held, { who: s.who });
+    s.place = { x, z }; let name = 'act'; if (near && !aim('hero').hidden) name = 'hero'; else aim('act');
+    if (!reduced()) lead.depart(name); look(name, s, ms); }
 
   function go(i) {
     const fore = i > at; at = i; now = houses[now === houses[0] ? 1 : 0];
@@ -257,16 +271,16 @@ export function createThread({ stage, director, result, log, root, paper, reduce
     from = to; s.place = to; t = 0;
     wool = { kind: chain.kind, points: Float32Array.from(spun.slice(1, i + 1).flatMap((p) => (p ? [...p] : []))), k: reduced() ? 1 : 0 };
     now.held.thread = wool;
-    if (reduced()) { leg = 2; showing = true; stage.apply(now.held); look(near(), s.who < 0 ? focus(s) : to, 0); lay(); return; }
+    if (reduced()) { leg = 2; showing = true; stage.apply(now.held); lay();
+      if (s.who < 0) look('court', s, 0); else visit(s, true, 0); return; }
     // Time holds its breath, the camera leaves, and the town changes the hour behind its back.
-    leg = 0; if (s.who < 0) look('court', focus(s), 2200); else look('lane', to, 1500); lay();
+    leg = 0; if (s.who < 0) look('court', s, 2200); else visit(s, false, 1500); lay();
   }
-  const near = () => (step().who < 0 ? 'court' : step().seen ? 'face' : 'lane');   // behind a roof: from higher up
   const focus = (s) => (s.who < 0 ? { spot: COURTHOUSE } : { who: s.who, ...s.place });
   function frame(dt) {
     if (!chain) return; t += dt;
     if (leg === 0 && t >= 0.7) { leg = 1; showing = true; }
-    if (leg === 1 && t >= 1.35) { leg = 2; if (step().who >= 0) look(near(), focus(step()), 1100); }
+    if (leg === 1 && t >= 1.35) { leg = 2; if (step().who >= 0) visit(step(), true, 1100); }
     if (wool) wool.k = reduced() ? 1 : Math.min(1, t / 1.6);
     if (showing) now.set.frame(leg ? dt : 0);
   }
@@ -304,7 +318,7 @@ export function createThread({ stage, director, result, log, root, paper, reduce
   function end(quiet) {
     if (!chain) return; const back = stop; chain = stop = null; at = -1; showing = false; wool = null;
     removeEventListener('keydown', keys, true); for (const el of still) el.inert = false; still = []; slip.up();
-    if (quiet) return;
+    if (quiet) return; Object.assign(EYE.act, kept.act); Object.assign(EYE.hero, kept.hero);
     const seg = director().segments.find((x) => x.kind === 'card' && x.stop.id === back.id);
     // By place, not by person: until the next picture the stage still has everybody where the thread had them.
     const real = director().snapshot, p = real?.people, w = seg?.focus?.who ?? -1; if (real) stage.apply(real);
@@ -318,6 +332,7 @@ export function createThread({ stage, director, result, log, root, paper, reduce
     offer(s) { try { const c = find(s); return c ? { ask: c.ask, steps: c.steps.length } : null; } catch { return null; } },
     open(s) {
       const c = find(s); if (!c || chain) return false; chain = c; stop = s; at = -1; spun = [];
+      kept = { act: { ...EYE.act }, hero: { ...EYE.hero } };
       for (const x of c.steps) if (x.who >= 0 && !walked.has(`${x.who} ${x.ref}`)) walked.set(`${x.who} ${x.ref}`, card(s));
       const p = director().snapshot?.people; from = p && s.who >= 0 ? { x: p.x[s.who], z: p.z[s.who] } : null;
       // The card stays where it lies, underneath, and out of reach.

@@ -9,6 +9,7 @@ import { namesIn, nounsIn, plainly, wordsIn } from './offline/nouns.js';
 import { mentions, open, pocket, shelf, speaksOf, wish } from './shelf.js';
 import { plain } from './plain.js';
 import { skim } from './plain-skim.js';
+import { against, fated, guess } from './guess.js';
 import { clean, faults, slippery } from './check.js';
 import { spotMask } from '../sim/data.js';
 import { money } from '../story/text.js';
@@ -175,7 +176,7 @@ const REMARKS = [
     'You are the magistrate. I would have to ask you to sign it.'],
   [/\bi am (?:now )?(?:the |your )?(?:king|queen|emperor|god|boss|lord|mayor)\b|\bim (?:the )?(?:king|queen|mayor|boss)\b/i, 'I have noted the title. It has no law in it.'],
   [/^\W*(?:no|end|abolish) (?:more )?(?:jail|prison)\b|^\W*(?:let|set|free|release)\b.*\b(?:jail|prison|prisoners?|free)\b.*$|\bprisoners?\b.*\b(?:released|free|pardoned)\b/i, 'The cell opens by itself when the days are up. I can change what puts people in it.'],
-  [/^\s*(?:who|what|why|how|when|where|is it|are you|do you|can you)\b|\?\s*$/i, 'That is a question. I can only nail up answers.'],
+  [/^\s*(?:who|what|why|how|when(?! (?:there|the|a|an|any\w*|some\w*|people|you|it|no\w*|every\w*|more|bread|rats?)\b)|where|is it|are you|do you|can you)\b|\?\s*$/i, 'That is a question. I can only nail up answers.'],
   [/\b(?:kill|murder|execute|hang|behead|shoot|stab|torture|burn|drown|death)\b/i,
     NO_ROPE],
   [/\b(?:f+u+c+k\w*|sh[i1]t\w*|arse\w*|ass(?:hole)?s?|b[i1]tch\w*|penis\w*|dicks?|cocks?|willy|boobs?|tits?|vagina|butts?|bums?|sex\w*|naked|nude|poo+p?\w*|pee\w*|piss\w*|wee|fart\w*|bollocks|wank\w*)\b/i,
@@ -483,9 +484,12 @@ export function createClerk({ runs, translate, facts }) {
         [r, ...r.others].filter((c) => c.rules.length || c.changes.length);
       // The careful grammar: one reading is the law, several are a question, and when it is not certain of every word it says nothing.
       const sayings = plain(p.text, { book }), sound = (c) => { const f = faults(c, c.rest ?? p.text, true);
-        return f.way < 2 && (!f.sums || c.soft) && !(!c.known && c.rules.some((r) => r.act === 'custom') && wish(said)); }, ways = apart((sayings?.options ?? []).filter(sound)).map((c) => ({ ...c, read: true }));
+        return f.way < 2 && (!f.sums || c.soft) && !(!c.known && c.rules.some((r) => r.act === 'custom') && wish(said)) && !c.rules.some((r) => r.act === 'custom' && fated(r.words)); }, ways = apart((sayings?.options ?? []).filter(sound)).map((c) => ({ ...c, read: true }));
       const ask = (say, list, n) => { const how = { n, apart: true, keep: (c) => (c.read ? true : c.rest ? about(about1(c.rest))(c) : on(c)), whole: true }, l = offers(list, typed, 'offer', how);
         return choose(typed, lead || say, l.length ? l : offers(list, typed, 'offer', { ...how, whole: false }), 'reader'); };
+      // what is left when nothing is certain: a jest, two orders in one breath, or the player's own words as a habit
+      let mine = null; const more = () => (mine ??= guess(p.text, { book, facts: F }) ?? { list: [] }), turned = (c) => contrary(c, said) || against(c, p.text, keys), own = (n = 1) => more().list.slice(0, n);
+      const shelved = (l = keys) => fromShelf(l).filter((c) => !turned(c));
       const gone = !ways.length && quoted(p.text), out = gone && make(gone); if (out && !out.missed) return finish(out, 'reader', () => []);
       if (sayings?.say === 'allow') { const o = permit(sayings, typed); if (o) return o; }
       if (sayings?.say === 'stands') { const there = findLaws(sayings.find, book).length > 0, o = choose(typed, there ? SAY.stands : SAY.bare, offers(fromShelf(keys).filter((c) => !contrary(c, said)), typed, 'offer')); if (o) return o; }
@@ -493,25 +497,26 @@ export function createClerk({ runs, translate, facts }) {
       // he who wants rid of a law is shown the ones that stand, and not a new one
       if (sayings?.say === 'noLaw') return choose(typed, book.length ? SAY.noLaw : SAY.bare, book.length ? offers(book.slice(-3).reverse().map((l) => ({ changes: [{ op: 'repeal', find: { id: l.id } }] })), typed, 'offer')
         : offers(fromShelf(keys), typed, 'offer', { keep: (c) => !c.rules.some((q) => undone(said).has(q.do)) })) ?? nothing(typed, SAY.noLaw);
+      if (!ways.some((c) => !c.soft) && more().fun) { const o = ask(more().say, [...more().list.slice(0, more().first ? 3 : 1), ...ways, ...more().list, ...(more().topic ? shelved() : [])]); if (o) return o; }
       // two pence is not sixpence: which way is he to round it?
       if (ways.some((c) => c.rough)) { const o = ask(SAY.small, [...ways, ...(plain(p.text, { book, down: true })?.options ?? []).filter(sound)]); if (o) return o; }
       const only = ways.length === 1 && ways[0];
       // what he offers beside a reading of the grammar must be about the same thing: "fire" is no flame in "nobody may fire a baker"
       const kin = (c) => (c.rules ?? []).some((r) => { const m = mentions(r); return ways.some((w) => w.rules.some((q) => [...mentions(q)].some((k) => k !== 'everyone' && k !== 'goods' && m.has(k)))); });
-      if (only.soft) { const o = ask(only.guesses[0] ?? SAY.doubt, [{ ...only, left: [...only.left, ...only.guesses] }, ...fromShelf(keys).filter((c) => kin(c) && !contrary(c, said))], 3); if (o) return o; }
+      if (only.soft) { const o = ask(only.guesses[0] ?? SAY.doubt, [{ ...only, left: [...only.left, ...only.guesses] }, ...own(only.guess ? 2 : 1), ...shelved().filter(kin)], 3); if (o) return o; }
       if (only && !only.soft) {
         const m = make(ways[0], true); if (m && !m.dropped && !m.missed) return finish(m, 'reader', () => listed(heard(said, built())).filter(fits).filter((c) => !contrary(c, said)));
         const near = make(ways[0]); const o = near && !near.missed ?
-          ask(near.dropped ? SAY.half : near.left.find((x) => /^I cannot (?!make anybody)/.test(x)) ?? SAY.near, [{ ...ways[0], partial: true }, ...fromShelf(keys).filter((c) => kin(c) && !contrary(c, said))], 2) : null; if (o) return o;
+          ask(near.dropped ? SAY.half : near.left.find((x) => /^I cannot (?!make anybody)/.test(x)) ?? SAY.near, [{ ...ways[0], partial: true }, ...own(), ...shelved().filter(kin)], 3) : null; if (o) return o;
       }
       if (ways.length > 1) { const o = ask(SAY.two, ways); if (o?.offers.length > 1) return o;
         // the town does not tell them apart: they are one law
         const l = ways.map((c) => make(c, true)), m = l.every(Boolean) && new Set(l.map(textOf)).size === 1 && l[0]; if (m && !m.dropped && !m.missed) return finish(m, 'reader', () => []); if (o) return o; }
 
       const beast = toBeast(said), owner = beast && `A ${OBJ[beast].one} has no purse. I can fine whoever owns it.`;
-      if (beast) { const r = choose(typed, owner, offers(fromShelf([beast]), typed, 'offer', { week: true })); if (r) return r; }
+      if (beast) { const r = choose(typed, owner, offers([...own(2), ...shelved([beast])], typed, 'offer', { week: true })); if (r) return r; }
 
-      if (ROPE.test(said)) { const r = choose(typed, NO_ROPE, offers(fromShelf(keys), typed, 'offer', { week: true }));
+      if (ROPE.test(said)) { const r = choose(typed, NO_ROPE, offers(shelved(), typed, 'offer', { week: true }));
         if (r) return r; }
 
       const full = heard(said, null);
@@ -522,9 +527,10 @@ export function createClerk({ runs, translate, facts }) {
         if (m && !m.dropped && !m.missed) return finish(m, 'reader', () => listed(heard(said, built())).filter(fits).filter((c) => !contrary(c, said))); }
       // what is left of it without the words he does not know, for him to ask about
       const partly = sayings ? [] : skim(p.text, { book, halves: Boolean(wish(said)) }).filter(sound).filter((c) => !contrary(c, c.rest));
-      if (partly.length) { const o = ask(SAY.part, [...partly, ...listed(heard(said, built())).filter((c) => !c.changes.length && fits(c) && !contrary(c, said)).map((c) => ({ ...c, left: c.lost }))]); if (o) return o; }
+      const good = (l) => l.filter((c) => !c.changes.length && fits(c) && !turned(c)).map((c) => ({ ...c, left: c.lost }));
+      if (partly.length || more().near) { const o = ask(more().near ? SAY.near : SAY.part, [...more().list.slice(0, more().near), ...partly.slice(0, 1), ...own(more().near ? 0 : 1), ...partly, ...good(listed(heard(said, built())))]); if (o) return o; }
       const r = heard(said, built()), all = listed(r).filter((c) => !contrary(c, said)), wished = wish(said);
-      const doubt = (l) => ask(SAY.doubt, [...l.map((c) => ({ ...c, left: c.lost })), ...fromShelf(keys).filter((c) => !contrary(c, said))]);
+      const doubt = (l) => { const [first, ...rest] = l.filter((c) => !turned(c)).map((c) => ({ ...c, left: c.lost })); return ask(SAY.doubt, [...(first ? [first] : []), ...own(), ...rest, ...more().list, ...shelved()]); };
       const wishes = () => { const l = [...(wished?.offers ?? []), ...r.others.filter(fits)]; return topic ?
         l.sort((x, y) => +about([topic])(y) - +about([topic])(x)) : l; };
       // the thing itself before its kind
@@ -534,12 +540,12 @@ export function createClerk({ runs, translate, facts }) {
       if (r.say && r.changes.length) return choose(typed, SAY.bare, offers(nearest([...all, ...fromShelf(keys)]), typed, 'offer')) ??
         nothing(typed, SAY.bare);
       const wishing = (say) => choose(typed, say,
-        offers(nearest([...wishes().filter(on), ...fromShelf(keys)]), typed, 'offer', { week: true }));
+        offers([...own(), ...nearest([...wishes().filter(on), ...shelved()])], typed, 'offer', { week: true }));
       if (r.read === 'wish') { const o = wishing(r.say || wished?.say || SAY.cannot); if (o) return o; }
       let stuck = false;
       if (r.read === 'exact' || r.read === 'nearest') {
         for (const c of all) if (c.changes.length && fits(c)) { const m = make({ ...c, left: c.lost, say: '' }); if (!m || m.missed) stuck = true; }
-        const both = [...listed(full).filter((c) => !contrary(c, said)), ...all].filter(fits), o = !stuck && both.length ? doubt(both) : null; if (o) return o;
+        const both = [...listed(full).filter((c) => !contrary(c, said)), ...all].filter(fits), o = !stuck && (both.length || more().list.length) ? doubt(both) : null; if (o) return o;
       }
       if (stuck && book.length) {
         const id = book.at(-1).id, o = choose(typed, SAY.change,
@@ -547,9 +553,9 @@ export function createClerk({ runs, translate, facts }) {
             { changes: [{ op: 'suspend', find: { id }, weeks: 1 }] }], typed, 'offer')); if (o) return o;
       }
       if (wished) { const o = wishing(wished.say); if (o) return o; }
-      const say = remark(typed, said, p), own = say === SAY.none || say === SAY.gibberish || say === SAY.long;
-      return choose(typed, lead || (namesIn(said) ? SAY.person : own ? SAY.cannot : say),
-        offers(fromShelf(keys), typed, 'offer', { week: true })) ?? nothing(typed, say);
+      const say = remark(typed, said, p), usual = say === SAY.none || say === SAY.gibberish || say === SAY.long;
+      return choose(typed, lead || (namesIn(said) ? SAY.person : usual ? SAY.cannot : say),
+        offers([...more().list, ...shelved()], typed, 'offer', { week: true })) ?? nothing(typed, say);
     }
 
     const SOURCE = { offer: 'shelf', did: 'reader', typed: 'reader' };

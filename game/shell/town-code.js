@@ -14,6 +14,8 @@ export function parseTown(hash, query = '') {
   for (let i = 0; i < words.length; i++) {
     const w = words[i], next = Number(words[i + 1]);
     if (w === 'town' && /^\d{4}$/.test(words[i + 1] ?? '') && isTown(next)) { code = next; i++; }
+    else if (i === 0 && /^\d{4}$/.test(w) && isTown(Number(w))) code = Number(w);                 // "#1234": plain enough
+    else if (w === 'town' || (i === 0 && /^\d+$/.test(w))) { flags.nowhere = true; if (w === 'town' && words[i + 1] !== 'test') i++; }
     else if (w === 'test' || w === 'skip' || w === 'noclaude' || w === 'still' || w === 'built') flags[w] = true;
     else if (w === 'high' || w === 'medium' || w === 'phone') flags.tier = w;
     else if (w === 'at' && /^\d{1,2}$/.test(words[i + 1] ?? '') && /^\d{1,2}$/.test(words[i + 2] ?? '')) {
@@ -33,10 +35,13 @@ export function parseTown(hash, query = '') {
 }
 export const townHash = (code) => `#town-${code}`;
 
-/** 1000 to 4999 are five-week towns, 5000 to 9999 ten-week towns. */
-export function randomTown(ten = false) {
+/**
+ * 1000 to 2999 are the towns with the opening film and the rats, 3000 to 4999 five-week towns of their own, 5000 to 9999 ten-week towns.
+ * first: this visitor has not played before.
+ */
+export function randomTown(ten = false, first = false) {
   const a = new Uint32Array(1); crypto.getRandomValues(a);
-  return ten ? 5000 + (a[0] % 5000) : 1000 + (a[0] % 4000);
+  return ten ? 5000 + (a[0] % 5000) : (first ? 1000 : 3000) + (a[0] % 2000);
 }
 
 /** Neighbouring codes must not give neighbouring random streams, so mix before use. */

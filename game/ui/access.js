@@ -62,7 +62,12 @@ export function fit(stage) {
     else if (el.offsetLeft > innerWidth / 2) box.right = Math.max(box.right, innerWidth - el.offsetLeft);
   }
   const key = JSON.stringify(box); if (key === fit.last && fit.stage === stage) return;
-  fit.last = key; fit.stage = stage; stage?.setInset?.(box);
+  fit.last = key; fit.stage = stage; fit.box = box; stage?.setInset?.(box);
+}
+/** The part of the window that no paper covers: where the stage puts its subject. In CSS pixels. */
+export function uncovered() {
+  const { top = 0, right = 0, bottom = 0, left = 0 } = fit.box ?? {};
+  return { left, top, width: Math.max(64, innerWidth - left - right), height: Math.max(64, innerHeight - top - bottom) };
 }
 
 /** A lower edge torn by hand, different for every sheet. */

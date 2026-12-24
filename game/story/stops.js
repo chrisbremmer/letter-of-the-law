@@ -2,7 +2,7 @@
 // stops() is called by sim/term.js in the worker at the end of seal(), sunday() by shell/game.js on the page. Both only read the log.
 // The law sealed this week is told first: by a dodge (deeds.js) or by what else it did (own.js). Older laws get the stops that are left.
 import { DEEDS, line, loan, scene, tell } from './deeds.js';
-import { BORNE, OWN, finedLines, ownGroups } from './own.js';
+import { BORNE, OWN, besideHunger, finedLines, ownGroups } from './own.js';
 import { isPerson } from './text.js';
 import { createLog } from '../sim/records.js';
 import { GOODS } from '../sim/data.js';
@@ -31,17 +31,24 @@ function near(e, law, laws) {
     l.on.verb.some((v) => OF_HOURS.has(v)))) return false;
   if (e.good) return goods.size ? kin(e.good) : e.act === 'soup' || (law.some((l) => l.on.verb.some((v) => DEALS.has(v))) &&
     !laws.some((l) => l.on.good?.includes(e.good)));
+  // a law for one trade is dodged, or enjoyed, by changing trade
+  if (e.act === 'register' && law.some((l) => [l.who, l.exempt].flat().some((w) => w?.trade))) return true;
   if (TIMED.has(e.act) && !goods.size && !law.some((l) => l.when || l.days || l.on.verb.some((v) => FIRMS_TOO.includes(v)))) return false;
   return !DOINGS.has(e.act) || !goods.size || law.some((l) => l.on.verb.some((v) => FIRMS_TOO.includes(v) || v === 'report'));
 }
 /** The engine laws of a record. A law that was struck out keeps the last it had. */
 const ruled = (law) => law?.laws ?? [];
 
+/** In a town without a prologue the old law and the Crown's duties begin on the same Monday as the player's first. Nobody typed those. */
+const typedNow = (e) => e.typed && e.op !== 'expire' && (e.op !== 'start' || /^L[1-9]/.test(e.law));
 /** The laws the player began, changed or struck out this week. If something was begun, that is what the week is about. */
 function sealedOf(log, days) {
-  const all = log.list('LAW', { d: days }).filter((e) => e.op !== 'expire' && e.typed && !e.crown),
+  const all = log.list('LAW', { d: days }).filter(typedNow),
     begun = all.filter((e) => e.op === 'start');
   return new Set((begun.length ? begun : all).map((e) => e.law)); }
+/** New opening hours are the joke of a law about hours. Of a law about bread they are what a baker does while he thinks of a better one. */
+const charmOf = ({ act, deed, law }) => (act !== 'shift' || ruled(law).some((l) => l.when || l.days ||
+  l.on.verb.some((v) => OF_HOURS.has(v))) ? deed.charm : 5);
 /** Every story of the week, the best first. own: it is about the law sealed this week, and those are ranked by how good a story it is. */
 function groupsOf(log, book, days, seen) {
   const groups = new Map(), byId = new Map(book.map((l) => [l.id, l])), live = book.filter((l) => !l.end).flatMap(ruled);
@@ -56,7 +63,7 @@ function groupsOf(log, book, days, seen) {
     told.get(e.law)?.add(e.act); }
   for (const g of groups.values()) {
     const more = Math.min(4, Math.sqrt(g.who.size) * 0.5) + Math.min(3, g.gain / 12); g.own = sealed.has(g.law.id);
-    g.score = g.own ? g.deed.charm * 10 + more : g.deed.charm + more - (g.law.via === 'inherited' ? 5 : 0) - (plainDeed(g) ? 8 : 0); }
+    g.score = g.own ? charmOf(g) * 10 + more : g.deed.charm + more - (g.law.via === 'inherited' ? 5 : 0) - (plainDeed(g) ? 8 : 0); }
   const list = [...groups.values()];
   for (const id of sealed) if (byId.has(id)) list.push(...ownGroups(log, byId.get(id), days, scene, told.get(id)));
   for (const g of list) if (seen.has(g.dodge)) { g.seen = true; g.score -= g.own ? 45 : 20; }
@@ -116,11 +123,14 @@ export function stops({ log, week, book, play, guilt = () => null, seen = [] }) 
     guilt(e, l) ?? null; } catch { return null; } };
   const wrong = (e) => SECRET.has(e.act) || banned(book, e) || log.ask({ k: 'OFFENCE', where: { who: e.who, act: e.act,
     good: e.good ?? null, d: days }, get: 'count' }) > 0;
+  /** A shop that moved its hours into hours that are forbidden too has not got round anything. */
+  const late = (g, e, at) => g.act === 'shift' &&
+    log.list('OFFENCE', { d: [e.d, days[1]], who: e.who, law: g.law.id, act: ['open', 'work'] }).some((o) => o.s === at.s || !ruled(g.law).some((l) => l.when || l.days));
   const add = (kind, g, e, x, card, more = {}) => {
     const deed = g.deed, at = more.at ?? deed?.at(x) ?? e, found = e.k === 'WHY' && DEEDS[g.act] ? blame(e, g.law) : null;
     used.add(e.who);
     out.push({ id: `W${no}S${out.length + 1}`, kind, slot: at.s, day: at.d, who: e.who, spot: placeOf(play, days, at, e.who),
-      gag: deed?.gag ?? null, law: g.law.id, change: g.change, legal: g.legal ?? !wrong(e), guilt: found, card: { ...card,
+      gag: deed?.gag ?? null, law: g.law.id, change: g.change, legal: g.legal ?? !(wrong(e) || late(g, e, at)), guilt: found, card: { ...card,
         words: wordsOf(g.law,
       g.change, no, found), paidBy: null }, spreadCount: null, others: [], thread: g.law.via === 'crown' ? 'grey' : kind === 'relief' ?
       'green' : 'red', dodge: g.dodge, ...more.set }); };
@@ -151,27 +161,32 @@ export function stops({ log, week, book, play, guilt = () => null, seen = [] }) 
     add('spread', g, e, x, { who, did, up: up(x, g.act) }, { at, set: { spreadCount: steps(did),
       others: g.list.filter((o) => o.who !== e.who).map((o) => o.who) } }); };
   const kindOf = (g) => g.kind ?? (DEEDS[g.act] && !plainDeed(g) ? 'inventor' : 'oddity');
-  const one = (g) => { if (out.some((s) => s.dodge.split(' ')[0] === g.dodge.split(' ')[0])) return false;
-    const f = inventor(g); if (f) add(kindOf(g), g, f.e, f.x, f.card); return !!f; };
+  const time = (s) => (s.day ?? s.d) * 12 + (s.slot ?? s.s);
+  const one = (g, after) => { if (out.some((s) => s.dodge.split(' ')[0] === g.dodge.split(' ')[0])) return false;
+    const f = inventor(g); if (f && after >= 0 && time(g.deed.at(f.x) ?? f.e) < after) return false;
+    if (f) add(kindOf(g), g, f.e, f.x, f.card); return !!f; };
   const own = groups.filter((g) => g.own), rest = groups.filter((g) => !g.own && !plainDeed(g) && g.score >= 5 - (g.seen ? 20 : 0));
+  let first = -1;
   if (!grave) {
-    const lead = own.slice(0, 14).find(one); if (lead) spread(lead, out[0].day * 12 + out[0].slot);
+    const lead = own.slice(0, 14).find((g) => one(g)); if (lead) spread(lead, out[0].day * 12 + out[0].slot);
     if (lead && out.length < 2 && lead.act !== 'obeyed') own.find((g) => g !== lead && !g.seen && g.score >= 45 && one(g));
+    // two cards about this week's law begin the show; an older story that happened before them can wait for another week
+    first = out.length > 1 ? Math.min(...out.map(time)) : -1;
     const take = (list) => { for (const g of list.slice(0, 12)) { if (out.length >= 3) return;
-      if (one(g) && out.length === 1) spread(g, out[0].day * 12 + out[0].slot); } };
+      if (one(g, first) && out.length === 1) spread(g, out[0].day * 12 + out[0].slot); } };
     take(rest.filter((g) => !g.seen)); if (out.length < 3) payer(log, book, days, grave, add, used, new Set([...old,
       ...out.map((s) => s.dodge)]));
     if (out.length < 2) take(rest.filter((g) => g.seen));
     if (!out.length) take(groups.filter((g) => !g.own && plainDeed(g)));
     const last = !out.length && book.findLast((l) => !l.end && l.via !== 'crown');
-    if (last) ownGroups(log, last, days, scene, new Set()).filter((g) => g.act === 'obeyed').find(one);
+    if (last) ownGroups(log, last, days, scene, new Set()).filter((g) => g.act === 'obeyed').find((g) => one(g));
   } else {
     // nothing beside hunger is a joke, but the law just sealed is still answered for, without a wink
     payer(log, book, days, grave, add, used, old);
     if (!out.some((s) => own.some((g) => g.law.id === s.law))) own.find((g) => (g.kind || g.act === 'owed') && one(g)); }
   // it is the player's law that the week was about, so it is never the third thing they are shown
-  const time = (s) => s.day * 12 + s.slot, mine = (s) => own.some((g) => g.law.id === s.law), list = out.sort((a,
-    b) => time(a) - time(b));
+  const mine = (s) => own.some((g) => g.law.id === s.law), list = out.filter((s) => mine(s) || time(s) >= first)
+    .sort((a, b) => time(a) - time(b));
   if (list.findIndex(mine) === 2) list.splice(rest.findIndex((g) => g.dodge === list[0].dodge) > rest.findIndex((g) => g.dodge ===
     list[1].dodge) ? 0 : 1, 1);
   return list;
@@ -222,7 +237,7 @@ function payer(log, book, days, grave, add, used, old) {
 /** What you wrote, what you got, who did best out of it, and whose opinion of you changed most. history: the weeks before this one. */
 export function sunday(week, history = []) {
   const { days, book } = week, log = createLog([...history.map((w) => w.log), week.log]), plain = hungry(log, days);
-  const wrote = log.list('LAW', { d: days[0] }).filter((e) => e.typed && e.op !== 'expire').at(-1)?.typed ?? null;
+  const wrote = log.list('LAW', { d: days[0] }).filter(typedNow).at(-1)?.typed ?? null;
   return { wrote, got: plain ? famine(log, days, book) : gotOf(log, week, days), best: plain ? null : bestOf(log, week, days),
     person: moved(log, week, days), plain };
 }
@@ -234,7 +249,11 @@ const nobody = (law, d) => ({ id: 0, k: 'WHY', who: -1, act: '', good: null, law
 function famine(log, days, book) {
   const law = foodLaw(book), x = scene(log, law ?? null, days, nobody(law?.id ?? null, days[0])), row = log.list('SUPPER', { d: days,
     ate: 0 })[0];
-  const l = line('{n} went without supper at least once this week.', { n: x.people('SUPPER', { ate: 0 }, 'who') }, [], [row]);
+  const n = x.people('SUPPER', { ate: 0 }, 'who'), l = line('{n} went without supper at least once this week.', { n }, [], [row]);
+  // what this week's words did is said first, and not that the one came of the other
+  for (const id of sealedOf(log, days)) { const mine = book.find((b) => b.id === id), f = log.list('FINE', { d: days, law: id })[0];
+    const y = mine && f && scene(log, mine, days, f), both = y && tell(y, 'sunday.got', [besideHunger(y, n)], [f, row]);
+    if (both) return both; }
   return tell(x, 'sunday.got', [...(law && !sealedOf(log, days).has(law.id) ? named(x, law, [l]) : []), l]);
 }
 function gotOf(log, week, days) {
@@ -307,8 +326,10 @@ function bestOf(log, week, days) {
 }
 /** Why somebody thinks better or worse of you, where one record gives a reason that a person would give. */
 const REASON = {
-  fined: (x, he) => { const f = x.first('FINE', { payer: x.who }); return f && [`${he} paid {sum} in fines.`,
-    { sum: x.coins('FINE', { payer: x.who }, 'paid') }, f]; },
+  fined: (x, he) => { const f = x.first('FINE', { payer: x.who }); if (!f) return null;
+    const own = { payer: x.who };
+    return x.c.ask(x.q('FINE', own, 'sum', 'paid')) > 0 ?
+      [`${he} paid {sum} in fines.`, { sum: x.coins('FINE', own, 'paid') }, f] : [`${he} was fined {n}, and paid nothing.`, { n: x.c.times(x.q('FINE', own)) }, f]; },
   punished: (x, he) => { const s = x.first('SENTENCE', { who: x.who }); return s && BORNE[s.kind] && [`${he} ${BORNE[s.kind][0]}.`, {}, s]; },
   taxed: (x, he) => { const t = x.first('TAX', { who: x.who }); return t && [`${he} paid {sum} in tax.`,
     { sum: x.coins('TAX', { who: x.who }, 'sum') }, t]; },

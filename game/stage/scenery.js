@@ -215,7 +215,9 @@ export function makeBeams() { const g = new THREE.Group(); for (const [a, t, r0,
 
 // ---- everything here that moves, once a frame. No allocation
 const FAR_OFF = 999;
-export function moveScenery(M, puffs, snapshot, t, dt) {
+/** eye: where the camera is. No gull comes nearer to it than CLEAR, or she sweeps past as large as a house. */
+const CLEAR = 12;
+export function moveScenery(M, puffs, snapshot, t, dt, eye) {
   const B = snapshot?.boats; for (const q of M.boats) q.on = false;
   if (B) for (let i = 0; i < B.n; i++) for (let j = 0; j < M.boats.length; j++) { const q = M.boats[j]; if (q.on || q.kind !== B.kind[i]) continue; q.on = true; q.x = B.x[i]; q.z = B.z[i]; q.ry = B.yaw[i]; q.lamp = B.lamp[i]; break; }
   for (let i = 0; i < M.boats.length; i++) {
@@ -227,7 +229,10 @@ export function moveScenery(M, puffs, snapshot, t, dt) {
   for (const c of M.clouds) { c.o.position.x = c.x + Math.sin(t * c.sp * 0.5 + c.ph) * 2.4; c.o.rotation.z = Math.sin(t * 0.5 + c.ph) * 0.012; }
   M.far.position.x = -4 + Math.sin(t * 0.03) * 8; M.far.rotation.z = Math.sin(t * 0.9) * 0.04; M.mill.rotation.z = -t * 0.45;
   for (const g of M.gulls) {
-    const a = t * g.sp + g.ph; g.o.position.set(g.cx + Math.cos(a) * g.R, g.y + Math.sin(a * 2) * 0.4, g.cz + Math.sin(a) * g.R * 0.7); g.o.rotation.y = -a + (g.sp > 0 ? 0 : Math.PI); g.o.rotation.z = g.sp > 0 ? 0.25 : -0.25;
+    const a = t * g.sp + g.ph; g.o.position.set(g.cx + Math.cos(a) * g.R, g.y + Math.sin(a * 2) * 0.4, g.cz + Math.sin(a) * g.R * 0.7);
+    if (eye) { const q = g.o.position, x = q.x - eye.x, z = q.z - eye.z, y = q.y - eye.y, d = Math.sqrt(x * x + z * z) || 1,
+      need = Math.sqrt(Math.max(0, CLEAR * CLEAR - y * y)); if (d < need) { q.x += x / d * (need - d); q.z += z / d * (need - d); } }
+    g.o.rotation.y = -a + (g.sp > 0 ? 0 : Math.PI); g.o.rotation.z = g.sp > 0 ? 0.25 : -0.25;
     const f = Math.sin(t * 5 + g.ph) * 0.35 * (0.4 + 0.6 * Math.max(0, Math.sin(t * 0.6 + g.ph))); g.wl.rotation.z = f + 0.12; g.wr.rotation.z = -f - 0.12;
   }
   // smoke: as thick as the site's fire. A cold chimney finishes the puffs it has and then rests

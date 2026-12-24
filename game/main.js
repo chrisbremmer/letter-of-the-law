@@ -6,6 +6,8 @@ import { createSaves, newer } from './shell/save.js';
 import { bindTown, parseTown, randomTown, writeTown } from './shell/town-code.js';
 import { createGame } from './shell/game.js';
 import { createStats, install } from './shell/hooks.js';
+import { createAlbum } from './shell/album.js';
+import { isFirstTerm } from './sim/problems.js';
 
 const $ = (id) => document.getElementById(id), nap = (ms) => new Promise((r) => setTimeout(r, ms));
 const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname),
@@ -14,7 +16,7 @@ const tier = flags.tier ?? (Math.min(innerWidth, innerHeight) < 600 ? 'phone'
   : (navigator.deviceMemory ?? 8) <= 4 || (navigator.hardwareConcurrency ?? 8) <= 4 ? 'medium' : 'high'), stats = (window.__stats = createStats(tier));
 stats.mark('script');
 // the crier's limit; the sealing scene while he has no voice; a week in which nothing at all is reported
-const SEAL_MS = 6000, MUTE_MS = 2600, STUCK_MS = 40000;
+const SEAL_MS = 6000, MUTE_MS = 3400, STUCK_MS = 40000;
 // the shot that shows a problem's place
 const VIEW = { 12: 'granary', 14: 'quay', 15: 'quay', 1: 'quay', 18: 'arch', 13: 'court', 2: 'lane', 4: 'lane' };
 
@@ -24,7 +26,7 @@ addEventListener('unhandledrejection', (e) => { stats.slip(e.reason); });
 // Made here because it can block for a quarter of a second. It stays silent until a tap: sound/cues.js wakes it
 let ctx = null, ear = null, crier = null; try { ctx = new (window.AudioContext ?? window.webkitAudioContext)({ latencyHint: 'interactive' }); }
 catch { /* a silent browser */ }
-let whole = false, stage = null, director = null, thread = null, papers = [], up = false, lostAt = 0, wrong = 0;
+let whole = false, stage = null, director = null, thread = null, album = null, papers = [], up = false, lostAt = 0, wrong = 0;
 // the opening film: its facts once they have come, the film while it runs, and how long the curtain has been up
 let facts = null, film = null, lead = 0, decide; const filmed = new Promise((ok) => { decide = ok; });
 const host = createHostClient(), saves = createSaves({ fixed: flags.still ? { motion: false } : {} });
@@ -123,6 +125,7 @@ function show(s) {
 // the sealing scene stays until everybody is built and the notice has been read
 async function cry() {
   const mine = ++seals, r = game.state.reading, law = r?.sheet && !r.sheet.toWit && !r.sheet.changes.length ? r.parts[0]?.law : r?.sheet?.typed;
+  director?.cry?.(r?.sheet?.typed ?? law);          // he reads it out on the square, and it is nailed to the wall
   // where he has a voice he says it, and the scene waits for him. It never waits longer than SEAL_MS, and a mute one costs nothing
   const said = law && game.state.settings.sound ? crier?.say(law, { clicked: true }) : null;
   await Promise.race([Promise.all([stage.whole, nap(still() ? 900 : MUTE_MS), said]), nap(SEAL_MS)]);
@@ -136,6 +139,7 @@ function react(s) {
     if (was.screen !== 'curtain') lower('Founding a new town');
     progress({ town: s.progress }, s.progress >= 1 ? 'Places, please' : undefined);
   }
+  try { album?.update(s, was); } catch (e) { stats.slip(e); album = null; }
   for (const p of papers) try { p.update(s); } catch (e) { stats.slip(e); if (++wrong === 6) stageFailed(e, 'paper'); }
   if (s.code !== was.code && s.code !== null) writeTown(s.code);
   if (s.note && s.note !== was.note && !$('ui').querySelector('.note')) tell(s.note);          // the sheet prints it where it can
@@ -268,7 +272,9 @@ async function relight() {
 let parts = null;
 function fitOut() {
   thread?.dispose(); thread = null; for (const p of papers) p.dispose(); $('ui').replaceChildren(); delete $('ui').dataset.more;
-  papers = parts.ui.map((m) => m.mount($('ui'), game, stage, { thread: () => thread }));
+  album ??= createAlbum({ stage: () => stage, director: () => director, game, free: parts.uncovered });
+  papers = parts.ui.map((m) => m.mount($('ui'), game, stage, { thread: () => thread,
+    faster: (on) => director?.faster(on), skip: () => director?.skip() }));
   director = parts.createDirector({ stage, staging: parts.createStaging, reduced: still, phone: tier === 'phone', log: () => game.log,
     code: () => game.state.code, problem: () => game.state.monday?.problem.id ?? null,
     onStop: (stop) => { quiet = 0; report({ do: 'arrive', stop: stop.id ?? stop }); }, onDay: () => { quiet = 0; },
@@ -287,16 +293,10 @@ function furnish() {
   const { echo, book, menu, built, chain, paper } = parts.more, ui = $('ui'), put = (m, o) => {
     if (!m) return false;
     try { const p = m.mount(ui, game, stage, o); papers.push(p); p.update(game.state); return true; } catch (e) { stats.slip(e); return false; } };
-  echoed = put(echo, { still: picture }); if (put(book) & put(menu)) ui.dataset.more = ''; put(built);
+  echoed = put(echo, { still: (paper) => album?.find(paper) ?? null }); if (put(book) & put(menu)) ui.dataset.more = ''; put(built);
   if (chain) try { thread = chain.createThread({ stage, director: () => director, result: () => game.state.result, log: () => game.log, root: ui,
     paper, reduced: still, phone: tier === 'phone', code: () => game.state.code, problem: () => game.state.monday?.problem.id ?? null });
   } catch (e) { stats.slip(e); }
-}
-/** The photograph taken at that stop, if this page was open then. */
-function picture(shot) {
-  const week = game.weeks.find((w) => w.week === shot.week), at = (s) => Math.floor(s.slot), first = week?.days[0];
-  const stop = week?.stops.find((s) => at(s) === at(shot) || (s.day - first) * 12 + (at(s) % 12) === at(shot));
-  return director?.stills.get(`${shot.week} ${stop?.id}`) ?? null;
 }
 /** Live Claude and the crier's voice, where the page is shown by claude.ai. Anywhere else both stay away without a word. */
 async function invite() {
@@ -310,19 +310,21 @@ async function invite() {
 }
 async function open() {
   const hot = await new Promise((ok) => saves.boot(ok)), want = linked ?? newer(hot, saves.latest())?.code ?? null,
-    code = want ?? randomTown(false);
+    code = want ?? randomTown(false, !saves.seen);
   const save = want === null ? null : hot?.code === code ? newer(hot, saves.get(code)) : saves.get(code);
   progress({}, save?.history.length ? 'Fetching your laws from the archive' : 'Raising the scenery');
   game.on(react);
-  const film = !save && !saves.seen && !flags.skip && !flags.at && !flags.built && code < 5000; decide(film);
-  game.begin({ code, save, film, note: saves.torn ? 'The old papers could not be read. This is a new town.' : null }).then(() => {
+  const film = !save && !saves.seen && !flags.skip && !flags.at && !flags.built && isFirstTerm(code); decide(film);
+  const note = saves.torn ? 'The old papers could not be read. This is a new town.'
+    : flags.nowhere ? 'There is no town of that number. They run from 1000 to 9999.' : null;
+  game.begin({ code, save, film, note }).then(() => {
     stats.mark('town'); });
 }
 async function scenery() {
   const [{ createStage }, { createDirector }, { createStaging }, gags, ...ui] = await Promise.all([import('./stage/stage.js'),
     import('./show/director.js'), import('./show/staging.js'), import('./show/gags.js'),
-    import('./ui/sheet.js'), import('./ui/cards.js'), import('./ui/counters.js'), import('./ui/access.js')]);
-  parts = { createDirector, createStaging, gags, ui };
+    import('./ui/sheet.js'), import('./ui/cards.js'), import('./ui/counters.js'), import('./ui/access.js'), import('./ui/hurry.js')]);
+  parts = { createDirector, createStaging, gags, ui, uncovered: ui[3].uncovered };
   // whoever stands near the film's lens is carved first. Without its facts there is no film, and the player goes straight to the pen
   if (await filmed) try { const f = await import('./show/opening.js'); facts = await f.loadFacts(); parts.createOpening = f.createOpening;
     parts.first = f.firstOf(facts); } catch (e) { stats.slip(e); facts = null; }

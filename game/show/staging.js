@@ -203,19 +203,30 @@ export function createStaging({ play, log = null, routes = ROUTES, look = ROSTER
     if (w === undefined) { searches++; w = routes.path(EX[e], { x: PLACES.x[p], z: PLACES.z[p] }, 26);
     if (w) w = routes.turned(routes.through(routes.turned(w), EX[e])); known.set(key, w); } return w; }
   const doorsBy = new Map();
-  function doorFor(p, i) {
+  function doorFor(p, i, sweep) {
+    const shut = !sweep && !busyAt(PLACES.x[p], PLACES.z[p]), shy1 = (e) => busyAt(EX[e].x, EX[e].z);
     let l = doorsBy.get(p); if (!l) { const x = PLACES.x[p], z = PLACES.z[p], y = ground(x, z), n = routes.exitNear(x, z);
       l = [n, ...EX.map((e, k) => [Math.hypot(e.x - x, e.z - z) + Math.abs(ground(e.x, e.z) - y) * 3, k]).filter((a) => a[1] !== n &&
         a[0] < 8 && !EX[a[1]].back).sort((a, b) => a[0] - b[0]).slice(0, 4).map((a) => a[1])]; doorsBy.set(p, l); }
     const k = left < 3 ? 0 : Math.floor(hash(i, now) * l.length);
-      for (let j = 0; j < l.length; j++) { const e = l[(k + j) % l.length]; if (busy[e] <= clock && wayFrom(e, p)) return e; }
-    return l[k]; }
+      for (let j = 0; j < l.length; j++) { const e = l[(k + j) % l.length]; if (busy[e] <= clock && !(shut && shy1(e)) && wayFrom(e,
+        p)) return e; }
+    return shut && shy1(l[k]) ? -1 : l[k]; }
   /** How many more are waiting to come out of one door. */
   const queueAt = (e) => { let n = 0; for (let j = 0; j < N;
     j++) if (fresh[j] === 2 && state[j] === IN && goal[j] >= 0 && lastDoor[j] === e) n++; return n; };
   const set = (i, w, st) => { ways[i] = w; step[i] = 2; along[i] = 0; state[i] = st; let l = 0;
     for (let k = 2; k < w.length; k += 2) l += Math.hypot(w[k] - w[k - 2], w[k + 1] - w[k - 1]); return l; };
   const natural = (i) => 0.85 + hash(i, 3) * 0.35;
+  /**
+   * Would they walk through the very picture the camera is showing, on their way to somewhere else? Then they leave when it is over.
+   * Whoever has business there, or is being led, goes at once.
+   */
+  function detained(i, sweep) {
+    if (sweep || !lens || still0[i] || state[i] === IN) return false; const g = goal[i]; if (g >= 0 && busyAt(PLACES.x[g],
+      PLACES.z[g])) return false;
+    if (g < 0 && busyAt(EX[goalExit[i]].x, EX[goalExit[i]].z)) return true;
+    const w = routes.wayOut({ x: X[i], z: Z[i] }); return busyAt(w[w.length - 2], w[w.length - 1]); }
   /** Sets off for `goal`. seconds: how long the walk may take. Sweeps are clockwork: short ways only, at a run. */
   function depart(i, sweep) { stirred = true;
     const g = goal[i], secs = Math.max(0.8, left - 0.4), v = natural(i), reach = sweep ? 5 : v * 1.25 * secs, out = state[i] !== IN,
@@ -227,9 +238,12 @@ export function createStaging({ play, log = null, routes = ROUTES, look = ROSTER
       l = set(i, w ?? routes.wayOut(from), w ? GOING : LEAVING);
         if (!w) l += routes.lengthOf(routes.wayOut({ x: PLACES.x[g], z: PLACES.z[g] })) + 1.2 * v;
     } else if (g >= 0) {
-      let e = exit[i]; const d = Math.hypot(PLACES.x[g] - EX[e].x, PLACES.z[g] - EX[e].z); let w = d < reach * 0.8 ? wayFrom(e, g) : null;
+      let e = exit[i]; const d = Math.hypot(PLACES.x[g] - EX[e].x, PLACES.z[g] - EX[e].z),
+        shut = !sweep && busyAt(EX[e].x, EX[e].z) && !busyAt(PLACES.x[g], PLACES.z[g]); let w = d < reach * 0.8 && !shut ? wayFrom(e,
+          g) : null;
         if (w && routes.lengthOf(w) > reach) w = null;
-      if (!w) { e = doorFor(g, i); w = wayFrom(e, g) ?? routes.turned(routes.wayOut({ x: PLACES.x[g], z: PLACES.z[g] })); }
+      if (!w) { e = doorFor(g, i, sweep); if (e < 0) { fresh[i] = 2; wait[i] = 0.4; return; } w = wayFrom(e,
+        g) ?? routes.turned(routes.wayOut({ x: PLACES.x[g], z: PLACES.z[g] })); }
       lastDoor[i] = e; if (busy[e] > clock) { fresh[i] = 2; wait[i] = busy[e] - clock + 0.01; return; }
         busy[e] = clock + (sweep ? 0.05 : Math.max(0.07, Math.min(0.38, left * 0.35 / (1 + queueAt(e)))));
       l = set(i, w, GOING); X[i] = w[0]; Z[i] = w[1]; yaw[i] = Math.atan2(w[2] - w[0], w[3] - w[1]); exit[i] = e; speed[i] = v;
@@ -462,7 +476,8 @@ export function createStaging({ play, log = null, routes = ROUTES, look = ROSTER
     crowd(); out = 0; for (let i = 0; i < N; i++) if (load[i] >= 0) { if (state[i] === IN && goal[i] < 0) load[i] = -1; else out++; }
       const most = sweep ? 4 : 2;
     for (let i = 0; i < N; i++) {
-      since[i] += dt; if (fresh[i] === 2) { wait[i] -= dt; if (wait[i] <= 0 && (state[i] === IN || searches < most)) depart(i, sweep); }
+      since[i] += dt; if (fresh[i] === 2) { wait[i] -= dt; if (wait[i] <= 0 && (state[i] === IN || searches < most)) {
+        if (detained(i, sweep)) wait[i] = 0.4; else depart(i, sweep); } }
       if (state[i] === GOING || state[i] === LEAVING) walk(i, dt, sweep);
         else if (state[i] === HERE && goal[i] >= 0) { ease(i, PLACES.x[goal[i]], PLACES.z[goal[i]], fresh[i] ? 0 : dt * 0.8);
         // nobody the camera needs goes for a stroll, and nobody sets off while a face fills the picture

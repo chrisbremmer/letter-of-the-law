@@ -122,3 +122,14 @@ test('whoever stands in the line of sight makes room, and goes back afterwards',
   const e = { x: 16, y: 1.8, z: 7, az: 0, el: 0.2, d: 6.5 }; let was = 15.9; for (let t = 0; t < 120; t++) { put(); lead.room(snap, crew, e, 0.6, new Set([1]), 1 / 60, false, false); assert.ok(Math.abs(p.x[2] - was) < 0.06, 'at a walk'); was = p.x[2]; }
   assert.ok(Math.abs(p.x[2] - 16) >= 0.6, `${p.x[2]}`); for (let t = 0; t < 120; t++) { put(); lead.home(snap, crew, 1 / 60, false, false, new Set()); } assert.ok(Math.abs(p.x[2] - 15.9) < 0.02);
 });
+test('whoever walks through the picture goes round the one it is about', () => {
+  const snap = createSnapshot(), p = snap.people, lead = createLead(), crew = {}; p.marks.fill(1); p.marks[1] = p.marks[2] = 0; p.x[1] = 16; p.z[1] = 7;
+  const e = { x: 16, y: 1.8, z: 7, az: 0, el: 0.2, d: 6.5 }; let least = 9; for (let t = 0; t < 360; t++) { p.speed[2] = 1; p.x[2] = 15.8; p.z[2] = 12.5 - t / 60; lead.room(snap, crew, e, 0.62, new Set([1]), 1 / 60, false, false); if (t > 60) least = Math.min(least, Math.hypot(p.x[2] - 16, p.z[2] - 7)); }
+  assert.ok(least > 0.55, `${least}`);
+});
+test('at the sealing the crier stands on his box, faces turn to him, and the words hang on the wall; Monday starts with a cut', () => {
+  const shots = [], log = createLog(fx.startOfTerm().prologue), { d, told, run } = theatre(undefined, { log: () => log, stage: { shot: (n, o) => shots.push([n, o.cut]), drag() {}, capture: async () => null, apply: (s) => { told.seen = s; } } });
+  d.cry('No cake.'); d.rest({ monday: { week: 1, book: [], facts: { day: 21 } }, weeks: [], log }); run(0.5); d.cry('No cake.'); run(1); const p = told.seen.people, who = [...p.look].find((x) => x >= 0 && Math.hypot(p.x[x] - 14.4, p.z[x] - 7) < 0.1);
+  assert.ok(who >= 0, 'somebody looks at whoever is on the box'); assert.equal(p.marks[who] & 1, 0); assert.ok(told.seen.notices.some((n) => n?.text === 'No cake.')); assert.deepEqual(shots.at(-1), ['act', true]); run(1.5); assert.deepEqual(shots.at(-1), ['hero', true]);
+  const w = fx.weekResult(); d.play(w, w.stops); assert.equal(d.segments[0].cut, true); assert.equal(d.snapshot.notices.some((n) => n?.text === 'No cake.' && n.law === null), false);
+});

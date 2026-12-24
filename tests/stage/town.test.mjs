@@ -33,7 +33,7 @@ test('no board tells a lie: each names its trade, or nothing', () => {
     smithy: ['smith', 'bucket'], boat: ['fish'], farm: ['grain'], woodyard: ['wood'] };
   for (const s of SITES) if (s.sign && s.id !== 35) { const w = TRADE_BOARD[s.id];
     if (s.trade) assert.ok(says[s.trade].includes(w), `site ${s.id}, a ${s.trade}, says ${w}`);
-    else assert.ok(!w || w === 'blank', `site ${s.id} has no trade and says ${w}`); }
+    else assert.ok(!w || (w === 'rooms' && s.homes > 1), `site ${s.id} has no trade and says ${w}`); }
 });
 
 test('nothing lies where somebody is told to stand', () => {

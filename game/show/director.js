@@ -8,7 +8,7 @@ import * as routes from './routes.js';
 import * as snapshots from './snapshot.js';
 import { createStaging as makeStaging, ordinary } from './staging.js';
 import { createGags, shares, slotOf } from './gags.js';
-import { createLead } from './lead.js';
+import { createLead, mark } from './lead.js';
 import { choose, visible } from './sight.js';
 import * as DATA from '../sim/data.js';
 import { SITES, HOMES } from '../data/sites.js';
@@ -43,6 +43,9 @@ const CRIER = [ROSTER.findIndex((r) => r.role === 'former magistrate'), ROSTER.f
   r.pro === 'he')].find((i) => i >= 0),
   BOX = { x: 14.4, z: 7 }, NAIL = { at: 4, x: -17.75, y: 2.42, z: -3.8, az: -0.1, el: 0.2 }, READ_MS = 1800;
 const POSE = Object.keys(POSES).findIndex((n) => /^crier$/i.test(n)), SCROLL = PROPS.indexOf('scroll');
+// nobody has their portrait taken bent double, or from behind a stack of cages
+const POSE_AT = (n) => Object.keys(POSES).indexOf(n), BENT = new Set([POSE_AT('feed'), POSE_AT('crouch')]), UP = POSE_AT('stand'),
+  BARROW = PROPS.indexOf('barrow');
 /** Can somebody who stands here be seen from the front, from anywhere the camera may go? */
 export const inView = visible;
 
@@ -221,7 +224,9 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     shown = key; const calm = now || ask(reduced);
     // from the street that caught on to the one who began it: a cut, they may live at the other end of town
     const list = doorsNow(name), leap = calm || (name === 'hero' && real && segs[at - 1]?.street && copies().length > 0);
-    if (FREE.has(name) && real) { const to = whereabouts(focus);
+    if (FREE.has(name) && real) { let to = whereabouts(focus);
+      // on the way there: aim at the place they will step out to, not at the door
+      if (seg()?.kind === 'sweep' && focus?.who >= 0) to = mark(to.x, to.z, lead.wood(snap)) ?? to;
       if (list) lead.street(list.map((c) => c.door), snap); else lead.aim(name, to.x, to.z, snap, { who: focus?.who ?? -1 });
       if (!leap) lead.depart(name); }
     stage.shot(name, { focus, ms: time, cut: leap }); }
@@ -309,6 +314,8 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     let place = null; if (one >= 0 && one < p.n) {
       place = lead.star(snap, crew, one, { on: true, site: siteAt(play, hour, one), held: held.has(one), sweep, cut,
         face: s.shot === 'hero' }, dt);
+      if (who === one && s.shot === 'hero' && p.speed[who] < 0.2) { if (BENT.has(p.pose[who])) p.pose[who] = UP;
+        if (p.prop[who] === BARROW) p.yaw[who] = EYE.hero.az + 1.15; }
       if (!(p.marks[one] & HIDDEN) && who === one) { p.marks[who] |= CHOSEN; const x = p.x[who], z = p.z[who];
         for (let j = 0; j < p.n; j++) {
           if (j === who || p.look[j] >= 0 || p.marks[j] & HIDDEN || p.speed[j] > 0.2) continue;
@@ -334,7 +341,7 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
         dz = BOX.z - p.z[j];
         if (dx * dx + dz * dz < 80) { p.look[j] = CRIER; p.yaw[j] = Math.atan2(dx, dz); } } }
     if (!real) return;
-    if (was < 0) { const a = Object.assign(EYE.act, { x: BOX.x, y: ground(BOX.x, BOX.z) + 1.25, z: BOX.z + 0.3, d: 8.5, fov: 30, ap: 0.24,
+    if (was < 0) { const a = Object.assign(EYE.act, { x: BOX.x, y: ground(BOX.x, BOX.z) + 1.25, z: BOX.z + 0.3, d: 7.4, fov: 30, ap: 0.24,
       az: -0.2, el: 0.22 });
       const c = choose(a.x, a.z, { d: a.d, from: a, wide: ask(phone) ? 0.24 : 0.62 }); a.az = c.az; a.el = c.el; stage.shot('act', {
         ms: 900, cut: true }); }
@@ -349,9 +356,9 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     return false; };
 
   /** What the flocks keep out of: the ground between the camera and the one it looks at. */
-  const cone = { x: 0, z: 0, az: 0, far: 0 }, lens = (s) => { if (!real || !(state === 'play' || state === 'card') ||
-    !FREE.has(s?.shot)) return null;
-    const e = EYE[s.shot]; cone.x = e.x; cone.z = e.z; cone.az = e.az; cone.far = e.d; return cone; };
+  const cone = { x: 0, z: 0, az: 0, far: 0 }, lens = (s) => { const reads = state === 'rest' && cried;
+    if (!real || !(reads || ((state === 'play' || state === 'card') && FREE.has(s?.shot)))) return null;
+    const e = EYE[reads ? 'act' : s.shot]; cone.x = e.x; cone.z = e.z; cone.az = e.az; cone.far = e.d; return cone; };
 
   function frame(dt) {
     if (state === 'dark') return;

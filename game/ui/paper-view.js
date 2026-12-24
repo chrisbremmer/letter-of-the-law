@@ -3,7 +3,10 @@
 // It prints only Claims, the player's own words, and what the state says outright (town, week, how it ended).
 import { engrave } from '../stage/plate.js';
 import { shareLink } from '../shell/town-code.js';
+import { crop, reason } from './plate-crop.js';
+import { clipping } from './clipping.js';
 
+const SEND = 72;               // the red button under the page, in CSS pixels
 const MAX = 400, STORY = 1200; // letters: the player's own words (CONTRACTS 17), and a line of the paper, where a lead may have 80 words
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const HOURS = ['at midnight', 'at two in the morning', 'at four in the morning', 'at daybreak', 'at eight in the morning',
@@ -57,12 +60,13 @@ export async function copy(text) {
 /**
  * Makes a picture ready for the engraver. Sun and shade are evened out, so that faces in full light still catch some lines. Then
  * what is grey is made paler: on the stage only people and awnings have colour, so the crowd stands dark on pale stone, even small.
- * On a small plate the middle is brought closer, because a stop is always framed on somebody.
+ * part: the piece of the picture to print, from crop(). part.face: whose portrait it is, 0..1 each way in the print. Round it the tones are
+ * the true ones with the shadows opened, so that eyes, nose and mouth show in every skin, by day and by lantern.
  */
-function prepare(src, w, hgt, close) {
+export function prepare(src, w, hgt, part) {
   const canvas = (cw, ch) => { const c = document.createElement('canvas'); c.width = cw; c.height = ch; return c; };
-  const c = canvas(w, hgt), g = c.getContext('2d', { willReadFrequently: true }), k = Math.max(w / src.width, hgt / src.height) * close;
-  g.drawImage(src, (w - src.width * k) / 2, (hgt - src.height * k) / 2, src.width * k, src.height * k);
+  const c = canvas(w, hgt), g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(src, part.x, part.y, part.w, part.h, 0, 0, w, hgt);
   const image = g.getImageData(0, 0, w, hgt), d = image.data, light = (a, i) => (a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11) / 255;
   const soft = (cw, ch) => { // the same picture without anything finer than cw by ch
     const small = canvas(cw, ch), sg = small.getContext('2d'), back = canvas(w, hgt);
@@ -70,11 +74,18 @@ function prepare(src, w, hgt, close) {
     sg.imageSmoothingQuality = b.imageSmoothingQuality = 'high'; sg.drawImage(c, 0, 0, cw, ch); b.drawImage(small, 0, 0, w, hgt);
     return b.getImageData(0, 0, w, hgt).data; };
   const wide = soft(20, 13), fine = soft(320, 200);
+  const F = part.face, fx = F ? F.x * w : 0, fy = F ? F.y * hgt : 0, reach = part.reach * w;
+  let dim = 0, n = 0;                                    // how light the face itself is: half way down the tones is where lines tell most
+  if (F) for (let i = 0; i < d.length; i += 64) { const p = i / 4; if (Math.hypot(p % w - fx, Math.floor(p / w) - fy) < reach * 0.3) {
+    dim += light(d, i); n++; } }
+  const open = n ? Math.max(0.35, Math.min(1, Math.log(0.6) / Math.log(Math.min(0.9, Math.max(0.04, dim / n))))) : 1;
   for (let i = 0; i < d.length; i += 4) {
+    const near = F ? Math.max(0, Math.min(1, 2 - 2 * Math.hypot((i / 4) % w - fx, Math.floor(i / 4 / w) - fy) / reach)) : 0;
     const round = light(wide, i), most = Math.max(fine[i], fine[i + 1], fine[i + 2]), least = Math.min(fine[i], fine[i + 1], fine[i + 2]);
     const grey = 1 - Math.min(1, ((most - least) / (most + 12)) * 1.9);
     const v = Math.min(1, (light(d, i) / (round + 0.12)) * (0.35 + round * 0.3)) ** 1.25;
-    d[i] = d[i + 1] = d[i + 2] = 255 * Math.min(1, 0.03 + v + (1 - v) * grey * 0.75 * Math.min(1, v * 4)); // true black stays black
+    const flat = Math.min(1, 0.03 + v + (1 - v) * grey * 0.75 * Math.min(1, v * 4)); // true black stays black
+    d[i] = d[i + 1] = d[i + 2] = 255 * (near ? flat + (Math.min(0.92, light(d, i) ** open) - flat) * near : flat);
   }
   g.putImageData(image, 0, 0);
   return c;
@@ -109,7 +120,8 @@ function woodcut(w, hgt) {
 }
 
 /**
- * `still(shot)` is optional: it answers with the picture taken at that stop (a Blob, ImageBitmap or canvas), or null.
+ * `still(paper)` is optional: it answers with a photograph that belongs to this paper, { src, at, heads, caption } as in shell/album.js,
+ * where src is a Blob, an ImageBitmap or a canvas, or with null.
  * Without it the page prints the stage as it stands, and without a stage, a woodcut of the town.
  */
 export function mount(root, game, stage, { still } = {}) {
@@ -125,7 +137,7 @@ export function mount(root, game, stage, { still } = {}) {
     if (at !== end && !(e.shiftKey && at === paper)) return;
     e.preventDefault(); (e.shiftKey ? all.at(-1) : all[0])?.focus();
   });
-  let state = null, shown = null, book = null, plate = null, open = false, asked = null, dead = false;
+  let state = null, shown = null, book = null, plate = null, cast = null, open = false, asked = null, dead = false, moved = [], shownPicture = null;
 
   /** A line of print that opens its record. `name` finds it again after a reprint; `label` is run in, unless the line begins with it. */
   const line = (claim, name, label) => {
@@ -165,6 +177,21 @@ export function mount(root, game, stage, { still } = {}) {
     return dl.childElementCount ? dl : null;
   }
 
+  /** The verdict, and below it why it was that one: the marks are the game's own, and the figures those on the counters. */
+  function said(verdict) {
+    const why = reason(state.ending); if (!usable(verdict) && !why) return null;
+    return h('div', 'pv-said', usable(verdict) ? h('p', '', line(verdict, 'verdict')) : null, why ? h('p', 'pv-why', why) : null);
+  }
+  /**
+   * On a phone the whole page and the button to send it belong on one screen. What is wanted least goes overleaf until they are,
+   * and nothing is lost. Not at larger text: there the page is meant to scroll.
+   */
+  function squeeze(press) {
+    moved = []; if (!matchMedia('(max-width: 760px) and (orientation: portrait)').matches || (state.settings?.text ?? 1) > 1) return;
+    const small = [...press.querySelectorAll('.pv-ad')].slice(1), list = [...small, press.querySelector('.pv-correction'), press.querySelector('.pv-ads')];
+    for (const el of list.filter(Boolean)) { if (page.offsetHeight + SEND <= scroller.clientHeight) return; el.remove(); moved.push(el); }
+  }
+
   function print() {
     const p = state.paper ?? {}, how = state.ending?.how, week = state.ending?.week ?? state.week;
     const mast = h('p', 'pv-mast', 'The Verbatim Echo');
@@ -178,49 +205,85 @@ export function mount(root, game, stage, { still } = {}) {
     }
     if (usable(p.headline)) press.append(h('h1', `pv-head${p.headline.text.length > 62 ? ' pv-long' : ''}`, line(p.headline, 'headline')));
     if (state.paper) {
-      plate ??= makePlate(p.shot); press.append(plate); plate.querySelector('.pv-stamp')?.remove();
+      plate ??= makePlate(p); press.append(plate); plate.querySelector('.pv-stamp')?.remove();
       if (STAMP[how]) plate.append(h('b', 'pv-stamp', STAMP[how]));
     }
     const ads = (p.ads ?? []).filter(usable).slice(0, 2);
     const small = h('div', 'pv-ads', ...ads.map(ad));
     small.setAttribute('role', 'group'); small.setAttribute('aria-label', 'Advertisements');
-    const brief = cut(p.lead?.text, STORY).length < 240 ? ' pv-brief' : '';
+    const brief = cut(p.lead?.text, STORY).length < 240 ? ' pv-brief' : cut(p.lead?.text, STORY).length < 420 ? ' pv-mid' : '';
     press.append(...[block(`pv-lead${brief}`, p.lead, 'lead'), pairs(p.pairs ?? []), block('pv-best', p.best, 'best', 'Who did best'),
       block('pv-correction', p.correction, 'correction', 'Correction'), ads.length ? small : null,
-      block('pv-said', p.verdict, 'verdict'), block('pv-hook', p.hook, 'hook')].filter(Boolean));
+      said(p.verdict), block('pv-hook', p.hook, 'hook')].filter(Boolean));
+    press.classList.toggle('pv-one', (p.pairs ?? []).filter((x) => cut(x.wrote)).length === 1);
     press.classList.toggle('pv-thin', press.textContent.length < 560); // little news makes a short page, not a stretched one
-    page.replaceChildren(press);
+    page.replaceChildren(press); squeeze(press);
   }
 
   // ---- the picture ---------------------------------------------------------------------------------
-  function makePlate(shot) {
+  /** The engraving at this size. what: { src, at, heads, drawn }, where a drawn picture needs no evening out. */
+  const cutPlate = (what, w, hgt) => engrave(what.drawn ? woodcut(w, hgt)
+    : prepare(what.src, w, hgt, crop(what.src.width, what.src.height, w / hgt, what)), w, hgt);
+  function makePlate(printed) {
     const frame = h('div', 'pv-frame'), note = h('figcaption', '', '\u00a0'), fig = h('figure', 'pv-plate', frame, note);
-    const set = async (src, caption, close, cut) => {
-      const c = await engrave(cut ? src : prepare(src, 640, 400, frame.clientWidth < 420 && close ? 1.5 : 1.12), 640, 400);
+    const set = async (what, caption) => {
+      // cut to the shape of the frame, so that nothing of it is lost, and finer where the page is large
+      const wide = Math.round(Math.min(1100, Math.max(640, frame.clientWidth * 1.15))),
+        tall = Math.round(wide * (frame.clientHeight || 400) / (frame.clientWidth || 640));
+      const c = await cutPlate(what, wide, tall);
       if (dead || plate !== fig) return;
-      c.className = 'pv-new'; c.onanimationend = () => { c.className = ''; }; // or the ink would dry again at every reprint
+      cast = what; c.className = 'pv-new'; c.onanimationend = () => { c.className = ''; }; // or the ink would dry again at every reprint
       c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Engraving. ${caption}.`);
       frame.replaceChildren(c); note.textContent = `${caption}.`;
     };
-    const open1 = async (x) => (x instanceof Blob ? createImageBitmap(x) : x);
     const now = async () => {
-      const live = stage && !stage.lost ? await Promise.resolve(stage.capture(640, 400)).catch(() => null) : null;
-      return live ? set(live, 'Port Verbatim, as the edition went to press')
-        : set(woodcut(640, 400), 'Port Verbatim, from the sea', false, true);
+      const live = stage && !stage.lost ? await Promise.resolve(stage.capture(960, 600)).catch(() => null) : null;
+      return live ? set({ src: live }, 'Port Verbatim, as the edition went to press') : set({ drawn: true }, 'Port Verbatim, from the sea');
     };
     const run = async () => {
       await new Promise((r) => { setTimeout(r, 60); }); // let the page be laid out and painted first
-      let came = false;
-      const wanted = Promise.resolve(shot && still ? still(shot) : null).then(open1).then(async (pic) => {
-        if (pic) { came = true; await set(pic, when(shot), true); }
-        return Boolean(pic);
-      }).catch(() => false);
-      // Restaging a week can take a while. After four seconds something else is printed, and the real picture replaces it when it comes.
-      const got = await Promise.race([wanted, new Promise((r) => { setTimeout(r, 4000, 'late'); })]);
-      if (got !== true && !came) await now();
+      const found = still ? await still(printed) : null; if (!found) return now();
+      const src = found.src instanceof Blob ? await createImageBitmap(found.src) : found.src;
+      return set({ ...found, src }, found.caption ?? when(printed.shot));
     };
-    run().catch(() => fig.classList.add('pv-noplate')); // no picture is better than no paper
+    run().catch(() => now()).catch(() => fig.classList.add('pv-noplate')); // no picture is better than no paper
     return fig;
+  }
+
+  // ---- the picture to keep ------------------------------------------------------------------------------
+  /** The page as one image, on top of everything. Saving is the browser's own: a finger held on it, or a right click. */
+  async function keep(e) {
+    const from = e.currentTarget, p = state.paper ?? {}, town = state.code; if (from.dataset.busy) return; from.dataset.busy = '1';
+    const pair = p.pairs?.find((x) => x.did && x.did.refs?.some((r) => p.headline?.refs?.includes(r))) ?? p.pairs?.find((x) => x.did) ?? p.pairs?.[0];
+    try {
+      const c = await clipping({ headline: p.headline?.text, wrote: pair && cut(pair.wrote), did: pair?.did?.text,
+        verdict: p.verdict?.text, why: reason(state.ending),
+        stamp: STAMP[state.ending?.how], town, week: state.ending?.week ?? state.week, of: state.of,
+        invite: `Same town, your turn: ${shareLink(town).replace(/^https?:\/\//, '') || `town ${town}`}` }, (w, t) => cutPlate(cast ?? {
+          drawn: true }, Math.round(w), t));
+      const blob = await new Promise((ok) => { c.toBlob(ok, 'image/png'); }); if (dead || !open || !blob) return;
+      const file = new File([blob], `verbatim-echo-${town}.png`, { type: 'image/png' }), url = URL.createObjectURL(blob), img = h('img');
+        img.src = url;
+      img.alt = `The front page of The Verbatim Echo${p.headline ? `: ${p.headline.text}` : ''}`;
+      const told = h('p', 'pv-kept', matchMedia('(pointer: coarse)').matches ? 'Hold a finger on the picture to save it.' : 'Right-click the picture to save it.');
+      told.setAttribute('role', 'status');
+      const press = (text, fn, cls) => { const b = h('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
+      const shut = () => { box.close(); };
+      const sends = Boolean(navigator.canShare?.({ files: [file] })),
+        copies = typeof ClipboardItem === 'function' && Boolean(navigator.clipboard?.write);
+      const box = h('dialog', 'pv-keep', img, told, h('div', 'pv-keeps',
+        sends ? press('Send it', async () => { try { await navigator.share({ files: [file] }); } catch (x) {
+          if (x?.name !== 'AbortError') told.textContent = 'Sending is blocked here. Save the picture and send that.'; } },
+            'pv-copy') : null,
+        copies && !sends ? press('Copy the picture', async () => { try { await navigator.clipboard.write([new ClipboardItem({
+          'image/png': blob })]);
+          told.textContent = 'Copied. Paste it to a friend.'; } catch {
+            told.textContent = 'Copying is blocked here. Right-click the picture to save it.'; } }, 'pv-copy') : null,
+        press('Close', shut, 'pv-link')));
+      box.setAttribute('aria-label', 'The front page as a picture'); box.onclick = (x) => { if (x.target === box) shut(); };
+      box.onclose = () => { box.remove(); URL.revokeObjectURL(url); shownPicture = null; from.focus?.({ preventScroll: true }); };
+      shownPicture?.close(); shownPicture = box; root.append(box); box.showModal();
+    } finally { delete from.dataset.busy; }
   }
 
   // ---- the buttons ----------------------------------------------------------------------------------
@@ -249,7 +312,7 @@ export function mount(root, game, stage, { still } = {}) {
     }, 'pv-copy');
     const share = document.createElement('claude-share'); share.className = 'pv-share'; // hides itself where sharing is not offered
     const again = (kind) => () => game.do({ do: 'again', kind });
-    acts.replaceChildren(h('div', 'pv-ticket', h('div', 'pv-send', send, share), say, words,
+    acts.replaceChildren(h('div', 'pv-ticket', h('div', 'pv-send', send, go('Keep the picture', keep, 'pv-photo'), share), say, words,
       h('div', 'pv-links', go('Same town again', again('same')), go('New town', again('new')),
         state.ending?.how === 'resigned' ? null : go('Ten weeks', again('ten')),
         go('How Claude built this', () => game.do({ do: 'open', panel: 'built' })),
@@ -305,6 +368,7 @@ export function mount(root, game, stage, { still } = {}) {
     }
     const now = later.map((c, i) => h('li', '', line(c, `later-${i}`)));
     if (now.length) kids.push(h('h2', '', 'Where they are now'), h('ul', 'pv-later', ...now));
+    if (moved.length) kids.unshift(h('h2', '', 'Also in this edition'), h('div', 'pv-also', ...moved));
     const leaf = h('div', 'pv-leaf', ...kids), sheet = h('section', 'pv-paper pv-back', h('div', 'pv-page', leaf));
     sheet.setAttribute('aria-label', 'Overleaf'); over.replaceChildren(...(kids.length ? [sheet] : []));
   }
@@ -315,7 +379,7 @@ export function mount(root, game, stage, { still } = {}) {
       const before = state; state = next;
       if (next.screen !== 'ending') {
         if (!open) return;
-        open = false; shown = null; plate = null; scroller.hidden = true;
+        open = false; shown = null; plate = cast = null; moved = []; shownPicture?.close(); scroller.hidden = true;
         for (const el of [page, acts, over]) el.replaceChildren();
         return;
       }
@@ -334,6 +398,6 @@ export function mount(root, game, stage, { still } = {}) {
         asked = null;
       }
     },
-    dispose() { dead = true; scroller.remove(); },
+    dispose() { dead = true; shownPicture?.close(); scroller.remove(); },
   };
 }

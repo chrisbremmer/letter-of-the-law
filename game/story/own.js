@@ -1,11 +1,12 @@
 // The law just sealed has a story of its own, whatever else the town was busy with: who did it, who left off, who was caught and who never
 // was, what it cost, or that it touched nobody, and why. Called by stops.js, which ranks these beside the dodges of deeds.js.
 // A group is what groupsOf() in stops.js makes: { dodge, act, law, list, who, deed, score, legal, kind }. list holds one record a person.
-import { OBJ } from '../clerk/words.js';
+import { OBJ, WHO } from '../clerk/words.js';
 import { ROSTER } from '../data/roster.js';
 import { GOODS, SAID } from '../sim/data.js';
 import { line } from './deeds.js';
-import { isPerson } from './text.js';
+import { isPerson, tradeName } from './text.js';
+import { bend } from './verbs.js';
 
 const WILF = 6, FOLK = 203, NIGHT = new Set([0, 1, 2, 11]);
 const list = (x) => (x === undefined ? [] : [].concat(x));
@@ -19,16 +20,20 @@ teach|Taught|taught|teaching|somebody|;beg|Begged|begged|begging||;gamble|Gamble
 gossip|Gossiped|gossiped|gossiping||;pray|Prayed|prayed|praying||;petition|Petitioned|petitioned|petitioning|the magistrate|
 fight|Fought|fought|fighting||;custom|Did|done|doing|it|`.split(/[;\n]/).map((l) => { const [k, ...v] = l.split('|'); return [k, v]; }));
 export const isHabit = (act) => Object.hasOwn(VERB, act);
-/** { past: 'Fed gulls', done: 'fed gulls', ing: 'feeding gulls' }. A custom keeps the player's own words, if they are few:
- *  "Did dance on Tuesday". Longer ones are "it", for the words stand above. */
+/** { past: 'Fed gulls', many: 'fed gulls', done: 'fed gulls', ing: 'feeding gulls', not: 'Fed no gulls' }. A custom keeps the player's
+ *  own words, if they are few and verbs.js can bend them: "Danced on Tuesday". Others are "it", for the words stand above. */
 function habit(rule, act) {
   const [past, done, ing, bare, how] = VERB[act], o = how && rule?.act === act && OBJ[list(rule.obj)[0]];
   const what = !o ? bare : how === 'the' ? `the ${o.one}` : how === 'many' || o.one === o.many ? o.many
     : `${/^[aeiou]/.test(o.one) ? 'an' : 'a'} ${o.one}`;
-  const said = rule?.act === act && /^[a-z][a-z’' ]*$/.test(rule.words ?? '') && rule.words.split(' ').length <= 5 ? rule.words.replace('eachother', 'each other') : null;
-  if (said) return { past: `Did ${said}`, done: 'done it', ing: 'doing it', not: `Did not ${said}` };
-  if (act === 'repair' && !o) return { past: 'Did repairs', done: 'done repairs', ing: 'doing repairs' };
-  const put = (v) => (what ? `${v} ${what}` : v); return { past: put(past), done: put(done), ing: put(ing), not: null }; }
+  if (act === 'custom') return bend(rule?.act === act ? rule.words : '') ??
+    { past: 'Did it', many: 'did it', done: 'done it', ing: 'doing it', not: 'Did not do it' };
+  if (act === 'repair' && !o)
+    return { past: 'Did repairs', many: 'did repairs', done: 'done repairs', ing: 'doing repairs', not: 'Did no repairs' };
+  const put = (v) => (what ? `${v} ${what}` : v), thing = /^(an?|the) (.*)$/.exec(what ?? ''), base = act === 'repair' ? 'mend' : act;
+  return { past: put(past), many: low(put(past)), done: put(done), ing: put(ing), not: what && thing?.[1] !== 'the' && act !== 'insult' &&
+    act !== 'teach' ? `${past} no ${thing?.[2] ?? what}` : `Did not ${put(base === 'dump' ? 'throw out' : base)}` }; }
+const low = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** The words of the log for what a law speaks of, and the rule of the clerk's that says so. */
 const TOLD = { keep: 'own hoard', stay: 'live', share: 'live', open: 'open noise music', idle: 'loiter enter leave gather',
@@ -74,7 +79,7 @@ const OVER = { rent: 'asking too much rent|Asked too much rent', raise: 'asking 
 export function wrong(x, f) {
   const law = x.c.law, r = ruleOf(law, f.act), must = r?.do === 'require', limit = ['cap', 'floor', 'ration'].includes(r?.do),
     g = f.good ?? null;
-  if (isHabit(f.act)) { const h = habit(r, f.act); return must ? { ing: `not ${h.ing}`, past: h.not ?? 'Left it undone', fills: {} }
+  if (isHabit(f.act)) { const h = habit(r, f.act); return must ? { ing: `not ${h.ing}`, past: h.not, fills: {} }
     : { ...h,
     fills: {} }; }
   let pair = null;
@@ -107,12 +112,12 @@ const taken = (act) => ({ charm: 6, gag: null, at: (x) => x.e, size: (x) => (NIG
       'paid') },
       [x.c.is(own, '>=', 1)]), late && line(`Left it until {day}. ${h.past} at {hour}.`, { ...f, ...day }),
     line(`${h.past} on {day}, at {hour}.`, { ...f, ...day })]; },
-  many: (x) => { const h = habit(ruleOf(x.c.law, act), act); return [line(`{n} ${low(h.past)}. None of them would have otherwise.`,
+  many: (x) => { const h = habit(ruleOf(x.c.law, act), act); return [line(`{n} ${h.many}. None of them would have otherwise.`,
     { n: x.crowd() })]; },
   got: (x) => { const h = habit(ruleOf(x.c.law, act), act), [end, more, when] = tail(x, act);
     return [x.pays && line(`The town paid {n} {sum} for ${h.ing}.`, { n: x.people('CLAIM', { ...mine(x), act }, 'who'),
       sum: x.coins('CLAIM',
-      { ...mine(x), act }, 'paid') }), line(`{n} ${low(h.past)}, and would not have without the law.${end}`, { n: x.crowd(), ...more },
+      { ...mine(x), act }, 'paid') }), line(`{n} ${h.many}, and would not have without the law.${end}`, { n: x.crowd(), ...more },
         when)]; } });
 /** Somebody left it alone because of the law. The record says what it would have been. */
 const LEFT = { charm: 6, gag: null, at: (x) => x.e, size: (x) => (NIGHT.has(x.e.s) ? 2 : 0),
@@ -127,8 +132,6 @@ const LEFT = { charm: 6, gag: null, at: (x) => x.e, size: (x) => (NIGHT.has(x.e.
     return [some && k.word && line(`${start} {m} did, and {k} ${were(x.c.ask(k.people))} ${k.word}.`, { ...m, k: x.c.count(k.people) }),
       some && !k.word && line(`${start} {m} did, and nobody was caught.`, m, k.none),
       line(`${start} Nobody broke the law.`, f, [x.c.is(did, '==', 0)]), line(start, f)]; } };
-const low = (s) => s.charAt(0).toLowerCase() + s.slice(1);
-
 export const OWN = {
   ...Object.fromEntries(Object.keys(VERB).map((act) => [act, taken(act)])), refrain: LEFT,
   attend: { charm: 6, gag: 'queue', at: (x) => x.e,
@@ -175,8 +178,9 @@ const BROKE = { charm: 7, gag: null, at: (x) => x.e, size: (x) => (x.e.caught ? 
   one: (x) => {
     const own = his(x), n = x.q('OFFENCE', own), days = x.q('OFFENCE', own, 'distinct', 'd'), w = wrong(x, x.e), k = caught(x, x.who),
       day = x.c.day(x.e, 'd');
-    const f = { ...w?.fills }, end = k.word ? ` Was ${k.word} {k}.` : ' Was never caught.', last = k.word ? { k: x.c.times(k.times) }
-      : {}, when = k.word ? [] : k.none;
+    const others = x.q('FINE', mine(x), 'distinct', 'payer'), m = k.word ? 0 : x.c.ask(others), f = { ...w?.fills },
+      end = k.word ? ` Was ${k.word} {k}.` : m ? ` {m} ${were(m)} fined.` : ' Was never caught.',
+      last = k.word ? { k: x.c.times(k.times) } : m ? { m: x.c.count(others, { unit: 'other' }) } : {}, when = k.word ? [] : k.none;
     const night = x.c.law.laws.some((l) => l.when), put = w && w.past.split(' ').length > 3 ? `${w.past},` : w?.past;
     if (x.e.times > 1 && !STEADY.has(x.e.act)) return [w && line(`${put} {times}.${end}`, { ...f, times: x.c.times(n), ...last }, when),
       line(`Broke it {times}.${end}`, { times: x.c.times(n), ...last }, when)];
@@ -299,6 +303,11 @@ const REASONS = [
     who: () => YOUNGEST,
     card: (x) => line('Is {n}, and the youngest here. There are no children.', { n: age(x) }),
       got: (x) => line('The youngest person in town is {n}. The law is obeyed.', { n: age(x) }) },
+  // the engine knows him by his trade in the register, which is not the Church
+  { of: (law) => !law.laws.length && missing(law) === 'priest', who: () => VICAR, card: (x) => line(`Is ${LISTED} in the register. The law missed him.`,
+    {}, [sworn(x)]), got: (x) => line(`The register has the vicar down as ${LISTED}. The law touched nobody.`, {}, [sworn(x)]) },
+  { of: (law) => !law.laws.length && missing(law), card: (x) => line(`Had nobody to fine. The register lists no ${WHO[missing(x.c.law)].many}.`,
+    {}), got: (x) => line(`The register lists no ${WHO[missing(x.c.law)].many}. The law is obeyed.`, {}) },
   { of: (law) => !law.laws.length && gone(law), card: (x) => line(`Had nobody to fine. There ${gone(x.c.law)} in town.`, {}),
     got: (x) => line(`There ${gone(x.c.law)} in town. The law is obeyed.`, {}) },
   { of: (law) => !law.laws.length, card: () => line('Had nobody to fine. The law fits nobody in this town.', {}),
@@ -325,6 +334,11 @@ const REASONS = [
     got: (x) => line('Nobody broke the law, and nobody had to change a thing.', {}, [idle(x)]) },
   { of: () => true, card: () => line('Had nobody to fine. Everybody obeyed.', {}), got: () => line('Nobody broke the law.', {}) },
 ];
+/** The first trade a law names that the register does not have. */
+const missing = (law) => (law.rules.every((r) => list(r.who).length) ? law.rules.flatMap((r) => list(r.who)).find((w) => WHO[w] &&
+  WHO[w].trade === null && w !== 'child') : undefined);
+const sworn = (x) => x.c.is({ k: 'TRADE', where: { who: VICAR, d: [0, x.w[1]] }, get: 'count' }, '==', 0);
+const VICAR = 5, LISTED = `${/^[aeiou]/.test(tradeName(ROSTER[VICAR].trade)) ? 'an' : 'a'} ${tradeName(ROSTER[VICAR].trade)}`;
 const STARS = [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11];
 /** "are no gulls", for a law about something the town has none of. */
 const gone = (law) => { const o = law.rules.flatMap((r) => list(r.obj)).map((k) => OBJ[k]).find((k) => k?.goods?.length === 0); return o
@@ -417,3 +431,8 @@ function sales(log, law, days) {
     if (hit.length) out.push({ dodge: `stopped ${hit[0].e.made}`, act: 'stopped', deed: STOPPED, list: hit.map(as), score: 67 }); }
   return out;
 }
+/** For a hungry Sunday: how many were fined under the law just sealed. x.e is one of the fines. Two facts, and no word on what joins them. */
+export function besideHunger(x, n) {
+  const w = wrong(x, x.e), q = x.q('FINE', mine(x), 'distinct', 'payer');
+  return w && line(`{k} ${were(x.c.ask(q))} fined for ${w.ing}. {n} went without supper at least once.`, { ...w.fills,
+    k: x.c.count(q, { unit: 'person' }), n }, [x.c.is(q, '>=', 2)]); }

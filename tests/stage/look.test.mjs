@@ -5,9 +5,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Builder, rng } from '../../game/stage/builder.js';
 import { Rig } from '../../game/stage/rig.js';
-import { coast, drapes, smoke } from '../../game/stage/scenery.js';
+import { buildStage, coast, drapes, moveScenery, smoke } from '../../game/stage/scenery.js';
 import { STREETS } from '../../game/stage/layout.js';
 import { makePerson } from '../../game/stage/people.js';
+import { U } from '../../game/stage/material.js';
 
 const SKY = { z: 33, R: 62 }, far = (b, i) => Math.hypot(b.pos[i * 3], b.pos[i * 3 + 2] - SKY.z);
 
@@ -61,4 +62,11 @@ test('no shader function declares one of its own parameters again: the card refu
     const own = [...flat.matchAll(/(?:^|[;}\s])(?:float|int|bool|vec[234])\s+([^;]+);/g)].flatMap((d2) => d2[1].split(',').map((x) => x.trim().split(/[=\s]/)[0]));
     for (const p of m[2].split(',').map((x) => x.trim().split(/\s+/).at(-1))) if (own.includes(p)) bad.push(`${m[1]}: ${p}`); }
   assert.deepEqual(bad, []);
+});
+
+test('no gull comes near enough to the camera to look as large as a house', () => {
+  U.uBoats ??= { value: Array.from({ length: 9 }, () => ({ set() {} })) }; const M = buildStage(new Builder(3, 1 << 16), new Rig(90), 1), eye = { x: -12, y: 8, z: 14 }; let near = 99, flown = 0, was = M.gulls[0].o.position.x;
+  for (let t = 0; t < 120; t += 0.1) { moveScenery(M, [], null, t, 0.1, eye); flown += Math.abs(M.gulls[0].o.position.x - was); was = M.gulls[0].o.position.x;
+    for (const g of M.gulls) near = Math.min(near, Math.hypot(g.o.position.x - eye.x, g.o.position.y - eye.y, g.o.position.z - eye.z)); }
+  assert.ok(near > 11.9, `${near}`); assert.ok(flown > 10, 'and they do fly');
 });

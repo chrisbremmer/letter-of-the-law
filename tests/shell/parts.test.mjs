@@ -35,7 +35,7 @@ test('town codes and test options', () => {
   assert.deepEqual(parseTown('#town-1234-at-2-40-stalls-still').flags, { at: { week: 2, slot: 40, shot: 'stalls' }, still: true }); assert.deepEqual(parseTown('#town-1234-at-2-40').flags.at, { week: 2, slot: 40, shot: null });
   for (const h of ['', null, '#town-12', '#town-0999', '#town-12345', '#elsewhere', '#<script>']) assert.equal(parseTown(h).code, null, String(h)); assert.equal(parseTown('#built').flags.built, true);
   assert.deepEqual(parseTown('#town-5000', '?test&tier=high&at=2,40&shot=stalls&claude=off').flags, { test: true, noclaude: true, tier: 'high', at: { week: 2, slot: 40, shot: 'stalls' } });
-  for (let i = 0; i < 200; i++) { const a = randomTown(false), b = randomTown(true); assert.ok(a >= 1000 && a < 5000 && b >= 5000 && b < 10000); } assert.notEqual(seedOf(1234) >>> 8, seedOf(1235) >>> 8);
+  for (let i = 0; i < 200; i++) { const f = randomTown(false, true), a = randomTown(false), b = randomTown(true); assert.ok(f >= 1000 && f < 3000 && a >= 3000 && a < 5000 && b >= 5000 && b < 10000); } assert.notEqual(seedOf(1234) >>> 8, seedOf(1235) >>> 8);
 });
 test('the address: options stripped, #built left alone, a friend\'s link heard', () => {
   const loc = { hash: '#town-1234-test', replace(h) { this.hash = h; } }; writeTown(1234, loc); assert.equal(loc.hash, '#town-1234'); loc.hash = '#built'; writeTown(1234, loc); assert.equal(loc.hash, '#built');

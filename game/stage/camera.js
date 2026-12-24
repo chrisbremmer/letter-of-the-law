@@ -13,7 +13,7 @@ export const SHOTS = {
   close: { t: V(15.1, 2.35, 7.9), az: -0.17, el: 0.235, d: 11.0, fov: 30, ap: 0.34, drift: 0.05, focus: 0.2, lean: 0 },
   arch: { t: V(18.2, 2.5, -1.2), az: -0.2, el: 0.33, d: 15, fov: 30, ap: 0.26, drift: 0.035, focus: 0, lean: 0.2 },
   quay: { t: V(2.4, 1.5, 3.6), az: -0.26, el: 0.42, d: 27, fov: 30, ap: 0.2, drift: 0.03, focus: 0, lean: 0.6 },
-  granary: { t: V(-14.4, 2.2, -3.2), az: 0.12, el: 0.34, d: 20, fov: 30, ap: 0.22, drift: 0.03, focus: 0, lean: 0.15 },
+  granary: { t: V(-14.4, 3.5, -3.2), az: 0.12, el: 0.34, d: 20, fov: 30, ap: 0.22, drift: 0.03, focus: 0, lean: 0.15 },
   stalls: { t: V(17.2, 2.0, 4.4), az: -0.24, el: 0.4, d: 20, fov: 30, ap: 0.24, drift: 0.035, focus: 0, lean: 0.35 },
   court: { t: V(13, 11.4, -15.0), az: -0.16, el: 0.44, d: 24, fov: 30, ap: 0.2, drift: 0.03, focus: 0, lean: 0.15 },
   lane: { t: V(10, 5.0, -4), az: -0.22, el: 0.42, d: 17, fov: 30, ap: 0.24, drift: 0.035, focus: 0, lean: 1, steep: 0.36 },

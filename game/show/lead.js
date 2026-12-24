@@ -183,6 +183,7 @@ export function createLead({ phone = () => false } = {}) {
     wait += dt; const e = EYE[name], far = Math.hypot(x - solved.x, z - solved.z);
     if (opt.cut || (far > 0.7 && wait > 1.4)) return aim(name, x, z, snap, opt);
     e.x = x; e.z = z; return null; }
-  return { star, room, home, crowd, aim, street, along, depart, follow, aside, get result() { return spot; }, get about() { return about; },
+  return { star, room, home, crowd, aim, street, along, depart, follow, aside, wood: (snap) => wood(snap, []), get result() { return spot;
+    }, get about() { return about; },
     forget() { aside.clear(); solved = { x: NaN, z: NaN }; shot = ''; } };
 }
