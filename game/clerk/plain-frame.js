@@ -2,7 +2,7 @@
 // drink in the morning", a mayor "I am in charge now so everyone hops". Inside each stands a plain order, and that is what the grammar can
 // read. clerk.js asks for it when the words as they were typed have no reading; what was typed stays on the sheet, and account.js
 // compares it with the law, so that nothing is lost here in silence. A line may only change how a thing is said, and never what.
-import { plural, undo } from './literal.js';
+import { doing, plural, undo } from './literal.js';
 
 const FOLK = '(?:any ?one|any ?body|every ?one|every ?body|people|all persons|persons?|those|citizens?)', MODAL = '(?:must|shall|should|will|has to|have to|is to|are to)', MAY = '(?:may|can|could)';
 const SPAN = '(day|week|month|year)', PART = { half: 50, third: 33, quarter: 25, fifth: 20, tenth: 10, twentieth: 5, hundredth: 1 }, TIMES = { one: 'once', two: 'twice', 1: 'once', 2: 'twice' };
@@ -27,7 +27,9 @@ const FRAMES = [
   // the town pays every week, so once is one week
   [/^(.*\b(?:gets?|gives?|pays?|receives?)\b.*\b(?:coins?|shillings?|pence|bob|quid)\b.*?),? (?:just |only )?(?:once|one time|as a one-off|one-off)(?: only)?$/i, '$1 for one week'],
   // "close at ten and not reopen before noon" is one night
-  [/^(.+?) (?:must|shall|should|has to|have to|will|must all)? ?(?:closes?|shuts?|be closed|be shut) (?:at|by|from) (.+?),? (?:and|but) (?:(?:they|it) )?(?:may|must|shall|should|can|will|do|does)(?: not|n't|not) (?:re-?)?open(?: again)? (?:before|until|till) (.+)$/i, '$1 may not open from $2 to $3'],
+  [/^(.+?) (?:must|shall|should|has to|have to|will|must all)? ?(?:closes?|shuts?|be closed|be shut) (?:at|by|from) (.+?),? (?:and|but) (?:(?:they|it) )?(?:may|must|shall|should|can|will|do|does)(?: not|n't|not) (?:re-?)?open(?: again)? (?:before|until|till) (.+)$/i, (_, who, shut, open) => { const bare = (x) => x.replace(/ (?:each|every) (?:night|evening|day|morning)\b/i, '').replace(/ o'?clock\b/i, '');
+    // shut at eight and open at four: nobody opens a tavern before it is light
+    return `${who} may not open from ${bare(shut).replace(/^(?:five|six|seven|eight|nine|ten|eleven|[5-9]|1[01])$/i, '$& at night')} to ${bare(open).replace(/^(?:one|two|three|four|five|[1-5])$/i, '$& in the afternoon')}`; }],
   // "on sunday tavern no open"
   [/^((?:on \w+ )?)((?:the |all |every )?\w+) no (open|sell|work|drink|eat|fish|buy|sing|dance|shout|smoke|gamble|fight|play|enter|pay|sleep|talk)\b(.*)$/i, (a, on, who, v, rest) => `${who} may not ${v}${rest}${on ? ` ${on.trim()}` : ''}`],
   // so many each morning are so many a day
@@ -41,7 +43,18 @@ const FRAMES = [
   [/^(everyone|everybody|people|workers|children|kids) (?:gets?|has|have) (?:to have |to take )?(?:an? )?(?:(?:afternoon|daily|short|little) )?(?:nap|siesta)s?\b/i, '$1 must take a nap'],
   // "kill 10 rats, get 5 shillings": so much for one
   [/^((?:kill|catch|bring(?: in| me)?|hand in) )(\d+) ([a-z]+)[,:]? (?:and |to |then )?(?:you )?(?:get|earn|win|receive) (\d+) (?:shillings?|coins?|bob)$/i, (a, v, n, x, m) => { const six = Math.round(m * 2 / n); return six < 1 ? a : `the town pays ${six % 2 ? `${six * 6} pence` : `${six / 2} shillings`} for every ${x.replace(/s$/, '')}`; }],
-  [/\b(gives?|pays?|owes?) me (?=(?:\d|an? |one |two |three |five |ten |half )(?:\S+ )?(?:coins?|shillings?|pence|percent|bob|quid)\b)/gi, (a, v) => `${/s$/.test(v) ? 'pays' : 'must pay'} the town `],
+  [/^fine (?:every ?one|any ?one|every ?body|any ?body|people|those|all)(?: who (?:is|are))? in debt(?: by)? (.+)$/i, 'people in debt must pay $1'], [/^fine (?:the )?debtors (.+)$/i, 'people in debt must pay $1'],
+  [/ (?:per|for each|for every|on each|on every|a) sale$/i, ' for everything they sell'], [/\b(no|ban|ban on|outlaw|stop) (?:fake|counterfeit|false) (\w+)$/i, 'nobody may sell $2 under a false name'],
+  // "Fridays are for dancing in the square"
+  [/^((?:mon|tues|wednes|thurs|fri|satur|sun)days?) (?:is|are) for (\w+ing)\b(.*)$/i, (all, day, act, rest) => { const v = doing(act.toLowerCase()); return v ? `everyone must ${v}${rest} on ${day}` : all; }],
+  // a working day has ten hours; account.js says so
+  [/^(?:a |the )?(?:minimum|min) (?:wage|pay)(?: is| of| must be| shall be|:)? (\d+|one|two|three|four|five) (coins?|shillings?|pence|bob)?(?: an| per| each| every|\/) ?(?:hour|hr)$/i, (all, n, unit) => `minimum wage ${10 * (+n || { one: 1, two: 2, three: 3, four: 4, five: 5 }[n.toLowerCase()])} ${unit ?? 'shillings'} a day`],
+  [/\bto the (?:crown|state|king|queen)\b/i, 'to the town'],
+  [/^(?:work|the work(?:ing)? week|a work(?:ing)? week|the week) (?:is|has|shall be|lasts|should be|must be) (?:only |at most |just )?(\w+) (?:work(?:ing)? )?days(?: (?:a|per) week| long)?$/i, 'nobody may work more than $1 days a week'], [/^(?:a |the )?(\w+)[- ]day (?:work(?:ing)? )?week(?: for (?:all|everyone))?$/i, 'nobody may work more than $1 days a week'],
+  [/^(?:if|when(?:ever)?) (?:you|u) ?(?:'re|’re|re|are) (.+?),? (?:you|u) owe (.+)$/i, 'anyone who is $1 must buy $2'], [/^(?:if|when(?:ever)?) (?:you|u) (.+?),? (?:you|u) owe (?=every|me |the )(.+)$/i, (_, deed, what) => `anyone who ${third(deed)} must buy ${what}`],
+  // the magistrate's own purse is the town's
+  [/^(every ?one|every ?body|people|you|you all|all|each person) (?:(?:must|has to|have to|should|shall|will|got to) )?(?:give|gives|pay|pays|owe|owes|hand|hands) (?:me|us) (.*(?:coins?|shillings?|pence|bob|quid).*)$/i, 'everyone must pay $2'],
+  [/\b((?:(?:must|has to|have to|should|shall|will) )?(?:gives?|pays?|owes?)) me (?=(?:\d|an? |one |two |three |five |ten |half )(?:\S+ )?(?:coins?|shillings?|pence|percent|bob|quid)\b)/gi, (a, v) => `${/s$/.test(v) ? 'pays' : 'must pay'} the town `],
   // people whose first language is another
   [/\b(must|can|may|should|shall|will|can(?:'?t|not| not)|must not|may not|should not|shall not) to (?=[a-z])/gi, '$1 '],
   [/^(please |pls )?to not (?=[a-z])/i, '$1do not '], [/^(please |pls )to (?=[a-z])/i, '$1'], [/^(?:please |pls )?not to (?=[a-z]+ )/i, 'do not '],
@@ -52,6 +65,11 @@ const FRAMES = [
   [/^it must be (?!that\b)([a-z]+) (in|at|on) (.+)$/i, 'there must be $1 $2 $3'], [/\bmust be close\b/gi, 'must be closed'], [/\bmust be open(?:ed)?\b/gi, 'must be open'], [/\bminimum (one|two|three|a|an|\d+)\b/gi, 'at least $1'],
   [/\bfor (?=(?:catch|make|sell|buy|keep|stop|help|feed|clean) )/gi, 'to '],
   [/^(?:(?:nobody|no ?one) (?:has to pay|needs to pay|should pay|must pay|may pay|pays)|(?:you|people|we) (?:(?:do not|don't|dont|need not|no longer) (?:have to |need to )?pay)) for (?!any|every)([^,.;]+)$/i, '$1 is free'],
+  // two houses, and one to be given up: nobody keeps more than one
+  [/^(?:any ?one|every ?one|those|people|whoever|any ?body)(?: who| that)? (?:owns?|has|have|keeps?|with|having) (?:more than one|two or more|two) ([a-z]+?)s? (?:must|has to|have to|should|shall) (?:give|sell|hand|donate) (?:one|one of them|the (?:rest|others?)|it)(?: away| up| back)?$/i, 'nobody may own more than one $1'],
+  [/\bof (?:what|whatever) (?:some ?one|some ?body|people|they|you|he|a person|a tenant|the tenant|tenants) (?:earns?|makes?)\b/gi, 'of wages'], [/\b(of|than) (?:their |your |his |a tenant's |the tenant's |someone's )?(?:income|earnings|salary)\b/gi, '$1 wages'],
+  // "dogs must be kept off the street at night"
+  [/^(?!no\b|nobody|only)(.+?) (?:must|should|shall|has to|have to|(?:is|are) to)(?: always)? (?:be kept|stay|keep|be) (off|out of|away from) (the (?:street|streets|tavern|taverns|market|square|harbour|docks|church|school|bakery))\b/i, (_, who, how, where) => `${who} may not be ${/street/i.test(where) ? 'on' : 'in'} ${where}`],
   // "no one can be forced to work": the one who forces breaks the law
   [/^(?:nobody|no ?one|no person) (?:can|may|must|should|shall|will|is to)(?: ever)? be (?:forced|made|compelled|obliged|required|ordered) to /i, 'nobody may force anyone to '],
   [/^(?!no\b|nobody)([^,.;]+?) (?:cannot|can ?not|can't|cant|may not|must not|shall not|should not|shouldn't|mustn't)(?: ever)? be (?:forced|made|compelled|obliged|required|ordered) to /i, (_, who) => `nobody may force ${/^(?:you|people|we)$/i.test(who) ? 'anyone' : who.toLowerCase()} to `],
@@ -61,7 +79,8 @@ const FRAMES = [
   [/^(?:it )?(?:is|shall be|will be) (?:hereby )?(?:obligat\w+|compulsory|mandatory|required|necessary|the duty of every\w+)(?: for (?:every ?one|every ?body|all|people))? to (?=[a-z])/i, 'everyone must '],
   [/^(?:it )?(?:is|shall be) the duty of (.+?) to (?=[a-z])/i, '$1 must '],
   // how often, how many
-  [new RegExp(`\\b(?:in|on|during|within) (?:any|a|one|each|every)(?: (?:one|given|single))? ${SPAN}\\b`, 'gi'), 'a $1'], [new RegExp(`(\\b(?:one|two|three|four|five|\\d+)\\b.*?) in the ${SPAN}\\b`, 'gi'), '$1 a $2'],
+  // "fix it within a week" is when it has to be done, and no number of times
+  [new RegExp(`\\b(in|on|during|within) (any|a|one|each|every)(?: (?:one|given|single))? ${SPAN}\\b`, 'gi'), (all, how, det, span, at, s0) => (/^(?:within|in)$/i.test(how) && !/any|each|every/i.test(det) && !/\b(?:\d+|two|three|four|five|six|ten|once|twice|more|less|most|least|times?)\b/i.test(s0.slice(0, at)) ? all : `a ${span}`)], [new RegExp(`(\\b(?:one|two|three|four|five|\\d+)\\b.*?) in the ${SPAN}\\b`, 'gi'), '$1 a $2'],
   [/\bper annum\b/gi, 'a year'], [new RegExp(`\\b(one|two|1|2) times?(?: (?:in|per|a|each|every)(?: the| a)?)? ${SPAN}\\b`, 'gi'), (a, n, s) => `${TIMES[n.toLowerCase()]} a ${s}`],
   // parts of a whole
   [/\b(?:a |one[ -])(half|third|quarter|fifth|tenth|twentieth|hundredth)(?: part)? (?=of |shall |on )/gi, (a, p) => `${PART[p.toLowerCase()]} percent `], [/\b(two)[ -]thirds (?=of )/gi, '67 percent '], [/\b(three)[ -]quarters (?=of )/gi, '75 percent '],

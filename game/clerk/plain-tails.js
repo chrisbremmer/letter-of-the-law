@@ -1,6 +1,6 @@
 // What may follow an everyday law, or go before it: fines and jail, "except", "without a licence", sums, "from now on", "please".
 // plain.js matches these around the sentences of plain-laws.js. A pattern is written as at the head of that file.
-import { HOUSE, omit, each, daily } from './plain-parts.js';
+import { AGES, HOUSE, omit, each, daily } from './plain-parts.js';
 import { all, LEAST, MOST, OVER, UNDER } from './plain-verbs.js';
 
 const pen = (kind, more) => (notes, sum) => ({ kind, ...(more && more(notes, sum)) }), fined = (m) => ({ pen: { kind: 'fine', m } }),
@@ -26,6 +26,8 @@ export const PEN = [
     ['(jail|prison)', () => jail()],
   ['(be|is|are|get|gets|will be|shall be|must be) banished', () => ({ pen: { kind: 'banish' } })],
     ['(go|goes|be put|is put|are put) in the stocks', () => ({ pen: { kind: 'shame' } })],
+    ['(go|goes|be put|is put|are put|spend|spends|sit|sits|stand|stands)? (a|{n}) {span} in the (stocks|pillory)', ({ n, span }) => ({ pen: { kind: 'shame', n: Math.min(28, spell(n ?? 1, span)) } })],
+    ['(go|goes|be put|is put|are put|spend|spends|sit|sits|stand|stands)? in the (stocks|pillory) for (a|{n}) {span}', ({ n, span }) => ({ pen: { kind: 'shame', n: Math.min(28, spell(n ?? 1, span)) } })],
   ['(lose|loses|will lose) (their|his|the) job', () => ({ pen: { kind: 'dismiss' } })],
   [', (you|they|he)? (lose|loses|forfeit|forfeits) (it|them|the lot|everything)', () => ({ pen: { kind: 'seize' } })],
   ['(,)? (loses|lose|forfeits|forfeit) (it|them|the lot|everything)', () => ({ pen: { kind: 'seize' } })],
@@ -36,6 +38,7 @@ const FREE = [['(a|the|any)? licence', () => ({ free: {} })],
 const EXC = '(except|except for|apart from|other than|besides|aside from|excluding|save|save for|bar|barring|but not|not including|' +
   'with the exception of|unless)';
 export const SCOPES = [
+  ...AGES.map(([p, f]) => [`((they|he|you|she) (are|is)|(people|those|anyone|anybody|everyone) (who (are|is))?|who (are|is)|aged) ${p}`, f]),
   ['(for|by|to)? {folk}', ({ folk }) => omit(folk, 'age')], ['(they|he|you|it|she) (are|is) {folk}', ({ folk }) => omit(folk, 'age')],
     ['(they|he|you|it|she) (are|is) {state}', ({ state }) => ({ is: [state] })],
   ['(if)? (it is)? {when}', ({ when: w }) => (w.time?.point ? null :

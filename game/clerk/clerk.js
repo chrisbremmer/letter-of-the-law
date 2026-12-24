@@ -424,12 +424,13 @@ export function createClerk({ runs, translate, facts, trouble = () => {} }) {
         // the reader's own words are poorer English than the player's, and a law that has lost most of them is about something else
         if (c.heard && m.rules.some((r) => r.act === 'custom' && (!isVerb(r.words.split(' ')[0]) || list.some((x) => x.literal)))) continue;
         if (m.lostShare > 0.5 && !c.whole && (out.length || list.some((x) => x.literal && keep(x)))) continue;
-        const law = textOf(m), sum = m.parts.find((x) => x.fine && !/\bsix shillings\b/i.test(x.fine))?.fine, ends = c.once ? ` ${m.parts[0].ends}` : '',
+        const law = textOf(m), sum = m.parts.find((x) => x.fine && !/^Fine: six shillings\b/i.test(x.fine))?.fine, ends = c.once ? ` ${m.parts[0].ends}` : '',
           text = c.via === 'ticket' ? c.typed : `${law}${sum ? ` ${sum}` : ''}${ends}`; if (told.has(law + ends)) continue; told.add(law + ends);
         if (apart && !c.read) { const k = gist(m); if (kinds.has(k)) continue; kinds.add(k); }
         out.push({ text, sheet: sheetOf(m, c.typed ?? typed, c.via ?? via, c.typed === undefined), left: uniq(owned(m.left)), ...covers(m) });
       }
-      return out;
+      // a law that lost its exception says more than the player did, so it comes last
+      const wide = (o) => o.left.some((x) => /leave out an exception/.test(x)); return [...out.filter((o) => !wide(o)), ...out.filter(wide)];
     }
     const fromShelf = (keys) => { const l = keys.map((k) => shelf(k).map((x) => ({ ...open(x.short), left: x.left, shelved: true }))), o = [];
       for (let i = 0; i < 4; i++) for (const x of l) if (x[i]) o.push(x[i]); return o; };
@@ -500,7 +501,7 @@ export function createClerk({ runs, translate, facts, trouble = () => {} }) {
       return { ...mend(r), others: (r.others ?? []).map(mend) };
     }
     /** Only a thing, with nothing said about it: "cats", "beer!!" */
-    const bare = (said, keys) => { const w = wordsIn(said); return keys.length > 0 && w.length < 5 &&
+    const bare = (said, keys) => { const w = wordsIn(said); return keys.length > 0 && w.length < 5 && !/^\W*drink (?!prices?\b|licen|bans?\b|tax|and\b|or\b)[a-z]/i.test(said) &&
       w.every((x) => nounsIn(x).some((n) => n.key !== 'kill' && n.key !== 'sell' && n.key !== 'buy' && n.key !== 'give' &&
         n.key !== 'own') || /^(?:a|an|the|and|some|more|my|our|all)$/.test(x)); };
 
@@ -556,7 +557,7 @@ export function createClerk({ runs, translate, facts, trouble = () => {} }) {
       let mine = null; const more = () => (mine ??= guess(p.text, { book, facts: F }) ?? { list: [] }), turned = (c) => contrary(c, said) || against(c, p.text, keys), own = (n = 1) => more().list.slice(0, n);
       // The careful grammar: one reading is the law, several are a question, and when it is not certain of every word it says nothing.
       const sound = (c) => { const f = faults(c, c.rest ?? p.text, true);
-        return f.way < 2 && !c.rules.some((r) => r.do === 'require' && r.act === 'surrender' && r.obj === 'coin') && !astray(c, p.text) && !c.rules.some((r, i) => i && r.act === 'give' && r.obj === 'coin' && !r.who && c.rules[0].do === 'tax') && !(c.guess && /\btax/i.test(p.text) && !c.rules.some((r) => r.do === 'tax')) && (!f.sums || c.soft) && !(!c.known && c.rules.some((r) => r.act === 'custom') && wish(said)) && !c.rules.some((r) => (r.act === 'custom' && fated(r.words)) || (r.act === 'make' && /\bmake\b.*\b(?:il)?legal\b/i.test(p.text))); }; const paidFor = (o, l) => l.some((r) => PAYS.has(r.do) && r.act === 'surrender' && J(r.obj) === J(o));
+        return f.way < 2 && !c.rules.some((r) => r.do === 'require' && r.act === 'surrender' && r.obj === 'coin') && !astray(c, p.text) && !c.rules.some((r, i) => i && r.act === 'give' && r.obj === 'coin' && !r.who && c.rules[0].do === 'tax') && !(c.guess && /\btax/i.test(p.text) && !c.rules.some((r) => r.do === 'tax')) && (!f.sums || c.soft || c.steps) && !(!c.known && c.rules.some((r) => r.act === 'custom') && wish(said)) && !c.rules.some((r) => (r.act === 'custom' && fated(r.words)) || (r.act === 'make' && /\bmake\b.*\b(?:il)?legal\b/i.test(p.text))); }; const paidFor = (o, l) => l.some((r) => PAYS.has(r.do) && r.act === 'surrender' && J(r.obj) === J(o));
       // "at most five rats a week", where the town pays for rats, is a limit on handing them in
       const handed = (c) => ({ ...c, rules: c.rules.map((r) => (r.do === 'ration' && r.obj && !r.who && (paidFor(r.obj, c.rules) || book.some((l) => !l.asleep && paidFor(r.obj, l.rules))) ? { ...r, do: 'cap', act: 'surrender' } : r)) });
       let ways = apart((sayings?.options ?? []).filter(sound).map(handed)).map((c) => ({ ...c, read: true }));

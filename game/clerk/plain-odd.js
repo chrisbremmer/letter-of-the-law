@@ -10,6 +10,7 @@ const soft = (d, ...notes) => (d && !Array.isArray(d) ? { ...d, soft: true, note
 const noted = (d, ...notes) => (d ? { ...d, notes: [...(d.notes ?? []), ...notes] } : null);
 const fix = (r, more) => ({ mode: 'fix', rules: [r], ...more }), clean = (f) => omit(f ?? {}, 'age', 'each', 'every', 'no', 'only');
 const owns = (t) => (typeof t.obj === 'string' && all(t.obj, new Set([...HELD, ...WARES, 'boat', 'house', 'cart', 'shop'])) ? [{ k: 'owns', obj: t.obj }] : null);
+const GOODS = WARES, OWNED = new Set([...HELD, ...WARES, ...BEASTS, 'boat', 'house', 'cart', 'shop']);
 const WEEKLY = 'You did not say how often. I have put every week.', RANK = 'I do not rank purses. I have put the rich, and the poor.';
 /** So much for whoever keeps one of these. */
 const keeper = (who, t, m, per) => { const c = owns(t); return c && m.p > 0 ? noted({ ...fix({ do: 'subsidise', ...clean(who), if: c, amt: { m, per: per ?? 'week' } }), spare: true }, ...(per ? [] : [WEEKLY])) : null; };
@@ -18,7 +19,7 @@ const under = (who, m, per) => { const g = give(clean(who), m); return g && note
 const plainly = (c) => { if (!c) return c; const { soft: s, guess, ...x } = c; return x; };
 /** From one purse to another. */
 const across = (from, to, m, per, ...notes) => (m.p > 0 && to?.who && !to.is ? noted(fix({ do: 'tax', act: 'live', ...clean(from), amt: { m, per: per ?? 'week' }, to: to.who }, { subject: true }), ...(per ? [] : [WEEKLY]), ...notes) : null);
-const purse = (from, to, pct) => (pct > 0 && pct <= 100 ? soft(fix({ do: 'tax', act: 'own', obj: 'coin', ...clean(from), amt: { n: pct, unit: 'pct', per: 'week' }, ...(to?.who && { to: to.who }) }, { subject: true }), 'I take it every week, from what is in the purse on the day I call.') : null);
+const purse = (from, to, pct) => (pct > 0 && pct <= 100 ? soft(fix({ do: 'tax', act: 'own', obj: 'coin', ...clean(from), amt: { n: pct, unit: 'pct', per: 'week' }, ...(to?.who && { to: to.who }) }, { subject: true }), 'I take it from what is in the purse on the day I call.') : null);
 const WEEK = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 /** So many days of work in a week: he chooses which. */
 const days = (who, n, least) => (n < 1 || n > 6 ? null : soft({ mode: least ? 'must' : 'ban', rules: [{ act: 'work', ...clean(who), when: { days: least ? WEEK.slice(0, n) : WEEK.slice(n) } }], whole: true, subject: true },
@@ -28,6 +29,28 @@ const HERE = 'I look at where it is handed in. I was not there when it was caugh
 const POOREST = '(the)? poorest {n:n2}? (people|persons|households|families|person)?', RICHEST = '(the)? richest {n}? (people|persons|households|families|person)?', EVER = '(all day and night|allday|all day|day and night|night and day|at all times|all night|all hours|round the clock|around the clock|always|all the time)';
 const least = (who, n, it, per) => (per && n > 0 && typeof it.obj === 'string' ? fix({ do: 'require', act: all(it.obj, new Set(['ale', 'gin', 'wine', 'drink', 'cordial'])) ? 'drink' : 'buy', obj: it.obj, ...clean(who), amt: { ...LIMIT(n), per } }, { subject: true }) : null);
 export const ODD = [
+  ['(nobody|{folk}) (may|must|can|shall|should) (not)? sell {thing} under (a|the)? (false|wrong|another) (name|names)', ({ folk: f, thing: t }, i, j, T) => (T[i].w !== 'nobody' && !T.slice(i, j).some((x) => x.w === 'not') ? null : { mode: 'ban', rules: [{ act: 'mislabel', obj: t.obj, ...clean(f) }] })],
+  [`(all)? (the)? (market (sellers|traders)|(sellers|traders|people selling|stalls|stallholders|everyone selling) (in|at) the market) ${TOLL} (pay|pays) ({money}|{pct}) (tax)? (for|of|on)? (everything|anything|all|each thing|what|whatever)? (that)? (they)? (sell)?`, ({ money, pct }) => (money || pct ? fix({ do: 'tax', act: 'sell', obj: 'goods', at: ['market'], amt: money ? { m: money } : { n: pct, unit: 'pct' } }, { subject: true }) : null)],
+  // "bakers must give leftover bread to the hungry": what is left over he cannot see
+  [`({folk}|everyone|people)? ${MUST}? (give|gives|share|shares) (their|the|any|all)? (leftover|leftovers|spare|extra|unsold|old)? {thing} (to|with) (the|people who are)? hungry (people)?`, ({ folk: f, thing: t }) => (all(t.obj, GOODS) ?
+    fix({ do: 'require', act: 'give', obj: t.obj, ...clean(f), to: ['hungry'] }, { subject: true }) : null)],
+  // "anyone who owns a rat must also own a cat"
+  [`(anyone|everyone|people|those|whoever|every house|every household) (who|that|with)? (owns|own|has|have|keeps|keep)? {it:a} ${MUST} (also)? (own|have|keep) (also)? {it:b} (as well|too)?`, ({ a, b }) => (all(a.obj, OWNED) && all(b.obj, OWNED) && a.obj !== b.obj && !Array.isArray(a.obj) ?
+    fix({ do: 'require', act: 'own', obj: b.obj, if: [{ k: 'owns', obj: a.obj }] }, { subject: true }) : null)],
+  // "all bread belongs to the crown"
+  ['(all)? (of)? {thing} (belongs to|belong to|is the property of|are the property of) (me|us|the town|the crown|the king|the queen|the magistrate|the mayor|the state)', ({ thing: t }) => (all(t.obj, OWNED) || all(t.obj, GOODS) ?
+    noted({ mode: 'ban', rules: [{ act: 'own', obj: t.obj }], pen: { kind: 'seize' } }, 'Whoever keeps any has it taken. It comes to the town.') : null)],
+  ['(subsidise|support) {thing} (by|with|at)? {money} (a|per|each|for each|for every)? {thing:u}?', ({ thing: t, money }) => (all(t.obj, GOODS) ? noted(fix({ do: 'bounty', act: 'sell', obj: t.obj, amt: { m: money } }), 'I pay the seller, for each one sold.') : null)],
+  [`(everyone|people|nobody|you|{folk}) (may|can|must|should|shall)? (only)? work (for)? (at most|no more than|only|up to|a maximum of|more than) {n} days (a|per|each|every) week`, ({ folk: f, n }, i, j, T) => { const l = T.slice(i, j).map((t) => t.w), no = l[0] === 'nobody' || l.includes('not');
+    return n > 0 && n < 7 && l.includes('than') && !l.includes('no') && !no ? null : fix({ do: 'cap', act: 'work', ...clean(f), amt: { n, unit: 'time', per: 'week' } }); }],
+  // he cannot see what comes in, only what is in the purse
+  [`(anyone|everyone|people|those|whoever) (who|that)? (earn|earns|make|makes) (more than|over) {money} {per}? ${TOLL} (give|gives|pay|pays|share|shares|donate|donates) (away)? {pct} (of (it|that|this|(the|their)? (money|wages|pay)))? (to {folk})?`,
+    ({ money, pct, folk: f }) => (money.p % 12 || (f && !f.who) ? null : { ...soft(fix({ do: 'tax', act: 'earn', if: [{ k: 'wealth', op: 'gt', n: money.p / 12 }], amt: { n: pct, unit: 'pct' }, ...(f && { to: f.who }) }), 'I take it from each wage. Who earns so much I judge by the purse, and not by the week.') })],
+  // "anyone richer than 200 coins gives half away", "everyone with over a hundred shillings must give the poor a tenth of it"
+  ...[['{those}', ({ those: w }) => w], ['the rich', () => ({ who: ['rich'] })], ['(everyone|people)', () => ({})]].flatMap(([p, who]) => { const pay = `${p} ${TOLL} (give|gives|pay|pays|share|shares|donate|donates|hand|hands|lose|loses)`, OF = '(of)? (it|that|this|(the|their|his)? (money|coin|coins|wealth|fortune|purse|shillings)|what (they|he) (have|has|own|owns))?';
+    const take = (c, to) => (who(c) ? { ...purse(who(c), to ?? { who: ['poor'] }, c.pct ?? 50), soft: false } : null);
+    return [[`${pay} (away)? {pct} ${OF} (away)? to {folk}`, (c) => (c.folk.who ? take(c, c.folk) : null)], [`${pay} {folk} {pct} ${OF}`, (c) => (c.folk.who ? take(c, c.folk) : null)],
+      [`${pay} (away)? {pct} ${OF} (away)?`, (c, i, j, T) => (T.slice(i, j).some((t) => t.w === 'away') ? noted(take(c), 'You did not say to whom. I have put the poor.') : null)]]; }),
   // ---- who has a cat, or nothing -------------------------------------------------------------------------------------------------
   [`(give|pay) {money} {per}? to (every|each|any|all|the)? (${HOUSE}|{folk}|anyone|everyone|people|those|whoever)? (that|who|which|with) ${KEEPS}? (a|an|any|at least one)? {thing}`, ({ money, per, folk: f, thing: t }, i, j, T) => keeper(T.slice(i, j).some((x) => /^(?:house|home|famil)/.test(x.w)) ? { who: ['household'] } : f, t, money, per)],
   [`(every|each|any|all|the)? (${HOUSE}|{folk}|anyone|everyone|people|those|whoever) (that|who|which|with) ${KEEPS}? (a|an|any|at least one)? {thing} (gets|get|receives|receive|earns|is paid|are paid) {money} {per}?`, ({ folk: f, thing: t, money, per }, i, j, T) => keeper(T.slice(i, j).some((x) => /^(?:house|home|famil)/.test(x.w)) ? { who: ['household'] } : f, t, money, per)],

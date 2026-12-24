@@ -39,7 +39,7 @@ const undo = (d, kinds) => (d.length > 1 ? null : strike({ do: kinds, ...(d[0].a
 const PAYING = ['bounty', 'subsidise'], stands = (find) => ({ change: { op: 'stands', find } });
 
 const beastAt = (it, where) => (all(it.obj, new Set([...HELD, 'cart'])) ? { mode: 'ban', rules: [{ act: 'own', obj: it.obj, at: where }] } : null);
-const noted = (d, note) => d && { ...d, notes: [...(d.notes ?? []), note] };
+const noted = (d, note) => d && (note ? { ...d, notes: [...(d.notes ?? []), note] } : d);
 export const MORE = [
   // ---- what is allowed ------------------------------------------------------------------------------------------------------------
   [`{subj} ${CAN} {dos}`, ({ subj: s, dos }) => (s.no || s.only ? null : may(s, dos))],
@@ -366,6 +366,14 @@ export const MORE = [
   ['(do not|never) {habit}', ({ habit: h }) => custom(h, 'ban')], ['{habit}', ({ habit: h }) => (h.known ? custom(h, 'must', {}, { alone: true }) : null)],
   ['{habit}', ({ habit: h }) => ({ bare: true, follows: (d) => (d.said && !d.alone && h.known && !(d.said.who?.only) ? custom(h, d.said.mode, d.said.who) : null) })],
   ['{subj} (now)? {habits}', ({ subj: s, habits: h }) => (s.no ? custom(h, 'ban', s) : s.every ? custom(h, 'must', s) : null)],
+  // "give the poor a loaf every day", "bakers must give one bread to poor people each morning"
+  ...['give {folk:to} (a|an|one|{n}) {thing}', 'give (a|an|one|{n}) {thing} (away|free|for free|for nothing)? to {folk:to}'].map((p) => [`({subj} {mode})? ${p} (each|every|a|per) (day|morning|evening|afternoon|week)`,
+    ({ subj: s, mode: m, to, n, thing: t }, i, j, T) => (!to.who || !all(t.obj, WARES) || (s && (s.no || s.only || m.m !== 'must')) ? null :
+      noted({ mode: 'must', rules: [{ do: 'require', act: 'give', obj: t.obj, ...omit(s ?? {}, 'every', 'each', 'shop', 'age'), to: to.who, amt: { n: n ?? 1, unit: 'item', per: T[j - 1].w === 'week' ? 'week' : 'day' } }], subject: true },
+        /^(?:morning|evening|afternoon)$/.test(T[j - 1].w) ? `I count by the day, and not by the ${T[j - 1].w}.` : ''))]),
+  // no ware of the town's: the buckets are not meant
+  ['({subj} {mode})? drink (more|some|only|clean|fresh|enough|cold)? water', ({ subj: s, mode: m }, i, j, T) => (s && (s.only || m.m === 'only' || (m.m === 'may' && !s.no)) ? null :
+    custom({ words: T.slice(T.findIndex((t, k) => k >= i && t.w === 'drink'), j).map((t) => t.w).join(' '), known: true }, s && (s.no || m.m === 'ban') ? 'ban' : 'must', s ?? {}, s ? {} : { alone: true }))],
   ['only {folk} (may|can|should|must) {habit}', ({ folk: f, habit: h }) => ({ ...custom(h, 'ban'), rules: custom(h, 'ban').rules.map((r) => ({ ...r, unless: [omit(f, 'age')] })) })],
   ['(no|ban|no more|ban on|forbid|outlaw|cancel|scrap|abolish|stop) (all|any|the)? {trap}', ({ trap: h }) => custom(h, 'ban')], [`{trap} ${BE}? (now)? ${ILLEGAL}`, ({ trap: h }) => custom(h, 'ban')], [`{subj} {mode} (wear|have on) {trap}`, ({ subj: s, mode: m, trap: h }, i, j, T) => (h.head !== 'wear' || (s.no && T.slice(i, i + 5).some((t) => /^(?:needs?|has|have)$/.test(t.w))) || s.only || (m.m === 'may' && !s.no) || m.m === 'only' ? null :
     custom(h, (s.no ? m.m !== 'ban' : m.m === 'ban') ? 'ban' : 'must', s))],

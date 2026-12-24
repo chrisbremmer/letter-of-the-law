@@ -66,7 +66,7 @@ function direction(rules, changes, text) {
     if (r.act === 'open' && shut !== open) { if (shut ? (NOT_SHUT.test(low) && !/\b(?:fine|fined|jail)\b/.test(low) ? r.do === 'ban' : order ||
       r.do === 'schedule') : (ban && !no && !limit && !/\b(?:from|to|after|before|between)\b|,/.test(low)) ||
       (order && (no || /\bonly\b/.test(low)))) say(2); continue; }
-    if (ban && !r.amt && !no && !limit && !turned) say(r.pen && (owes || PENALTY.test(low)) ? 0 : must ? 2 : PAID.test(low) || EACHONE.test(low) ? 2 : 1);
+    if (ban && !r.amt && !no && !limit && !turned && !(r.act === 'own' && /\bbelongs? to\b/.test(low))) say(r.pen && (owes || PENALTY.test(low)) ? 0 : must ? 2 : PAID.test(low) || EACHONE.test(low) ? 2 : 1);
     if (r.do === 'ban' && r.who && !r.unless && !r.when && !r.at && !r.obj?.includes?.('goods') && rules.length === 1 &&
       /\bonly\b|\bnobody (?:but|except)\b/.test(low) && !/\bnot\b/.test(low)) say(2);
     // "families cannot be evicted" is not a law about what families do
@@ -87,7 +87,7 @@ function direction(rules, changes, text) {
     if (pays && TAX.test(low) && !/\b(?:free|credit|half|spend|use)\b/.test(low)) say(2);
       if (pays && owes && !TOWN.test(low)) say(/\b(?:gets?|earns?|reward|receives?)\b/.test(low) ? 1 : 2);
       if (pays && !PAID.test(low) && !SUM.test(low)) say(1);
-    if (tax && !TAKEN.test(low) && !HANDED.test(low)) say(SUM.test(low) && !PAID.test(low) ? 1 : 2); if (tax && TOWN.test(low) && !TAX.test(low)) say(2);
+    if (tax && !TAKEN.test(low) && !HANDED.test(low) && !(r.to && /\b(?:gives?|shares?|donates?|hands?|loses?)\b/.test(low))) say(SUM.test(low) && !PAID.test(low) ? 1 : 2); if (tax && TOWN.test(low) && !TAX.test(low)) say(2);
       if (tax && no && !must && !/\bfined?\b/.test(low)) say(1);
     if (!pays && !price && !r.pen && !r.reward && EACHONE.test(low) && SUM.test(low)) say(2);
     if (r.do === 'cap' && /\b(?:double|triple|doubled|raise|increase)\b/.test(low) && !no && !limit) say(2);

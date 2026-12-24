@@ -5,6 +5,7 @@
 import { habitOk, canon, findLaws, validateChange, validateRule } from './rules.js';
 import { learn, PEOPLE, PLACES, STATES, THINGS, tokens, UNITS } from './plain-words.js';
 import { DAYLIST, dayOf, FILL, FREES, LAWS, PARTS, PEN, PRICED, SCOPES, TAILS, TIMES, VERBS } from './plain-laws.js';
+import { AGES } from './plain-parts.js';
 import { MORE, MOREPARTS } from './plain-more.js';
 import { ODD } from './plain-odd.js';
 import { swung } from './plain-turns.js';
@@ -115,10 +116,10 @@ const join = (l) => { const o = {}; for (const x of l) for (const k of Object.ke
 const THOSE = ready([
   ['who (is|are) {folk}', ({ folk: f }) => f], ['who (is|are) {state}', ({ state }) => ({ is: [state] })],
     ['{state}', ({ state }) => ({ is: [state] })],
-  ['who (is|are)? (under|below|younger than) {n}', ({ n }) => ({ if: [{ k: 'age', op: 'lt', n }] })],
-  ['who (is|are)? (over|above|older than) {n}', ({ n }) => ({ if: [{ k: 'age', op: 'gt', n }] })],
+  ...AGES.map(([p, f]) => [`(who (is|are))? ${p}`, f]),
   ['(who (has|have)|with) (more than|over) {money}', ({ money }) => (money.p % 12 ? null :
     { if: [{ k: 'wealth', op: 'gt', n: money.p / 12 }] })],
+  ['(who (is|are))? richer than {money}', ({ money }) => (money.p % 12 ? null : { if: [{ k: 'wealth', op: 'gt', n: money.p / 12 }] })],
   ['(who (has|have)|with) (more than|over) {n}', ({ n }) => ({ if: [{ k: 'wealth', op: 'gt', n }] })],
   ['(who (has|have)|with) (none|nothing|no (money|coin|coins|shillings|cash))', () => ({ if: [{ k: 'wealth', op: 'lt', n: 1 }] })],
   ['(who (has|have)|with) (less than|under) {money}', ({ money }) => (money.p % 12 ? null :
@@ -499,6 +500,9 @@ function parse(text, t, { book = [], down = false }, most = 6) {
   const said = options.map((o) => o.own && o.rules.length === 1 && o.rules[0].words);
     if (options.length > 1 && said.every(Boolean)) { const least = said.reduce((a, b) => (b.length < a.length ? b : a));
     if (said.every((w) => w.startsWith(least))) for (let k = options.length; k--;) if (said[k] !== least) options.splice(k, 1); }
+  // "a shilling to each person who has none": the same law with and without "every week"
+  const timeless = (o) => J(o.rules.map((r) => (r.amt?.per === 'week' ? { ...r, amt: omit(r.amt, 'per') } : r)));
+  for (let k = options.length; k--;) if (options.some((y) => y !== options[k] && J(y.rules) !== J(options[k].rules) && timeless(y) === J(options[k].rules))) options.splice(k, 1);
   // the same in a row of deeds: "run, or spit" in the tavern
   const longer = (x, y) => x !== y && x.rules.length > 1 && x.rules.length === y.rules.length && x.rules.every((r, i) => r.act === y.rules[i].act && (r.words ?? '').startsWith(y.rules[i].words ?? '')) && x.rules.some((r, i) => (r.words ?? '') !== (y.rules[i].words ?? ''));
   for (let k = options.length; k--;) if (options.some((y) => longer(options[k], y))) options.splice(k, 1);
@@ -506,7 +510,7 @@ function parse(text, t, { book = [], down = false }, most = 6) {
   for (const o of options) { const [a, ...l] = o.rules, bare1 = (r) => J(omit(r, 'words', 'at', 'when')), end = l.at(-1); if (!l.length || !o.rules.every((r) => r.act === 'custom' && bare1(r) === bare1(a)) || !o.rules.every((r) => (J(r.at) === J(end.at) && J(r.when) === J(end.when)))) continue;
     const w = o.rules.map((r) => r.words), words = `${w.slice(0, -1).join(', ')} ${a.do === 'ban' ? 'or' : 'and'} ${w.at(-1)}`; if (habitOk(words)) o.rules = [{ ...end, words }]; }
   // "jail for a week": the week is the prisoner's, not the law's
-  const days = (r) => [].concat(r.pen ?? []).some((p) => p.kind === 'jail' && p.n), open = (r) => r.weeks && [].concat(r.pen ?? []).some((p) => p.kind === 'jail' && !p.n);
+  const days = (r) => [].concat(r.pen ?? []).some((p) => (p.kind === 'jail' || p.kind === 'shame') && p.n), open = (r) => r.weeks && [].concat(r.pen ?? []).some((p) => (p.kind === 'jail' || p.kind === 'shame') && !p.n);
   if (options.some((o) => o.rules.some(days))) for (let k = options.length; k--;) if (options[k].rules.some(open)) options.splice(k, 1);
   // what he would swear to goes before what he only offers
   if (options.every((o) => o.guess || (stands && o.soft)) && (allow.length || stands || say)) options.length = 0;

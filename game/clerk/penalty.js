@@ -9,7 +9,7 @@ const YOU = "(?:you|they|he|she|we|the offender|offenders|the culprit)(?:'ll|'re
 const OR = new RegExp(`^(.+?)(?:(?:,|\\.)? (or else|otherwise|or)|(?:,| and| with)? (on pain of|(?:up)?on penalty of|under (?:pain|penalty) of|punishable by|punished (?:by|with)|(?:the )?(?:penalty|punishment) (?:is|being|will be|shall be)))[, ]+(?:(${YOU}) )?(${MADE})(.+)$`, 'i');
 const THIEF = /^(?:all |any |every |each |the |a |convicted )*(thie(?:f|ves)|robbers?|burglars?|smugglers?) ((?:will|shall|must|should|has to|have to|gets? to)(?: be)?) (.+?)$/i, IF = new RegExp(`^(?:if|when|whenever) (?:you|someone|anyone|somebody|anybody|they|a person|people|any person|we) (.+?)(?:,|, then| then)? ${YOU} (${MADE})(.+)$`, 'i'), WHO = /^(?:whoever|any ?one who|any ?body who|every ?one who|those who|people who|all who) (.+?) ((?:will|shall|must|should|has to|have to|gets? to)(?: be)?|goes|go|gets?|is|are|loses?|spends?|faces?|does|do) (.+)$/i;
 /** "Do it and you go to jail", "kick a dog, get kicked out". What he gets may also be a reward, and then it is none of this. */
-const AND = new RegExp(`^(?!(?:if|when|whenever|every|any|all|no|nobody|the|a|an) ?\\b)(.+?)(?:(?:,? and(?: then)?|,(?: then)?|[.;]) ${YOU} (?=${MADE}\\w)|,(?: and)? (?=(?:go to|get|lose|pay|spend|face|wear) ))(${MADE})(.+)$`, 'i');
+const AND = new RegExp(`^(?!(?:if|when|whenever|every\\w*|any\\w*|all|no|nobody|the|a|an|people|we|they|you|he|she|it|there)\\b)(.+?)(?:(?:,? and(?: then)?|,(?: then)?|[.;]) ${YOU} (?=${MADE}\\w)|,(?: and)? (?=(?:go to|get|lose|pay|spend|face|wear) ))(${MADE})(.+)$`, 'i');
 const GOOD = /^(?:(?:be )?(?:paid|rewarded|given)|win|earn|receive|keep|have|get)?\s*(?:(?:to )?(?:keep|win|earn)|a (?:reward|prize|bonus|medal|free)|free|(?:\d+|an?|one|two|three|four|five|ten|six\w*|half a|some|double|more|extra) ?(?:c|s|p|coins?|shillings?|pence|sixpence|money|pay|food|bread|ale|loaf|loaves|pints?|cake)\b|sixpence|money|paid)/i;
 const FIGURE = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 }, SPAN = { hour: 1, day: 1, night: 1, week: 7, month: 28 };
 /** "for two nights", in days, or undefined. */
@@ -49,7 +49,7 @@ export function toll(text, { facts = null, book = [] } = {}) {
   if (m) { const [, rest0, or, pain, you, , what] = m, rest = rest0.replace(/ (?:is|are|shall be|will be)$/i, ' is forbidden'), bare = /^or$/i.test(or ?? '') && !you; if (rest.split(' ').length > 1 && !(bare && !/^(?:jail|prison|the stocks|a fine|banish\w*|exile|lose|forfeit|face|be \w+ed)\b/i.test(what))) {
     const p = penaltyOf(what, facts, book); if (p) return { ...p, rest, said: s.slice(rest0.length).replace(/^[,. ]+/, ''), pain: Boolean(pain) }; } }
   m = AND.exec(s); if (m) { const act = m[1][0].toLowerCase() + m[1].slice(1), [, , how, what] = m, not = /^(?:do not|don't|dont|never|fail to|refuse to|forget to) (.+)$/i.exec(act), verb = (not ? not[1] : act).split(' ')[0], paid = !/^(?:pay|owe|lose|forfeit)\b/i.test(what) && !/\b(?:pay|owe|lose)\b/i.test(how) && GOOD.test(what);
-    if (!paid && !/\bgets? to\b/i.test(how) && !/\byou\b/i.test(act) && (isVerb(verb.toLowerCase()) || CLEAR.has(penaltyOf(what, facts, book)?.pen.kind) || plain(`nobody may ${act}`, { book })?.options.some((c) => !c.soft))) { const p = penaltyOf(what, facts, book); if (p) return { ...p, rest: not ? `everyone must ${not[1]}` : `nobody may ${act}`, said: what, turned: true, act: true }; } }
+    if (!paid && !/\bgets? to\b/i.test(how) && !/\byou\b/i.test(act) && (isVerb(verb.toLowerCase()) || (CLEAR.has(penaltyOf(what, facts, book)?.pen.kind) && !penaltyOf(what, facts, book).near) || plain(`nobody may ${act}`, { book })?.options.some((c) => !c.soft))) { const p = penaltyOf(what, facts, book); if (p) return { ...p, rest: not ? `everyone must ${not[1]}` : `nobody may ${act}`, said: what, turned: true, act: true }; } }
   m = IF.exec(s); let deed = m?.[1], what = m?.[3]; if (!m && (m = WHO.exec(s))) { deed = m[1]; what = /^(?:will|shall|must|should|has|have|gets? to|is|are)/i.test(m[2]) ? m[3] : `${m[2].replace(/^goes$/i, 'go').replace(/^does$/i, 'do').replace(/^(get|lose|spend|face)s$/i, '$1')} ${m[3]}`; }
   if (!m && (m = THIEF.exec(s))) { deed = /^smug/i.test(m[1]) ? 'smuggle' : 'steal'; what = m[3].replace(/,? (?:for |with )?(?:no|without) (?:pay|wages|money)$|,? unpaid$/i, ''); }
   // "anyone who brings a rat gets a shilling": nobody is fined for that
@@ -60,4 +60,11 @@ export function toll(text, { facts = null, book = [] } = {}) {
   // town work for a deed that is no offence is only a duty: "if you own a dog you must clean the street"
   if (p.toil && !no) { const r = plain(rest, { book })?.options[0]?.rules[0]; if (!r || !/^(?:steal|fight|noise|cheat|smuggle|dump|insult|hoard|evict|mislabel|beg|gamble)$/.test(r.act)) return null; }
   return { ...p, rest, said: what, turned: true };
+}
+const TURN = /\b(first|1st|second|2nd|third|3rd)(?: (?:time|offen[cs]e|theft|strike|go))?[ :,-]*(?:is |means |gets? |=)?(?:you )?(.+?)(?=[,;.]? *(?:and |then )*\b(?:second|2nd|third|3rd)\b|$)/gi;
+/** "First theft a fine, second theft jail, third theft banishment": one deed and a penalty for each time. The deed, or null, and the penalties. */
+export function ladder(text, { facts = null, book = [] } = {}) {
+  const s = String(text).toLowerCase().replace(/[.!]+$/, ''), l = [...s.matchAll(TURN)]; if (l.length < 2 || l.length > 3) return null; const lead = s.slice(0, l[0].index).replace(/[ :,.;-]+$/, '').replace(/^(?:for|if you|anyone who) /, '');
+  const pen = l.map((m) => penaltyOf(m[2].replace(/^(?:a |an )?(warning|fine)$/, '$1').replace(/^fine$/, 'a fine of 6 shillings'), facts, book)); if (pen.some((p) => !p || p.near)) return null;
+  return { deed: lead || (/theft|steal/.test(s) ? 'steal' : null), pen: pen.map((p) => p.pen), notes: pen.map((p) => p.note).filter(Boolean) };
 }

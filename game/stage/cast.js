@@ -95,7 +95,7 @@ export function createCast(b, rig, opt = {}) {
     else if (new1 || (heed[i] += dt) > ((i * 37) % 23) * 0.022) { sees[i] = p.look[i]; heed[i] = 0; }
     const l = sees[i]; if (l >= 0 && l < N && !going) {
       const a = clamp(wrap(Math.atan2(p.x[l] - x, p.z[l] - z) - yaw), -1.1, 1.1); o.h[1] = o.h[1] * 0.3 + a * 0.7; o.b[1] += a * 0.25; }
-    if (P.um || P.hood) { const w = env.wet > 0.3 && !(P.um && (def?.where === 'B' || o.legs)) ? 1 : 0;
+    if (P.um || P.hood) { const w = env.wet > 0.3 && !(P.um && (def?.where === 'B' || o.legs || p.marks[i] & 128)) ? 1 : 0; // 128 is MARKS.BARE: the face a card is about
       damp[i] += (w - damp[i]) * (new1 ? 1 : Math.min(1, dt * 3)); if (damp[i] < 0.004) damp[i] = 0; const s = Math.max(TINY, damp[i]);
       if (P.um) { P.um.scale.setScalar(s); P.um.rotation.x = -tip * 0.8; P.um.rotation.z = S(q * 1.1) * 0.04 - roll * 0.05 - list;
         P.um.sleep = !damp[i]; if (damp[i] > 0.5) { at3(o.aR, -0.75, 0, 0.05); at3(o.eR, -1.15, 0, 0.1); } } else {

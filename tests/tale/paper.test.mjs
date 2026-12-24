@@ -284,7 +284,8 @@ if (process.env.SHOW) for (const [name, t] of [['win', win()], ['famine', win({ 
   console.log(`\n== ${name}, ${p.words} words\n${JSON.stringify({ ...p, copyText: undefined }, (k, v) => (v?.fills ? v.text : v), 1)}\n${p.copyText}\n${liveAsk(p)?.prompt}`); }
 
 test('a loan entered on the Monday after does not make one week two', () => {
-  const t = term({ weeks: 1, how: 'none', write: (rec, at) => { at(BASE + 7, 0); rec.treasury({ balance: 1900, sum: 300, why: 'loan' }); } });
+  let rec, at; const t = term({ weeks: 1, how: 'none', write: (r, a) => { rec = r; at = a; } });
+  at(BASE + 7, 0); rec.treasury({ balance: 1900 }); t.log = createLog([-2, -1, 0, 1, 2, 3].map((w) => rec.week(w)));
   const p = compose({ ...t, ending: { ...t.ending, how: 'resigned' }, weeks: [{ stops: [] }] }); assert.match(p.copyText, /^I governed Port Verbatim for 1 week\./m);
   assert.match(compose({ ...t, ending: { ...t.ending, how: 'resigned' } }).copyText, /for 2 weeks/, 'the log alone cannot know');
 });

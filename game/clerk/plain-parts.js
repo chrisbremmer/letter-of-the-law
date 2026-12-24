@@ -18,6 +18,14 @@ const QTY = [['{it}', ({ it }) => it], ['(any)? (more than|over) (a|{n}) {thing}
   ['(only|just) (a|{n}) {thing}', Q('only')], ['{n} {thing}', Q('is')], ['{n} or more {thing}', Q('orMore')],
     ['{n} {thing} or more', Q('orMore')], ['{n} (single)? {thing} at most', Q('most')], ['{n} {thing} at least', Q('least')]];
 /** Smaller patterns, by the name of their slot. */
+const YEARS = '(years old|years of age|years)?', OLD = (op, n) => ({ k: 'age', op, n });
+/** An age, after "who is", "aged" or nothing: "over 16", "65 or older", "between 16 and 65". */
+export const AGES = [
+  [`(aged)? (under|below|younger than) (the age of)? {n} ${YEARS}`, ({ n }) => ({ if: [OLD('lt', n)] })], [`(aged)? (over|above|older than) (the age of)? {n} ${YEARS}`, ({ n }) => ({ if: [OLD('gt', n)] })],
+  [`(aged)? {n} (years old|years of age|years)? (or|and) (over|older|above|up|upwards)`, ({ n }) => ({ if: [OLD('gte', n)] })], [`(aged)? {n} ${YEARS} (or|and) (under|younger|below)`, ({ n }) => ({ if: [OLD('lte', n)] })],
+  [`(between|aged|aged between|from) (the ages of)? {n} (and|to) {n:m} ${YEARS}`, ({ n, m }) => (m > n ? { if: [OLD('gte', n), OLD('lte', m)] } : null)],
+  [`(over|above|older than) {n} (and|but) (under|below|younger than) {n:m}`, ({ n, m }) => (m > n ? { if: [OLD('gt', n), OLD('lt', m)] } : null)],
+];
 export const PARTS = {
   often: [['once {per}', ({ per }) => ({ n: 1, per })], ['twice {per}', ({ per }) => ({ n: 2, per })],
     ['{n} (time|times) {per}', ({ n, per }) => ({ n, per })], ['(every|each) (week|month)', (c, i, j, T) => ({ n: 1, per: T[i + 1].w })]],
@@ -55,7 +63,7 @@ export const PARTS = {
   ],
   homes: [['(every|each|any|all) (single)? (house|household|home|family|houses|households|homes|families)', () => ({ ...each })],
     ['(houses|households|homes|families)', () => ({ ...each })], ['(a|the) (house|household|home|family)', () => ({ ...each })]],
-  thoseat: [['(who (is|are))? (under|below|younger than) {n}', ({ n }) => ({ if: [{ k: 'age', op: 'lt', n }] })],
+  thoseat: [...AGES.map(([p, f]) => [`(who (is|are))? ${p}`, f]),
     ['who (is|are) {state}', ({ state }) => ({ is: [state] })]],
   out: [['(out|outside|outdoors|out of doors|going out|on the (street|streets)|on the streets|out and about|out (on|in) the (street|' +
     'streets))',

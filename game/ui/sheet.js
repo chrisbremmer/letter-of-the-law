@@ -24,7 +24,7 @@ export function mount(root, game, stage) {
   const defs = art(WAX, '0 0 1 1'); defs.setAttribute('class', 'aside'); root.append(defs);
   const sheet = leaf(root, stage, { cls: 'main law' }), $ = (q) => sheet.el.querySelector(q);
   const go = (what, more = {}) => game.do({ do: what, ...more });
-  let shown = [], box = null, touched = false, timers = [], spared = new Map(), hinted = 0, pen = false, building = false;
+  let shown = [], box = null, touched = false, timers = [], spared = new Map(), hinted = 0, pen = false, penned = '', building = false;
   // two pieces that live longer than one drawing of the sheet: the sentence whose words can be pressed, and what Claude makes of a law
   const bench = h('div', {}), builder = mountBuilder(bench, game, stage), larger = h('div', { class: 'larger', hidden: true });
   const later = (fn, ms) => timers.push(setTimeout(fn, ms)), hush = () => { timers.forEach(clearTimeout); timers = []; };
@@ -79,6 +79,11 @@ export function mount(root, game, stage) {
     const p = state.monday.problem, book = standing(state), mend = state.pinned ? [state.pinned] : state.monday.mend ?? [];
     box = h('textarea', { id: 'draft', rows: '1', maxlength: String(ALL), placeholder: 'Write it as you would say it.', enterkeyhint: 'go',
         autocomplete: 'off', 'aria-describedby': 'draft-left', spellcheck: 'true' }); box.value = state.draft;
+    // what the pen wrote was only a hint: whoever then goes to write has a clean line, not a caret in the middle of it
+    const clean = () => { if (penned && box.value === penned) { box.value = ''; $('#read')?.classList.remove('ready'); sizeUp(); go('type', { text: '' }); }
+      penned = ''; };
+    penned = ''; box.addEventListener('pointerdown', clean); box.addEventListener('paste', clean);
+    box.addEventListener('keydown', (e) => { if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) clean(); });
     box.addEventListener('input', () => { touched = true; hush(); sizeUp(); go('type', { text: box.value }); });
     box.addEventListener('keydown',
         (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && (box.value.trim() || e.ctrlKey
@@ -105,7 +110,7 @@ export function mount(root, game, stage) {
       if (!ok()) return; $('.ticket')?.classList.remove('stir'); box.classList.add('penned'); pen = true;
       if (!reduced()) for (let i = 1; i < first.text.length; i++) { if (!ok()) return; box.value = first.text.slice(0, i); grow();
           await new Promise((r) => setTimeout(r, 38)); }
-      if (!ok()) return; pen = false; box.value = first.text; sizeUp(); await go('type', { text: first.text }); $('#read')?.classList.add('ready');
+      if (!ok()) return; pen = false; box.value = penned = first.text; sizeUp(); await go('type', { text: first.text }); $('#read')?.classList.add('ready');
           say(`The pen has written: ${first.text}`);
     }, 12000);
   }

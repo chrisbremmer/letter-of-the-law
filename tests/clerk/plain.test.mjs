@@ -154,7 +154,8 @@ test('a law that only allows something is never read as the ban, and never as an
   for (const t of ['It shall not be unlawful to sell bread on a Sunday', 'Nobody is forbidden from fishing', 'fishing is not a crime', 'dont ban bread', 'legalise gin', 'people are free to sing',
     'nobody will be punished for stealing', 'Bakers may sell bread', 'children may whistle on sunday', 'I would not object if the shops stayed open all night']) {
     const r = town.read(t, ctx); sound(r, t, runs); assert.equal(r.sheet, null, t); assert.match(r.say, /allowed already/, t);
-    assert.ok(!r.offers.some((o) => o.sheet.rules.some((q) => q.do === 'ban' || q.do === 'schedule')), `${t}: ${r.offers.map((o) => o.text)}`); }
+    // a ban on keeping them from it is on their side
+    assert.ok(!r.offers.some((o) => o.sheet.rules.some((q) => (q.do === 'ban' && !/^forbid /.test(q.words)) || q.do === 'schedule')), `${t}: ${r.offers.map((o) => o.text)}`); }
   for (const t of ['Nobody has to work on Sundays', 'From tomorrow, shops need not close on Sunday', 'work is optional on sundays']) { const r = town.read(t, ctx); assert.equal(r.sheet, null, t); }
   // and when a law stands in the way, it goes
   const book = [{ id: 'L1', text: 'No gin.', rules: fromShort('ban sell gin') }]; const r = town.read('people may sell gin again', { book, week: 2 });

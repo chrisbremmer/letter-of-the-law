@@ -1150,7 +1150,7 @@ Cue { slot, act, who, spot, at, good, other, n, ref }    // moments to stage, ea
 Eighty-four slots in 45 seconds leave about half a second each, and the town is 50 units wide. Nobody can walk to work in half a second. So the week is **not** played at an even pace.
 
 - A **hold** shows one slot for 4 to 9 seconds, at a natural walk. Opening, stops and Sunday are holds.
-- A **sweep** runs up to 30 slots in 2 to 4 seconds. The camera travels and people scurry like clockwork at up to 9 units a second.
+- A **sweep** runs up to 30 slots in 2 to 4 seconds; journeys of the camera between stops take 1.4 seconds at most. The camera travels and people scurry like clockwork at up to 9 units a second.
 - **One night at most in a sweep.** Thirty slots are two and a half days, and turning the light for each would flash the whole screen and redraw the town's shadow map (608,000 triangles) every time. So a sweep goes from the light it starts in to the light it ends in, through at most one night. Days in between show only on the day ribbon.
 - **The door rule.** A resident may appear or vanish only through a door, at a stair top, in the arch, or outside the picture. Anyone who cannot reach the next place in time does one of these. Nobody pops, fades, or passes through a wall in shot.
 

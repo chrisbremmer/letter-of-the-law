@@ -5,10 +5,11 @@ import { literal, bareOf, doing, fated, isVerb, plural, squeeze, twain, undo } f
 import { unframe } from './plain-frame.js';
 import { friendIn, jest, ROUNDS } from './jests.js';
 import { goal } from './goals.js';
+import { ladder } from './penalty.js';
 import { plain } from './plain.js';
 import { nounsIn } from './offline/nouns.js';
 import { open } from './shelf.js';
-import { validateRule } from './rules.js';
+import { habitOk, validateRule } from './rules.js';
 import { BEASTS } from './plain-verbs.js';
 import { OBJ } from './words.js';
 
@@ -144,6 +145,8 @@ function forfeit(text, facts, book) {
 const KIND = new RegExp(`^(?:the town (?:will |shall |must )?(?:gives?|pays?|hands? out) |(?:i|we) (?:will )?(?:give|pay) |give |pay )?(?:out )?${N.replace(')', '|an?)')}? ?(?:free |whole |full )?`
   + '([a-z]+(?: of [a-z]+)?),? (?:for|to|in return for) (.+)$', 'i');
 export function inKind(text, book) {
+  const steps = ladder(text, { book }), deed = steps?.deed && plain(`nobody may ${steps.deed.replace(/^(?:no|nobody may|do not|don't) /, '').replace(/^\w+/, (w) => doing(w) ?? w)}`, { book })?.options;
+  if (deed?.length === 1 && deed[0].rules.length === 1 && deed[0].rules[0].do === 'ban') { const rules = [{ ...deed[0].rules[0], pen: steps.pen }]; if (!validateRule(rules[0]).length) return { ...deed[0], rules, guesses: [...deed[0].guesses, ...steps.notes], read: true, steps: true }; }
   const m = KIND.exec(bareOf(text)); if (!m || /\b(?:coins?|shillings?|pence|sixpences?|penny|bob|quid|tax|fine|licen[cs]e|day|week|percent)\b/.test(m[2])) return null;
   const good = PAID_IN[m[2]] ?? nounsIn(m[2]).at(-1)?.key; if (!OBJ[good]?.goods || BEASTS.has(good)) return null;
   const to = m[3].replace(/^(?:every ?one|any ?one|every ?body|any ?body|whoever|people|those|the person|each person)(?: who| that)? /, 'anyone who ');
@@ -196,6 +199,9 @@ export function guess(text, { book = [], facts = null } = {}) {
     const note = `It covers everybody, and not only ${friend.name.replace(/^your /, 'your ')}.`, r = wide && reading(inside, book), more = wide ? literal(wide, hoursOf(book)) : [];
     const crown = /^(.+?) is (?:the |our )?(?:king|queen|boss|god|mayor|emperor|best)\b.*?\b(?:and|so) (.+)$/i.exec(text); if (crown) near.push(...literal(crown[2].replace(/\b(?:him|her|them)\b/i, friend.name), hoursOf(book)));
     for (const x of crown ? [] : [...(r ? [r] : []), ...more]) near.push({ ...x, left: [note, ...x.left], read: true });
+    // the tavern keeper can be told what a register cannot: "let Dave into the tavern"
+    const shutOut = door && door.exec(wide), inn = shutOut && lead && !own && !friend.sort && /^(?:the |a |any |all )?[a-z]+/i.exec(wide.slice(shutOut.index + shutOut[0].length))?.[0], barred = inn && `let ${friend.name} into ${inn}`;
+    if (barred && habitOk(barred)) near.unshift({ rules: [{ do: 'ban', act: 'custom', words: barred }], changes: [], left: ['It binds whoever keeps the door. I count who lets him in.'], read: true });
     const drink = /\b(?:round|drinks?|pints?|beers?|bar|tab|bill)\b/i.test(text) ? ROUNDS.map(law) : [];
     return { say: fun && /owe|owing|back/i.test(text) ? fun.say : crown ? 'I can change what an office does. I cannot change who sits in it.' : CALLED(friend.name[0].toUpperCase() === friend.name[0] ? friend.name : `“${friend.name.replace(/^your /, 'my ')}”`),
       list: [...(friend.sort || !lead ? words : []), ...near.map((x) => ({ ...x, read: true })), ...(fun?.laws ?? []).map(law), ...drink, ...(friend.sort || !lead ? [] : words.filter((w) => !/^see that|^let | if an? [\w-]+$/.test(w.words)))], first: true, fun: true, friend: true };

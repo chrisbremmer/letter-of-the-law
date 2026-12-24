@@ -16,7 +16,7 @@ const { HIDDEN } = MARKS, REACH = 4, TOWER = GAG_IDS.indexOf('barrows'), PUSHED 
 // how far each shot stands off, best first
 const FAR = { act: [10.5, 8.5, 12.5], hero: [6.5, 7] };
 // places that have been chosen by eye: by site, where to stand, and from where it looks best. The arch: beside the way the animals take
-const CHOSEN = { 39: { x: 16.9, z: -1, az: -0.48, el: 0.1, far: [8.5, 9.5, 7.5], room: 1.15 } };
+const CHOSEN = { 39: { x: 16.9, z: -1, az: -0.48, el: 0.1, far: [8.5, 9.5, 7.5], room: 1.15, beside: 0.6 } };
 const LENS = { act: 30, hero: 28 };
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const turnTo = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
@@ -169,6 +169,10 @@ export function createLead({ phone = () => false } = {}) {
     for (const [j, a] of aside) { if (!a.way || skip.has(j)) continue; if (snap.people.marks[j] & HIDDEN) { aside.delete(j); continue; }
       a.tx = a.tz = 0; if (walk(snap, crew, j, false, dt, sweep ? 6 : 1.4, cut) < 0.01) aside.delete(j); } }
 
+  /** On a narrow screen the wide shot of a chosen place looks a little past the person, at what comes out of the door beside them. */
+  function place(e, name, x, z) {
+    const c = name === 'act' && phone() ? Object.values(CHOSEN).find((q) => Math.hypot(q.x - x, q.z - z) < 0.6) : null, by = c?.beside ?? 0;
+    e.x = x + Math.cos(e.az) * by; e.z = z - Math.sin(e.az) * by; }
   /** Aims one of the two free shots at x, z. */
   function aim(name, x, z, snap, { who = -1, keep = false } = {}) {
     const e = EYE[name], k = who >= 0 ? ROSTER[who]?.look?.scale ?? 1 : 1, p = snap?.people,
@@ -187,7 +191,7 @@ export function createLead({ phone = () => false } = {}) {
       if (!best || c.cost < best.cost) best = c; }
     Object.assign(e, { x, z, y: ground(x, z) + (name === 'hero' ? 0.74 * k : 0.95), az: best.az, el: best.el, d: best.d,
       fov: LENS[name], ap: name === 'hero' ? 0.3 : 0.2 });
-    solved = { x, z }; shot = name; space = set?.room ?? 0; about = who; spot = best; wait = 0; return best;
+    place(e, name, x, z); solved = { x, z }; shot = name; space = set?.room ?? 0; about = who; spot = best; wait = 0; return best;
   }
   /**
    * A street that has caught on: the camera goes along it from door to door, on a track. doors: { x, z, yaw }, one for each person, in
@@ -214,7 +218,7 @@ export function createLead({ phone = () => false } = {}) {
   function follow(snap, name, x, z, dt, opt) {
     wait += dt; const e = EYE[name], far = Math.hypot(x - solved.x, z - solved.z);
     if (opt.cut || (far > 0.7 && wait > 2.4)) return aim(name, x, z, snap, { ...opt, keep: !opt.cut });
-    e.x = x; e.z = z; return null; }
+    place(e, name, x, z); return null; }
   return { star, room, home, crowd, aim, street, along, depart, follow, aside, wood: (snap) => wood(snap, []), get result() { return spot;
     }, get about() { return about; },
     forget() { aside.clear(); solved = { x: NaN, z: NaN }; shot = ''; } };

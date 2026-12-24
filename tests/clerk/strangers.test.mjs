@@ -86,7 +86,7 @@ cats are in charge | left the room | cat
 rats get their own house | left the room | rat
 whoever is tallest pays for the drinks | tape | round|ale|drinks
 bald men pay no tax | who is | pays the town
-last one to finish their pint pays the bill | stand there | round|ale
+last one to finish their pint pays the bill | stand there | round|ale|pay the bill if last
 wifes are always right | Both sides | argue|agree
 Mike owes me a tenner | books | lend|borrowed|given
 whoever smelt it dealt it | nose | fart|wash|rubbish
