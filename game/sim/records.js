@@ -25,8 +25,17 @@
 //   TRUST     a change of 1 or more is an event of its own. Smaller ones make one event a day for each reason and law, with who -1.
 //   LOSS LARDER INCOME SOURCE MAKE STOCK   one record a day for each key in MERGE below.
 //             SOURCE counts by the day, so "since the law began" is a sum from that day on.
+//
+// QUEUE is called once a day for each shop, and kept as one record for each two hours in which somebody waited there: see queue().
+//
+// THREE THINGS NOBODY CALLS, because the recorder sees them for itself (it reads the town, and never writes to it):
+//   LARDER.used      what the ovens and the other kitchens took to make what MAKE says they made.
+//   INCOME shopping  what somebody paid for their own basket that day, taken out of `cost`. A SALE always stands beside it. Dealing stays
+//                    `cost`: ingredients, goods bought to sell on, smuggled loads, rent, and whatever was swapped.
+//   ITEM             the same bucket, from hand to hand: see tokens() below.
+// VISIT and SLEEP are written by sim/playback.js, for the weeks it plays. RERUN: rerun(), at the end of this file, for sim/term.js.
 // LEDGER, END and a TRUST with `new` belong to the week that has just ended, and are stamped so even without when('dusk').
-import { SPOTS } from './data.js';
+import { SPOTS, AX } from './data.js';
 import { ROSTER } from '../data/roster.js';
 
 // Events: plain objects. The fields are those of section 7.3. @ marks a person, a list of people, or a list of { who, ... }.
@@ -42,7 +51,7 @@ const EVENTS = {
   FINE: 'who@ law act good sum paid spot by@ payer@ days', PATROL: 'spot checked', INSPECT: 'home who@ law items passed',
   REPORT: 'who@ about@ act law paid true', LEND: 'from@ to@ good n outSlot backDay backSlot', ITEM: 'item good holders@',
   SWAP: 'a@ b@ gaveGood gaveN gotGood gotN spot covert law', QUEUE: 'firm spot order@ turnedAway@',
-  SHIP: 'cargo price sold buyers@ soldOutSlot', LANDING: 'who@ good n declared due law', MAKE: 'firm good n unitCost',
+  SHIP: 'cargo good brought price sold buyers@ soldOutSlot', LANDING: 'who@ good n declared due law', MAKE: 'firm good n unitCost',
   TAX: 'who@ law good n sum', WOKEN: 'who@ home firm', LICENCE: 'who@ law price left', TRADE: 'who@ from to law',
   THEFT: 'who@ owner@ good n back', GIFT: 'from@ to@ good n', SAW: 'who@ about@ act law forgone', BOND: 'a@ b@ now turned why',
   LOAN: 'lender@ sum law', END: 'how week breadDays trust purse', BOAT: 'who@ order slot arrangedDay',
@@ -52,7 +61,7 @@ const EVENTS = {
 // slot and spot: -1 if none. The others are numbers, 0 if none. true and false are kept as 1 and 0.
 const TABLES = {
   SUPPER: 'who:who ate:u8 good:word from:word giver:who nights:u16', MONEY: 'who:who coins:f32', HOLD: 'who:who good:word n:f32',
-  LOSS: 'good:word n:f32 why:word', LARDER: 'food:word made:f32 landed:f32 eaten:f32 handed:f32',
+  LOSS: 'good:word n:f32 why:word', LARDER: 'food:word made:f32 landed:f32 eaten:f32 handed:f32 used:f32',
   SALE: 'slot:i8 seller:who buyer:who made:word named:word n:f32 price:f32 spot:i8 covert:u8 law:word',
   PRICE: 'seller:who made:word named:word price:f32', STOCK: 'firm:u8 good:word open:f32 close:f32 soldOutSlot:i8',
   HOURS: 'firm:u8 mask:u16 usual:u16', INCOME: 'who:who source:word sum:f32',
@@ -74,7 +83,7 @@ const PEOPLE = Object.fromEntries([...marked(EVENTS, '@'), ...marked(TABLES, ':w
 
 // key: what makes two calls of one day the same record. add: fields that add up. Any other field takes its latest value.
 const MERGE = {
-  LOSS: { key: ['good', 'why'], add: ['n'] }, LARDER: { key: ['food'], add: ['made', 'landed', 'eaten', 'handed'] },
+  LOSS: { key: ['good', 'why'], add: ['n'] }, LARDER: { key: ['food'], add: ['made', 'landed', 'eaten', 'handed', 'used'] },
   INCOME: { key: ['who', 'source'], add: ['sum'] }, SOURCE: { key: ['who', 'good'], add: ['born', 'caught', 'bought', 'stolen'] },
   MAKE: { key: ['firm', 'good'], add: ['n'] }, STOCK: { key: ['firm', 'good'], add: [] } };
 const FLOW = { key: ['s', 'why', 'law'], add: ['sum'] }, MOOD = { key: ['why', 'law'], add: ['delta'] };
@@ -98,7 +107,7 @@ export function nullRecorder() {
 export function createRecords(town, { base = 21, strict = false } = {}) {
   const weeks = new Map();                                  // week -> { events, tables, open: Map of records still adding up, read }
   const doing = new Map();                                  // law -> the kinds of rule it was last said to hold
-  let nextId = 1, part = null, hear = null;
+  let nextId = 1, part = null, hear = null, bill = null, counters = { d: -1, sales: [] };        // counters: what the shops sold today
   const weekOf = (d) => Math.floor((d - base) / 7) + 1;
   const at = (w) => {
     let x = weeks.get(w); if (x) return x;
@@ -126,19 +135,56 @@ export function createRecords(town, { base = 21, strict = false } = {}) {
     return f;
   }
   function write(k, fields) {
-    const [d, s] = stamp(k, fields); let f = fields;
+    const [d, s] = stamp(k, fields); let f = fields; if (items !== null) items.look(k, f, d, s);
     if (k === 'PRICE' && 'good' in f) f = { seller: -2, made: f.good, named: f.good, price: f.price };      // what the ship pays
     f = clean(k, f);
     if (k === 'LAW') {
       if (f.do?.length) doing.set(f.law, f.do);
       else if (f.op === 'start' || f.op === 'amend') doing.delete(f.law);        // new rules nobody described: never the old ones
       else if (doing.has(f.law)) f.do = [...doing.get(f.law)]; }
+    if (k === 'SHIP' && f.good === undefined) {                                // no query can look into a cargo
+      const [good, brought] = Object.entries(f.cargo ?? {})[0] ?? []; if (good !== undefined) Object.assign(f, { good, brought }); }
+    if (k === 'SALE') { bill = basket(f) ? { who: f.buyer, sum: -f.n * f.price } : null;
+      if (part !== 'dawn' && f.seller >= 0) { if (counters.d !== d) counters = { d, sales: [] }; counters.sales.push([s, f]); } }
+    if (k === 'INCOME') {
+      if (f.source === 'cost' && bill !== null && bill.who === f.who && bill.sum === f.sum) f.source = 'shopping';
+      if (f.sum < 0) bill = null; }
     let m = MERGE[k], hour = s;
     if (k === 'TREASURY' && f.balance === undefined) m = FLOW;
     if (k === 'TRUST' && f.new === undefined) {
       if (!f.delta) return 0;
       if (Math.abs(f.delta) < 1) { m = MOOD; f.who = -1; delete f.other; hour = 11; } }
     const id = keep(k, f, m, d, s, hour); if (hear !== null) hear(k, f, COLUMNS[k] ? id : `E${id}`, d, hour);
+    if (k === 'MAKE') kitchen(f);
+    if (items !== null) items.moved(k, f, id, d, hour);
+    return id;
+  }
+  /** Bought by day, for themselves. The town deals in ingredients at dawn, and what is bought to be sold on is no shopping. */
+  function basket({ buyer, made }) {
+    const a = town.R?.[buyer]?.act; return part !== 'dawn' && buyer >= 0 && made !== 'lodging' && a !== AX.resell && a !== AX.nightrun; }
+  /** What went into the oven, by the recipe that was used. */
+  function kitchen({ firm, good, n }) {
+    const way = town.F?.[firm]?.mine.find((c) => town.names[c.out] === good); if (!way) return;
+    for (const [i, k] of way.ins) if (town.G[i].food) write('LARDER', { food: i, used: n * k }); }
+  /**
+   * The town tells a shop's whole day at midnight: who found no place at the counter, when first, and what they got in the end. The day's
+   * sales say when that was. So each record is one line as it stood in two hours: those served, in that order, and then those who were not.
+   * since is earlier than the hour only for who was turned away in the two hours before. Nobody knows where the others had been meanwhile.
+   */
+  function queue(fields) {
+    const { firm, spot, order } = fields, f = town.F?.[firm]; if (!f || fields.s !== undefined) return write('QUEUE', fields);
+    const seller = person(f.paper), goods = new Set(f.mine.map((c) => town.names[c.out]));
+    const came = new Map(order.map((x) => [person(x.who), x.since]));
+    const sold = counters.d !== town.day ? []
+      : counters.sales.filter(([, x]) => x.seller === seller && x.spot === spot && goods.has(x.made));
+    const waited = (who, s) => came.get(who) === s - 1, hours = new Set(came.values()); let id = 0;
+    for (const [s, x] of sold) if (waited(x.buyer, s)) hours.add(s);
+    for (const s of [...hours].sort((a, b) => a - b)) {
+      const line = new Map(), away = [...came.keys()].filter((who) => came.get(who) === s);
+      for (const [at, x] of sold) if (at === s) { const y = line.get(x.buyer); if (y) y.got += x.n;
+        else line.set(x.buyer, { who: x.buyer, since: waited(x.buyer, s) ? s - 1 : s, got: x.n }); }
+      for (const who of away) line.set(who, { who, since: s, got: 0 });
+      id = write('QUEUE', { firm, spot, order: [...line.values()], turnedAway: away, s }); }
     return id;
   }
   /** m: what makes two calls the same record, or nothing. */
@@ -162,10 +208,13 @@ export function createRecords(town, { base = 21, strict = false } = {}) {
     return `${k}:${w}:${t.n++}`;
   }
 
+  const items = town.book && town.R ? tokens(town, () => part === 'dawn', weekOf, (d, s, f) => {
+    const id = write('ITEM', { ...f, d, s }); return at(weekOf(d)).events.findLast((e) => e.id === id); }) : null;
   const rec = { on: true,
     when(name = null) { part = name; },
     listen(fn) { hear = fn; },
     set(id, fields) {
+      if (items !== null && fields.backDay !== undefined) items.back(id, fields.backDay, fields.backSlot);
       for (const x of weeks.values()) {
         const e = !x.read && x.events.findLast((y) => y.id === id); if (e) { Object.assign(e, clean(e.k, fields)); return id; } }
       return 0; },
@@ -174,8 +223,99 @@ export function createRecords(town, { base = 21, strict = false } = {}) {
       const x = weeks.get(w); if (!x) return { week: w, events: [], tables: {} };
       x.read = true;
       return structuredClone({ week: w, events: x.events, tables: x.packed ? x.tables : pack(x.tables) }); } };
-  for (const k of KINDS) rec[k.toLowerCase()] = (fields) => write(k, fields);
+  for (const k of KINDS) rec[k.toLowerCase()] = k === 'QUEUE' ? queue : (fields) => write(k, fields);
   return rec;
+}
+
+// ---- the same bucket (section 7.5) ----------------------------------------------------------------------
+// Goods are counts in the town, so the log numbers some of them: only goods that a law in force names, and at most MOST in a week. A thing
+// gets a number when it is lent, or sold to somebody who may sell it on: a friend in a private deal, a dealer, or anyone who has sold the
+// like before. It goes with whoever is handed the good, the oldest first. What somebody eats, wears out or hands in is an unnumbered one
+// for as long as they have one, so no chain ever says more than the counts do. One ITEM for each thing and week in which it moved, starting
+// with the last holder of the week before.
+// how: own (had it already), sale, swap, gift, loan, back, and gone, with who -9: used up or out of sight.
+const MOST = 64, CIRCLE = 6, FOLK = 203;
+function tokens(town, dawn, weekOf, open) {
+  const live = [], bought = new Map(), lent = new Map(), sold = new Set(); let nextItem = 1, laws = null, names = new Set(), seen = -1;
+  let week = null, used = 0;                                              // used: how many moved this week
+  const { G, R } = town, number = new Map(town.names.map((x, i) => [x, i]));
+  const named = (g) => {
+    if (town.book.laws !== laws) { laws = town.book.laws;
+      names = new Set(laws.filter((l) => l.i >= town.book.base && l.goodSet).flatMap((l) => [...l.goodSet])); }
+    return names.has(g) && !G[g].coin && !G[g].service; };
+  const local = (who) => who >= 0 && who < FOLK, stock = (who, g) => (local(who) ? R[who].stock[g] : 0);
+  const mine = (who, g) => live.filter((t) => t.who === who && t.g === g);
+  // A private deal is settled at dawn and stamped noon, so for that morning the log has the thing still where it was.
+  const after = (t, d, s) => t.last !== null && (t.last.d > d || (t.last.d === d && t.last.s > s));
+  const makes = (who, g) => town.F.some((f) => f.purse === who && f.mine.some((c) => c.out === g));
+
+  function link(t, who, how, d, s) {
+    if (after(t, d, s)) ({ d, s } = t.last);
+    const w = weekOf(d), good = town.names[t.g]; if (w !== week) { week = w; used = 0; }
+    if (t.week !== w) { t.week = w; used++; t.event = open(d, s, { item: t.item, good, holders: t.last ? [t.last] : [] }); }
+    t.last = { who, d, s, how }; t.event.holders.push({ ...t.last }); t.who = who;
+    if (!local(who)) live.splice(live.indexOf(t), 1); }
+  /** Is there a number left? A thing that no law has named for a week makes way. */
+  function room(w) {
+    const moved = w === week ? used : 0, free = () => moved + live.filter((t) => t.week !== w && t.week !== null).length < MOST;
+    if (free()) return true;
+    for (const t of [...live]) if (t.week < w - 1 && !named(t.g)) live.splice(live.indexOf(t), 1); return free(); }
+  /** They have n of it: numbered things beyond that are gone, their own first, and what was lent to them last. */
+  function settle(who, g, n, d, s) {
+    if (!local(who)) return; const all = mine(who, g), have = Math.floor(n + 1e-6), b = bought.get(`${who} ${g}`);
+    if (all.length > have) { const rank = (t) => (t.last.how === 'loan' ? 1 : 0);
+      for (const t of all.sort((x, y) => rank(x) - rank(y) || y.item - x.item).slice(0, all.length - have)) link(t, -9, 'gone', d, s); }
+    if (b && (b.n = Math.min(b.n, have - Math.min(all.length, have))) < 1) bought.delete(`${who} ${g}`); }
+  /** n of them go from one to the other. make: number those that have none. shop: from the shelves, not from the seller's own cupboard. */
+  function pass(from, to, g, n, how, d, s, { make = false, shop = false } = {}) {
+    const all = shop ? [] : mine(from, g).filter((t) => !after(t, d, s)).slice(0, n);
+    for (const t of all) link(t, to, how, d, s);
+    const b = shop ? undefined : bought.get(`${from} ${g}`);
+    while (make && all.length < n && room(weekOf(d))) {
+      const t = { item: nextItem++, g, who: from, week: null, last: null, event: null }; live.push(t);
+      // They bought it, and have had it ever since: then the chain begins with that sale.
+      if (b?.n >= 1) { b.n--; t.last = { who: from, d: b.d, s: b.s, how: 'sale' }; }
+      else if (local(from)) t.last = { who: from, d, s, how: 'own' };
+      link(t, to, how, d, s); all.push(t); }
+    return all; }
+  /** Somebody gets something from somebody. moved: the giver's cupboard is lighter already. The taker's is always fuller already. */
+  function deal(from, to, good, amount, how, d, s, moved) {
+    const g = number.get(good), n = Math.floor(amount + 1e-6), circle = dawn() && s === CIRCLE; if (!(g > 0) || n < 1) return;
+    if (!named(g) && !live.some((t) => t.g === g)) return;
+    if (dawn() && !circle) return;                                        // firms deal among themselves, out of their own stores
+    const shop = !circle && (!local(from) || makes(from, g)), key = `${to} ${g}`;
+    if (!shop) settle(from, g, stock(from, g) + (moved ? n : 0), d, s); settle(to, g, stock(to, g) - n, d, s);
+    const on = local(to) && how !== 'gift' && (circle || R[to].act === AX.resell || sold.has(key)), make = on && named(g);
+    const t = pass(from, to, g, n, how, d, s, { make, shop });
+    if (local(from)) sold.add(`${from} ${g}`);
+    if (local(to) && how === 'sale' && t.length < n && named(g) && !(G[g].food && !G[g].live)) bought.set(key, { d, s, n: n - t.length });
+  }
+  const PARTIES = { SALE: ['seller', 'buyer'], SWAP: ['a', 'b'], GIFT: ['from', 'to'], LEND: ['from', 'to'] };
+  return {
+    /** Before a record is written, once in every two hours: has anybody less than the log thinks? Whoever is in mid-deal waits. */
+    look(k, f, d, s) {
+      const now = town.day * 24 + town.slot * 2 + (dawn() ? 1 : 0); if (now === seen || k === 'ITEM') return; seen = now;
+      if (!live.length && !bought.size) return; const busy = (PARTIES[k] ?? []).map((c) => f[c]);
+      const held = new Set([...live.map((t) => `${t.who} ${t.g}`), ...bought.keys()]);
+      for (const key of held) { const [who, g] = key.split(' ').map(Number);
+        if (!busy.includes(who)) settle(who, g, stock(who, g), d, dawn() ? 3 : s); }
+      for (const [id, x] of lent) if (x.d < town.day - 1) lent.delete(id); },
+    /** After it: hands change. */
+    moved(k, f, id, d, s) {
+      if (k === 'SALE') deal(f.seller, f.buyer, f.made, f.n, 'sale', d, s, dawn() || f.buyer === -2);
+      else if (k === 'SWAP') deal(f.a, f.b, f.gaveGood, f.gaveN, 'swap', d, s, dawn());
+      else if (k === 'GIFT') { if (dawn()) deal(f.from, f.to, f.good, f.n, 'gift', d, s, true); }                // a supper is eaten
+      else if (k === 'LEND') { const g = number.get(f.good), n = Math.floor(f.n + 1e-6); if (!(g > 0) || n < 1 || !named(g)) return;
+        const h = f.outSlot; settle(f.from, g, stock(f.from, g) + n, d, h); settle(f.to, g, stock(f.to, g) - n, d, h);
+        lent.set(id, { from: f.from, to: f.to, g, n, d, list: pass(f.from, f.to, g, n, 'loan', d, h, { make: true }) }); }
+      else if ((k === 'RELEASE' || (k === 'CLAIM' && f.act === 'surrender')) && live.length) {
+        const g = number.get(f.good); if (g > 0) settle(f.who, g, stock(f.who, g), d, s); } },
+    /** The whole of a loan has just gone home. */
+    back(id, d, s) {
+      const x = lent.get(id); if (!x) return; lent.delete(id); const { from, to, g, n } = x;
+      settle(to, g, stock(to, g) + n, d, s); settle(from, g, stock(from, g) - n, d, s);
+      const same = x.list.filter((t) => t.who === to && live.includes(t)), more = mine(to, g).filter((t) => !same.includes(t));
+      for (const t of [...same, ...more].slice(0, x.list.length)) link(t, from, 'back', d, s); } };
 }
 
 // ---- columns -------------------------------------------------------------------------------------------
@@ -304,4 +444,37 @@ export function createLog(slices = []) {
         if (PEOPLE[e.k]?.some((c) => has(e[c]))) items.push(e); }
       for (const v of Object.values(ledger)) if (v > 0) made += v; else lost -= v;
       return { ledger, made, lost, items }; } };
+}
+
+// ---- the week without the law (section 8.6) ---------------------------------------------------------------
+/**
+ * Runs last week again on a copy that never had the law, and writes RERUN: coins for the actor, coins and hours of sleep for each street.
+ *   town     the real one, at the end of that week and before the next begins. rec is town.rec.
+ *   copy     forkTown(before), where `before` is the town as it stood that Monday, before enact(). It is used up.
+ *   slice    result.log of that week, played through sim/playback.js: it has SLEEP.
+ *   law      its LawRecord id. laws, changed: what enact() is to be told, without it.
+ *   who      whose purse to compare, or null.   onDay(copy, day)   at block 0 of each day, 1 to 7: whatever came from outside that week.
+ * A generator, like the rest of term: it yields true at the end of a day and false after every other two hours. Returns the refs.
+ * with and without are sums over everybody who lived in that street on the Monday, in both weeks the same people: coins are the change in
+ * their purses, sleep the hours in bed less two for every night in which something woke them.
+ */
+export function* rerun({ town, copy, slice, law, laws, changed = [], who = null, onDay = null }) {
+  const P = copy.R.length, was = Float64Array.from(copy.R, (r) => r.money);
+  const street = copy.R.map((r) => copy.H[r.house]?.street ?? null);
+  const slept = [new Float64Array(P), new Float64Array(P)], d = copy.day + 6;
+  const beds = slice.tables.SLEEP; if (!beds) throw new Error('rerun: that week was not played back, so nobody knows who slept');
+  for (let i = 0; i < beds.n; i++) if (beds.who[i] >= 0 && beds.who[i] < P) slept[0][beds.who[i]] += 2;
+  for (const e of slice.events) if (e.k === 'WOKEN') slept[0][e.who] -= 2;
+  copy.rec = { ...nullRecorder(), on: true, woken: (e) => { slept[1][e.who] -= 2; return 0; } };        // the only thing we want to hear
+  copy.enact(laws, changed);
+  for (let s = 0; s < 84; s++) {
+    if (s % 12 === 0) onDay?.(copy, s / 12 + 1); copy.stepSlot(); for (const r of copy.R) if (r.act === AX.sleep) slept[1][r.id] += 2;
+    yield s % 12 === 11; }
+  const refs = [], put = (f) => refs.push(`E${town.rec.rerun({ law, who: null, street: null, ...f, d, s: 11 })}`);
+  const coins = [town, copy].map((t) => t.R.map((r) => r.money - was[r.id]));
+  if (who !== null) put({ who, measure: 'coin', with: coins[0][who], without: coins[1][who] });
+  for (const x of new Set(street)) { if (!x) continue; const sum = (of) => of.reduce((n, v, i) => n + (street[i] === x ? v : 0), 0);
+    put({ street: x, measure: 'coin', with: sum(coins[0]), without: sum(coins[1]) });
+    put({ street: x, measure: 'sleep', with: sum(slept[0]), without: sum(slept[1]) }); }
+  return refs;
 }

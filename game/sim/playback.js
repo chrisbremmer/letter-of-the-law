@@ -60,7 +60,7 @@ export function createPlayback(town) {
   // shops: a row for each slot, { open, site, sign } of every firm. bred: who has ever bred what, for homes with hutches.
   const cues = [], adding = new Map(), whys = [], wrongs = [], shops = [], bred = new Set(), ruled = new Set(), strangers = new Map();
   const beasts = BEASTS.map((b) => T.names.indexOf(b)), pending = { chest: [], trust: [], loose: BEASTS.map(() => []) };
-  let slot = 0, acting = null, place = -1, shopping = null, went = new Map(), did = new Map(), larder = new Map();
+  let slot = 0, acting = null, place = -1, shopping = null, visits = new Map(), went = new Map(), did = new Map(), larder = new Map();
   let slept = T.R.map((r) => r.house), stood = T.F.map((f) => f.site);
 
   // ---- places ------------------------------------------------------------------------------------------------------
@@ -131,9 +131,10 @@ export function createPlayback(town) {
       if (!e.ate) cue(AX.hungry, e.who, d, s, ref, home(e.who));
       else if (e.from === 'town' && e.good) {
         const g = index.get(e.good); cue(AX.soup, e.who, d, s, ref, { ...out(T.spotOf(T.counter[g])), good: g }); } },
-    QUEUE(e, ref, d) {
+    QUEUE(e, ref, d, s) {
       const f = T.F[e.firm];
-      for (const x of e.order) cue(AX.queue, x.who, d, x.since, ref, { ...atFirm(f), good: f.mine[0].out, n: x.got }); },
+      // whoever is served in that hour has a sale to show, and whoever was turned away before has their cue already
+      for (const who of e.turnedAway) cue(AX.queue, who, d, s, ref, { ...atFirm(f), good: f.mine[0].out, n: 0 }); },
     SWAP(e, ref, d, s) { deal(e.a, e.b, e.gaveGood, e.gaveGood, e.gaveN, e.covert, AX.swap, ref, d, s); },
     SALE(e, ref, d, s) {                                                         // inside: agreed at dawn, for a later hour
       const sea = e.seller === -2, inside = T.slot !== slot % 12, good = numberOf(e.made), n = e.n;
@@ -178,10 +179,12 @@ export function createPlayback(town) {
   watch('take', (f, a) => {
     const [r, o] = a, shop = o.f ? atFirm(o.f) : out(T.spotOf(o.place)); if (acting === r && !went.has(r.id)) went.set(r.id, { ...shop });
     shopping = r.id >= 0 ? shop : null; const got = f.apply(T, a); shopping = null; if (!got) return got;
+    if (o.f) called(r.id < 0 ? LOCALS - 10 - r.id : r.id, o.f.id);
     if (acting !== r && r.id < 0) strangers.set(r.id, { ...shop, good: o.g, food: !!T.G[o.g].food });
     if (acting === r) {
       const m = went.get(r.id); if (!m.got) Object.assign(m, shop, { good: o.g, got, covert: a[3] !== undefined || o.covert }); }
     return got; });
+  const called = (who, firm) => { if (!visits.has(who)) visits.set(who, new Set()); visits.get(who).add(firm); };
   const seen = (r, verb) => (r.act === AX.nightrun ? verb === 'import' || verb === 'export' : verb === SEEN[ACTIONS[r.act]]);
   watch('commit', (f, a) => {
     const [verb, r, good, , , , where, covert] = a, was = place; place = where; const paid = f.apply(T, a); place = was;
@@ -195,12 +198,13 @@ export function createPlayback(town) {
   const later = (list) => {
     while (list.length && list[0][0] < slot) list.shift(); return list.reduce((sum, [t, x]) => (t > slot ? sum + x : sum), 0); };
   function step() {
-    const h = T.slot, day = (slot - h) / 12; went = new Map(); did = new Map(); larder = new Map(); strangers.clear();
+    const h = T.slot, day = (slot - h) / 12; went = new Map(); did = new Map(); larder = new Map(); strangers.clear(); visits.clear();
     if (h === 0) { slept = T.R.map((r) => r.house); stood = T.F.map((f) => f.site); }
     T.stepSlot();
     for (const [who, x] of larder) if (x.n > 3) cue(AX.hoard, who, firstDay + day, h, x.ref, { ...x.more, n: x.n });
     const watched = T.book.any('roam'); for (const r of T.R) cell(r, h, watched);
     for (let i = LOCALS; i < P; i++) stranger(i, T.strangers[i - LOCALS]);
+    tell(firstDay + day, h);
     shops.push(T.F.map((f, i) => { const g = f.mine[0].out, o = T.offers.find((x) => x.f === f && x.g === g), was = shops.at(-1)?.[i];
       return { open: f.open[h], site: h < 3 ? stood[i] ?? f.site : f.site, sign: o ? o.label : was?.sign ?? g }; }));
     if (h === 0) breakfast(day);
@@ -211,6 +215,17 @@ export function createPlayback(town) {
     p.ship[slot] = T.D.TOWN.shipDays.includes((h <= 2 ? day + 6 : day) % 7) ? 1 : 0;
     if (!p.wilf[slot]) p.wilf[slot] = p.spot[slot * P + T.constable] || spotOfHome(T.R[T.constable].house);
     slot++;
+  }
+  /**
+   * VISIT and SLEEP: who was a customer in which shop, and who was asleep where. Written here because nobody else knows where people stood.
+   * Whoever went in and came out with nothing is a visit too. Strangers visit, but where they sleep is not known. fromSpot: where they
+   * were in the two hours before, or -1 at the start of the week and for strangers fresh ashore.
+   */
+  function tell(d, h) {
+    for (const [who, x] of went) if (x.at >= 256 && !visits.has(who)) called(who, x.at - 256);
+    const was = (slot - 1) * P, from = (who) => (slot && (who < LOCALS || p.act[was + who] !== AX.sleep) ? p.spot[was + who] : -1);
+    for (const [who, firms] of visits) for (const firm of firms) T.rec.visit({ who, firm, d, slot: h, fromSpot: from(who) });
+    for (const r of T.R) if (r.act === AX.sleep) T.rec.sleep({ who: r.id, d, slot: h, spot: spotOfHome(h < 3 ? slept[r.id] : r.house) });
   }
   /** What one resident was doing, before any cue. */
   function cell(r, h, watched) {
