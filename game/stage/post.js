@@ -5,7 +5,7 @@ const VS = 'in vec3 position; out vec2 v; void main(){ v=position.xy*.5+.5; gl_P
 export class Post {
   constructor(renderer, q) {
     this.r = renderer; this.q = q; this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const S = this.S = { tC: { value: null }, tD: { value: null }, tH: { value: null }, tB: { value: null }, tL: { value: null }, tAO: { value: null }, uPx: { value: new THREE.Vector2() }, uProj: { value: new THREE.Vector4() }, uNF: { value: new THREE.Vector2() }, uFocus: { value: 60 }, uAp: { value: 1 }, uExp: { value: 1 }, uTime: { value: 0 }, uMix: { value: 0 }, uAsp: { value: 1.6 }, uFade: { value: 1 }, uAoR: { value: 0.55 }, uBand: { value: 6 } };
+    const S = this.S = { tC: { value: null }, tD: { value: null }, tH: { value: null }, tB: { value: null }, tL: { value: null }, tAO: { value: null }, uPx: { value: new THREE.Vector2() }, uProj: { value: new THREE.Vector4() }, uNF: { value: new THREE.Vector2() }, uFocus: { value: 60 }, uAp: { value: 1 }, uExp: { value: 1 }, uTime: { value: 0 }, uMix: { value: 0 }, uAsp: { value: 1.6 }, uFade: { value: 1 }, uMid: { value: new THREE.Vector2(0.5, 0.5) }, uAoR: { value: 0.55 }, uBand: { value: 6 } };
     const m = (f, d) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: S, vertexShader: VS, fragmentShader: H + f, depthTest: false, depthWrite: false, defines: d });
     const lin = 'uniform sampler2D tD; uniform vec2 uNF; float lz(vec2 u){ float d=textureLod(tD,u,0.).r; return uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x)); }';
     this.ao = m(`${lin} uniform vec4 uProj; uniform vec2 uPx; uniform float uAoR; vec3 vp(vec2 u){ float z=lz(u); return vec3((u*2.-1.)*uProj.xy*z,-z); }
@@ -15,14 +15,14 @@ export class Post {
     this.bright = m('uniform sampler2D tH; void main(){ vec3 c=texture(tH,v).rgb; float l=max(c.r,max(c.g,c.b)); o=vec4(c*smoothstep(.9,2.6,l),1.); }');
     this.down = m('uniform sampler2D tB; uniform vec2 uPx; void main(){ vec2 e=uPx; o=vec4((texture(tB,v).rgb*4.+texture(tB,v+e).rgb+texture(tB,v-e).rgb+texture(tB,v+vec2(e.x,-e.y)).rgb+texture(tB,v+vec2(-e.x,e.y)).rgb)/8.,1.); }');
     this.up = m('uniform sampler2D tB; uniform vec2 uPx; void main(){ vec2 e=uPx; vec3 s=texture(tB,v+vec2(-e.x*2.,0.)).rgb+texture(tB,v+vec2(e.x*2.,0.)).rgb+texture(tB,v+vec2(0.,e.y*2.)).rgb+texture(tB,v-vec2(0.,e.y*2.)).rgb+2.*(texture(tB,v+e).rgb+texture(tB,v-e).rgb+texture(tB,v+vec2(e.x,-e.y)).rgb+texture(tB,v+vec2(-e.x,e.y)).rgb); o=vec4(s/12.*.92,1.); }'); this.up.blending = THREE.AdditiveBlending; this.up.transparent = true;
-    this.final = m(`uniform sampler2D tC,tL,tB,tAO; uniform vec2 uPx; ${lin} uniform float uFocus,uAp,uExp,uTime,uMix,uAsp,uFade;
+    this.final = m(`uniform sampler2D tC,tL,tB,tAO; uniform vec2 uPx; ${lin} uniform float uFocus,uAp,uExp,uTime,uMix,uAsp,uFade; uniform vec2 uMid;
       vec3 film(vec3 x){ x=max(x-.0015,0.); return (x*(5.6*x+.42))/(x*(5.1*x+1.55)+.36); }
       void main(){ vec3 c=texture(tC,v).rgb; float z=lz(v); 
       #if AOS>0
       float ao=0.,aw=0.; for(int i=0;i<4;i++){ vec2 u=v+(vec2(i&1,i>>1)*2.-1.)*uPx*vec2(1.5,1.5); float zz=lz(u),w=1./(.02+abs(zz-z)); ao+=texture(tAO,u).r*w; aw+=w; } ao/=aw; float lum=dot(c,vec3(.3,.6,.1)); ao=mix(ao,1.,smoothstep(1.2,3.,lum)); c*=mix(mix(vec3(.46,.36,.42),vec3(.34,.30,.42),uMix)*ao,vec3(1.),ao);
       #endif
       float coc=clamp((z-uFocus)/z*uAp,-1.,1.); vec4 l=texture(tL,v); float k=max(smoothstep(.06,.30,abs(coc)),smoothstep(.12,.4,-(l.a*2.-1.))); c=mix(c,l.rgb,k); vec3 b=texture(tB,v).rgb; c+=b*mix(.034,.085,uMix); c*=uExp;
-      vec2 q=(v-.5)*vec2(min(uAsp,1.7)/1.5,1.); float vg=1.-.42*smoothstep(.30,.95,length(q)); c*=vg; c=film(c);
+      vec2 q=(v-uMid)*vec2(min(uAsp,1.7)/1.5,1.); float vg=1.-.42*smoothstep(.30,.95,length(q)); c*=vg; c=film(c);
       float y=dot(c,vec3(.25,.65,.1)); c=mix(vec3(y),c,mix(1.10,1.12,uMix)); vec3 sh=mix(vec3(.97,.97,1.07),vec3(.92,.97,1.13),uMix),hl=mix(vec3(1.015,1.0,.975),vec3(1.05,1.0,.92),uMix); c*=mix(sh,hl,smoothstep(.05,.7,y)); c=pow(clamp(c,0.,1.),vec3(1./2.2)); float g=fract(sin(dot(gl_FragCoord.xy+fract(uTime)*91.,vec2(12.9898,78.233)))*43758.5453)-.5; c+=g*.017*(1.-y*.6); o=vec4(c*uFade,1.); }`, { AOS: q.ao });
     this.bl = []; this.level = 0;
   }

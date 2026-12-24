@@ -40,6 +40,12 @@ export const ShapeUtils = { area, isClockWise: (P) => area(P) < 0, triangulateSh
   while (I.length > 3 && guard++ < 5000) { let cut = -1; for (let i = 0; i < I.length && cut < 0; i++) { const a = P[I[(i + I.length - 1) % I.length]], b = P[I[i]], d = P[I[(i + 1) % I.length]]; if (c(a, b, d) <= 0) continue;
     if (I.every((k) => { const p = P[k]; return p === a || p === b || p === d || !(c(a, b, p) >= 0 && c(b, d, p) >= 0 && c(d, a, p) >= 0); })) cut = i; } if (cut < 0) cut = 0;
   out.push([I[(cut + I.length - 1) % I.length], I[cut], I[(cut + 1) % I.length]]); I.splice(cut, 1); } out.push(I); return out; } };
+// what effects.js needs: meshes that hold a shader nobody runs
+export class InstancedBufferGeometry extends BufferGeometry { constructor() { super(); this.instanceCount = Infinity; } }
+export class InstancedBufferAttribute extends BufferAttribute { setUsage() { return this; } clearUpdateRanges() {} addUpdateRange() {} }
+export class Float32BufferAttribute extends BufferAttribute { constructor(a, n) { super(new Float32Array(a), n); } }
+export class RawShaderMaterial { constructor(o) { Object.assign(this, o); } }
+export class Mesh extends Object3D { constructor(g, m) { super(); Object.assign(this, { geometry: g, material: m, visible: true, userData: {} }); } }
 export const RGBAFormat = 1, FloatType = 2, DynamicDrawUsage = 3, NearestFilter = 4, UnsignedByteType = 5;
 if (!globalThis.__miniThree) { globalThis.__miniThree = true;
   registerHooks({ resolve: (spec, ctx, next) => (spec === 'three' ? { url: import.meta.url, shortCircuit: true } : next(spec, ctx)) }); }

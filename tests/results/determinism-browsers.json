@@ -1,0 +1,8 @@
+{
+ "gate": "determinism-browsers",
+ "result": "PARTIAL",
+ "text": "5 terms in chrome against Node, 0 differ",
+ "date": "2026-12-24T05:48",
+ "missing": [],
+ "bad": []
+}

@@ -8,13 +8,13 @@ import { makeLettering } from './lettering.js';
 import { U, townMaterial, depthMaterial } from './material.js';
 import { Volume } from './volume.js';
 import { buildTown } from './town.js';
-import { BOAT_LAMP, apron, buildStage, drapes, makeBeams, makeLighthouseBeam, makeSea, makeSky, makeWeather, moveScenery,
-  smoke } from './scenery.js';
+import { BOAT_LAMP, apron, buildStage, drapes, makeBeams, makeLighthouseBeam, makeSea, makeSky, moveScenery, smoke } from './scenery.js';
+import { makeContacts, makeMirror, makeWeather } from './effects.js';
 import { createFixtures, siteLights } from './fixtures.js';
 import { Print } from './print.js';
 import { LodIndex } from './lod.js';
 import { StageCamera } from './camera.js';
-import { DAY, NIGHT, WEATHER } from './lights.js';
+import { DAY, GLOW, NIGHT, POOL, WEATHER } from './lights.js';
 import { Rig } from './rig.js';
 import { Post } from './post.js';
 import { ground } from './layout.js';
@@ -24,16 +24,18 @@ import * as beastPart from './beasts.js';
 import * as setPart from './sets.js';
 
 export const TIERS = {
-  high: { tex: 1024, shadow: 4096, vox: 0.36, dirs: 56, msaa: 4, ao: 9, dof: 20, dpr: 1.5, taps: 14, detail: 1, near: 23, drops: 950,
-    puffs: 5, room: 2500000 },
-  medium: { tex: 1024, shadow: 3072, vox: 0.42, dirs: 40, msaa: 4, ao: 6, dof: 22, dpr: 1.25, taps: 9, detail: 0, near: 20, drops: 700,
-    puffs: 4, room: 2000000 },
-  phone: { tex: 512, shadow: 2048, vox: 0.52, dirs: 30, msaa: 4, ao: 0, dof: 18, dpr: 1.5, taps: 7, detail: 0, near: 16, drops: 500,
-    puffs: 4, room: 1650000 },
+  high: { tex: 1024, shadow: 4096, vox: 0.36, dirs: 56, msaa: 4, ao: 9, dof: 20, dpr: 1.5, taps: 14, detail: 1, near: 23, sun: 3,
+    drops: 3600, flakes: 6500, puffs: 5, room: 2500000 },
+  medium: { tex: 1024, shadow: 3072, vox: 0.42, dirs: 40, msaa: 4, ao: 6, dof: 22, dpr: 1.25, taps: 9, detail: 0, near: 20, sun: 5,
+    drops: 2800, flakes: 4800, puffs: 4, room: 2000000 },
+  phone: { tex: 512, shadow: 2048, vox: 0.52, dirs: 30, msaa: 4, ao: 0, dof: 18, dpr: 1.5, taps: 7, detail: 0, near: 16, sun: 10,
+    drops: 1800, flakes: 2600, puffs: 4, room: 1650000 },
 };
 // what setLoad(0..3) sheds: render scale, distance of full detail, share of the rain
 const LOADS = [[1, 1, 1], [0.86, 0.9, 0.75], [0.74, 0.75, 0.6], [0.62, 0.6, 0.45]];
 const HIDDEN = 1, CHOSEN = 32, TAP = 44, STONE = 38, FIRST = 60;
+// how broad a rat, cat, hen, pig and goose stand
+const BELLY = [0.16, 0.2, 0.17, 0.4, 0.24];
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), lerp = (a, b, k) => a + (b - a) * k, breathe = () => new Promise((r) => setTimeout(r));
 
 /** Reorders the town's triangles into square cells; returns [start, count, bounding sphere, key] for each. */
@@ -77,14 +79,17 @@ function makeShadow(renderer, SR, town, movers) {
   const bias = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1), fbo = (rt) => {
     let f = renderer.properties.get(rt).__webglFramebuffer; if (!f) { renderer.initRenderTarget(rt);
     f = renderer.properties.get(rt).__webglFramebuffer; } return f; };
-  let baked = null, key = '', odd = false; const c = V3(1, 5, -4);
+  let baked = null, key = '', was = '', odd = false, since = 0, step = 0; const c = V3(1, 5, -4), at = V3(0, 0, 0);
   return {
-    aim(name, d) { if (key === name) return; key = name; sc.position.copy(c).addScaledVector(d, 50); sc.lookAt(c); sc.updateMatrixWorld();
-      sc.updateProjectionMatrix(); U.uShadowMat.value.multiplyMatrices(bias, sc.projectionMatrix).multiply(sc.matrixWorldInverse);
-      U.uKeyDir.value.copy(d); },
+    /** wait: how many frames must pass before the sun may take another small step; the moon never moves */
+    aim(name, d, wait) { const same = name === was; if (same && (d.distanceToSquared(at) < 4e-5 || since < wait)) return at;
+      since = 0; at.copy(d); was = name; key = `${name}${++step}`; sc.position.copy(c).addScaledVector(d, 50); sc.lookAt(c);
+      sc.updateMatrixWorld(); sc.updateProjectionMatrix();
+      U.uShadowMat.value.multiplyMatrices(bias, sc.projectionMatrix).multiply(sc.matrixWorldInverse);
+      U.uKeyDir.value.copy(d); return at; },
     /** every other frame is enough, except when the light or somebody's hands have changed */
     draw(now) {
-      odd = !odd; if (!odd && !now && baked === key) return;
+      since++; odd = !odd; if (!odd && !now && baked === key) return;
       if (baked !== key) { town.visible = true; movers.visible = false; renderer.setRenderTarget(base); renderer.clear();
         renderer.render(scene, sc); for (const [m, rt] of [[min4, blkA], [dil, blkB]]) { quad.material = m; renderer.setRenderTarget(rt);
         renderer.render(quad, quadCam); } baked = key; }
@@ -152,8 +157,8 @@ async function boot(canvas, name, T, first, stats) {
     g.setIndex(G.index); g.setDrawRange(a, n); g.boundingSphere = sphere; const o = new THREE.Mesh(g, matS); o.matrixAutoUpdate = false;
     mS.add(o); const e = blocks.get(key) ?? {}; e[lv] = o; blocks.set(key, e); } scene.add(mS);
   const pairs = [...blocks.values()].filter((e) => e[0] && e[1]), mB = mk(gB, matB); mk(gF, matS);
-    const sea = makeSea(T.detail), sky = makeSky(renderer, T.tex * 2), beams = makeBeams(), rain = makeWeather(T.drops),
-    lh = makeLighthouseBeam(); scene.add(sea, sky, beams, rain, lh);
+    const sea = makeSea(T.detail), sky = makeSky(renderer, T.tex * 2), beams = makeBeams(), rain = makeWeather(T.drops, T.flakes),
+    lh = makeLighthouseBeam(), mirror = makeMirror(renderer), feet = makeContacts(); scene.add(sea, sky, beams, rain, lh, feet.mesh);
   const s1 = new THREE.Mesh(gS, dS), s2 = new THREE.Mesh(gBs, dB), shadow = makeShadow(renderer, T.shadow, s1, s2),
     post = new Post(renderer, T);
   Object.assign(stats, { tris: { town: sb.ni / 3, townFar: far.ni / 3, moving: baseEnd / 3 }, verts: { town: sb.n, base: db.n } });
@@ -176,34 +181,58 @@ async function boot(canvas, name, T, first, stats) {
     f = d > near * (e.f ? 0.95 : 1.05); e.f = f; e[0].visible = !f; e[1].visible = f; } };
 
   // ---- light and weather. The hour is the snapshot's; only the weather is eased here
-  const wx = { ...WEATHER.fair }, grey = new THREE.Color(); let lit = -1;
-  const plot = (k) => {
+  const wx = { ...WEATHER.fair }, grey = new THREE.Color(), sun = V3(0, 0, 0), tint = new THREE.Color(), one = new THREE.Color(1, 1, 1),
+    ss = THREE.MathUtils.smoothstep; let lit = -1;
+  const plot = (k, dawn, jump) => {
+    // first and last light: dawn is rose, dusk is amber. glow is strongest while the key lamp is being changed
+    const G = dawn ? GLOW.dawn : GLOW.dusk, clear = 1 - wx.over, glow = ss(k, 0.02, 0.42) * (1 - ss(k, 0.55, 0.97)) * clear;
     const P0 = k < 0.5 ? DAY : NIGHT, dim = Math.abs(k - 0.5) * 2, w = wx, lc = (a, b, o) => o.copy(a).lerp(b, k),
-      lamps = Math.max(k, w.lamp * 0.55 * (1 - k) + k); shadow.aim(k < 0.5 ? 'day' : 'night', P0.keyDir);
-    U.uKeyCol.value.copy(P0.keyCol).multiplyScalar(Math.min(1, dim * 1.15) * w.key); U.uRimDir.value.copy(P0.rimDir);
-      U.uRimCol.value.copy(P0.rimCol).multiplyScalar(dim * lerp(1, 0.6, w.over)); lc(DAY.sky, NIGHT.sky, U.uSky.value);
+      lamps = Math.max(k, w.lamp * 0.55 * (1 - k) + k), low = ss(k, 0, 0.38);
+      // the sun goes down along its own arc, a small step at a time, and the shadows grow with it
+      if (k < 0.5) shadow.aim(dawn ? 'dawn' : 'dusk', sun.copy(DAY.keyDir).lerp(G.keyDir, low).normalize(), T.sun);
+      else shadow.aim('night', NIGHT.keyDir, 0);
+    // cloud takes less of the moon than of the sun, or rain at night has no blue
+    U.uKeyCol.value.copy(P0.keyCol).multiplyScalar(k < 0.5 ? (1 - ss(k, 0.33, 0.49)) * w.key : ss(k, 0.51, 0.8) * Math.pow(w.key, 0.6));
+      if (k < 0.5) U.uKeyCol.value.multiply(tint.copy(one).lerp(G.key, ss(k, 0.02, 0.32) * clear)); const turn = ss(dim, 0, 0.9);
+      U.uRimDir.value.copy(G.rimDir).lerp(P0.rimDir, turn).normalize();
+      U.uRimCol.value.copy(P0.rimCol).multiplyScalar(lerp(1, 0.6, w.over) * turn).add(tint.copy(G.rim).multiplyScalar(glow));
+      lc(DAY.sky, NIGHT.sky, U.uSky.value).lerp(G.sky, glow * 0.5);
+      U.uZenith.value.copy(G.top); U.uGlow.value.set(G.glow.r * glow, G.glow.g * glow, G.glow.b * glow, G.x);
       lc(DAY.floor, NIGHT.floor, U.uFloor.value); lc(DAY.foot, NIGHT.foot, U.uFoot.value);
-    U.uMix.value = lamps; U.uNight.value = k; U.uWin.value = Math.max(THREE.MathUtils.smoothstep(k, 0.25, 0.8), Math.min(1, w.lamp * 2));
+    U.uMix.value = lamps; U.uNight.value = k; U.uWin.value = Math.max(ss(k, 0.16, 0.66), Math.min(1, w.lamp * 2));
       U.uWet.value = w.wet; U.uSnow.value = w.snow; U.uFall.value = w.fall; U.uAutumn.value = w.autumn; U.uMist.value = w.mist;
       U.uOver.value = w.over;
     const a = DAY.fog, z = NIGHT.fog; grey.setRGB(0.40, 0.46, 0.54).multiplyScalar(lerp(1, 0.13, k));
       U.uFog.value.set(lerp(lerp(a[0], z[0], k), grey.r, w.over), lerp(lerp(a[1], z[1], k), grey.g, w.over), lerp(lerp(a[2], z[2], k),
-      grey.b, w.over), U.uFog.value.w); U.uMistCol.value.copy(grey).multiplyScalar(lerp(0.9, 0.7, w.over));
+      grey.b, w.over), U.uFog.value.w); 
+      U.uFog.value.x = lerp(U.uFog.value.x, G.fog.r, glow * 0.7); U.uFog.value.y = lerp(U.uFog.value.y, G.fog.g, glow * 0.7);
+      U.uFog.value.z = lerp(U.uFog.value.z, G.fog.b, glow * 0.7); U.uMistCol.value.copy(grey).multiplyScalar(lerp(0.9, 0.7, w.over));
       if (w.over < 0.4 && k < 0.5) U.uMistCol.value.setRGB(0.62, 0.55, 0.55);
-    U.uPool.value.set(...P0.pool); U.uAmb.value = 0.38 * w.amb; U.uAmbN.value = w.amb;
-      post.S.uExp.value = lerp(DAY.exp, NIGHT.exp, k) * w.exp; post.S.uMix.value = k; M.wheel.rotation.z = k * Math.PI;
+    U.uAmb.value = 0.36 * w.amb; U.uAmbN.value = w.amb;
+      post.S.uExp.value = lerp(DAY.exp, NIGHT.exp, k) * w.exp * (1 + 0.14 * glow * ss(k, 0.3, 0.5)); post.S.uMix.value = k;
+      M.wheel.rotation.z = k * Math.PI;
       rain.visible = w.fall > 0.01; lh.visible = U.uWin.value > 0.5 && k > 0.3; beams.visible = w.key > 0.4;
+      rain.userData.thin(LOADS[stats.load ?? 0][2]);
+      mirror.stale(jump);
   };
   const light = (snap, dt) => {
     const to = WEATHER[snap.weather] ?? WEATHER.fair, much = to === WEATHER.fair ? 0 : Math.min(1, snap.rain / 0.8),
       q = lit < 0 ? 1 : Math.min(1, dt * 1.6); let moved = lit !== snap.night;
     for (const n in wx) { const goal = lerp(WEATHER.fair[n], to[n], much), d = goal - wx[n]; if (!d) continue;
-      wx[n] = Math.abs(d) < 0.004 ? goal : wx[n] + d * q; moved = true; } if (moved) plot(lit = snap.night);
+      wx[n] = Math.abs(d) < 0.004 ? goal : wx[n] + d * q; moved = true; } 
+    if (moved) { const jump = lit < 0 || Math.abs(lit - snap.night) > 0.1; plot(lit = snap.night, snap.hour < 12, jump); } mirror.step();
+  };
+  /** The dabs of shade under everybody who can be seen. */
+  const stand = (snap) => {
+    const p = snap.people, B = snap.beasts; feet.start(); if (cast) for (let i = 0; i < p.n; i++) { if (p.marks[i] & HIDDEN) continue;
+      const r = cast.root(i); if (r) feet.add(r.position.x, r.position.y + 0.012, r.position.z, 0.44 * r.scale.x); }
+    if (beasts) for (let i = 0; i < B.n; i++) { const e = B.held[i] < 0 && beasts.root(i)?.matrixWorld.elements; if (e) feet.add(e[12],
+      e[13] + 0.012, e[14], BELLY[B.kind[i]] ?? 0.2); } feet.end();
   };
   return { renderer, ext: renderer.getContext().getExtension('WEBGL_lose_context'), scene, stats, M, wings, puffs, lh, rain, post, shadow,
-    trim,
+    stand, trim,
     lod, shade, rig, print, fixtures, lights, cast, beasts, sets, crew, groups, mark, townLod, index, finish, light, tick, t00, kill() {
-    dead = true; post.dispose(); print.dispose(); renderer.dispose(); } };
+    dead = true; mirror.dispose(); post.dispose(); print.dispose(); renderer.dispose(); } };
 }
 
 export async function createStage(canvas, { tier = 'high', first = [] } = {}) {
@@ -247,8 +276,11 @@ export async function createStage(canvas, { tier = 'high', first = [] } = {}) {
       if (who !== null) { const r = personAt(who); if (r !== (house.follow?.root ?? null)) house.keep(r ? { root: r } : null); }
       const g0 = house.update(clock, dt), hot = touched() || still; post.S.uFocus.value = g0.dist + g0.focus; post.S.uAp.value = g0.ap;
         U.uFog.value.w = Math.max(70, g0.dist + 10); U.uTime.value = post.S.uTime.value = clock;
+        // the follow spot: the light keeps to what the shot is about, at every distance, and the edges give way
+        const pl = snap.night < 0.5 ? POOL.day : POOL.night; U.uPool.value.set(g0.t.x, g0.t.z, POOL.r0 + g0.dist * POOL.k, pl);
+        post.S.uMid.value.set(0.5 - house.inset.x, 0.5 + house.inset.y);
       c.wings[1].o.position.x = THREE.MathUtils.smoothstep(g0.turn, 0.05, 0.42) * 26;
-        c.wings[0].o.position.x = -THREE.MathUtils.smoothstep(-g0.turn, 0.35, 0.7) * 14; c.rig.sync();
+        c.wings[0].o.position.x = -THREE.MathUtils.smoothstep(-g0.turn, 0.35, 0.7) * 14; c.rig.sync(); c.stand(snap);
       const near = T.near * LOADS[load][1]; c.townLod(cam, near * 0.95); const a = c.lod.update(cam, near, hot), b = c.shade.update(null,
         0, hot); if (a || b) c.index(); c.print.step();
       stats.cpu = lerp(stats.cpu ?? 0, performance.now() - c0, stats.cpu ? 0.05 : 1); renderer.info.reset(); draw(hot);
@@ -296,8 +328,8 @@ export async function createStage(canvas, { tier = 'high', first = [] } = {}) {
           resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }).then(ok, no); }));
     },
     print(slot, what) { core?.print.set(slot, what); },
-    setLoad(n) { load = Math.max(0, Math.min(3, n | 0)); env.load = load; if (core) { core.post.ease(load);
-      core.rain.geometry.instanceCount = Math.round(T.drops * LOADS[load][2]); } fit = true; },
+    setLoad(n) { load = Math.max(0, Math.min(3, n | 0)); env.load = stats.load = load; if (core) { core.post.ease(load);
+      core.rain.userData.thin(LOADS[load][2]); } fit = true; },
     setInset(box) { inset = box ?? {}; fit = true; },
     /** Builds everything again on the same canvas: baked light and shadow exist only on the card. The last snapshot is shown again. */
     async restore() {

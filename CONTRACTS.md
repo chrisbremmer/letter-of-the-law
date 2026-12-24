@@ -1782,4 +1782,22 @@ Each piece works on its bench page and has passed a critic. None is in the game 
 
 **All of them** were tested in browsers without a real simulated week, a real phone or a real screen reader. Test the first of those here.
 
-**Who edits the clerk.** From 01:00 on 24 December, `w2:plain` and then `w2:plain-2` own `game/clerk/` (except `builder.js`). The wave 1 joiner does not mend readings there: it lists wrong ones in its report. New file: `clerk/plain.js`, a precise grammar that runs before the offline reader. A reading the clerk doubts is shown as two or three choices, never as settled law.
+---
+
+## Appendix B. Who edits what while the week is being joined (from 01:05 on 24 December)
+
+Several agents are working in `game/` at the same time as the wave 1 joiner. This table comes before any sentence, here or in a task, that lets somebody edit "any file under game/". If you need a change in somebody else's file, write it as an exact edit in `tmp/requests/<their label>.md` (make the folder if needed) and work round it. Everybody reads their own request file before finishing, and makes the edits asked for or answers why not.
+
+| Files | Who |
+|---|---|
+| `clerk/*` except `builder.js` | `w2-plain`, then `w2-plain-2` |
+| `sim/{features,laws,translate,guilt}.js` | `w2-punishments`, then `w2-customs`, then `w2-any-law-critic` |
+| `sim/{term,problems,worker,schemes}.js` | `w2-term` (`schemes.js` belongs to `w2-schemes` until its report is in) |
+| `sim/{records,playback}.js` | `w2-records`, then `w2-see-critic` |
+| `show/{gags,thread}.js`, `stage/sets-more.js` | `w2-gags`, `w2-thread`, then `w2-see-critic` |
+| `show/opening.js`, `data/prologue.json`, `tools/bake-prologue.mjs` | `w2-opening` |
+| `stage/{people,cast,props,beasts,sets}.js` | `w2-motion`, then `w2-speed`, then `w2-art-critic` |
+| the rest of `stage/` (new: `effects.js`) | `w2-speed`, then `w2-art-critic` |
+| everything else: `index.html`, `main.js`, `shell/`, `ui/`, `story/`, `show/{director,staging,routes,snapshot}.js`, `sim/{engine,people,firms,homes,talk,cast,data}.js`, `sound/`, `clerk/builder.js` | `w1-join`, and its fixers after it |
+
+**For the joiner.** The clerk's wrong readings are being mended by `w2-plain`: list them, do not mend them. New file `clerk/plain.js`: a precise grammar that runs before the offline reader. A reading the clerk doubts is shown as two or three choices, never as settled law, so the sheet needs a clear place for those choices. Superseded reads and cancelled jobs reject with `superseded` and `cancelled`: neither is an error. On the page thread one stop's patches can block for 0.7 s. `tickets` can be shorter than three, and each has a `signer`. A resignation writes no END record. `state.night` must change gradually (a jump above 0.1 counts as a cut), with `snap.hour` correct.

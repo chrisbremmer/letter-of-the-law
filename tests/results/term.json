@@ -1,0 +1,432 @@
+{
+ "gate": "term",
+ "result": "pass",
+ "text": "town 1500, nothing: 2 weeks, bankrupt (lost), 4 cards, 80 claims, 0 untrue, 0 faults",
+ "date": "2026-12-24T06:00",
+ "missing": [],
+ "crash": null,
+ "bad": [],
+ "faults": [],
+ "term": {
+  "code": 1500,
+  "ending": {
+   "how": "bankrupt",
+   "week": 2,
+   "counters": {
+    "purse": -374,
+    "bread": 5.296296132958083,
+    "trust": 52.26902300412782,
+    "causes": {
+     "purse": [
+      {
+       "text": "The rates, which everybody pays",
+       "who": -1,
+       "amount": 406,
+       "claim": {
+        "line": "cause",
+        "text": "The rates, which everybody pays",
+        "fills": {},
+        "when": [
+         {
+          "q": {
+           "k": "TREASURY",
+           "where": {
+            "d": [
+             28,
+             34
+            ],
+            "why": "tax",
+            "law": "poll"
+           },
+           "get": "sum",
+           "of": "sum"
+          },
+          "op": "==",
+          "value": 406
+         }
+        ],
+        "refs": [
+         "E12380",
+         "E11242",
+         "E10588",
+         "E11226",
+         "E10019",
+         "E10177"
+        ],
+        "frame": "The rates, which everybody pays"
+       }
+      },
+      {
+       "text": "Wages at the courthouse",
+       "who": -1,
+       "amount": -334.95,
+       "claim": {
+        "line": "cause",
+        "text": "Wages at the courthouse",
+        "fills": {},
+        "when": [
+         {
+          "q": {
+           "k": "TREASURY",
+           "where": {
+            "d": [
+             28,
+             34
+            ],
+            "why": "upkeep",
+            "law": null
+           },
+           "get": "sum",
+           "of": "sum"
+          },
+          "op": "==",
+          "value": -334.95
+         }
+        ],
+        "refs": [
+         "E9702"
+        ],
+        "frame": "Wages at the courthouse"
+       }
+      },
+      {
+       "text": "Paid out under “Two shillings for every rat”",
+       "who": -1,
+       "amount": -194.60669419481678,
+       "claim": {
+        "line": "cause",
+        "text": "Paid out under “Two shillings for every rat”",
+        "fills": {
+         "law": {
+          "text": "Two shillings for every rat",
+          "as": "law",
+          "value": "Two shillings for every rat.",
+          "q": {
+           "k": "LAW",
+           "where": {
+            "law": "L0",
+            "op": "start"
+           },
+           "get": "last",
+           "of": "typed"
+          }
+         }
+        },
+        "when": [
+         {
+          "q": {
+           "k": "TREASURY",
+           "where": {
+            "d": [
+             28,
+             34
+            ],
+            "why": "payment",
+            "law": "L0"
+           },
+           "get": "sum",
+           "of": "sum"
+          },
+          "op": "==",
+          "value": -194.60669419481678
+         }
+        ],
+        "refs": [
+         "E11798",
+         "E12637",
+         "E11126",
+         "E12207",
+         "E12374",
+         "E12778"
+        ],
+        "frame": "Paid out under “{law}”"
+       }
+      }
+     ],
+     "bread": [
+      {
+       "text": "Grain brought in",
+       "who": -1,
+       "amount": 1096.2000122070312,
+       "claim": {
+        "line": "cause",
+        "text": "Grain brought in",
+        "fills": {},
+        "when": [
+         {
+          "q": {
+           "k": "LARDER",
+           "where": {
+            "d": [
+             28,
+             34
+            ],
+            "food": "grain"
+           },
+           "get": "sum",
+           "of": "made"
+          },
+          "op": "==",
+          "value": 2192.4000244140625
+         }
+        ],
+        "refs": [
+         "LARDER:2:2",
+         "LARDER:2:6",
+         "LARDER:2:10",
+         "LARDER:2:13",
+         "LARDER:2:18",
+         "LARDER:2:22",
+         "LARDER:2:25"
+        ],
+        "frame": "Grain brought in"
+       }
+      },
+      {
+       "text": "Bread eaten",
+       "who": -1,
+       "amount": -605,
+       "claim": {
+        "line": "cause",
+        "text": "Bread eaten",
+        "fills": {},
+        "when": [
+         {
+          "q": {
+           "k": "LARDER",
+           "where": {
+            "d": [
+             28,
+             34
+            ],
+            "food": "bread"
+           },
+           "get": "sum",
+           "of": "eaten"
+          },
+          "op": "==",
+          "value": 605
+         }
+        ],
+        "refs": [
+         "LARDER:2:3",
+         "LARDER:2:7",
+         "LARDER:2:11",
+         "LARDER:2:12",
+         "LARDER:2:17",
+         "LARDER:2:23",
+         "LARDER:2:24"
+        ],
+        "frame": "Bread eaten"
+       }
+      },
+      {
+       "text": "Gone bad",
+       "who": -1,
+       "amount": -333.9063186645508,
+       "claim": {
+        "line": "cause",
+        "text": "Gone bad",
+        "fills": {},
+        "when": [
+         {
+          "q": {
+           "k": "LOSS",
+           "where": {
+            "d": [
+             28,
+             34
+            ],
+            "good": "fish",
+            "why": "spoiled"
+           },
+           "get": "sum",
+           "of": "n"
+          },
+          "op": "==",
+          "value": 333.9063186645508
+         }
+        ],
+        "refs": [
+         "LOSS:2:3",
+         "LOSS:2:10",
+         "LOSS:2:17",
+         "LOSS:2:24",
+         "LOSS:2:31",
+         "LOSS:2:38",
+         "LOSS:2:45"
+        ],
+        "frame": "Gone bad"
+       }
+      }
+     ],
+     "trust": [
+      {
+       "text": "Sleepless nights",
+       "who": -1,
+       "amount": -5.106157121288642,
+       "claim": {
+        "line": "cause",
+        "text": "Sleepless nights",
+        "fills": {},
+        "when": [
+         {
+          "q": {
+           "k": "TRUST",
+           "where": {
+            "d": [
+             28,
+             34
+            ],
+            "why": "sleepless nights",
+            "law": null
+           },
+           "get": "sum",
+           "of": "delta"
+          },
+          "op": "==",
+          "value": -1036.5498956215943
+         }
+        ],
+        "refs": [
+         "E10376",
+         "E11692",
+         "E12176",
+         "E10103",
+         "E10716",
+         "E12621"
+        ],
+        "frame": "Sleepless nights"
+       }
+      },
+      {
+       "text": "An empty chest",
+       "who": -1,
+       "amount": -2.4000000000000004,
+       "claim": {
+        "line": "cause",
+        "text": "An empty chest",
+        "fills": {},
+        "when": [
+         {
+          "q": {
+           "k": "TRUST",
+           "where": {
+            "d": [
+             28,
+             34
+            ],
+            "why": "empty treasury",
+            "law": null
+           },
+           "get": "sum",
+           "of": "delta"
+          },
+          "op": "==",
+          "value": -487.2000000000001
+         }
+        ],
+        "refs": [
+         "E9853",
+         "E10070",
+         "E10345"
+        ],
+        "frame": "An empty chest"
+       }
+      },
+      {
+       "text": "Neighbours who got round “Two shillings for every rat”",
+       "who": -1,
+       "amount": -0.7661250360972625,
+       "claim": {
+        "line": "cause",
+        "text": "Neighbours who got round “Two shillings for every rat”",
+        "fills": {
+         "law": {
+          "text": "Two shillings for every rat",
+          "as": "law",
+          "value": "Two shillings for every rat.",
+          "q": {
+           "k": "LAW",
+           "where": {
+            "law": "L0",
+            "op": "start"
+           },
+           "get": "last",
+           "of": "typed"
+          }
+         }
+        },
+        "when": [
+         {
+          "q": {
+           "k": "TRUST",
+           "where": {
+            "d": [
+             28,
+             34
+            ],
+            "why": "cleverer neighbours",
+            "law": "L0"
+           },
+           "get": "sum",
+           "of": "delta"
+          },
+          "op": "==",
+          "value": -155.5233823277443
+         }
+        ],
+        "refs": [
+         "E9850",
+         "E10061",
+         "E10342",
+         "E11657",
+         "E12141",
+         "E12586"
+        ],
+        "frame": "Neighbours who got round “{law}”"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "weeks": [
+   {
+    "purse": -232.95000000000005,
+    "bread": 5.342945905138177,
+    "trust": 58.779929794855434
+   },
+   {
+    "purse": -374,
+    "bread": 5.296296132958083,
+    "trust": 52.26902300412782
+   }
+  ],
+  "hashes": [
+   "162603b3",
+   "bcca1a7e"
+  ],
+  "laws": [
+   "Two shillings for every rat."
+  ],
+  "stops": [
+   "Nessa Crake, rat catcher. Bred 14 rats at home. The town bought 14.",
+   "Rev. Tobit Lusk, vicar. By Sunday, 59 people had bred rats for the town.",
+   "Nessa Crake, rat catcher. Was out catching rats at four in the morning.",
+   "Hector Plumb, retired surveyor. A hundred and sixty-three people got out of bed to catch rats."
+  ],
+  "families": [
+   "breed rat",
+   "surrender rat",
+   "resell rat",
+   "gather rat"
+  ],
+  "claims": {
+   "total": 80,
+   "bad": []
+  },
+  "refusals": 0,
+  "ms": 1392
+ }
+}

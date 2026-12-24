@@ -10,10 +10,17 @@ export const U = {
   tVA0: { value: null }, tVB0: { value: null }, tVA1: { value: null }, tVB1: { value: null }, uMix: { value: 0 }, uAmb: { value: 1 }, uAmbN: { value: 1 },
   uVolMin: { value: new THREE.Vector3() }, uVolSize: { value: new THREE.Vector3() }, uVox: { value: 0.4 },
   uTime: { value: 0 }, uNight: { value: 0 }, uWin: { value: 0 }, uSky: { value: new THREE.Color() }, uFloor: { value: new THREE.Color() }, uFoot: { value: new THREE.Color() }, uFog: { value: new THREE.Vector4(0, 0, 0, 0) },
-  tBones: { value: null }, tBlock: { value: null }, tSign: { value: null }, tPrint: { value: null }, tSite: { value: null }, tR0: { value: null }, tR1: { value: null }, uWet: { value: 0 }, uSnow: { value: 0 }, uOver: { value: 0 }, uFall: { value: 0 }, uAutumn: { value: 0 }, uMist: { value: 0 }, uMistCol: { value: new THREE.Color() }, tSdf: { value: null }, uSdf: { value: new THREE.Vector4() }, uGrainNoise: { value: 0 },
+  tBones: { value: null }, tBlock: { value: null }, tSign: { value: null }, tPrint: { value: null }, tSite: { value: null }, tR0: { value: null }, tR1: { value: null }, uWet: { value: 0 }, uSnow: { value: 0 }, uOver: { value: 0 }, uFall: { value: 0 }, uAutumn: { value: 0 }, uMist: { value: 0 }, uMistCol: { value: new THREE.Color() }, tHouse: { value: null }, uHouse: { value: new THREE.Vector2(48, 8) }, uDim: { value: 0.4 }, uGlow: { value: new THREE.Vector4(0, 0, 0, 0) }, uZenith: { value: new THREE.Color() }, tSdf: { value: null }, uSdf: { value: new THREE.Vector4() }, uGrainNoise: { value: 0 },
 };
 
-export const LIGHT = /* glsl */`
+// the unseen theatre: dark house, painted sky, rows of batten lamps, glowing footlights. Drawn once for each light by makeMirror()
+export const HOUSE = /* glsl */`vec3 house0(vec3 r,float rg){
+ float up=r.y*.5+.5; vec3 c=mix(uFloor,uSky,smoothstep(.25,.9,up)); float w=mix(90.,2.5,sqrt(rg)); float e=mix(6.,.8,sqrt(rg));
+  c+=uKeyCol*.30*e*pow(max(dot(r,normalize(uKeyDir+vec3(.35,.1,.3))),0.),w); c+=uKeyCol*.12*e*pow(max(dot(r,normalize(vec3(.7,.55,.5))),0.),w); c+=uRimCol*.5*e*pow(max(dot(r,uRimDir),0.),w);
+  float az=atan(r.x,r.z); float st=.5+.5*sin(az*3.+1.2)*sin(az*7.+r.y*2.5); c*=mix(mix(.25,2.1,smoothstep(.35,.75,st)),1.,smoothstep(.1,.8,rg)); c*=mix(.45+.9*smoothstep(-.05,.25,abs(r.y-.12)),1.,rg);
+  float bat=exp(-pow((r.y-.62)*mix(14.,2.5,rg),2.))*smoothstep(-.2,.6,r.z); c+=uKeyCol*.10*bat; c+=uFoot*pow(max(dot(r,normalize(vec3(0.,-.12,1.))),0.),mix(14.,2.,rg)); return c; }`;
+
+export const LIGHT = /* glsl */`uniform highp sampler3D tHouse; uniform vec2 uHouse; uniform float uDim;
 uniform highp sampler2DArray tA, tN; uniform highp sampler2DShadow tShadow; uniform highp sampler2D tBlock; uniform highp sampler3D tVA0, tVB0, tVA1, tVB1, tR0, tR1; uniform float uWet, uSnow, uAutumn, uMist; uniform vec3 uMistCol;
 uniform mat4 uShadowMat; uniform float uShadowRes, uPen, uMix, uAmb, uAmbN, uVox, uTime, uNight, uWin; uniform vec3 uKeyDir, uKeyCol, uRimDir, uRimCol, uVolMin, uVolSize, uSky, uFloor, uFoot, cameraPosition; uniform vec4 uPool, uFog;
 float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
@@ -24,7 +31,7 @@ float shadow(vec3 wp, vec3 n){
 #endif
 
   // blocker depth from a small dilated map sets the softness; four taps decide lit or dark, the rest only in the penumbra
-  float nl=dot(n,uKeyDir); vec4 q=uShadowMat*vec4(wp+n*(.03+.075*(1.-abs(nl))),1.); vec3 s=q.xyz; if(any(lessThan(s,vec3(.001)))||any(greaterThan(s,vec3(.999)))) return 1.;
+  float nl=dot(n,uKeyDir); vec4 q=uShadowMat*vec4(wp+n*(.03+(.075+100./uShadowRes)*(1.-abs(nl))),1.); vec3 s=q.xyz; if(any(lessThan(s,vec3(.001)))||any(greaterThan(s,vec3(.999)))) return 1.;
   float z=s.z-.00045, tx=1./uShadowRes, b=textureLod(tBlock,s.xy,0.).r, pr=clamp((z-b)*.05*uPen,1.6*tx,6.*tx*uPen); if(b>z) pr=1.6*tx;
   float a=ign(gl_FragCoord.xy)*6.2832; vec2 g=vec2(cos(a),sin(a)); float v=0.; vec2 h=g*pr*1.42, k=vec2(-h.y,h.x);
   v=textureLod(tShadow,vec3(s.xy+h,z),0.)+textureLod(tShadow,vec3(s.xy-h,z),0.)+textureLod(tShadow,vec3(s.xy+k,z),0.)+textureLod(tShadow,vec3(s.xy-k,z),0.); if(v<.01) return 0.; if(v>3.99) return 1.;
@@ -37,27 +44,26 @@ vec3 gK=vec3(0.),gA=vec3(0.),gE=vec3(0.);
 #ifndef STEPS
 #define STEPS 8
 #endif
-vec4 trace(vec3 p, vec3 r){ vec3 c=vec3(0.); float a=0., t=uVox*1.1; for(int i=0;i<STEPS;i++){ vec3 q=(p+r*t-uVolMin)/uVolSize; if(any(lessThan(q,vec3(0.)))||any(greaterThan(q,vec3(1.)))) break; vec4 h=uMix<.5?textureLod(tR0,q,0.):textureLod(tR1,q,0.); float k=smoothstep(.12,.55,h.a)*(1.-a); c+=h.rgb/max(h.a,.12)*k; a+=k; if(a>.96) break; t+=uVox*(.8+float(i)*(3.1/float(STEPS))); } return vec4(c,a); }
+vec4 trace(vec3 p, vec3 r){ vec3 c=vec3(0.),hq=c; float a=0., t=uVox*1.1; for(int i=0;i<STEPS;i++){ vec3 q=(p+r*t-uVolMin)/uVolSize; if(any(lessThan(q,vec3(0.)))||any(greaterThan(q,vec3(1.)))) break; vec4 h=uMix<.5?textureLod(tR0,q,0.):textureLod(tR1,q,0.); float k=smoothstep(.12,.55,h.a+.22*max(0.,h.r-.7))*(1.-a); c+=h.rgb/max(h.a,.12)*k; a+=k; if(k>.1) hq=q; if(a>.96) break; t+=uVox*(.8+float(i)*(3.1/float(STEPS))); }
+  if(uMix<.5&&uWin>.01&&hq.y>0.){ vec4 h=textureLod(tR1,hq,0.); c+=h.rgb/max(h.a,.12)*uWin*a*.8; } return vec4(c,a); }
 float pool(vec3 p){ if(p.z<-21.) return 1.; float d=length((p.xz-uPool.xy)*vec2(1.,1.25)); return mix(uPool.w,1.,1.-smoothstep(uPool.z*.45,uPool.z,d)); }
 float D(float nh,float a){ float a2=a*a,d=nh*nh*(a2-1.)+1.; return a2/(3.14159*d*d); }
 float Vis(float nl,float nv,float a){ float k=a*.5+.0; return .25/((nl*(1.-k)+k)*(nv*(1.-k)+k)); }
 vec3 Fr(vec3 f0,float vh){ return f0+(1.-f0)*pow(clamp(1.-vh,0.,1.),5.); }
-// the unseen theatre: dark house, painted sky, rows of batten lamps, glowing footlights
+// the unseen theatre, as makeMirror() in effects.js has drawn it: folded sphere, one slice for each roughness
 vec3 house(vec3 r,float rg){
 #ifdef NOHOUSE
   return uSky;
 #endif
- float up=r.y*.5+.5; vec3 c=mix(uFloor,uSky,smoothstep(.25,.9,up)); float w=mix(90.,2.5,sqrt(rg)); float e=mix(6.,.8,sqrt(rg));
-  c+=uKeyCol*.30*e*pow(max(dot(r,normalize(uKeyDir+vec3(.35,.1,.3))),0.),w); c+=uKeyCol*.12*e*pow(max(dot(r,normalize(vec3(.7,.55,.5))),0.),w); c+=uRimCol*.5*e*pow(max(dot(r,uRimDir),0.),w);
-  float az=atan(r.x,r.z); float st=.5+.5*sin(az*3.+1.2)*sin(az*7.+r.y*2.5); c*=mix(mix(.25,2.1,smoothstep(.35,.75,st)),1.,smoothstep(.1,.8,rg)); c*=mix(.45+.9*smoothstep(-.05,.25,abs(r.y-.12)),1.,rg);
-  float bat=exp(-pow((r.y-.62)*mix(14.,2.5,rg),2.))*smoothstep(-.2,.6,r.z); c+=uKeyCol*.10*bat; c+=uFoot*pow(max(dot(r,normalize(vec3(0.,-.12,1.))),0.),mix(14.,2.,rg)); return c; }
+  vec3 q=r/(abs(r.x)+abs(r.y)+abs(r.z)); vec2 p=q.y<0.?(1.-abs(q.zx))*vec2(q.x<0.?-1.:1.,q.z<0.?-1.:1.):q.xz;
+  return textureLod(tHouse,vec3((p*.5+.5)*(1.-1./uHouse.x)+.5/uHouse.x,sqrt(rg)*(1.-1./uHouse.y)+.5/uHouse.y),0.).rgb; }
 vec3 lit(vec3 wp, vec3 gn, vec3 n, vec3 v, vec3 alb, float rg, float mt, float ao, float sheen, out vec3 spc){
   vec3 f0=mix(vec3(.04),alb,mt), dif=alb*(1.-mt); float nv=clamp(dot(n,v),.02,1.), a=max(rg*rg,.012); Vol q=vol(wp,gn); gE=q.e; q.e*=max(.25,1.+.9*dot(q.d,n-gn));
   float nl=dot(n,uKeyDir), gl=dot(gn,uKeyDir); float wrap=sheen*.25; float sh=(gl>-wrap&&nl>-wrap)?shadow(wp,gn):0.; float pl=pool(wp);
   vec3 h=normalize(uKeyDir+v); float nh=max(dot(n,h),0.),vh=max(dot(v,h),0.); vec3 K=uKeyCol*sh*pl; gK=K; float NL=clamp((nl+wrap)/(1.+wrap),0.,1.);
   vec3 F=Fr(f0,vh); vec3 o=K*NL*dif; spc=K*max(nl,0.)*F*min(D(nh,max(a,.02))*Vis(max(nl,.01),nv,a),18.);
   float rl=max(dot(n,uRimDir),0.)*q.sky; vec3 hr=normalize(uRimDir+v); o+=uRimCol*rl*dif*.8; spc+=uRimCol*rl*Fr(f0,max(dot(v,hr),0.))*min(D(max(dot(n,hr),0.),max(a,.03))*Vis(rl+.01,nv,a),8.);
-  float A=mix(uAmb,uAmbN,uMix); vec3 amb=q.e*A*ao; gA=amb; o+=amb*dif;
+  float A=mix(uAmb,uAmbN,uMix); vec3 amb=q.e*A*ao*mix(1.,pl,uDim); gA=amb; o+=amb*dif;
   vec3 r=reflect(-v,n); vec3 fe=f0+(max(vec3(1.-rg),f0)-f0)*pow(1.-nv,5.); float occ=clamp(.15+q.sky*1.1,0.,1.)*ao; vec3 g=q.e*A*.55; // local glow
   vec3 dl=q.d/(length(q.d)+1e-3); vec3 hv=normalize(dl+v); float ld=length(q.d); spc+=q.e*A*ld*Fr(f0,max(dot(v,hv),0.))*min(D(max(dot(n,hv),0.),max(a,.06))*.25*max(dot(n,dl),0.),5.)*uMix;
   spc+=(house(r,rg)*occ+g*mix(.4,1.,mt))*fe*mix(1.,.6,rg);
@@ -79,7 +85,11 @@ void main(){ vec4 p=vec4(position,1.); vec3 n=normal.xyz;
 #else
   p=modelMatrix*p; 
 #endif
-  vP=p.xyz; vN=n; vCol=aCol; vRect=aRect; vUv=aUv; vMat=aMat; vLit=uWin; if(aMat.z>15.5&&aMat.z<17.5&&aMat.w>.5){ vec4 s=texelFetch(tSite,ivec2(int(aMat.w+.5)-1,0),0); vLit=aMat.z<16.5?min(1.,s.r*mix(1.,4.,uWin)):s.g*mix(.55,1.05,uWin); } gl_Position=projectionMatrix*viewMatrix*p; }`;
+  vP=p.xyz; vN=n; vCol=aCol; vRect=aRect; vUv=aUv; vMat=aMat; vLit=uWin; if(aMat.z>15.5&&aMat.z<17.5&&aMat.w>.5){ vec4 s=texelFetch(tSite,ivec2(int(aMat.w+.5)-1,0),0); vLit=aMat.z<16.5?min(1.,s.r*mix(1.,4.,uWin)):s.g*mix(.55,1.05,uWin); } gl_Position=projectionMatrix*viewMatrix*p;
+#ifdef DEPTH
+  if(aMat.z>18.5&&aMat.z<19.5) gl_Position=vec4(9.,9.,9.,1.); // the velvet wings hang outside the lamp's way
+#endif
+}`;
 
 const FRAG = /* glsl */`precision highp float; precision highp int; precision highp sampler2D; precision highp sampler3D; precision highp sampler2DArray; precision highp sampler2DShadow;
 in vec3 vP; in vec3 vN; in vec4 vCol; in vec4 vRect; in vec3 vUv; flat in vec4 vMat; flat in float vLit; out vec4 o; uniform sampler2D tSign, tPrint;
@@ -107,10 +117,10 @@ void main(){
   o=vec4(alb,1.); return;
 #endif
   // broad hand-mixed colour drift
-  float drift=texture(tA,vec3(vP.xz*.021+vP.y*.017,3.)).a; alb*=.90+.36*(drift-.28); float pud=0.;
+  float drift=texture(tA,vec3(vP.xz*.021+vP.y*.017,3.)).a; alb*=.90+.36*(drift-.28); float pud=0.,trod=0.;
 #ifndef BONES
   if(T==7){ // streets are used: worn pale tracks, damp dirty hollows, moss where nobody walks
-    float g1=texture(tA,vec3(vP.xz*.047+.3,3.)).a,g2=texture(tA,vec3(vP.zx*.019+.7,0.)).a; float wornk=smoothstep(.30,.52,g1); alb*=mix(vec3(.74,.72,.72),vec3(1.10,1.07,1.02),wornk); alb=mix(alb,alb*vec3(.80,.92,.70),smoothstep(.55,.70,g2)*.6*(1.-wornk)); pud=smoothstep(.40,.30,g1+.10*(a.a-.5)); }
+    float g1=texture(tA,vec3(vP.xz*.047+.3,3.)).a,g2=texture(tA,vec3(vP.zx*.019+.7,0.)).a; float wornk=smoothstep(.30,.52,g1); trod=wornk; alb*=mix(vec3(.74,.72,.72),vec3(1.10,1.07,1.02),wornk); alb=mix(alb,alb*vec3(.80,.92,.70),smoothstep(.55,.70,g2)*.6*(1.-wornk)); pud=smoothstep(.45,.33,g1+.10*(a.a-.5)); }
   if(T==9){ float st=texture(tA,vec3(vP.x*.11+vP.z*.13,vP.y*.03,3.)).a; alb*=mix(vec3(.78,.80,.76),vec3(1.06),smoothstep(.25,.5,st)); }
   if(uAutumn>.001&&L==3){ float gr=smoothstep(.0,.05,base.g-max(base.r,base.b)*1.02); float hs=fract(vUv.z*7.13); vec3 au=hs<.4?vec3(.52,.22,.04):hs<.7?vec3(.42,.09,.03):vec3(.55,.36,.07); if(vUv.z==0.) au=vec3(.25,.21,.08); alb=mix(alb,au*a.rgb*1.2,gr*uAutumn*.85); }
 #endif
@@ -132,15 +142,16 @@ void main(){
   if(T==5){ alb=mix(alb,alb*vec3(.55,.42,.34),smoothstep(.5,.95,1.-a.r)); }
   float sheen=L==3?.8:L==19?1.6:L==4?.35:L==21?.3:0.; float up=smoothstep(.45,.85,gn.y);
 #ifndef BONES
-  float house0=step(vP.z,16.6); if(uSnow>.001){ float sn=smoothstep(.40,.66,gn.y*.92+(texture(tA,vec3(vP.xz*.09,3.)).a-.42)*1.5+(n.a-.8)*.5)*uSnow*house0*(T==7?.82:1.); alb=mix(alb,vec3(.78,.83,.92),sn); rg=mix(rg,.75,sn); nn=normalize(mix(nn,gn,sn*.7)); ao=mix(ao,1.,sn); sheen=mix(sheen,.25,sn); metal*=1.-sn; }
-  if(uWet>.001){ float por=T==5?0.:1.; pud*=uWet*up; float w=uWet*mix(.35,1.,up)*house0; pud*=house0; alb*=mix(1.,.60,w*por); rg=mix(rg,rg*.45+.05,w); vec2 rp=fract(vP.xz*2.3)-.5; vec2 id=floor(vP.xz*2.3); float ph=fract(uTime*.9+h11(id.x*1.7+id.y*9.1)); float d=length(rp),ring=sin((d-ph*.5)*60.)*smoothstep(.09,.0,abs(d-ph*.5))*(1.-ph); nn=normalize(mix(nn,gn+vec3(rp.x,0.,rp.y)*ring*1.2,pud)); rg=mix(rg,.04,pud); alb=mix(alb,alb*.45,pud); ao=mix(ao,1.,pud); }
+  float house0=step(vP.z,16.6); if(uSnow>.001){ float sn=smoothstep(.40,.66,gn.y*.92+(texture(tA,vec3(vP.xz*.09,3.)).a-.42)*1.5+(n.a-.8)*.5)*uSnow*house0*(T==7?mix(.92,.42,trod):1.); alb=mix(alb,vec3(.60,.67,.80),sn); rg=mix(rg,.75,sn); nn=normalize(mix(nn,gn,sn*.7)); ao=mix(ao,1.,sn); sheen=mix(sheen,.25,sn); metal*=1.-sn; }
+  if(uWet>.001){ float por=T==5?0.:1.; pud*=uWet*up; float w=uWet*mix(.35,1.,up)*house0; pud*=house0; alb*=mix(1.,.52,w*por); rg=mix(rg,rg*.45+.05,w); vec2 rp=fract(vP.xz*2.3)-.5; vec2 id=floor(vP.xz*2.3); float ph=fract(uTime*.9+h11(id.x*1.7+id.y*9.1)); float d=length(rp),ring=sin((d-ph*.5)*60.)*smoothstep(.09,.0,abs(d-ph*.5))*(1.-ph); nn=normalize(mix(nn,gn+vec3(rp.x,0.,rp.y)*ring*1.2,pud)); rg=mix(rg,.04,pud); alb=mix(alb,alb*.45,pud); ao=mix(ao,1.,pud); }
 #else
   alb*=mix(1.,.8,uWet*up);
 #endif
   if(L==19){ alb*=.75; }
   col=lit(vP,gn,nn,V,alb,rg,metal,ao,sheen,spc); col+=spc;
 #ifndef BONES
-  if(uWet>.001&&up>.5&&T!=3){ vec3 rn=normalize(mix(gn,nn,.35)); vec3 r=reflect(-V,rn); r.y=abs(r.y); vec4 t=trace(vP+gn*.25,r); float f=.03+.97*pow(1.-max(dot(rn,V),0.),5.); col+=mix(house(r,.2),t.rgb*mix(.9,1.5,uMix),t.a)*(f*1.1+.05)*mix(.30,1.5,pud)*uWet; }
+  if(uWet>.001&&up>.5&&(T==7||T==6)){ // only paving and quay stones mirror the town: roofs have the sky alone
+    vec3 rn=normalize(mix(gn,nn,.28)); vec3 r=reflect(-V,rn); r.y=abs(r.y); vec4 t=trace(vP+gn*.25,r); float f=1.-max(dot(rn,V),0.); f*=f*f; col+=mix(house(r,.2),t.rgb*mix(1.,1.6,uMix),t.a)*(f*1.1+.09)*mix(.45,1.4,pud)*uWet; }
 #endif
   o=vec4(fogged(col,vP),1.);
 #ifdef DBG
@@ -153,5 +164,5 @@ export function townMaterial(o = {}) {
   return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: U, vertexShader: VERT, fragmentShader: FRAG, defines, side: o.side ?? THREE.FrontSide });
 }
 export function depthMaterial(o = {}) {
-  return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: U, vertexShader: VERT, fragmentShader: 'precision lowp float; out vec4 o; void main(){ o=vec4(1.); }', defines: o.bones ? { BONES: 1 } : {}, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2 });
+  return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: U, vertexShader: VERT, fragmentShader: 'precision lowp float; out vec4 o; void main(){ o=vec4(1.); }', defines: o.bones ? { BONES: 1, DEPTH: 1 } : { DEPTH: 1 }, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2 });
 }
