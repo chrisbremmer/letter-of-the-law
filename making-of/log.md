@@ -21,3 +21,4 @@ Facts only. One entry per phase or round.
 - **2026-12-24, 03:25, online.** The first week can be played from a private link. "Every household must keep a cat." Frances Crumpler borrowed one for the inspector and gave it back.
 - **2026-12-24, 03:30, a stranger types.** The clerk scored 88% on laws written by his own maker, and 47% on 120 laws from an agent typing the way people do on phones. "No swearing" became "no one may insult anyone".
 - **2026-12-24, 03:50, the first players.** "The suggested cards give a better game than the text box, and the text box is the promise." Looks 9, fun 6.5. Everything now goes into typed laws.
+- **2026-12-24, 04:42, every law gets its story.** Weeks with a stop about the law you just wrote: 54% before, 100% now. "Everyone must dance on Tuesdays." Somebody did dance on Tuesday, at midnight.
