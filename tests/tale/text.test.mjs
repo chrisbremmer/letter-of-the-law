@@ -1,7 +1,7 @@
 // node --test "tests/tale/*.test.mjs"   Money, numbers, names, hours: the printers of story/text.js against VOICE.md and DESIGN section 1.
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { ROSTER } from '../../game/data/roster.js';
-import { ACTIONS, SPOTS } from '../../game/sim/data.js';
+import { ACTIONS, GOODS, SPOTS } from '../../game/sim/data.js';
 import { OBJ } from '../../game/clerk/words.js';
 import * as T from '../../game/story/text.js';
 import { did } from '../../game/story/claims.js';
@@ -59,6 +59,28 @@ test('every place, good and act has words, and goods read as the clerk reads the
     assert.equal(T.goods(1, g), `one ${o.unit[0]}`); assert.equal(T.goods(2, g), `two ${o.unit[1]}`); }
   assert.equal(T.goods(40, 'coin'), '20 shillings');
   for (const a of ACTIONS) assert.doesNotMatch(did(a, 'rat'), new RegExp(`#|^${a}$`), a);
+});
+
+test('every good in the game is counted out, in figures and in words', () => {
+  // one, two, a. Written by hand, so that a new good, or a new word for an old one, has to be read by somebody.
+  const said = { bread: ['one loaf', 'two loaves', 'a loaf'], cake: ['one cake', 'two cakes', 'a cake'], grain: ['one sack of grain', 'two sacks of grain', 'a sack of grain'],
+    fish: ['one fish', 'two fish', 'a fish'], hen: ['one hen', 'two hens', 'a hen'], pig: ['one pig', 'two pigs', 'a pig'], goose: ['one goose', 'two geese', 'a goose'],
+    rat: ['one rat', 'two rats', 'a rat'], cat: ['one cat', 'two cats', 'a cat'], ale: ['one pint of ale', 'two pints of ale', 'a pint of ale'],
+    cordial: ['one glass of cordial', 'two glasses of cordial', 'a glass of cordial'], gin: ['one glass of gin', 'two glasses of gin', 'a glass of gin'],
+    wood: ['one log', 'two logs', 'a log'], cloth: ['one bolt of cloth', 'two bolts of cloth', 'a bolt of cloth'], bucket: ['one bucket', 'two buckets', 'a bucket'],
+    lodging: ['one room', 'two rooms', 'a room'], board: ['one room with board', 'two rooms with board', 'a room with board'] };
+  assert.deepEqual(Object.keys(said).sort(), Object.keys(GOODS).filter((g) => g !== 'coin').sort());
+  for (const [good, [one, two, a]] of Object.entries(said)) {
+    const many = two.slice(4), say = (n, form) => T.print('count', n, { good, ...form }), cap = (s) => s[0].toUpperCase() + s.slice(1);
+    assert.deepEqual([0, 1, 2, 12, 13, 1700].map((n) => say(n)), [`no ${many}`, one, two, `twelve ${many}`, `13 ${many}`, `1,700 ${many}`]);
+    assert.deepEqual([0, 1, 2, 13, 41].map((n) => say(n, { speech: true })), [`no ${many}`, one, two, `thirteen ${many}`, `forty-one ${many}`]);
+    assert.deepEqual([0, 1, 2, 13].map((n) => say(n, { open: true })), [`No ${many}`, cap(one), cap(two), `Thirteen ${many}`]);
+    assert.deepEqual([0, 1, 2].map((n) => say(n, { a: true })), [`no ${many}`, a, two]); assert.equal(say(1, { a: true, open: true }), cap(a));
+    assert.equal(say(0.3), `less than ${one}`, 'a crumb is not nothing');
+    assert.deepEqual([{ many: true }, { one: true }, { a: true }].map((f) => T.print('good', good, f)), [many, one.slice(4), a]);
+    assert.equal(T.print('good', good), T.goodName(good)); }
+  assert.equal(T.print('count', 40, { good: 'coin' }), '20 shillings');
+  for (const f of [{ many: true }, { one: true }, { a: true }]) assert.equal(T.print('good', 'coin', f), null, 'forty coins are twenty shillings, never forty');
 });
 
 test('quoting the player: exact, eight words at most, and never able to hide or turn text', () => {

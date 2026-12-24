@@ -80,6 +80,27 @@ test('ask: ranges, lists of people, order, nth, sums of two queries, and nothing
   assert.deepEqual([log.ask({ get: 'person', where: { who: 0 }, of: 'name' }), log.ask({ get: 'place', where: { spot: 3 }, of: 'name' }), log.ask({ get: 'person', where: { who: 262 }, of: 'name' })], ['Nessa Crake', 'Hook Street', null]);
 });
 
+test('list: the same where as a query, whole records, in order of time, from both stores and several weeks', () => {
+  const t = clock(28, 4), rec = createRecords(t);
+  for (const [day, slot, who, good] of [[28, 4, 1, 'rat'], [21, 9, 2, 'rat'], [21, 3, 3, 'rat'], [22, 3, 4, 'cat']]) { t.day = day; t.slot = slot; rec.release({ who, good, n: who }); rec.sale({ seller: who, buyer: 9, made: good, n: who }); }
+  const log = read(rec, 2, 1), { list } = log, who = (where) => list('RELEASE', where).map((e) => e.who);
+  assert.deepEqual([who(), who({ good: 'rat' }), who({ d: [21, 27] }), who({ who: [1, 3] }), who({ week: 2 }), who({ good: 'pig' })], [[3, 2, 4, 1], [3, 2, 1], [3, 2, 4], [3, 1], [1], []]);
+  assert.equal(list('RELEASE')[0], log.get('E3')); assert.deepEqual(list('SALE', { made: 'rat' }).map((r) => r.seller), [3, 2, 1]);
+  assert.deepEqual(list('SALE', { d: 22 }), [log.get('SALE:1:2')]); assert.deepEqual(list('FINE'), []);
+  for (const where of [{}, { good: 'rat' }, { n: [2, 3] }]) assert.deepEqual(list('RELEASE', where).map((e) => `E${e.id}`),
+    Array.from({ length: log.ask({ k: 'RELEASE', where, get: 'count' }) }, (_, i) => log.ask({ k: 'RELEASE', where, get: 'nth', n: i + 1 })), 'as nth steps');
+});
+
+test('LAW says what kinds of rule it holds, and an ending says what ended', () => {
+  const t = clock(21, 0), rec = createRecords(t, { strict: true }), rules = ['bounty', 'ban'], law = (op, f) => rec.law({ law: 'L1', op, ...f });
+  law('start', { do: rules }); rules.push('tax'); t.day = 28; law('suspend'); t.day = 35; law('amend', { do: ['cap'] }); t.day = 42; law('repeal', { do: [] });
+  rec.law({ law: 'L2', op: 'repeal' }); rec.law({ law: 'L1', op: 'amend' }); rec.law({ law: 'L1', op: 'expire' });
+  const log = read(rec, 1, 2, 3, 4), n = (where) => log.ask({ k: 'LAW', where, get: 'count' });
+  assert.deepEqual(log.list('LAW').map((e) => e.do), [['bounty', 'ban'], ['bounty', 'ban'], ['cap'], ['cap'], undefined, undefined, undefined], 'and nothing is guessed');
+  assert.deepEqual([n({ do: 'bounty' }), n({ do: ['cap', 'tax'] }), n({ do: 'cap', op: 'repeal' }), n({ do: 'tax' })], [2, 2, 1, 0]);
+  assert.deepEqual(log.ask({ get: 'law', where: { law: 'L1' }, of: 'do' }), ['cap']);
+});
+
 test('the recorder never lends its arrays, and keeps what the town had then', () => {
   const t = clock(21, 4), rec = createRecords(t), folk = [1, 2]; const id = rec.house({ home: 3, folk, beds: 4 }); folk.push(9); rec.money({ who: 1, coins: 5 });
   const a = rec.week(1), b = rec.week(1); assert.deepEqual(a.events[0].folk, [1, 2]); assert.notEqual(a.tables.MONEY.coins.buffer, b.tables.MONEY.coins.buffer);

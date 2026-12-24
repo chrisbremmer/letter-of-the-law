@@ -24,21 +24,27 @@ export function spell(n) {
 }
 /** 1700: "1,700". */
 export const figures = (n) => `${n < 0 ? '−' : ''}${String(Math.abs(Math.round(n)) || 0).replace(/\B(?=(\d{3})+$)/g, ',')}`;
-/** VOICE.md: words up to twelve, figures from 13. Speech, and a number that opens a sentence, are always in words. */
-export function number(n, { speech, open } = {}) {
-  const k = Math.round(n) || 0, s = k === 0 ? 'none' : speech || open || Math.abs(k) <= 12 ? spell(k) : figures(k);
+/** The simulation deals in parts of a loaf. A part too small to round up to one is still not nothing. */
+const scrap = (n) => n > EPS && n < 0.5;
+/** Whether a thing counted n times is printed in the singular: "one loaf", "less than one loaf". */
+export const single = (n) => scrap(n) || Math.round(n) === 1;
+/** VOICE.md: words up to twelve, figures from 13. Speech, and a number that opens a sentence, are always in words. noun: one follows. */
+export function number(n, { speech, open, noun } = {}) {
+  const k = Math.round(n) || 0, words = speech || open || Math.abs(k) <= 12;
+  const s = scrap(n) ? 'less than one' : k === 0 ? (noun ? 'no' : 'none') : words ? spell(k) : figures(k);
   return open ? capital(s) : s;
 }
 const ODD = { person: 'people', loaf: 'loaves', goose: 'geese', fish: 'fish', wife: 'wives', child: 'children', log: 'logs' };
 export function plural(noun) {
-  const at = noun.indexOf(' of '); if (at > 0) return plural(noun.slice(0, at)) + noun.slice(at);          // "loaves of bread"
+  const at = noun.search(/ (of|with) /); if (at > 0) return plural(noun.slice(0, at)) + noun.slice(at);     // "loaves of bread"
   const [, head, last] = /^(.*?)([^ ]*)$/.exec(noun);
   return head + (ODD[last] ?? (/(s|x|ch|sh)$/.test(last) ? `${last}es` : /[^aeiou]y$/.test(last) ? `${last.slice(0, -1)}ies` : `${last}s`));
 }
-/** count(13, 'person', { open: true }): "Thirteen people". count(0, 'rat'): "no rats". */
+/** count(13, 'person', { open: true }): "Thirteen people". count(0, 'rat'): "no rats". count(1, 'hen', { a: true }): "a hen". */
 export function count(n, noun, form = {}) {
   if (!noun) return number(n, form);
-  const k = Math.round(n) || 0, s = `${k === 0 ? 'no' : number(k, { speech: form.speech || form.open })} ${k === 1 ? noun : plural(noun)}`;
+  const s = form.a && Math.round(n) === 1 ? article(noun)
+    : `${number(n, { speech: form.speech || form.open, noun: true })} ${single(n) ? noun : plural(noun)}`;
   return form.open ? capital(s) : s;
 }
 export const times = (n, form = {}) => {
@@ -120,16 +126,26 @@ export const place = (spot, { at, open } = {}) => {
 };
 export const street = (n, form) => (n >= 1 && n <= 6 ? place(n, form) : '');                      // streets 1 to 6 are spots 1 to 6
 export const address = ({ street: s, number: n }) => `${n} ${street(s)}`;
-// one | many or the stuff itself | how it is counted out. The same words as clerk/words.js, under the engine's names
-const GOODS = Object.fromEntries(`bread|bread|loaf of bread,cake|cake|cake,grain|grain|sack of grain,fish|fish|fish
+// one | many or the stuff itself | how it is counted out | the same in a sentence, if shorter. The words of clerk/words.js, under the
+// engine's names
+const GOODS = Object.fromEntries(`bread|bread|loaf of bread|loaf,cake|cake|cake,grain|grain|sack of grain,fish|fish|fish
 ale|ale|pint of ale,gin|gin|glass of gin,cordial|cordial|glass of cordial,wood|wood|log,cloth|cloth|bolt of cloth
 bucket|buckets|bucket,rat|rats|rat,cat|cats|cat,pig|pigs|pig,hen|hens|hen,goose|geese|goose
 lodging|lodging|room,board|board|room with board,coin|money|coin`.split(/[,\n]/).map((l) => {
-  const [k, many, unit] = l.split('|'); return [k, { many, unit }]; }));
-/** 'goose': "geese". 'bread': "bread". */
-export const goodName = (good) => GOODS[good]?.many ?? String(good ?? '');
-/** (24, 'rat'): "24 rats". (3, 'grain'): "three sacks of grain". */
+  const [k, many, unit, piece = unit] = l.split('|'); return [k, { many, unit, piece }]; }));
+/**
+ * 'goose': "geese". 'bread': "bread", the stuff itself, which may never stand behind a number.
+ * As things to count: { many } "loaves", { one } "loaf", { a } "a loaf". Coins are never counted out so, since a coin is sixpence: null.
+ */
+export function goodName(good, { many, one, a } = {}) {
+  if (!many && !one && !a) return GOODS[good]?.many ?? String(good ?? '');
+  const piece = good === 'coin' ? null : GOODS[good]?.piece; if (!piece) return null;
+  return many ? plural(piece) : a ? article(piece) : piece;
+}
+/** (24, 'rat'): "24 rats". (3, 'bread'): "three loaves of bread". For lists and titles, in the clerk's own words. */
 export const goods = (n, good, form) => (good === 'coin' ? money(n, form) : count(n, GOODS[good]?.unit ?? 'thing', form));
+/** The same in a sentence: "ten loaves", "two bolts of cloth", and with { a } "a hen". This is what a count with a good prints. */
+export const pieces = (n, good, form) => (good === 'coin' ? money(n, form) : count(n, GOODS[good]?.piece ?? 'thing', form));
 
 // ---- the player's own words -----------------------------------------------------------------------------------------
 const HIDDEN = /[\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g;      // marks that turn the text round, or cannot be seen
@@ -147,10 +163,10 @@ export function quote(typed, most = 8) {
 }
 
 // ---- one door to them all -------------------------------------------------------------------------------------------
-// as: how to print it (section 8.1), with a few more names. form: { speech, open, short, dawn, at, sign, unit, good }.
+// as: how to print it (section 8.1), with a few more names. form: { speech, open, short, dawn, at, sign, unit, good, noun, many, one, a }.
 const PRINT = {
   money: (v, f) => (f.short ? moneyShort(v, f) : money(v, f)),
-  count: (v, f) => (f.short ? figures(v) : f.good ? goods(v, f.good, f) : count(v, f.unit, f)),
+  count: (v, f) => (f.short ? figures(v) : f.good ? pieces(v, f.good, f) : count(v, f.unit, f)),
   times, purse, bread: breadDays, trust, hour, weeks, place, street,
   name: nameOf, first: firstName, role: roleOf, introduce,
   day: weekday, good: goodName, law: (v) => quote(v),

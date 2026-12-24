@@ -11,3 +11,4 @@ Facts only. One entry per phase or round.
 - **2026-12-23, the final look.** One agent refined the winning toy theatre over six rounds, from 52 residents to 200. On an overloaded machine it held 60 frames a second at 2560 by 1440 in daylight.
 - **2026-12-23, the landlords.** Told that nobody may own more than one home, landlords in the test town signed their houses over to friends for the two hours of the inspection, then took them back.
 - **2026-12-23, a band nobody had heard.** Three soundtracks were written in code and judged by measurements, because no agent can hear. The theatre pit band won and took the best ideas of the other two.
+- **2026-12-23, the first human listener.** The soundtrack had passed every measurement. The owner listened and said: "Instruments sound fake." The tunes stayed. Three agents started again on the instruments.

@@ -2,7 +2,7 @@
 // Made by story/, sim/term.js and the binders; shown by ui/, which prints no bare figure; rows() is what a tapped claim opens.
 // Runs in the worker, on the page and in Node. log.ask() is the only source of figures here.
 import {
-  goodName, goods, hour, isPerson, money, moneyShort, nameOf, number, place, print, quote, spell, street, trust, weekday,
+  goodName, goods, hour, isPerson, money, moneyShort, nameOf, number, place, print, quote, single, spell, street, trust, weekday,
 } from './text.js';
 
 // ---- frames: the fixed words of a line, with {slots} ----------------------------------------------------------------
@@ -28,24 +28,47 @@ const SLOT = /\{(\w+)\}/g;
 // A slot that opens a sentence takes a capital, and a number there is spelled out, so the same fill can print two ways in one line.
 const opens = (before) => /(^|[.!?\n]["”’)]*\s*)["“‘(]*$/.test(before);
 const printed = (f, open) => print(f.as, f.value, open ? { ...f.form, open: true } : f.form) ?? '';
-const render = (frame, fills) => frame.replace(SLOT, (all, slot, at) =>
-  (fills[slot] ? printed(fills[slot], opens(frame.slice(0, at))) : all));
+// A good behind a number is a thing to count: "ten loaves", "one loaf", "no loaves", never "ten bread". So where a frame says
+// "{count} {item}", each of the two is printed to suit the other, and "two {item}" or "a {item}" in the fixed words does the same.
+const bare = (f) => f?.as === 'count' && !f.form?.unit && !f.form?.good;
+const BEFORE = /\{(\w+)\} $/, AFTER = /^ \{(\w+)\}/;
+const FIXED = /(?:^|[^\p{L}\p{N}])(an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) $/iu;
+function suited(f, frame, at, end, fills) {
+  if (f.as === 'good') {
+    const before = frame.slice(0, at), n = fills[BEFORE.exec(before)?.[1]], word = FIXED.exec(before)?.[1].toLowerCase();
+    if (!bare(n) && !word) return f;
+    const one = word ? /^(an?|one)$/.test(word) : single(n.value);
+    return { ...f, form: { ...f.form, a: false, one, many: !one } }; }
+  return bare(f) && fills[AFTER.exec(frame.slice(end))?.[1]]?.as === 'good' ? { ...f, form: { ...f.form, noun: true } } : f;
+}
+/** Every place where a frame uses a slot, with what is printed there. */
+const places = (frame, fills) => [...frame.matchAll(SLOT)].filter((m) => fills[m[1]]).map((m) => {
+  const f = fills[m[1]], open = opens(frame.slice(0, m.index)), g = suited(f, frame, m.index, m.index + m[0].length, fills);
+  return { slot: m[1], open, changed: open || g !== f, text: printed(g, open) }; });
+function render(frame, fills) {
+  const say = places(frame, fills); return frame.replace(SLOT, (all, slot) => (fills[slot] ? say.shift().text : all)); }
+/** Those whom the fills name. */
+const PERSON = new Set(['name', 'first', 'role', 'introduce']);
+const named = (fills) => Object.values(fills).filter((f) => f && PERSON.has(f.as) && isPerson(f.value)).map((f) => f.value);
 
 /**
  * when: [{ q, op, value }]. refs: event ids, refs or whole records, the most telling first. frame: only for lines not given to addFrames().
+ * people: ids of those involved whom no slot names, such as a petitioner. Whoever is named is added here.
  * The claim keeps its frame, so it can be checked on either thread.
  */
-export function claim(lineId, fills, when = [], refs = [], frame = frameOf(lineId)) {
+export function claim(lineId, fills, when = [], refs = [], frame = frameOf(lineId), people = []) {
   const used = { ...fills };
-  if (frame) for (const m of frame.matchAll(SLOT)) {
-    const f = used[m[1]]; if (f && opens(frame.slice(0, m.index))) used[m[1]] = { ...f, text: printed(f, true) }; }
+  if (frame) for (const { slot, changed, text } of places(frame, fills)) if (changed) used[slot] = { ...fills[slot], text };
   const text = frame ? render(frame, used) : Object.values(used).map((f) => f.text).join(' ');
   const links = refs.map((r) => (typeof r === 'number' ? `E${r}` : typeof r === 'object' ? r.ref ?? `E${r.id}` : r));
-  return { line: lineId, text, fills: used, when, refs: links, ...(frame ? { frame } : {}) };
+  const all = [...new Set([...named(fills), ...people])];
+  return { line: lineId, text, fills: used, when, refs: links, ...(frame && { frame }), ...(all.length && { people: all }) };
 }
 
 // ---- checking -------------------------------------------------------------------------------------------------------
-const COMPARE = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b };
+/** has: for a field that holds a list, such as LAW's `do`. */
+const COMPARE = { has: (a, b) => Array.isArray(a) && a.includes(b),
+  '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b };
 const close = (a, b) => a === b || (typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a)));
 /** Nothing recorded is not zero: a comparison with it is false, except for "is not". */
 const holds = ({ q, op, value }, log) => { const got = log.ask(q);
@@ -79,14 +102,18 @@ function strayWords(frame, fills) {
 }
 /** Asks every query again, prints every fill again, and compares. bad says what is wrong, for the developer. */
 export function check(c, log) {
-  const bad = [], fills = Object.entries(c.fills), frame = c.frame;
+  const bad = [], fills = Object.entries(c.fills), frame = c.frame, said = frame ? places(frame, c.fills) : [];
   for (const [slot, f] of fills) {
+    const ways = said.filter((x) => x.slot === slot).map((x) => x.text); if (!ways.length) ways.push(printed(f), printed(f, true));
     if (!answers(f, log)) bad.push(`{${slot}} says ${f.value}, and the log says ${f.q ? log.ask(f.q) : 'nothing: it has no query'}`);
-    if (!f.text || (f.text !== printed(f) && f.text !== printed(f, true))) bad.push(`{${slot}} prints as "${printed(f)}", not "${f.text}"`);
+    if (!f.text || !ways.includes(f.text)) bad.push(`{${slot}} prints as "${ways[0]}", not "${f.text}"`);
     if (!c.text.toLowerCase().includes((f.text ?? '').toLowerCase())) bad.push(`{${slot}} is not in the text`); }
   for (const w of c.when) if (!holds(w, log)) bad.push(`not so: ${JSON.stringify(w.q)} ${w.op} ${w.value}, but ${log.ask(w.q)}`);
   if (!c.refs.length) bad.push('no refs');
   for (const r of c.refs) if (!log.get(r)) bad.push(`${r} is not in the log`);
+  if (c.people) {
+    for (const id of c.people) if (!isPerson(id)) bad.push(`${id} is in people, and is nobody`);
+    for (const id of named(c.fills)) if (!c.people.includes(id)) bad.push(`${nameOf(id)} is named, and is not in people`); }
   if (frame) {
     if (render(frame, c.fills) !== c.text) bad.push('the text is not its frame with the fills put in');
     for (const m of frame.matchAll(SLOT)) if (!c.fills[m[1]]) bad.push(`{${m[1]}} is not filled`);
@@ -103,24 +130,26 @@ export const failed = { n: 0, last: null };
 const rowOf = (e) => (e.ref ? { week: Number(e.ref.split(':')[1]), id: e.id } : { id: e.id });
 /**
  * The c that a binder gets. law: LawRecord or null. days: [from, to], the week the line is about. speech: spell all numbers out.
- * c.law is the record, with `good` (the first good it names, in the engine's word) and `kinds` (what its rules do: 'bounty', 'ban').
+ * c.law is the record, with `good` (the first good it names, in the engine's word) and `kinds` (what its rules did that week: 'bounty',
+ * 'ban'), read from the log. The book knows only how the law stands today, and is asked when the log does not say.
  * Every fill helper takes a query, or a record and one of its fields: c.money(e, 'paid'), c.count({ k, where, get }, { good: 'rat' }).
  */
 export function binder(log, { law = null, days = null, speech = false } = {}) {
-  const about = law && { ...law, good: law.laws.flatMap((l) => l.on.good ?? [])[0] ?? null, kinds: law.rules.map((r) => r.do) };
+  const kinds = law && { k: 'LAW', where: { law: law.id, ...(days ? { d: [0, days[1]] } : {}) }, get: 'last', of: 'do' };
+  const about = law && { ...law, good: law.laws.flatMap((l) => l.on.good ?? [])[0] ?? null,
+    kinds: log.ask(kinds) ?? law.rules.map((r) => r.do) };
   const query = (from, of) => (from.k && from.id !== undefined && !from.get ? { k: from.k, where: rowOf(from), get: 'first', of } : from);
   const put = (as) => (from, a, b) => { const field = typeof a === 'string', q = query(from, a), form = (field ? b : a) ?? {};
     return fill(as, log.ask(q), q, speech ? { speech, ...form } : form); };
   /** People by id, by query, or by record and field. */
   const who = (as) => (from, a) => (typeof from === 'number'
     ? fill(as, from, { get: 'person', where: { who: from }, of: 'name' }) : put(as)(from, a));
-  const all = (k, where = {}) => {
-    const out = [];
-    for (let n = 1, ref; (ref = log.ask({ k, where, get: 'nth', n })) !== null; n++) out.push(log.get(ref));
-    return out;
-  };
+  const all = (k, where) => log.list(k, where);
   const is = (q, op, value) => ({ q, op, value });
-  const c = { log, law: about, week: days, all, is, ask: (q) => log.ask(q), holds: (w) => holds(w, log), weekly: (e) => weekly(e, log),
+  const c = { log, law: about, week: days, all, is,
+    /** A condition: the law was of this kind that week, by the log. c.does('bounty') */
+    does: (kind) => is(kinds, 'has', kind),
+    ask: (q) => log.ask(q), holds: (w) => holds(w, log), weekly: (e) => weekly(e, log),
     count: put('count'), times: put('times'), money: put('money'), hour: put('hour'), day: put('day'), weeks: put('weeks'),
     street: put('street'), place: put('place'), good: put('good'), trust: put('trust'), bread: put('bread'), purse: put('purse'),
     name: who('name'), first: who('first'), role: who('role'), introduce: who('introduce'),
@@ -129,12 +158,12 @@ export function binder(log, { law = null, days = null, speech = false } = {}) {
     typed: (id = law.id) => {
       const q = typedQuery(log, id), f = fill('law', log.ask(q), q);
       return f.text?.endsWith('…') ? { ...f, text: null } : f; },
-    /** Every record of a kind that fits, each turned into { fills, when, refs, score }. Those that are not true are left out. */
+    /** Every record of a kind that fits, each turned into { fills, when, refs, people, score }. Those that are not true are left out. */
     each: (k, where, make) => all(k, where).map(make).filter((x) => x && (x.when ?? []).every((w) => holds(w, log))),
     /** A checked claim, or null when it cannot be said. frame as in claim(). */
-    make(lineId, { fills = {}, when = [], refs = [] }, frame) {
+    make(lineId, { fills = {}, when = [], refs = [], people = [] }, frame) {
       if (Object.values(fills).some((f) => !f || f.text === null) || !when.every((w) => holds(w, log))) return null;
-      const made = claim(lineId, fills, when, refs, frame); if (tooLong(made)) return null;
+      const made = claim(lineId, fills, when, refs, frame, people); if (tooLong(made)) return null;
       const { ok, bad } = check(made, log); if (ok) return made;
       failed.n++; failed.last = { line: lineId, bad }; return null; } };
   return c;

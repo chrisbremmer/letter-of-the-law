@@ -12,6 +12,9 @@
 // Goods may be names or the engine's numbers. The engine's own stranger ids (-10 and below) become 203 to 262.
 // Laws are LawRecord ids ('L3'), acts are ACTIONS names, spots are numbers.
 //
+// LAW carries `do`, the kinds of rule in it (['bounty']). Give it with every start and amend. A repeal, or any other change that leaves it
+// out, takes what the law last had, so the record of an ending still says what ended.
+//
 // SOME KINDS ADD UP, so call them at every movement, however small:
 //   TREASURY  one event for each slot, reason and law. `who` is kept while only one person is behind it, then becomes null.
 //             A call with `balance` is the dawn balance and stands alone.
@@ -24,7 +27,7 @@ import { ROSTER } from '../data/roster.js';
 
 // Events: plain objects. The fields are those of section 7.3. @ marks a person, a list of people, or a list of { who, ... }.
 const EVENTS = {
-  LAW: 'law op typed toWit oldText newText fine amounts supplied endDay', DRAFT: 'goods spots hours amounts typed',
+  LAW: 'law op do typed toWit oldText newText fine amounts supplied endDay', DRAFT: 'goods spots hours amounts typed',
   WHY: 'who@ act good law change instead gain per joint first scheme', IDEA: 'scheme act good who@ from@ nth law',
   LEDGER: 'who@ law sum total', TREASURY: 'balance sum why law who@', CLAIM: 'who@ law good n act paid owed place',
   RELEASE: 'who@ good n spot home', LOOSE: 'good n when law', TRUST: 'who@ old new delta why law other@', STREET: 'home street number next',
@@ -90,6 +93,7 @@ export function nullRecorder() {
  */
 export function createRecords(town, { base = 21, strict = false } = {}) {
   const weeks = new Map();                                  // week -> { events, tables, open: Map of records still adding up, read }
+  const doing = new Map();                                  // law -> the kinds of rule it was last said to hold
   let nextId = 1, part = null;
   const weekOf = (d) => Math.floor((d - base) / 7) + 1;
   const at = (w) => {
@@ -121,6 +125,10 @@ export function createRecords(town, { base = 21, strict = false } = {}) {
     const [d, s] = stamp(k, fields); let f = fields;
     if (k === 'PRICE' && 'good' in f) f = { seller: -2, made: f.good, named: f.good, price: f.price };      // what the ship pays
     f = clean(k, f);
+    if (k === 'LAW') {
+      if (f.do?.length) doing.set(f.law, f.do);
+      else if (f.op === 'start' || f.op === 'amend') doing.delete(f.law);        // new rules nobody described: never the old ones
+      else if (doing.has(f.law)) f.do = [...doing.get(f.law)]; }
     let m = MERGE[k], hour = s;
     if (k === 'TREASURY' && f.balance === undefined) m = FLOW;
     if (k === 'TRUST' && f.new === undefined) {
@@ -186,6 +194,7 @@ const IDS = new Set(['home', 'firm', 'spot', 'fromSpot', 'toSpot', 'next', 'item
 const isId = (k, field) => IDS.has(field) || PEOPLE[k]?.includes(field)
   || ((k === 'MOVE' || k === 'FIRM') && (field === 'from' || field === 'to'));
 const fits = (v, want, id) => {
+  if (Array.isArray(v)) return v.some((x) => fits(x, want, id));                  // a list in the record: one of them is enough
   if (!Array.isArray(want)) return (v ?? null) === want;
   if (want.length === 2 && !id && typeof want[0] === 'number' && typeof want[1] === 'number') return v >= want[0] && v <= want[1];
   return want.includes(v ?? null); };
@@ -197,6 +206,7 @@ const inOrder = (a, b) => a.d - b.d || a.s - b.s || a.id - b.id;
  * ask({ k, where, get, of }) is the only way to derive a figure:
  *   get    count, sum, distinct, first, last, max, min, nth (with n: 1 for the first). first, last and nth go by day, slot, id.
  *   where  equality, a list, or [from, to]. `week` works in every record, and `s` and `slot` are the same thing.
+ *          A field that holds a list, such as LAW's `do` or HOUSE's `folk`, fits when anything in it does: { do: 'bounty' }.
  *   of     a field. Records that do not have it are passed over. first, last and nth without `of` give the record's ref.
  *   { get: 'minus' | 'plus' | 'over', a, b } on two queries, and the fixed facts:
  *   { get: 'person', where: { who }, of: 'name' }, { get: 'place', where: { spot }, of: 'name' },
@@ -265,12 +275,15 @@ export function createLog(slices = []) {
     return q.get === 'min' ? values.reduce((a, v) => (v < a ? v : a)) : null;
   }
 
-  return { add, ask,
-    /** An event, or a table row as an object with the same id k d s, and its ref. */
-    get(ref) {
-      if (ref[0] === 'E' && !ref.includes(':')) return byId.get(Number(ref.slice(1))) ?? null;
-      const [k, w, i] = ref.split(':'), p = COLUMNS[k] && weeks.get(Number(w))?.tables[k];
-      return p && Number(i) < p.n ? row(p, k, Number(w), Number(i)) : null; },
+  /** An event, or a table row as an object with the same id k d s, and its ref. */
+  function get(ref) {
+    if (ref[0] === 'E' && !ref.includes(':')) return byId.get(Number(ref.slice(1))) ?? null;
+    const [k, w, i] = ref.split(':'), p = COLUMNS[k] && weeks.get(Number(w))?.tables[k];
+    return p && Number(i) < p.n ? row(p, k, Number(w), Number(i)) : null; }
+
+  return { add, ask, get,
+    /** Every record that fits, whole, by day, slot and id. where: as in ask(). Table rows come as log.get() gives them. */
+    list: (k, where) => find({ k, where }).sort(inOrder).map((x) => get(x.v)),
     /** ledger: what each law has moved for them in all. made and lost: the same, added up. items: what they had a part in, in order. */
     person(id) {
       const ledger = {}; let made = 0, lost = 0; const items = [];

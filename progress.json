@@ -1,7 +1,7 @@
 {
  "repo": "https://github.com/chrisbremmer/letter-of-the-law",
  "headline": "The town simulation is taking shape, and the newsroom is open",
- "runAgents": 195,
+ "runAgents": 203,
  "steps": [
   {
    "name": "Prototypes and contests",
@@ -383,7 +383,15 @@
   "news:desk": "Getting the newsroom ready",
   "news:paper": "Choosing the front page",
   "news:editor": "Editor in chief",
-  "sound:cues": "Sound and music in the game"
+  "sound:cues": "Sound and music in the game",
+  "instruments:physical": "Band rework: modelled instruments",
+  "instruments:spectral": "Band rework: built from real spectra",
+  "instruments:recast": "Band rework: different players",
+  "instruments:judge-1": "Sound judge: melody",
+  "instruments:judge-2": "Sound judge: accompaniment",
+  "instruments:judge-3": "Sound judge: whole band",
+  "instruments:best": "Best version of the band",
+  "instruments:check": "Checking the band"
  },
  "stageStart": 0,
  "phases": {
@@ -410,7 +418,8 @@
   "Early pieces": "Full game: early pieces",
   "Town": "Playable week: the living town",
   "Newsroom": "Full game: newspaper lines from real events",
-  "Sound in game": "Full game: sound"
+  "Sound in game": "Full game: sound",
+  "Instruments": "A more real-sounding band"
  },
  "paused": {
   "wf_179c9c57-ce3": 1798065393159,

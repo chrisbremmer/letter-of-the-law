@@ -3,7 +3,9 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { FIELDS, createLog } from '../../game/sim/records.js';
 import { addFrames, binder, check, claim, failed, fill, rows, tooLong, weekly } from '../../game/story/claims.js';
+import { print } from '../../game/story/text.js';
 import { LINES } from '../../game/story/lines.js';
+import { GOODS } from '../../game/sim/data.js';
 import { lawRecord, logSlice, startOfTerm } from '../fixtures/week.mjs';
 
 const WEEK = [21, 27], RATS = { k: 'RELEASE', where: { good: 'rat', d: WEEK } };
@@ -71,8 +73,9 @@ test('the binders’ worked example runs on these helpers, and each clause can s
   const slice = (change = (e) => e) => { const s = logSlice(); s.events = s.events.map(change);
     const own = { n: 3, d: [21, 21, 21], s: [11, 11, 11], who: [0, 10, 6], good: ['rat', 'rat', 'rat'] }; return { s, own }; };
   const run = ({ change, left = [0, 1, 0], law = lawRecord() } = {}) => {
-    const { s, own } = slice(change); s.tables.HOLD = tableOf(own, left);
-    const c = bind(createLog([...startOfTerm().prologue, s]), { law, speech: true }); return binders[id](c).map((x) => c.make(id, x)?.text ?? null); };
+    const { s, own } = slice((e) => described(change ? change(e) : e, law)); s.tables.HOLD = tableOf(own, left);
+    const { prologue } = startOfTerm(); for (const p of prologue) p.events = p.events.map((e) => described(e, law));
+    const c = bind(createLog([...prologue, s]), { law, speech: true }); return binders[id](c).map((x) => c.make(id, x)?.text ?? null); };
   assert.deepEqual(run(), ['The bounty went on Monday. So did Nessa\'s rats, all twenty-four of them.']);
   assert.deepEqual(run({ law: { ...lawRecord(), rules: [{ do: 'ban' }] } }), [], 'not a bounty');
   assert.deepEqual(run({ change: (e) => (e.k === 'LAW' ? { ...e, d: 14 } : e) }), [], 'it ended a week earlier');
@@ -80,8 +83,50 @@ test('the binders’ worked example runs on these helpers, and each clause can s
   assert.deepEqual(run({ left: [1, 1, 0] }), [], 'kept one');
   assert.equal(run({ left: [0, 0, 0] }).length, 2, 'Jory too, had he kept none');
 });
+/** The fixtures are older than LAW's `do`. */
+function described(e, law = lawRecord()) { return e.k === 'LAW' ? { ...e, do: law.rules.map((r) => r.do) } : e; }
 /** HOLD has a field called n, which in a packed table is stored beside the number of rows. */
 function tableOf(cols, left) { return { ...cols, amount: left }; }
+
+// A log with one RELEASE of n of a good, and the claim that a frame makes of it.
+const one = (n, good, d = 21) => createLog([{ week: 1, tables: {}, events: [{ id: 1, k: 'RELEASE', d, s: 3, who: 0, good, n, spot: 18 }] }]);
+const saying = (n, good, frame, form, speech) => { const l = one(n, good), c = binder(l, { speech }), [e] = c.all('RELEASE');
+  const made = c.make('x', { fills: { count: c.count(e, 'n'), item: c.good(e, 'good', form) }, refs: [e] }, frame);
+  if (made) assert.deepEqual(check(structuredClone(made), l), { ok: true, bad: [] }); return made; };
+
+test('a good behind a number is a thing to count, whatever the binder asked for', () => {
+  const say = (n, good, form, speech) => saying(n, good, 'She had {count} {item}.', form, speech)?.text;
+  assert.deepEqual([0, 1, 2, 13].map((n) => say(n, 'bread')), ['She had no loaves.', 'She had one loaf.', 'She had two loaves.', 'She had 13 loaves.']);
+  assert.equal(say(13, 'bread', undefined, true), 'She had thirteen loaves.'); assert.equal(say(0.3, 'bread'), 'She had less than one loaf.');
+  for (const good of Object.keys(GOODS).filter((g) => g !== 'coin')) for (const n of [0, 1, 2, 40]) for (const form of [undefined, { many: true }, { one: true }, { a: true }])
+    assert.equal(say(n, good, form), `She had ${print('count', n, { good })}.`, `${n} ${good}`);
+  assert.equal(saying(1, 'goose', '{count} {item} sold.').text, 'One goose sold.'); assert.equal(saying(0, 'goose', '{count} {item} sold.').text, 'No geese sold.');
+  const twice = 'Fined for {count} {item}. I ask to pay in {item}.';
+  assert.equal(saying(1, 'bread', twice, { many: true }).text, 'Fined for one loaf. I ask to pay in loaves.'); assert.equal(saying(5, 'bread', twice).text, 'Fined for five loaves. I ask to pay in bread.');
+  assert.equal(saying(3, 'cloth', 'She had two {item}, a {item} and {count}.').text, 'She had two bolts of cloth, a bolt of cloth and three.');
+  assert.equal(saying(3, 'cloth', '{item} sold out, all {count}.').text, 'Cloth sold out, all three.');
+  const l = one(3, 'bread'), made = saying(3, 'bread', 'She had {count} {item}.'), lie = structuredClone(made);
+  lie.text = 'She had three bread.'; lie.fills.item.text = 'bread'; assert.equal(check(lie, l).ok, false, 'three bread');
+  const before = failed.n; assert.equal(saying(4, 'coin', 'She had {count} {item}.'), null, 'four coins are two shillings'); assert.equal(failed.n, before + 1); failed.n = before;
+});
+
+test('people: everyone named, and those involved whom no slot names', () => {
+  const c = bind(), made = c.make('sunday.got', { ...parts(c), people: [9, 0] }, FRAME);
+  assert.deepEqual(made.people, [0, 9]); assert.deepEqual(c.make('sunday.got', parts(c), FRAME).people, [0]);
+  assert.deepEqual(claim('x', { a: c.first(10), b: c.role(3), c: c.name(-1) }, [], [1042], '{a} {b} {c}').people, [10, 3], 'the town is nobody');
+  assert.equal('people' in claim('x', {}, [], [1042], 'Rain.'), false);
+  assert.match(check({ ...made, people: [9] }, log).bad.join(), /Nessa Crake is named, and is not in people/); assert.match(check({ ...made, people: [0, -1] }, log).bad.join(), /is nobody/);
+  assert.ok(check({ ...made, people: undefined }, log).ok, 'a claim made by hand may leave it out');
+});
+
+test('what a law was comes from the log, as it stood that week', () => {
+  const law = { law: 'L0', s: 0, k: 'LAW' }, amended = createLog([{ week: 1, tables: {}, events: [{ ...law, id: 1, d: 21, op: 'start', do: ['bounty'] }] },
+    { week: 2, tables: {}, events: [{ ...law, id: 2, d: 28, op: 'amend', do: ['ban', 'tax'] }] }]);
+  const at = (days) => binder(amended, { law: lawRecord(), days }), was = (c, k) => c.holds(c.does(k));
+  assert.deepEqual([at([21, 27]).law.kinds, at([28, 34]).law.kinds, at(null).law.kinds], [['bounty'], ['ban', 'tax'], ['ban', 'tax']]);
+  assert.deepEqual([was(at([21, 27]), 'bounty'), was(at([28, 34]), 'bounty'), was(at([28, 34]), 'tax')], [true, false, true]);
+  assert.equal(bind().holds(bind().does('bounty')), false, 'a log that does not say proves nothing'); assert.deepEqual(bind().law.kinds, ['bounty'], 'but the book may still be asked');
+});
 
 test('a tapped claim opens in plain words', () => {
   const r = rows(log, 'E1042');
