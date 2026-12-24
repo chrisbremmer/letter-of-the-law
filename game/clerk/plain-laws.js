@@ -528,7 +528,7 @@ export const LAWS = [
     amend({ ...kindFind(k), obj: thing.obj }, { times: { halve: 0.5, double: 2, triple: 3 }[T[i].w] }) : null)],
   ['{it} (is|are) (legal|allowed|permitted) again', ({ it }) => strike({ do: ['ban'], obj: it.obj })],
   // a habit in the player's own words, when they hold nothing that is ours
-  ['{subj} {mode} {habit}', ({ subj: s, mode: m, habit: h }) => (s.only || m.m === 'only' || (m.m === 'may' && !s.no) ? null :
+  ['{subj} {mode} {habit}', ({ subj: s, mode: m, habit: h }, i, j, T) => (s.only || (s.no && T.slice(i, i + 5).some((t) => /^(?:needs?|has|have)$/.test(t.w))) || m.m === 'only' || (m.m === 'may' && !s.no) ? null :
     { mode: s.no || m.m === 'ban' ? (s.no && (m.m === 'ban' || m.soft) ? 'no' : 'ban') : 'must', said: { mode: s.no || m.m === 'ban' ? 'ban' : 'must', who: s }, rules:
     [{ act: 'custom', ...omit(s, 'no', 'only', 'every', 'each', 'shop'), words: h.words }], subject: true, custom: true, ...(h.known && { known: true }),
     ...(h.ours && !h.known && { soft: true }) })],

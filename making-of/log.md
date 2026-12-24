@@ -30,3 +30,4 @@ Facts only. One entry per phase or round.
 - **2026-12-24, 06:13, a stranger tries the clerk.** Four voices, 80 laws, never seen before: 60 get through within two taps. The two strangers before managed 35.
 - **2026-12-24, 07:33, the vicar can be governed.** The register had him down as a labourer, so every law about the vicar touched nobody.
 - **2026-12-24, 08:27, every card tells the truth.** Forty new laws, a week each in four towns: the consequence shown is about the law just written 40 times out of 40, and none is false. The first count, by the builder himself, had missed four.
+- **2026-12-24, 08:37, a new band.** The clarinet that sounded like a buzzer has left. Mandolin, guitar, marimba and a thumb piano play the same tunes, note for note. Still nobody has heard them.

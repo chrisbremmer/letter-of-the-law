@@ -2,7 +2,7 @@
 // drink in the morning", a mayor "I am in charge now so everyone hops". Inside each stands a plain order, and that is what the grammar can
 // read. clerk.js asks for it when the words as they were typed have no reading; what was typed stays on the sheet, and account.js
 // compares it with the law, so that nothing is lost here in silence. A line may only change how a thing is said, and never what.
-import { undo } from './literal.js';
+import { plural, undo } from './literal.js';
 
 const FOLK = '(?:any ?one|any ?body|every ?one|every ?body|people|all persons|persons?|those|citizens?)', MODAL = '(?:must|shall|should|will|has to|have to|is to|are to)', MAY = '(?:may|can|could)';
 const SPAN = '(day|week|month|year)', PART = { half: 50, third: 33, quarter: 25, fifth: 20, tenth: 10, twentieth: 5, hundredth: 1 }, TIMES = { one: 'once', two: 'twice', 1: 'once', 2: 'twice' };
@@ -13,11 +13,17 @@ const PREAMBLE = [
   /^(?:it is the law|the law (?:is|says)|notice is (?:hereby )?given|(?:the )?(?:council|court|magistrate|town) (?:hereby )?(?:orders|rules|declares|decrees|resolves)) that /i,
   /^(?:in accordance with|pursuant to|under|by virtue of) (?:this|the) (?:law|act|order|decree|bylaw)[, ]+/i,
 ];
+/** "Catch a rat", "catches a rat": catches a rat. */
+const third = (deed) => plural(deed[0].toLowerCase() + deed.slice(1)).replace(/^\w+/, (w) => (/(?:[sx]|ch|sh|o)$/.test(w) ? `${w}es` : /[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ies` : `${w}s`));
 const FRAMES = [
   // names for whole laws
   [/^(?:a |an |the )?(\S+(?: percent| per cent)?|\w+ percent) (tariff|duty|levy) on (?:all )?(.+)$/i, 'a tax of $1 on $3'], [/^(?:a )?(?:universal|basic|universal basic|guaranteed|guaranteed basic) (?:basic )?income(?: for (?:all|everyone))?(?: of|:|,)? (.+)$/i, 'the town pays everyone $1'],
   [/^(?:a )?curfew$/i, 'nobody may be in the street at night'], [/^((?:mon|tues|wednes|thurs|fri|satur|sun)days?) (?:is|are) (?:cancell?ed|abolished|a day off|off|a holiday|holidays)$/i, 'nobody may work on $1'],
   [/^happy hour(?:,| is| from| between)* (\d+)(?: ?pm)?(?: ?- ?| to | and )(\d+)(?: ?pm)?[,: ]+(.+)$/i, '$3 from $1pm to $2pm'], [/^(who(?:ever)?|any ?one who|any ?body who|every ?one who|people who) (.+?) (must|has to|have to|shall|should) also /i, '$1 $2 $3 '],
+  // "help a neighbour and you get two shillings"
+  [/^(?!(?:if|when|whenever|every|any|all|no|nobody|the|a|an|you|we|they)\b)(\w+ [^,.;]+?),? (?:and|then) (?:then )?(?:you|they)(?:'ll| will| shall)? (?:get|be paid|be given|earn|receive|win|have|are paid|get paid) ((?:\d+|an?|one|two|three|four|five|six|ten|twenty) (?:coins?|shillings?|pence|bob|quid|c)|sixpence)$/i, (_, deed, sum) => `anyone who ${third(deed)} gets ${sum}`],
+  [/^(?:if|when|whenever|every time|each time) (?:you|someone|somebody|anyone|a person) ([^,.;]+?),? (?:then )?(?:you|they)(?:'ll| will| shall)? (?:get|be paid|be given|earn|receive|are paid|get paid) ((?:\d+|an?|one|two|three|four|five|six|ten|twenty) (?:coins?|shillings?|pence|bob|quid|c)|sixpence)$/i,
+    (_, deed, sum) => `anyone who ${third(deed)} gets ${sum}`],
   // the town pays every week, so once is one week
   [/^(.*\b(?:gets?|gives?|pays?|receives?)\b.*\b(?:coins?|shillings?|pence|bob|quid)\b.*?),? (?:just |only )?(?:once|one time|as a one-off|one-off)(?: only)?$/i, '$1 for one week'],
   // "close at ten and not reopen before noon" is one night
@@ -26,6 +32,7 @@ const FRAMES = [
   [/^((?:on \w+ )?)((?:the |all |every )?\w+) no (open|sell|work|drink|eat|fish|buy|sing|dance|shout|smoke|gamble|fight|play|enter|pay|sleep|talk)\b(.*)$/i, (a, on, who, v, rest) => `${who} may not ${v}${rest}${on ? ` ${on.trim()}` : ''}`],
   // so many each morning are so many a day
   [/\b(one|two|three|four|five|a|an|\d+) ([a-z]+)( .+?)? (?:each|every) (morning|evening|afternoon)$/i, '$1 $2$3 a day in the $4'],
+  [/^(?:at |with |for )?no interest(?: (?:of any kind|whatsoever|at all|on (?:any )?loans?|may be (?:charged|asked)|is (?:charged|allowed)))*$/i, 'nobody may lend at more than 0 percent'],
   // a nap is a noun as often as a verb
   [/^(?:it is )?(?:nap|siesta)[- ]?time[a-z :]*? (\d+) ?(?:pm)?(?: ?- ?| to | and | till? )(\d+) ?(?:pm)?$/i, 'everyone must sleep from $1pm to $2pm'],
   [/^(?:mandatory |compulsory |daily |afternoon )*(?:naps?|siestas?)(?: (?:is|are|must be|should be)(?: now)? (?:mandatory|compulsory|required|obligatory))? for (?:all |every )?([a-z]+)$/i, '$1 must take a nap'],
@@ -44,6 +51,10 @@ const FRAMES = [
   [/\bwhoever do(?:n'?t| not) /gi, 'whoever does not '], [/\b(night|evening|morning|day) (?:the|all the) (?=\w+ (?:must|may|shall|should|can))/i, '$1, all the '],
   [/^it must be (?!that\b)([a-z]+) (in|at|on) (.+)$/i, 'there must be $1 $2 $3'], [/\bmust be close\b/gi, 'must be closed'], [/\bmust be open(?:ed)?\b/gi, 'must be open'], [/\bminimum (one|two|three|a|an|\d+)\b/gi, 'at least $1'],
   [/\bfor (?=(?:catch|make|sell|buy|keep|stop|help|feed|clean) )/gi, 'to '],
+  [/^(?:(?:nobody|no ?one) (?:has to pay|needs to pay|should pay|must pay|may pay|pays)|(?:you|people|we) (?:(?:do not|don't|dont|need not|no longer) (?:have to |need to )?pay)) for (?!any|every)([^,.;]+)$/i, '$1 is free'],
+  // "no one can be forced to work": the one who forces breaks the law
+  [/^(?:nobody|no ?one|no person) (?:can|may|must|should|shall|will|is to)(?: ever)? be (?:forced|made|compelled|obliged|required|ordered) to /i, 'nobody may force anyone to '],
+  [/^(?!no\b|nobody)([^,.;]+?) (?:cannot|can ?not|can't|cant|may not|must not|shall not|should not|shouldn't|mustn't)(?: ever)? be (?:forced|made|compelled|obliged|required|ordered) to /i, (_, who) => `nobody may force ${/^(?:you|people|we)$/i.test(who) ? 'anyone' : who.toLowerCase()} to `],
   // "it is not allowed to", "is forbidden to"
   [new RegExp(`^(?:it )?(?:is|shall be|will be) (?:strictly |absolutely |hereby )?(?:not (?:allowed|permitted|ok(?:ay)?|legal|lawful|possible)|forbidden|prohibited|illegal|unlawful|an offence|a crime)(?: for ${FOLK})? to (?=[a-z])`, 'i'), 'nobody may '],
   [/^(?:it )?(?:is|shall be|will be) (?:strictly |absolutely |hereby )?(?:not (?:allowed|permitted)|forbidden|prohibited|illegal|unlawful) for (?!every|any)(.+?) to (?=[a-z])/i, '$1 may not '],

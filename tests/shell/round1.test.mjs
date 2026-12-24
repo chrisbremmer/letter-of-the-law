@@ -85,3 +85,7 @@ test('in week one Claude is offered where the clerk refused, and only there', as
   await g.do('reword'); await g.do({ do: 'type', text: 'be nice to each other' }); await g.do('read'); assert.equal(g.state.screen, 'offers'); assert.equal(g.state.week, 1); assert.equal(g.state.claude, 'ready');
   await g.do('consult'); assert.equal(c.asked, 1); assert.equal(g.state.claude, 'slip'); assert.ok(g.state.reading.offers.length, 'the clerk’s own offers are still there');
 });
+test('what the camera looks at between two cards gets a caption: director and page are joined', async () => {
+  const { readFileSync } = await import('node:fs'), read = (f) => readFileSync(new URL(`../../game/${f}`, import.meta.url), 'utf8');
+  assert.match(read('show/director.js'), /onLook\(\{ \.\.\.s\.look, slot: s\.from, ms: s\.ms \}\)/); assert.match(read('main.js'), /onLook: told\b/); assert.match(read('main.js'), /function told\(\{ ref, ms \}\)/);
+});

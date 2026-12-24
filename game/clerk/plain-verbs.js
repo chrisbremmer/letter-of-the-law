@@ -41,6 +41,7 @@ export const VERBS = [
   ['bring:brings/bringing/brought', '(me|us|the clerk|the magistrate|the town) {q}', V('surrender')], ['give:gives/giving/given hand:hands/handing/handed', '(me|us|the clerk|the magistrate|the town) {q}', V('surrender')],
     ['bring:brings/bringing/brought deliver', '{q} (to (me|us|the (courthouse|town|town hall|magistrate|clerk)))', V('surrender')],
   ['bring:brings/bringing/brought', '(in {q}|{q} in)', V('surrender', { landed: true })],
+  ['bring:brings/bringing/brought deliver', '{q}', only(new Set(['rat', 'gull']), V('surrender'))],
     ['give:gives/giving/given', '{q} to the town', V('surrender')],
   ['let:lets/letting/let', '{q} (loose|run loose|run free|roam|roam free|wander|run wild|out)', only(BEASTS, V('release'))],
     ['let:lets/letting/let', '(loose|out) {q}', only(BEASTS, V('release'))],

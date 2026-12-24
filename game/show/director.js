@@ -38,8 +38,8 @@ export function hourIn(seg, k) {
   return (a + (b - a) * k) % 24;
 }
 
-// The old magistrate cries the law from the box on the square, as in the opening film (opening.js says who lends him a body).
-const CRIER = [ROSTER.findIndex((r) => r.role === 'former magistrate'), ROSTER.findIndex((r) => r.role === 'visitor' &&
+// The constable cries the law from the box on the square: the old magistrate has left by boat in the opening film.
+const CRIER = [ROSTER.findIndex((r) => r.role === 'constable'), ROSTER.findIndex((r) => r.role === 'visitor' &&
   r.pro === 'he')].find((i) => i >= 0),
   BOX = { x: 14.4, z: 7 }, NAIL = { at: 4, x: -17.75, y: 2.42, z: -3.8, az: -0.1, el: 0.2 }, READ_MS = 1800, BOARD = { ...NAIL, d: 6.5 };
 const POSE = Object.keys(POSES).findIndex((n) => /^crier$/i.test(n)), SCROLL = PROPS.indexOf('scroll');

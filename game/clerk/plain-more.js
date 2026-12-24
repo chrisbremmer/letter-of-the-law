@@ -47,11 +47,11 @@ export const MORE = [
   [`{shops} ${CAN} (be|stay|remain|keep) open`, ({ shops }) => free(unshut(shops))], [`{shops} ${CAN} (open|trade)`, ({ shops }) => free(unshut(shops))],
   [`{shops} ${NEED} (close|shut|be closed|be shut)`, ({ shops }) => free(unshut(shops))],
   [`{shops} ${NEED} (open|be open|stay open)`, ({ shops }) => free(shut(shops, 'must'), true)],
-  ['no {shops} (need|needs|has to|have to) (open|be open)', ({ shops }) => free(shut(shops, 'must'), true)],
+  ['no {shops} (need to|needs to|need|needs|has to|have to) (open|be open)', ({ shops }) => free(shut(shops, 'must'), true)],
   ['no {shops} (need|needs|has to|have to) (close|shut)', ({ shops }) => free(unshut(shops))],
   [`{subj} ${NEED} {dos}`, ({ subj: s, dos }) => (s.no || s.only ? null : free(clause('must', omit(s, 'every'), dos), true))],
   [`{subj} ${NEED} {habit}`, ({ subj: s, habit: h }) => (s.no || s.only || (h.ours && !h.known) ? null : free(custom(h, 'must', s), true))],
-  ['(nobody|no {folk}) (need|needs|has to|have to|is required to|is obliged to|must have to) {dos}', ({ folk: f, dos }) => free(clause('must', f ?? {}, dos), true)],
+  ['(nobody|no {folk}) (need to|needs to|need|needs|has to|have to|is required to|is obliged to|must have to) {dos}', ({ folk: f, dos }) => free(clause('must', f ?? {}, dos), true)],
   ['(nobody|no {folk}) (is|are|shall be|will be) (forbidden|barred|banned|prevented|stopped) from {doings}', ({ folk: f, doings }) => may(f ?? {}, doings)],
   [`(it is|is)? ${FINE} (for {subj})? to {dos}`, ({ subj: s, dos }) => (s?.no || s?.only ? null : may(s ?? {}, dos))],
   [`{doings} {mid}? ${BE} ${FINE}`, ({ doings, mid }) => { const f = may({}, doings); return f && mid ? { free: within(f.free, mid) } : f; }],
@@ -62,6 +62,7 @@ export const MORE = [
   ['i (would not|do not|will not|shall not) (object|mind|care) (if|when|that) {shops} (stay|stayed|are|were|remain|remained|kept)? (open|opened)', ({ shops }) => free(unshut(shops))],
   ['allow (everyone|people|anyone|{folk}) to {dos}', ({ folk: f, dos }) => may(f ?? {}, dos)], ['allow {doings}', ({ doings }) => may({}, doings)], ['allow {it}', ({ it }) => { const b = banned(it); return free(Array.isArray(b) ? b[0] : b); }],
   ['allow {habiting}', ({ habiting: h }) => (h.known ? free(custom(h, 'ban')) : null)], ['allow {affair}', ({ affair }) => free({ mode: 'ban', rules: [affair] })], ['{affair} is allowed', ({ affair }) => free({ mode: 'ban', rules: [affair] })],
+  ['(nobody|no {folk}) (need to|needs to|need|needs|has to|have to|is required to|is obliged to|must have to) {habit}', ({ folk: f, habit: h }) => (h.ours && !h.known ? null : free(custom(h, 'must', f ?? {}), true))],
   [`({doings}|{affair}|{habiting}) {mid}? ${BE} ${NEEDLESS}`, ({ doings, affair, habiting: h, mid }) => (h && !h.known ? null : free(within(doings ? clause('must', {}, doings) : affair ? { mode: 'must', rules: [affair] } : custom(h, 'must'), mid), true))],
   ['nobody (needs|need|has to have|requires) (a|any)? licence (to {dos}|for {doings})', ({ dos, doings }) => may({}, dos ?? doings)],
   [`(we|i) do not (mind|care|object) (if|when) {subj} {anys}`, ({ subj: s, anys }) => (s.no || s.only ? null : may(s, anys))], ['there is nothing wrong with {doings}', ({ doings }) => may({}, doings)],
@@ -366,7 +367,7 @@ export const MORE = [
   ['{habit}', ({ habit: h }) => ({ bare: true, follows: (d) => (d.said && !d.alone && h.known && !(d.said.who?.only) ? custom(h, d.said.mode, d.said.who) : null) })],
   ['{subj} (now)? {habits}', ({ subj: s, habits: h }) => (s.no ? custom(h, 'ban', s) : s.every ? custom(h, 'must', s) : null)],
   ['only {folk} (may|can|should|must) {habit}', ({ folk: f, habit: h }) => ({ ...custom(h, 'ban'), rules: custom(h, 'ban').rules.map((r) => ({ ...r, unless: [omit(f, 'age')] })) })],
-  ['(no|ban|no more|ban on|forbid|outlaw|cancel|scrap|abolish|stop) (all|any|the)? {trap}', ({ trap: h }) => custom(h, 'ban')], [`{trap} ${BE}? (now)? ${ILLEGAL}`, ({ trap: h }) => custom(h, 'ban')], [`{subj} {mode} (wear|have on) {trap}`, ({ subj: s, mode: m, trap: h }) => (h.head !== 'wear' || s.only || (m.m === 'may' && !s.no) || m.m === 'only' ? null :
+  ['(no|ban|no more|ban on|forbid|outlaw|cancel|scrap|abolish|stop) (all|any|the)? {trap}', ({ trap: h }) => custom(h, 'ban')], [`{trap} ${BE}? (now)? ${ILLEGAL}`, ({ trap: h }) => custom(h, 'ban')], [`{subj} {mode} (wear|have on) {trap}`, ({ subj: s, mode: m, trap: h }, i, j, T) => (h.head !== 'wear' || (s.no && T.slice(i, i + 5).some((t) => /^(?:needs?|has|have)$/.test(t.w))) || s.only || (m.m === 'may' && !s.no) || m.m === 'only' ? null :
     custom(h, (s.no ? m.m !== 'ban' : m.m === 'ban') ? 'ban' : 'must', s))],
 ];
 function tenth(p, a, b) { const n = Math.round(100 * a / b); return n > 0 && n < 100 && p ? tax({ act: 'fish' }, { n, unit: 'pct' }, omit(p, 'age')) : null; }

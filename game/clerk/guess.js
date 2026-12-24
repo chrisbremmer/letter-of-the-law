@@ -4,6 +4,7 @@
 import { literal, bareOf, doing, fated, isVerb, plural, squeeze, twain, undo } from './literal.js';
 import { unframe } from './plain-frame.js';
 import { friendIn, jest, ROUNDS } from './jests.js';
+import { goal } from './goals.js';
 import { plain } from './plain.js';
 import { nounsIn } from './offline/nouns.js';
 import { open } from './shelf.js';
@@ -83,7 +84,10 @@ function row(text, book) {
 function halves(text, book) {
   const all = row(text, book); if (all.length) return all;
   const out = []; for (const m of text.matchAll(SPLIT)) { const a = text.slice(0, m.index).trim(), b0 = text.slice(m.index + m[0].length).trim(); if (a.split(' ').length < 2 || b0.split(' ').length < 2) continue;
-    const x = reading(a, book); if (!x || x.rules.some((r) => WORDY(r) && x.guess)) continue; const head = /^(.+?) (?:must|may|can|shall|should|have to|has to|cannot|will|pay|pays)\b/i.exec(a)?.[1];
+    // "no one goes hungry. If you have extra food give it away": the aim gets a law that serves it
+    const aim = goal(a), l0 = aim?.laws[0], own = !aim && literal(a, hoursOf(book))[0];
+    let x = aim ? l0[0] !== '@' && law(l0) : reading(a, book); const lone = !x && own && !own.may && !own.left.some((t) => /leaves out “(?!if |when )/.test(t)); if (lone) x = own;
+    if (!x || x.rules.some((r) => WORDY(r) && x.guess)) continue; const head = /^(.+?) (?:must|may|can|shall|should|have to|has to|cannot|will|pay|pays)\b/i.exec(a)?.[1];
     // "and give the money to the bakers": the same tax, paid to them
     const to = x.rules.length === 1 && x.rules[0].do === 'tax' && !x.rules[0].to && /\b(?:money|proceeds|it|takings|rest|coins|income)\b.*\b(?:to|for|on|among|with) (.+)$/i.exec(b0), key = to && nounsIn(to[1]).find((n) => /^(?:baker|fisher|farmer|tavernkeeper|weaver|smith|woodcutter|landlord|labourer|docker|sailor|guard|worker|tenant|poor|rich|elder|child|widow|unemployed)$/.test(n.key))?.key;
     if (key) { const r = { ...x.rules[0], to: [key] }; if (!validateRule(r).length) { out.push({ ...x, rules: [r], guesses: [...x.guesses], read: true, both: true }); continue; } }
@@ -93,6 +97,8 @@ function halves(text, book) {
     // after a ban, only what says so is an order
     if (y?.rules.some((r) => r.do === 'require') && x.rules.every((r) => r.do === 'ban') && !/[.;]|but|then/i.test(m[0]) && !/\b(?:must|has to|have to|needs? to|should|shall|every\w*|all|instead|only)\b/i.test(b0)) y = null;
     const alone = { ...x, left: [...x.left, `I have left out “${b0.replace(/[\s.,;!]+$/, '')}”.`], read: true, both: Boolean(y) }; if (!y) { if (x.rules.length && !x.rules.some(WORDY)) out.push(alone); continue; }
+    // two lines of his own words are two habits, and no nearer than one
+    if (lone && y.rules.some(WORDY)) continue;
     if (x.rules.length + y.rules.length <= 4) out.push({ rules: [...x.rules, ...y.rules], changes: [...x.changes, ...(y.changes ?? [])].slice(0, 2), left: [...x.left, ...y.left], guesses: [...x.guesses, ...y.guesses], read: true, both: true }, ...(x.rules.length ? [alone] : [])); }
   return out.some((c) => c.both) ? out.filter((c) => c.both).slice(0, 2) : out.slice(0, 1);
 }
