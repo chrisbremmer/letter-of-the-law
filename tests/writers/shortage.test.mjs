@@ -4,6 +4,7 @@
 //   WHY=queues-12 node tests/writers/shortage.test.mjs   prints the clauses that fail in the first log of a line
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createLog, createRecords } from '../../game/sim/records.js';
 import { addFrames, binder, check, failed } from '../../game/story/claims.js';
 import { LINES } from '../../game/story/lines.js';
@@ -821,6 +822,10 @@ const CAUGHT = [
   ['hunger-02', 'loaves were sold at the market', { some: sale(THU, 5, IVO, NED, 'bread', 1, 9, { spot: 7 }) }],
   ['hunger-02', 'somebody has baked at home', { home: larder(THU, 2) }],
   ['hunger-12', 'somebody has baked at home', { home: larder(FRI, 2) }],
+  ['hunger-04', 'he was paid that afternoon, and the bread had gone', { paid: takings(SUN, JORY, 9) }],
+  ['hunger-11', 'all but one were paid that afternoon', many('paid', range(20, 40).map((who) => takings(TUE, who, 9)))],
+  ['hunger-14', 'the ship had none, and it came some other way', { call: ['ship', { d: TUE, s: 4, cargo: { cloth: 9 } }] }],
+  ['hunger-17', 'he has been paid since breakfast', { paid: takings(SUN, JORY, 2) }],
   ['hunger-06', 'he has left since', { left: job(FRI, 2, JORY, 'quit') }],
   ['hunger-08', 'the law was not about bread when it began', { change: amended('cap', [4]) }],
   ['hunger-12', 'grain is cheap again, and it costs less now', { stopped: { unitCost: 3 } }],
@@ -844,6 +849,11 @@ test('every line of the file is bound and tested, or dropped with a reason', () 
   const ids = Object.keys(LINES).filter((id) => /^(hoarding|queues|hunger)-/.test(id)).sort(), bound = Object.keys(binders).sort();
   assert.deepEqual([...bound, ...Object.keys(DROPPED)].sort(), ids); assert.deepEqual([...seen].sort(), bound);
 });
+// Not signed: bakers and taverns also land grain on days of their own, and LARDER.landed does not say which of it came off the ship.
+const WAITING = ['hunger-14'];
+test('every line bound is signed by a second reader, or is known to wait for one', () => {
+  const signed = JSON.parse(readFileSync(new URL('./shortage.reviewed.json', import.meta.url), 'utf8'));
+  assert.deepEqual([...signed.map((x) => x.id), ...WAITING].sort(), Object.keys(binders).sort()); assert.ok(signed.every((x) => x.by)); });
 test('a town with no laws and no records has nothing to say', () => {
   const c = binder(createLog([]), { law: null, days: [MON, SUN], speech: true });
   for (const [id, bind] of Object.entries(binders)) assert.deepEqual(bind(c), [], id);

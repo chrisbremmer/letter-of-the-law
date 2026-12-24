@@ -1,0 +1,64 @@
+/* The sentence-builder. Owner: sheet. Colours, type and .link come from style.css; every class here begins with sb-, and sizes are in rem.
+   The sentence is set on ruled lines 44px apart, so that every word is a full target. The tray is a sheet of stamps, torn along dots. */
+.sb{display:block;text-align:left}
+.sb-how{font-size:1rem;font-style:italic;color:var(--ink2);line-height:1.3}
+.sb-line{margin:.1rem 0 0;font:700 1.375rem/max(44px,2.1rem) var(--book);color:var(--ink);letter-spacing:-.005em;overflow-wrap:break-word;
+  text-wrap:pretty}
+.sb-word{padding:.72rem .12rem;cursor:pointer;-webkit-tap-highlight-color:#9c2a1d22;touch-action:manipulation;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  text-decoration:underline;text-decoration-color:#2b1c1599;text-decoration-thickness:1.5px;text-underline-offset:5px;
+  text-decoration-skip-ink:none}
+/* a few words hold together, with the stop that follows them, unless the line is too narrow for that */
+.sb-unit{white-space:nowrap}
+.sb-word.sb-whole{display:inline-block;max-width:100%;min-width:44px;padding-block:0;text-align:center;white-space:normal;
+  vertical-align:baseline}
+.sb-word.sb-faint{font-weight:400;font-style:italic;font-size:.86em;color:var(--ink2);
+  text-decoration-style:dotted;text-decoration-thickness:2px}
+.sb-word.sb-op{text-decoration-color:var(--red);text-decoration-thickness:2.5px}
+.sb-word:hover{text-decoration-color:var(--red)}
+.sb-word[aria-expanded=true]{color:var(--red);text-decoration:underline solid var(--red) 3px}
+/* a word the clerk had to move: red and wavy until the next change, after two slow blinks */
+.sb-word.sb-moved{color:var(--red);text-decoration:underline wavy var(--red) 1.5px;animation:sb-blink .8s ease-in-out 2}
+/* the word just chosen is struck on to the paper, like type */
+.sb-word.sb-fresh{animation:sb-strike .34s cubic-bezier(.2,.9,.3,1)}
+.sb-word.sb-whole.sb-fresh{animation-name:sb-stamp}
+@keyframes sb-stamp{from{transform:scale(1.5) rotate(-3deg);opacity:0}60%{transform:scale(.95)}}
+@keyframes sb-strike{from{opacity:0;background:#9c2a1d3d}}
+@keyframes sb-blink{50%{background:#9c2a1d3d}}
+.sb-note{margin-top:.15rem;font-size:1.06rem;line-height:1.35;color:var(--red2)}
+.sb-note .link{color:var(--ink);padding-left:0}
+.sb-tray{position:relative;margin:.5rem -.55rem 0;padding:.55rem .55rem .7rem;
+  background:radial-gradient(circle at 5px 0,#0000 3.5px,var(--shade) 4px) 0 0/10px 100%;scroll-margin:.5rem;animation:sb-lay .28s ease-out}
+@keyframes sb-lay{from{transform:translateY(-.6rem);opacity:0}}
+.sb-tray header{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.1rem .1rem 0}
+.sb-tray h3{font:italic 400 1.19rem/1.2 var(--book);color:var(--red2)}
+.sb-wait{padding:.4rem .2rem;font-size:1rem;font-style:italic;color:var(--ink2)}
+.sb-set{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(5.6rem,50%),1fr));max-height:max(17rem,42dvh);overflow:hidden auto;
+  overscroll-behavior:contain;background:#fffaf0;border:2px dotted #2b1c1577;border-width:2px 0 0 2px;scrollbar-width:thin;
+  scrollbar-color:#6a53417a #0000}
+.sb-tile{display:flex;flex-direction:column;align-items:center;gap:.25rem;min-height:5.8rem;padding:.5rem .3rem .45rem;text-align:center;
+  border:2px dotted #2b1c1577;border-width:0 2px 2px 0;min-width:0;overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:10 4 4}
+.sb-tile:hover{background:var(--paper)}
+.sb-tile:active .sb-pic{transform:scale(.93)}
+.sb-tile:focus-visible{outline-offset:-4px}
+.sb-tile b{font-size:1rem;line-height:1.12;font-weight:700}
+.sb-tile i{font-size:.875rem;line-height:1.15;color:var(--ink2)}
+.sb-tile.sb-on{background:var(--paper)}
+.sb-tile.sb-on b{color:var(--red);text-decoration:underline 2px;text-underline-offset:3px}
+.sb-tile.sb-on .sb-pic:after{content:"";position:absolute;inset:-.3rem -.45rem;border:2.5px double var(--red);border-radius:50%;
+  transform:rotate(-8deg)}
+.sb-pic{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;
+  transition:transform .15s}
+.sb-pic>svg{width:100%;height:100%}
+.sb-badge{position:absolute;right:-.5rem;bottom:-.25rem;width:1.5rem;height:1.5rem;padding:.14rem;background:#fffaf0;border-radius:50%}
+.sb-badge svg{display:block;width:100%;height:100%}
+.sb-figure{font:400 2rem/1 var(--wood);color:var(--ink);white-space:nowrap;letter-spacing:-.02em}
+.sb-figure.sb-mid{font-size:1.6rem}
+.sb-figure.sb-small{font-size:1.2rem}
+.sb-figure.sb-on-page{position:absolute;left:0;right:0;top:1.2rem;font:700 1rem/1 var(--book);letter-spacing:0;text-align:center}
+.sb-also{margin-top:.8rem;padding-top:.6rem;border-top:3px double var(--rule);font-size:1.06rem;line-height:1.3}
+.sb-also p+p{margin-top:.35rem}
+[data-motion=off] :is(.sb-word,.sb-tray){animation:none}
+[data-motion=off] .sb-pic{transition:none}
+@media (prefers-reduced-motion:reduce){.sb-word,.sb-tray{animation:none!important}.sb-pic{transition:none}}
+@media (forced-colors:active){.sb-tile.sb-on{outline:3px solid Highlight;outline-offset:-4px}}

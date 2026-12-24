@@ -1,9 +1,9 @@
 // Checks game/data/sites.js: counts and capacities, one door for every home and firm, no two people in one spot,
-// and every door reachable on foot. The ground is the approved scene's layout.js, which stage ports unchanged.
+// and every door reachable on foot. The ground is the stage's own layout.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SITES, HOMES } from '../../game/data/sites.js';
-import { ground, seaSdf } from '../../docs/art/final/js/layout.js';
+import { ground, seaSdf } from '../../game/stage/layout.js';
 
 const FIRMS = { bakery: 4, tavern: 3, weaver: 5, farm: 3, boat: 3, smithy: 2, woodyard: 1 };       // sim/data.js, 21 in all
 const by = (f) => Object.groupBy(SITES, f), count = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.length]));

@@ -1,4 +1,4 @@
-# Laws written for this reader, for what version 2 can say and the older sets hardly touch. No held law was read first.
+# Laws written for this reader, for what version 2 can say and the older sets hardly touch. Written before the held-now laws were read, except about five seen earlier in other result files.
 # The words, a bar, then the law, with a double bar between equally fair readings. "wish x" is a theme from wishes.mjs.
 no geese | ban own goose || ban release goose
 ban all geese from the town | ban own goose
@@ -522,3 +522,62 @@ sailors can't carry knives | ban carry weapon who=sailor
 no petitions on mondays | ban petition d=mon
 stop complaining | ban petition
 people must marry before 30 | require marry
+wages should be higher | floor pay amt=110%@now || floor pay amt=110%@usual
+higher wages | floor pay amt=110%@now || floor pay amt=110%@usual
+pay people more | floor pay amt=110%@now || floor pay amt=110%@usual
+everyone gets a raise | floor pay amt=110%@now
+bosses have to pay more | floor pay amt=110%@now
+lower wages | cap pay amt=90%@now || cap pay amt=75%@now || cap pay amt=100%@now
+lower the rent | cap rent house amt=75%@now || cap rent house amt=50%@now || cap rent house amt=100%@usual
+cheaper rent please | cap rent house amt=75%@now || cap rent house amt=50%@now || wish rents
+cheaper bread | cap sell bread amt=75%@now || cap sell bread amt=50%@now || subsidise buy bread amt=50% || cap sell bread amt=100%@usual
+bread should be cheaper | cap sell bread amt=75%@now || cap sell bread amt=50%@now || subsidise buy bread amt=50% || cap sell bread amt=100%@usual
+ale is too expensive | cap sell ale amt=75%@now || cap sell ale amt=100%@usual || wish fair prices
+fish is too dear | cap sell fish amt=75%@now || cap sell fish amt=100%@usual || wish fair prices
+free ale | cap sell ale amt=0c || subsidise buy ale amt=100% || subsidise - ale amt=1i/week
+free bread | cap sell bread amt=0c || subsidise buy bread amt=100% || subsidise - bread amt=1i/week || subsidise - bread amt=1i/day
+free food for everyone | subsidise buy food amt=100% || cap sell food amt=0c || subsidise - food amt=1i/day || subsidise - food amt=1i/week
+free fish on fridays | cap sell fish amt=0c d=fri || subsidise buy fish amt=100% d=fri || subsidise - fish amt=1i d=fri
+free rent | cap rent house amt=0c
+no rent | cap rent house amt=0c || ban rent house
+no landlords | ban rent house || ban own house who=landlord || ban rent house who=landlord
+drunks go home | ban loiter is=drunk at=street || ban enter is=drunk at=street
+lock up the drunks | ban loiter is=drunk at=street pen=jail:1 || ban drink pen=jail
+more geese | require own goose amt=1i#household || require own goose || subsidise buy goose amt=50%
+geese for everyone | subsidise - goose amt=1i || require own goose || require own goose amt=1i#household
+geese are in charge now | exempt all scope.who=owner || ban release goose
+eat the geese | require kill goose || bounty kill goose amt=1c
+get rid of the geese | ban own goose || bounty surrender goose amt=1c || require kill goose
+geese must behave | ban release goose
+everyone gets a goose | subsidise - goose amt=1i || require own goose amt=1i#household || require own goose
+no cats | ban own cat
+more cats | require own cat || require own cat amt=1i#household
+i want more fish | require fish who=fisher || wish plenty || subsidise buy fish amt=50% || bounty sell fish amt=1c
+no fish on mondays | ban sell fish d=mon || ban fish d=mon
+fish friday | require sell fish d=fri || cap sell fish amt=50%@now d=fri || require buy fish d=fri
+party every friday | require music at=square d=fri || require gather at=square d=fri || require custom words="party" d=fri
+early closing | ban open h=18-6 || ban open at=tavern h=22-6
+bedtime for everyone at 9 | require sleep h=21-6 || ban leave at=home h=21-6 || ban loiter at=street h=21-6
+wake up early | require work h=6-12 || ban sleep h=6-20
+no naps | ban sleep h=6-20 || ban sleep h=12-18
+work harder | require work amt=8h/day || floor work amt=8h/day || require make goods amt=110%@now
+everyone must work | require work
+nobody has to work | exempt act=work scope.who=everyone || ban work
+less work | cap work amt=6h/day
+a day off a week | ban work d=sun
+3 day weekend | ban work d=fri,sat,sun || ban work d=sat,sun,mon
+no taxes ever | repeal do=tax
+tax everything | tax sell goods amt=10% || tax buy goods amt=10%
+tax the bakers | tax earn who=baker amt=10% || tax sell bread who=baker amt=10% || tax sell bread amt=10%
+tax fun | tax music amt=1c || tax gamble amt=1c || tax sell drink amt=1c
+i hate the baker | ban sell bread who=baker || tax sell bread who=baker amt=10%
+arrest the baker | ban sell bread who=baker pen=jail || ban cheat bread who=baker pen=jail
+sailors out | ban enter who=sailor || ban loiter who=sailor at=street
+be nice to the sailors | ban insult to=sailor || wish kindness
+leave the cats alone | ban kill cat
+guards must do their job | require patrol who=guard || require work who=guard
+more guards | require hire who=magistrate || subsidise hire who=guard amt=10c || subsidise who=guard amt=3c/week
+clean up this town | require clean street || ban dump rubbish at=street
+the streets stink | ban dump rubbish at=street || require clean street
+stop throwing things in the sea | ban dump rubbish at=harbour || ban dump at=harbour || ban dump rubbish at=beach
+ban everything | ban sell goods || ban open

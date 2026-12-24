@@ -6,6 +6,7 @@
 //   SHOW=1 node tests/writers/endings.test.mjs   prints every sentence, for reading aloud
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRecords, createLog } from '../../game/sim/records.js';
 import { addFrames, binder, check, failed } from '../../game/story/claims.js';
 import { LINES } from '../../game/story/lines.js';
@@ -21,7 +22,7 @@ const NESSA = 0, ODO = 1, DORCAS = 2, IVO = 3, MAGDA = 4, LUSK = 5, WILF = 6, RU
 // ---- records --------------------------------------------------------------------------------------------------------
 const row = (k, base) => [k, base];
 const law = (id, typed, short, more = {}) => { const rules = fromShort(short);
-  return { id, n: Number(id.slice(1)), typed, rules, laws: [], history: [], fine: null,
+  return { id, n: Number(id.slice(1)), typed, short, rules, laws: [], history: [], fine: null,
     amounts: rules.filter((r) => r.amt).map((r) => r.amt.n * ({ coin: 2 }[r.amt.unit] ?? 1)), ...more }; };
 const RATS = (id = 'L1') => law(id, 'Two shillings for every dead rat', 'bounty surrender rat amt=2c');
 const GEESE = (id = 'L1') => law(id, 'Twelve shillings for every goose', 'bounty surrender goose amt=12c');
@@ -48,6 +49,8 @@ const trust = (who, old, now, d = TO) => row('TRUST', { d, s: 11, who, old, new:
 const feels = (who, delta, d, why = 'fined', o) => row('TRUST', { d, s: 5, who, delta, why, law: null, other: null, ...o });
 const hold = (who, good, n, d = TO) => row('HOLD', { d, s: 11, who, good, n });
 const coins = (who, sum, d) => row('MONEY', { d, s: 4, who, coins: sum });
+/** What they have as the last day ends. */
+const night = (who, sum) => row('MONEY', { d: TO, s: 11, who, coins: sum });
 const petition = (who, asks, good, d, answeredBy = null) => row('PETITION',
   { d, s: 0, who, problem: 'x', asks, other: null, good, answeredBy });
 const sale = (seller, buyer, made, n, price, d, slot = 5, o) => row('SALE',
@@ -65,6 +68,7 @@ const idea = (who, from, d, o) => row('IDEA', { d, s: 3, scheme: 'free:bread', a
   law: 'L1', ...o });
 const loan = (lender, sum, l, d) => row('LOAN', { d, s: 3, lender, sum, law: l });
 const walks = (who, order, slot = 5) => row('BOAT', { d: TO, s: slot, who, order, slot, arrangedDay: TO });
+const larder = (d, food = 'fish', o) => row('LARDER', { d, s: 3, food, made: 1, landed: 0, eaten: 0, handed: 0, ...o });
 const days = (from, to, make) => Array.from({ length: to - from + 1 }, (_, i) => make(from + i));
 
 function logOf(rows) {
@@ -113,7 +117,7 @@ line('win-gossip-02', fined,
 
 const leftover = ({ l = RATS(), good = 'rat', who = NESSA, n = 340, ended = 28 } = {}) => ({ law: l,
   rows: [end('survived'), began(l, 21), change('L1', 'repeal', ended),
-  claim(who, 3, 23, { good }), days(ended - 1, TO, (d) => hold(who, good, n, d))] });
+  claim(who, 3, ended - 5, { good }), days(ended - 1, TO, (d) => hold(who, good, n, d))] });
 line('win-gossip-04', leftover,
   [[{}, "They stopped paying for rats four weeks ago. The term's over now, and Nessa's still got three hundred and forty."],
   [{ l: GEESE(), good: 'goose', who: LETTICE, n: 16, ended: 42 },
@@ -134,7 +138,7 @@ line('win-gossip-06', minds,
 
 const richest = ({ who = NESSA, purse = 90, gain = 200, from = 38, to = 282, rival = 150,
   l = 'L1' } = {}) => ({ rows: [end('survived', { purse }), began(RATS(l), 28),
-  coins(who, from, 28), coins(who, to, TO), ledger(who, gain), ledger(ODO, rival)] });
+  coins(who, from, 27), night(who, to), ledger(who, gain), ledger(ODO, rival)] });
 line('win-headline-01', richest,
   [[{}, 'Magistrate completes five weeks\nThe treasury holds 45 shillings. Nessa Crake, rat catcher, holds 122 shillings more than '
   + 'before the first law.'],
@@ -170,8 +174,9 @@ line('win-headline-05', priced,
   'one was answered': alter('PETITION', { who: 20 }, { answeredBy: 'L1' }) });
 
 const credit = ({ l = RATS(), who = NESSA, friend = ODO, gain = 244, cost = 16, more = 4, purse = 90,
-  bread = 4.3 } = {}) => ({ rows: [end('tolerated', { purse, breadDays: bread }),
-  began(l, 21), Array.from({ length: more }, (_, i) => began(NOISE(`L${i + 2}`), 28 + 7 * i % 28)), petition(friend, 'x', null, 21, 'L1'),
+  bread = 4.3 } = {}) => ({ law: l, rows: [end('tolerated', { purse, breadDays: bread }),
+  began(l, 21), Array.from({ length: more }, (_, i) => began(NOISE(`L${i + 2}`), 28 + 7 * i % 28)),
+    petition(friend, l.short, null, 21, 'L1'),
     ledger(who, 20, gain), ledger(friend, -2, -cost),
   ledger(MAGDA, 3, 30, TO, 'L2')] });
 line('win-lead-01', credit,
@@ -239,7 +244,8 @@ line('bankrupt-gossip-02', bought, [[{}, "The town's eighty shillings short. It 
 
 const lender = ({ l = NOISE(), who = MAGDA, sum = 400, fines = [12, 26], close = -40, week = [200, 150, 90, 60, -5, -9, -20],
   day = 42 } = {}) => ({ law: l,
-  rows: [broke(week, close), chest(-30, day - 1), began(l, 21), loan(who, sum, 'L1', day), fines.map((n, i) => fine(who, n, 30 + i))] });
+  rows: [broke(week, close), chest(-30, day - 1), began(l, 21), loan(who, sum, 'L1', day),
+    fines.map((n, i) => fine(who, n, 30 + i)), fines.length ? ledger(who, -fines.reduce((a, b) => a + b, 0), undefined, 41) : []] });
 line('bankrupt-gossip-04', lender,
   [[{}, 'Magda\'s lent the town two hundred shillings, and needn\'t keep "No noise after ten at night" now. That law had cost Magda '
   + 'nineteen shillings.'],
@@ -270,9 +276,9 @@ line('bankrupt-headline-03', lender,
   'the law was changed since': repealed, 'the loan was for another law': alter('LOAN', {}, { law: 'L2' }) });
 
 const rising = ({ who = NESSA, from = 38, to = 282, rival = [10, 250], close = -160,
-  poor = 5 } = {}) => ({ rows: [chest(1600, 21), broke([4], close), coins(who, from, 21), coins(who, to, TO),
-  coins(ODO, rival[0], 21), coins(ODO, rival[1], TO), coins(DORCAS, 900, 21), coins(DORCAS, 1000, TO), coins(JORY, poor, 21),
-    coins(JORY, 6, TO)] });
+  poor = 5 } = {}) => ({ rows: [chest(1600, 21), broke([4], close), coins(who, from, 21), night(who, to),
+  coins(ODO, rival[0], 21), night(ODO, rival[1]), coins(DORCAS, 900, 21), night(DORCAS, 1000), coins(JORY, poor, 21),
+    night(JORY, 6)] });
 line('bankrupt-headline-04', rising,
   [[{}, 'Town owes 80 shillings; Nessa Crake has 141 shillings\nWhen the term began, the town had 800 shillings and Nessa Crake, rat '
   + 'catcher, had 19 shillings.'],
@@ -356,20 +362,10 @@ line('bankrupt-clerk-02', books, [[{}, 'Your laws pay out 280 shillings a week a
 { 'they bring in more than half': { back: [281] }, 'one law': { laws: 1 }, 'one was broken': { broke_: [offence(ODO, 51)] },
   'nobody was counting': { broke_: [] }, 'they pay nothing': { out: [] , back: [] } });
 
-const queue = ({ l = RATS(), good = 'rat', who = NESSA, mine = 19, others = 12, close = 0 } = {}) => ({ law: l,
-  rows: [broke([90, 80, 70, 4, 0, -1, -2], close), began(l, 21),
-  Array.from({ length: mine }, (_, i) => owed(who, 2, 52, { good, place: i + 1 })),
-    Array.from({ length: others }, (_, i) => owed(20 + i, 2, 53, { good, place: i + 1 }))] });
-line('bankrupt-notice-01', queue,
-  [[{}, 'COURTHOUSE. Claims for rats will be paid when there is money. There are 31 ahead of yours, 19 of them from Nessa Crake.'],
-  [{ l: GEESE(), good: 'goose', who: LETTICE, mine: 2, others: 2 },
-    'COURTHOUSE. Claims for geese will be paid when there is money. There are four ahead of yours, two of them from Lettice Dray.']],
-{ 'there is money': { close: 4 }, 'one each': { mine: 1 }, 'all from one': { others: 0 },
-  'there has been money since': alter('TREASURY', { d: 54 }, { balance: 9 }) });
-
 // ===== famine ========================================================================================================
 const gift = ({ who = RUTH, to = [NED, PEG], n = [4, 2], d = 50, left = 0, mate = 0, town = 0,
   home = 1 } = {}) => ({ rows: [plot(0), plot(home), plot(2, 5), house(0, [who, JORY]), house(1, to),
+  hold(who, 'bread', n.reduce((a, b) => a + b, 0), d - 1),
   to.map((x, i) => row('GIFT', { d, s: 6, from: who, to: x, good: 'bread', n: n[i] })), hold(-1, 'bread', 30, d),
     hold(JORY, 'bread', mate, d), hold(who, 'bread', left, TO), hold(-1, 'bread', town, TO)] });
 line('famine-gossip-01', gift, [[{}, 'Ruth gave the neighbours six loaves on Tuesday. That was all the bread in the house.'],
@@ -381,7 +377,7 @@ line('famine-gossip-01', gift, [[{}, 'Ruth gave the neighbours six loaves on Tue
     { d: 50, who: JORY })(cut('HOLD', { d: 50, who: -1 })(s)) });
 
 const grain = ({ who = 20, n = 3, sum = 8, ship = 20, d = 50, hungry = 2,
-  buyer = ODO } = {}) => ({ rows: [sale(who, buyer, 'grain', n, sum, d), price(-2, 'grain', ship, d),
+  buyer = ODO } = {}) => ({ rows: [sale(buyer, NED, 'bread', 1, 4, 30), sale(who, buyer, 'grain', n, sum, d), price(-2, 'grain', ship, d),
   row('SHIP', { d, s: 4, cargo: {}, price: 1, sold: 0, buyers: [], soldOutSlot: -1 }),
   Array.from({ length: hungry }, (_, i) => supper(40 + i, 0))] });
 line('famine-gossip-03', grain,
@@ -402,7 +398,7 @@ line('famine-gossip-05', leaving, [[{}, "Jory's left town. There'd been no suppe
 
 /** The last loaf goes on `last`, and the shops have had none since. */
 const bare = (last, to = TO, slot = 5) => [sale(ODO, NED, 'bread', 2, 4, last - 1), sale(ODO, PEG, 'bread', 1, 4, last, slot),
-  days(last + 1, to, (d) => stock(0, d))];
+  days(last + 1, to, (d) => [stock(0, d), larder(d)])];
 const third = ({ n = 31, slot = 5, last = 52 } = {}) => ({ rows: [bare(last, TO, slot),
   Array.from({ length: n }, (_, i) => supper(40 + i, 0))] });
 line('famine-headline-01', third,
@@ -455,7 +451,7 @@ const again = ({ who = PEG, last = 49, d = 53, sacks = 40, missed = 2, ship = 53
   baker = ODO } = {}) => ({ rows: [bare(last, d - 1), row('SHIP', { d: ship, s: 4, cargo: { grain: sacks }, price: 1, sold: 1,
   buyers: [ODO], soldOutSlot: -1 }),
   row('LARDER', { d: ship, s: 3, food: 'grain', made: 0, landed: sacks, eaten: 0, handed: 0 }), sale(-2, baker, 'grain', 20, 3, ship, 4),
-    sale(ODO, who, 'bread', 1, 4, d, 7), sale(ODO, JORY, 'bread', 1, 4, d, 8),
+    sale(ODO, who, 'bread', 1, 4, d, 7), sale(ODO, JORY, 'bread', 1, 4, d, 8), sale(ODO, JORY, 'bread', 1, 4, TO, 8),
   Array.from({ length: missed }, (_, i) => supper(who, 0, d - 1 - i, missed - i))] });
 line('famine-headline-03', again,
   [[{}, 'Bread on sale again after three days\nThe ship landed 40 sacks on Friday. The first loaf went to Peg Rudd, who had missed two '
@@ -481,7 +477,7 @@ line('run-out-of-town-gossip-03', guests,
 
 const loud = ({ l = NOISE(), n = 80, caught = 31, by = WILF, s = 11 } = {}) => ({ law: l,
   rows: [out(), began(l, 21), Array.from({ length: n }, (_, i) => walks(i + 20, i + 1, 11)),
-  Array.from({ length: caught }, (_, i) => fine(i + 20, 12, TO, { s, by }))] });
+  Array.from({ length: caught }, (_, i) => fine(i + 20, 12, TO, { s, by, spot: 14 }))] });
 line('run-out-of-town-gossip-04', loud,
   [[{}, "There were eighty of us seeing the magistrate off, and Wilf fined thirty-one. There's still a law on noise."],
   [{ n: 40, caught: 1 }, "There were forty of us seeing the magistrate off, and Wilf fined one. There's still a law on noise."]],
@@ -565,7 +561,8 @@ line('week-opening-gossip-03', turns,
 { 'it cost the speaker nothing': { mine: 2 }, 'nor the other': { theirs: 2 }, 'two laws last week': { more: [began(TAX('L3'), 28)] },
   'no law last week': alter('LAW', { law: 'L2' }, { d: 22 }) }, (o) => [o.me ?? RUTH]);
 
-const herd = ({ good = 'hen', who = HECTOR, owner = LETTICE, street = 2, n = 6, other = 0, asks = `ban own ${good}` } = {}) => ({ week: TWO,
+const herd = ({ good = 'hen', who = HECTOR, owner = LETTICE, street = 2, n = 6, other = 0,
+  asks = `ban own ${good === 'hen' ? 'chicken' : good}` } = {}) => ({ week: TWO,
   rows: [petition(who, asks, good, 28), plot(0, street), plot(1, street), plot(2, street === 5 ? 4 : 5), house(0, [owner]),
   house(1, [NED, PEG]), house(2, [who]),
   hold(owner, good, n, 27), hold(NED, good, other, 27)] });
@@ -579,7 +576,7 @@ function BUTCHER() { return 19; }
 
 const regrets = ({ who = ODO, l = law('L1', 'No loaf over two shillings', 'cap sell bread amt=2c'), good = 'bread', d = 28,
   asks = `repeal obj=${good}`, by = 'L1' } = {}) => ({ law: l, week: TWO,
-  rows: [began(l, 21), petition(who, 'x', good, 21, by), petition(who, asks, good, d)] });
+  rows: [began(l, 21), petition(who, l.short, good, 21, by), petition(who, asks, good, d)] });
 line('week-opening-gossip-06', regrets,
   [[{}, 'Odo was at the courthouse on Monday, asking them to scrap "No loaf over two shillings". Last week Odo was there asking for it.'],
   [{ who: PEG, l: BUCKET(), good: 'bucket' },
@@ -725,24 +722,14 @@ line('trust-rising-headline-03', freed,
 { ...ROSE, 'one of them': { who: [MAGDA] }, 'they think less': { now: 39 }, 'scrapped before': { d: 42 },
   'its words were changed': amended });
 
-const spite = ({ me = OTTILIE, who = IVO, sum = 8, d = 50, now = 'rivals', delta = 2,
-  mood = 44 } = {}) => ({ rows: [up(), row('BOND', { d: 40, s: 3, a: who, b: me, now: -0.4, turned: now, why: 'rent' }), fine(who, sum, d),
-  feels(me, delta, d, 'paid by the town'), trust(me, 40, mood)] });
-line('trust-rising-petition-01', spite,
-  [[{}, 'I have thought better of you since Ivo Sard was fined four shillings on Tuesday. I ask that it be done every Tuesday.'],
-  [{ me: PEG, who: DORCAS, sum: 2, d: 53 },
-    'I have thought better of you since Dorcas Tull was fined one shilling on Friday. I ask that it be done every Friday.']],
-{ ...ROSE, 'they are friends': { now: 'friends' }, 'thought less of you that day': { delta: -2 }, 'and thinks less now': { mood: 39 },
-  'fined twice that day': add(fine(IVO, 2, 50)) }, (o) => [o.me ?? OTTILIE]);
-
 const down = () => up(55, 41);
-const turning = ({ l = NOISE(), who = RUTH, d = 50, sum = 6, old = 54, now = 47, hurt = -6, more = [] } = {}) => ({ law: l,
+const turning = ({ l = NOISE(), who = RUTH, d = 49, sum = 6, old = 54, now = 47, hurt = -6, more = [] } = {}) => ({ law: l,
   rows: [down(), began(l, 21), trust(who, old, now), fine(who, sum, d), feels(who, hurt, d, 'fined', { law: 'L1' }), ledger(who, -sum),
   more] });
 line('trust-falling-gossip-01', turning,
-  [[{}, 'I\'d nothing against the magistrate until Tuesday. That was when "No noise after ten at night" cost me three shillings.'],
-  [{ l: BUCKET(), who: HECTOR, d: 53, sum: 2 },
-    'I\'d nothing against the magistrate until Friday. That was when "Every house must have a bucket" cost me one shilling.']],
+  [[{}, 'I\'d nothing against the magistrate until Monday. That was when "No noise after ten at night" cost me three shillings.'],
+  [{ l: BUCKET(), who: HECTOR, sum: 2, old: 51, now: 44, hurt: -7 },
+    'I\'d nothing against the magistrate until Monday. That was when "Every house must have a bucket" cost me one shilling.']],
 { ...FELL, 'against already': { old: 50 }, 'still for': { now: 51 }, 'it would have turned anyway': { hurt: -2 },
   'it cost something on another day': { more: [fine(RUTH, 2, 52)] }, 'the law cost more than that day did': alter('LEDGER', {},
   { sum: -9 }), 'its words were changed': amended }, (o) => [o.who ?? RUTH]);
@@ -757,20 +744,8 @@ line('trust-falling-gossip-05', honest,
 { ...FELL, 'the speaker broke one': { mine: [offence(RUTH, 30)] }, 'the speaker gained': { cost: 2 }, 'the other lost': { gain: -2 },
   'one law': { laws: 1 } }, (o) => [o.me ?? RUTH]);
 
-const envy = ({ who = NESSA, gain = 80, envied = -30, other = -12, bad = ODO } = {}) => ({ rows: [down(), ledger(who, 10, gain),
-  ledger(ODO, 5, 20), offence(bad, 40), Array.from({ length: 5 }, (_, i) => feels(-1, envied / 5, 50 + i, 'cleverer neighbours')),
-  feels(DORCAS, other, 51, 'rent'), feels(LUSK, 90, 52, 'fed by the town')] });
-line('trust-falling-headline-01', envy,
-  [[{}, 'Trust in magistrate falls from 55 to 41\nThe reason most often given was Nessa Crake, rat catcher, who has made 40 shillings '
-  + 'without breaking a law.'],
-  [{ who: DORCAS, gain: 176 },
-    'Trust in magistrate falls from 55 to 41\nThe reason most often given was Dorcas Tull, landlord, who has made 88 shillings without '
-    + 'breaking a law.']],
-{ ...FELL, 'rent weighed more': { other: -31 }, 'they broke a law': { bad: NESSA }, 'nobody was counting': cut('OFFENCE'),
-  'nobody gained': (s) => cut('LEDGER')(s) });
-
 const confidence = ({ l = NOISE(), street = 3, folk = [[LUSK, 50], [51], [52, 53]], who = LUSK, d = 50, spared = [],
-  mood = 30 } = {}) => ({ law: l, rows: [down(), began(l, 21), petition(who, 'x', null, 20, 'L1'),
+  mood = 30 } = {}) => ({ law: l, rows: [down(), began(l, 21), petition(who, l.short, null, 20, 'L1'),
   folk.map((f, i) => [plot(i, street), house(i, f), trust(f[0], 50, mood), spared.includes(i) ? [] : fine(f[0], 4, i ? 40 : d)]),
   plot(40, 1), house(40, [ODO])] });
 line('trust-falling-headline-03', confidence,
@@ -804,7 +779,8 @@ line('trust-falling-lead-01', copied,
 const dear = ({ l = { ...TAX(), fine: 2 }, cost = 14, n = 6, idle = 0 } = {}) => ({ law: l,
   rows: [down().map((r) => [r[0], { ...r[1], who: r[1].who - 50 }]), began(l, 21),
   Array.from({ length: n }, (_, i) => [trust(80 + i, 50, 40), ledger(80 + i, -cost)]), ledger(20, -cost), ledger(21, -cost),
-  Array.from({ length: idle }, (_, i) => trust(120 + i, 50, 40)), fine(MAGDA, 2, 50), trust(MAGDA, 50, 40), ledger(MAGDA, -200)] });
+  Array.from({ length: idle }, (_, i) => trust(120 + i, 50, 40)), fine(MAGDA, 2, 50), offence(MAGDA, 50), trust(MAGDA, 50, 40),
+  ledger(MAGDA, -200)] });
 line('trust-falling-caption-01', dear, [[{}, 'To keep the law, seven shillings. To break it, one shilling.'],
   [{ l: { ...TAX(), fine: 1 }, cost: 4 }, 'To keep the law, two shillings. To break it, sixpence.']],
 { ...FELL, 'the fine is higher': { cost: 2 }, 'most paid nothing': { idle: 100 }, 'no fine': { l: TAX() }, 'the law is gone': repealed });
@@ -829,6 +805,95 @@ line('trust-falling-petition-02', secret,
   'it is not lawful': { bad: [offence(40, 51)] }, 'nobody was counting': { bad: [] }, 'the law is gone': repealed,
   'its words were changed': amended, 'nobody lives there': cut('HOUSE') }, (o) => [o.folk ? RUTH : HECTOR]);
 
+// ---- logs that used to print something false ----------------------------------------------------------------------------
+// Each is a scene that is true, changed in one thing that makes its sentence a lie.
+const two = (...fs) => (s) => fs.reduce((x, f) => f(x), s);
+const LIES = [
+  ['win-gossip-02', 'Ivo paid one of her fines, so without them there would be less', add(fine(MAGDA, 10, 33, { payer: IVO }))],
+  ['win-gossip-04', 'the law had been set aside a fortnight before it was scrapped', two(() => leftover({ ended: 42 }),
+    alter('CLAIM', {}, { d: 23 }), add(change('L1', 'suspend', 28)))],
+  ['win-gossip-04', 'most of them were bred since', alter('HOLD', { d: 40 }, { n: 12 })],
+  ['win-gossip-04', 'another law came to pay for them later', add(began(TAX('L2'), 28),
+    row('LAW', { d: 35, s: 0, law: 'L2', op: 'amend', do: ['bounty'], typed: 'Pay for rats', toWit: null, oldText: '', newText: '' }))],
+  ['win-headline-01', 'the money was counted at breakfast, and spent after it', two(cut('MONEY', { s: 11 }),
+    add(coins(NESSA, 38, 28), coins(NESSA, 282, TO), sale(ODO, NESSA, 'cloth', 20, 10, TO, 6)))],
+  ['win-headline-05', 'they asked for a law on the price of grain', { asks: 'cap sell grain amt=2c' }],
+  ['win-headline-05', 'a law pays bakers to sell cheaply', add(began(law('L1', 'x', 'subsidise sell bread amt=1c'), 35))],
+  ['win-headline-05', 'both prices read the same', { was: [2.02], now: [1.98] }],
+  ['win-headline-05', 'the town bought it by law', add(claim(NED, 2, 40, { good: 'bread' }))],
+  ['win-lead-01', 'he asked for another law, and got this one', alter('PETITION', {}, { asks: 'ban noise h=22-6' })],
+  ['win-lead-01', 'somebody made more from the law before the term', add(ledger(IVO, 400, 400, 20, 'L0'))],
+  ['bankrupt-gossip-01', 'money came in at dawn on Sunday, and the balance may have been taken before it',
+    two(() => paidOut({ week: [300, 200, 90, 60, 40, 10, 0] }), cut('END'), add(flow(50, TO, null, 'market', { s: 3 })))],
+  ['bankrupt-gossip-02', 'another law took in rats that nobody paid for', add(owed(NED, 9, 40, { law: 'L2' }))],
+  ['bankrupt-gossip-02', 'gin goes off', { l: law('L1', 'x', 'bounty surrender gin amt=2c'), good: 'gin' }],
+  ['bankrupt-gossip-04', 'Ivo paid one of the fines', alter('FINE', { d: 31 }, { payer: IVO })],
+  ['bankrupt-gossip-04', 'a tax under the same law cost her more', alter('LEDGER', {}, { sum: -90 })],
+  ['bankrupt-headline-02', 'the fines print the same', { was: 50.2, now: 50 }],
+  ['bankrupt-headline-03', 'the loan was spent long ago, and this was other money', add(chest(-5, 45))],
+  ['bankrupt-headline-03', 'there was a second loan', add(loan(IVO, 100, 'L2', 50))],
+  ['bankrupt-headline-04', 'the money was counted at breakfast, and spent after it', two((x) => ({ ...x, rows: flat(x.rows).map(([k, f]) =>
+    [k, k === 'MONEY' && f.s === 11 ? { ...f, s: 4 } : f]) }), add(sale(ODO, NESSA, 'cloth', 20, 10, TO, 6)))],
+  ['bankrupt-headline-04', 'somebody with more was not counted that evening', two(cut('MONEY', { s: 11, who: NESSA }),
+    add(coins(NESSA, 282, TO)))],
+  ['bankrupt-lead-01', 'the chest had been empty since Monday, and nobody had come',
+    (s) => [49, 50, 51, 52].reduce((x, d) => alter('TREASURY', { d }, { balance: -30 })(x), s)],
+  ['bankrupt-lead-01', 'others were still paid afterwards', add(claim(DORCAS, 1, 54))],
+  ['bankrupt-lead-01', 'one of those in the line is a sailor', add(owed(210, 3, 52, { place: 9 }))],
+  ['bankrupt-lead-01', 'she broke a law before the term', add(offence(NESSA, 12))],
+  ['bankrupt-clerk-01', 'the two sums print the same', { close: 3.98 }],
+  ['bankrupt-clerk-01', 'the law was changed since, and four is another figure in it', add(row('LAW', { d: 42, s: 0, law: 'L1', op: 'amend',
+    do: ['bounty'], typed: 'A shilling a rat, four a day', toWit: null, oldText: '', newText: '', amounts: [2, 4] }))],
+  ['famine-gossip-01', 'the house had ten, and ate the rest', alter('HOLD', { d: 49 }, { n: 10 })],
+  ['famine-gossip-01', 'they bought more that day', add(sale(ODO, JORY, 'bread', 2, 4, 50))],
+  ['famine-gossip-03', 'he bakes for somebody else, and bought his supper', cut('SALE', { made: 'bread' })],
+  ['famine-gossip-03', 'the two sums print the same', { sum: 8, ship: 8.01 }],
+  ['famine-headline-01', 'the town hands out loaves', add(larder(54, 'bread', { made: 0, handed: 200 }))],
+  ['famine-headline-01', 'a bakery has bread again, and has sold none yet', alter('STOCK', { d: TO }, { close: 40 })],
+  ['famine-headline-01', 'one of those without supper is a sailor', add(supper(210, 0))],
+  ['famine-lead-01', 'the town hands out loaves', add(larder(54, 'bread', { made: 0, handed: 200 }))],
+  ['famine-lead-01', 'the cost and the price print the same', { cost: 4.02 }],
+  ['famine-lead-01', 'the law is only for what sailors are charged',
+    (s) => ({ ...s, law: law('L1', s.law.typed, 'cap sell bread amt=2c to=sailor') })],
+  ['famine-caption-01', 'bread was landed', add(larder(54, 'bread', { made: 0, landed: 9 }))],
+  ['famine-petition-01', 'the town hands out loaves', add(larder(54, 'bread', { made: 0, handed: 200 }))],
+  ['famine-headline-03', 'by Sunday there was none again', cut('SALE', { made: 'bread', d: TO })],
+  ['famine-headline-03', 'the town had handed out loaves', add(larder(51, 'bread', { made: 0, handed: 200 }))],
+  ['run-out-of-town-gossip-04', 'they were fined at the tavern', alter('FINE', {}, { spot: 9 })],
+  ['run-out-of-town-gossip-04', 'the law is about music', { l: law('L1', 'No music after ten', 'ban music h=22-6') }],
+  ['run-out-of-town-gossip-04', 'fined at an hour at which somebody else walked',
+    two(() => loud({ caught: 1, s: 5 }), add(walks(150, 81, 5)))],
+  ['run-out-of-town-headline-02', 'a sailor came, and one resident did not', { absent: 1, extra: [210] }],
+  ['run-out-of-town-lead-01', 'some on the quay were sailors', add(walks(210, 91))],
+  ['run-out-of-town-caption-01', 'smugglers have rowed since', add(row('WHY', { d: 40, s: 11, who: IVO, act: 'nightrun', good: 'gin' }))],
+  ['week-opening-gossip-04', 'the petition is about Hook Street', { asks: 'ban own chicken at=hook_street' }],
+  ['week-opening-gossip-04', 'there are hens on other streets', add(hold(HECTOR, 'hen', 3, 27))],
+  ['week-opening-gossip-04', 'it asks in plain words that the hens be left alone', { asks: 'Leave the hens be' }],
+  ['week-opening-gossip-04', 'it asks for buckets', { asks: 'require own bucket amt=1i#household' }],
+  ['week-opening-gossip-04', 'it comes on Thursday', alter('PETITION', {}, { d: 31 })],
+  ['week-opening-gossip-04', 'one house was never counted', add(plot(9, 2))],
+  ['week-opening-gossip-06', 'last week the petition was for another law', alter('PETITION', { d: 21 }, { asks: 'ban own pig' })],
+  ['week-opening-headline-02', 'a law ran out this morning', add(change('L4', 'expire', 49))],
+  ['week-opening-headline-03', 'it asks for buckets on one street', { asks: 'require own bucket amt=1i#household at=hook_street' }],
+  ['week-opening-headline-03', 'it asks for three in every house', { asks: 'require own bucket amt=3i#household' }],
+  ['week-opening-headline-03', 'it is a petition about cats', alter('PETITION', {}, { asks: 'require own cat amt=1i#household' })],
+  ['week-opening-headline-03', 'it came last Monday, not today', two(() => stocked({ d: 18, asked_: 21 }))],
+  ['week-opening-clerk-02', 'a law ran out this morning', add(change('L3', 'expire', 49))],
+  ['week-opening-clerk-02', 'the shortest is not theirs', (s) => ({ ...s, law: { ...s.law, id: 'L0' },
+    rows: flat(s.rows).map(([k, f]) => [k, f.law === 'L1' ? { ...f, law: 'L0' } : f]) })],
+  ['trust-rising-gossip-06', 'both prices read the same', { was: [4.02], now: [3.98] }],
+  ['trust-rising-gossip-06', 'the cap is on gin', (s) => ({ ...s, law: law('L1', 'x', 'cap sell gin amt=2c; ban export bread') })],
+  ['trust-falling-gossip-01', 'something else had turned them the day before', { d: 50, more: [feels(RUTH, -6, 49, 'hunger')] }],
+  ['trust-falling-gossip-01', 'something else turned them the same day', { more: [feels(RUTH, -6, 49, 'hunger')] }],
+  ['trust-falling-headline-03', 'one house on the street was never counted', add(plot(8, 3))],
+  ['trust-falling-headline-03', 'he had asked for another law', alter('PETITION', {}, { asks: 'ban own pig' })],
+  ['trust-falling-caption-01', 'nobody was counting who broke it', cut('OFFENCE')],
+  ['trust-falling-caption-01', 'the cost and the fine print the same', { l: { ...TAX(), fine: 13.9 } }],
+  ['trust-falling-caption-02', 'he learned it after the fine, the same day',
+    two(() => taught({ learned: 50 }), alter('IDEA', {}, { s: 9 }))],
+  ['trust-falling-petition-02', 'those who know are in the same house', { folk: [[HECTOR, 40, 41]] }],
+];
+
 // ---- the tests ------------------------------------------------------------------------------------------------------
 const FILE = Object.values(LINES).filter((l) => l.file === 'endings').map((l) => l.id);
 test('every line of the file is bound, or dropped with a reason, and every bound line has its cases', () => {
@@ -848,3 +913,12 @@ for (const [id, { scene, ways, fails, people }] of Object.entries(CASES)) test(i
 test('a town with an empty log, and a law that did nothing, give no line and no error', () => {
   for (const id of Object.keys(binders)) for (const l of [null, RATS()]) {
     assert.deepEqual(claims(id, { law: l, rows: l ? [began(l, 21)] : [] }), [], id); } });
+
+for (const [id, what, o] of LIES) test(`${id} is not fooled: ${what}`, () => {
+  const { scene } = CASES[id], s = typeof o === 'function' ? o(scene()) : scene(o);
+  assert.deepEqual(claims(id, s).map((x) => x.text), []); });
+
+test('every line bound here has been read against its condition by somebody who did not write it', () => {
+  const signed = JSON.parse(readFileSync(new URL('./endings.reviewed.json', import.meta.url), 'utf8'));
+  assert.deepEqual(signed.map((x) => x.id).sort(), Object.keys(binders).sort());
+  for (const x of signed) assert.equal(x.by, 'factcheck-endings'); });

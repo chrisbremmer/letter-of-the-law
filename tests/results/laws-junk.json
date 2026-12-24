@@ -1,0 +1,11 @@
+{
+ "gate": "laws-junk",
+ "result": "NOT MEASURED",
+ "text": "1050 texts, 0 without a sound law to seal, 349 different sheets, none sealed",
+ "date": "2026-12-24T04:29",
+ "missing": [
+  "sim/term.js",
+  "sim/worker.js"
+ ],
+ "bad": []
+}

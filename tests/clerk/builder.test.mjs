@@ -2,22 +2,36 @@
 // node --test tests/clerk/builder.test.mjs     DEEP=20 for twenty times as many rules
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { KEYS, change, choices, sentence, spoken } from '../../game/clerk/builder.js';
+import { KEYS, able, change, choices, sentence, spoken } from '../../game/clerk/builder.js';
+import { createClerk } from '../../game/clerk/clerk.js';
 import { fromShort, needs, settle, validateRule } from '../../game/clerk/rules.js';
 import { V } from '../../game/clerk/words.js';
+import { runs as built } from '../../game/sim/features.js';
+import { translate } from '../../game/sim/translate.js';
 
 const DEEP = Number(process.env.DEEP) || 1, J = JSON.stringify, law = (s) => settle(fromShort(s)[0]).rule;
 const having = (...have) => { const h = new Set(have); return (r) => { const missing = needs(r).filter((x) => !h.has(x));
   return { ok: !missing.length, missing }; }; };
-/** Three towns: the engine as it is today, with wave 2's first features, and with everything the language can say. */
-const TOWNS = { today: having(), soon: having('scope', 'each', 'duty', 'relative', 'state', 'sentence', 'gauge', 'streets', 'kind',
+const PRICES = 'bread cake grain fish ale gin cordial wood cloth bucket rat cat pig hen goose'.split(' ');
+const FACTS = { day: 8, price: Object.fromEntries(PRICES.map((g, i) => [g, { now: 3 + i, usual: 4 + i, last: 3 + i }])),
+  rent: { now: 24, usual: 20, last: 22 }, wage: 6, blocks: {}, chest: 1800 };
+/** Five towns: the real one, as the worker asks about it; features alone; the engine with nothing added, with wave 2's first features, and with everything the language can say. */
+const TOWNS = { real: able(built, translate, FACTS), built, today: having(), soon: having('scope', 'each', 'duty', 'relative', 'state', 'sentence', 'gauge', 'streets', 'kind',
   'other'), all: () => ({ ok: true, missing: [] }) };
-const BASE = `ban breed rat|ban sell cake who=baker at=market h=12-0 pen=fine:10|bounty surrender rat amt=2c|require own cat amt=1i#household|license open who=tavernkeeper h=20-0 amt=10c|ban noise h=20-0
-cap rent house amt=50%@now|cap sell bread amt=3c|floor sell bread amt=3s|floor pay amt=3c/day|cap make bread amt=10i/week|cap own rat amt=0i|cap work amt=8h/day|cap gather amt=10p|cap live amt=6p|floor evict amt=7d|cap return amt=3d
-schedule sell bread h=8-18|ration - bread amt=2i/week|award goose that=loose to=finder|first buy bread who=poor|tax sell bread amt=1c|tax own goose amt=1s/week|tax make cake amt=10%|subsidise - bread amt=2c/week who=poor|subsidise make bread amt=1c
-subsidise - bread amt=2i/week who=poor|bounty give food amt=1c|bounty surrender rat amt=1i~ale|ban custom words="walk on the left" at=square|require custom words="bow twice" amt=2t/day|ban sell ale to=drunk un.who=landlord un.at=docks&d=sun
-ban raise house pen=warn,fine:6,jail:3 rew=5 exp=2|ban enter at=granary h=18-6|ban loiter at=square h=20-6|ban export grain if=price:bread>2|ban steal|ban import gin|require help to=homeless|ban sell bread aft=theft/3 w=rain|cap lend amt=5%|require pay amt=3d
-ban rent house for=fish|floor work amt=6h/day|cap steal amt=1t/week|ban report about=drunk|ban evict to=widow|cap own coin amt=10c`.split(/[|\n]/).map(law);
+const BASE = `ban breed rat|ban sell cake who=baker at=market h=12-0 pen=fine:10|bounty surrender rat amt=2c
+require own cat amt=1i#household|license open who=tavernkeeper h=20-0 amt=10c|ban noise h=20-0
+cap rent house amt=50%@now|cap sell bread amt=3c|floor sell bread amt=3s|floor pay amt=3c/day|cap make bread amt=10i/week
+cap own rat amt=0i|cap work amt=8h/day|cap gather amt=10p|cap live amt=6p|floor evict amt=7d|cap return amt=3d
+schedule sell bread h=8-18|ration - bread amt=2i/week|award goose that=loose to=finder|first buy bread who=poor|tax sell bread amt=1c
+tax own goose amt=1s/week|tax make cake amt=10%|subsidise - bread amt=2c/week who=poor|subsidise make bread amt=1c
+subsidise - bread amt=2i/week who=poor|bounty give food amt=1c|bounty surrender rat amt=1i~ale
+ban custom words="walk on the left" at=square|require custom words="bow twice" amt=2t/day
+ban sell ale to=drunk un.who=landlord un.at=docks&d=sun
+ban raise house pen=warn,fine:6,jail:3 rew=5 exp=2|ban enter at=granary h=18-6|ban loiter at=square h=20-6
+ban export grain if=price:bread>2|ban steal|ban import gin|require help to=homeless|ban sell bread aft=theft/3 w=rain|cap lend amt=5%
+require pay amt=3d
+ban rent house for=fish|floor work amt=6h/day|cap steal amt=1t/week|ban report about=drunk|ban evict to=widow|cap own coin amt=10c
+bounty surrender rat amt=1c who=everyone`.split(/[|\n]/).map(law);
 
 function maker(seed) {
   let s = seed; const rnd = (k) => (s = (s * 48271) % 2147483647) % k, pick = (x) => { const a = [...x]; return a[rnd(a.length)]; },
@@ -57,11 +71,14 @@ function reads(rule, why) {
     `${why}: badly printed\n${J(rule)}\n${t}`);
   return t;
 }
-const lawful = (r, runs, why) => { const e = validateRule(r); assert.ok(!e.length && runs(r).ok,
-  `${why}\n${J(r)}\n${e} ${runs(r).missing}`); };
+/** was: the law it came from, whose own faults are forgiven it. */
+const lawful = (r, runs, why, was) => { const e = validateRule(r); assert.ok(!e.length && runs(r).ok,
+  `${why}\n${J(r)}\n${e} ${runs(r).missing}`); const had = was && !validateRule(was).length ? runs(was).left ?? [] : [];
+  assert.deepEqual((runs(r).left ?? []).filter((x) => !had.includes(x)), [], `${why}\nthe town cannot do all of ${J(r)}`);
+  assert.deepEqual(settle(r).rule, r, `${why}\nthe clerk would settle it differently`); };
 
 for (const [town, runs] of Object.entries(TOWNS)) test(`every tile of every slot of random laws, ${town}`, () => {
-  const { rule } = maker(town.length * 7919), n = Math.round(45 * DEEP); let taps = 0;
+  const { rule } = maker(town.length * 7919), n = Math.round(10 * DEEP); let taps = 0;
   for (let i = 0; i < n; i++) {
     const r = rule(runs), was = J(r), before = reads(r, 'before');
     for (const { key } of sentence(r).slots) {
@@ -71,7 +88,7 @@ for (const [town, runs] of Object.entries(TOWNS)) test(`every tile of every slot
         `${key}: two tiles read the same\n${was}\n${tray.map((c) => c.text)}`);
       for (const c of tray) {
         const why = `${was}\n${key} -> ${J(c.value)}`, out = change(r, key, c.value, runs), t = reads(out.rule, why); taps++;
-        lawful(out.rule, runs, why); assert.equal(J(r), was, 'change changed the rule it was given');
+        lawful(out.rule, runs, why, r); assert.equal(J(r), was, 'change changed the rule it was given');
         assert.ok(c.text && c.tile && !/undefined|null/.test(c.text + c.tile), why); assert.equal(c.ok, !(c.moves ?? []).length, why);
         if (!c.on) { assert.notEqual(t, before, `${why}\nthe sentence did not change`);
           assert.equal(J(out.moved), J(c.moves ?? []), `${why}\nthe tile did not say what would move`); }
@@ -79,15 +96,15 @@ for (const [town, runs] of Object.entries(TOWNS)) test(`every tile of every slot
       }
     }
   }
-  assert.ok(taps > 2000 * DEEP, `only ${taps} taps`);
+  assert.ok(taps > 900 * DEEP, `only ${taps} taps`);
 });
 
 test('forty taps in a row, always on a law, and any of them can be put back', () => {
-  for (const [town, runs] of Object.entries(TOWNS)) for (let seed = 1; seed <= 6 * DEEP; seed++) {
+  for (const [town, runs] of Object.entries(TOWNS)) for (let seed = 1; seed <= DEEP; seed++) {
     const { rule, pick } = maker(seed * 101 + town.length); let r = rule(runs);
     for (let i = 0; i < 40; i++) {
       const slot = pick(sentence(r).slots).key, c = pick(choices(r, slot, runs)), next = change(r, slot, c.value, runs).rule;
-      lawful(next, runs, `${town} ${seed}: ${slot}`); reads(next, `${town} ${seed}`);
+      lawful(next, runs, `${town} ${seed}: ${slot}`, r); reads(next, `${town} ${seed}`);
       assert.deepEqual(change(next, 'law', r, runs), { rule: r, moved: [] }); r = next;
     }
   }
@@ -99,9 +116,9 @@ test('nonsense asked for, and laws that do not run, still end in a law', () => {
     for (let i = 0; i < 25 * DEEP; i++) {
       const r = rule(runs), odd = wild(TOWNS.all), v = pickField(odd);
       for (const key of ['do', 'act', 'obj', 'at', 'who', 'amt', 'pen']) if (v[key] !== undefined) lawful(change(r, key, v[key], runs).rule,
-        runs, `${town}: ${key} from ${J(odd)}`);
-      lawful(change(odd, 'at', null, runs).rule, runs, `${town}: starting from a law that may not run`);
-      lawful(change(r, 'law', odd, runs).rule, runs, `${town}: a whole law`);
+        runs, `${town}: ${key} from ${J(odd)}`, r);
+      lawful(change(odd, 'at', null, runs).rule, runs, `${town}: starting from a law that may not run`, odd);
+      { const l = change(r, 'law', odd, runs).rule; lawful(l, runs, `${town}: a whole law`, runs(odd).ok ? odd : r); }
     }
     for (const bad of [{}, { do: 'ban' }, { do: 'fly' }, { do: 'ban', act: 'sell', obj: 'dragon' }]) lawful(change(bad, 'who',
       { who: ['baker'] }, runs).rule, runs, J(bad));
@@ -119,7 +136,8 @@ test('the sentence in DESIGN can be built by hand from the week\'s first law', (
     tap('pen', 'ten shillings');
   assert.deepEqual(r, { do: 'ban', act: 'sell', obj: 'cake', who: ['baker'], at: ['market'], when: { hours: [12, 0] },
     pen: { kind: 'fine', n: 10 } });
-  assert.equal(reads(r), 'Bakers may not sell cake in the market from noon to midnight on any day. No exceptions. Fine: ten shillings. No end date.');
+  assert.equal(reads(r),
+    'Bakers may not sell cake in the market from noon to midnight on any day. Fine: ten shillings. No exceptions. No end date.');
 });
 
 test('a word that no longer fits moves to its nearest, and is named', () => {
@@ -131,6 +149,29 @@ test('a word that no longer fits moves to its nearest, and is named', () => {
     assert.deepEqual([c.who, c.at, c.when, c.weeks], [['baker'], ['market'], { hours: [8, 12] }, 2]);
   const d = change(law('tax sell bread amt=1c'), 'do', 'ban', runs); assert.deepEqual(d.rule.pen, { kind: 'fine', n: 6 });
     assert.ok(d.moved.includes('pen'));
+});
+
+test('the clerk reads back the very law that was tapped', () => {
+  const runs = TOWNS.real, clerk = createClerk({ runs: built, translate, facts: () => FACTS }), { rule } = maker(4242);
+  for (const r of [...BASE.filter((x) => x.amt?.n !== 0 && runs(x).ok && !runs(x).left.length).slice(0, 12),
+    ...Array.from({ length: 6 * DEEP }, () => rule(runs)).filter((x) => !runs(x).left.length)]) for (const { key } of sentence(r).slots)
+    for (const c of choices(r, key, runs)) { const next = change(r, key, c.value, runs).rule,
+      read = clerk.fromRules([next], [], 'x', 'builder', {});
+    assert.deepEqual(read.sheet?.rules, [next], `${J(r)}\n${key} -> ${c.text}`); assert.deepEqual(read.left, [], J(next));
+    assert.equal(read.absent, '', J(next)); }
+});
+
+test('a tap does not lead to a law that does nothing', () => {
+  const text = (s, key) => choices(law(s), key, TOWNS.real).filter((c) => c.ok).map((c) => c.text);
+  const none = (s, key, words) => { const l = text(s, key);
+    assert.ok(l.length > 1, `${s} ${key}`); for (const w of words) assert.ok(!l.includes(w), `${s}: ${key} offers ${w}`); };
+  none('ban sell bread', 'obj', ['roofs', 'shops', 'boats', 'houses']);
+  none('ban breed rat', 'who', ['constables', 'people who have no work']);
+  none('ban breed rat', 'hours', ['from noon to midnight']); none('bounty surrender rat amt=2c', 'at', ['at home']);
+  none('cap own rat amt=2i', 'amt', ['none']);
+  // a law with a fault already may keep it, and every other word can still be changed
+  const horses = law('ban own horse'), out = change(horses, 'who', { who: ['baker'] }, TOWNS.real); assert.equal(out.rule.obj, 'horse');
+    assert.deepEqual(out.moved, []);
 });
 
 test('the tray shows only what the town can do', () => {

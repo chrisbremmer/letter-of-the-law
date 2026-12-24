@@ -1,0 +1,24 @@
+{
+ "gate": "laws",
+ "result": "NOT MEASURED",
+ "text": "150 texts read, 7 refused, 0 broken sheets. Fairness needs markers: sheets in tmp/laws-held-now-local.jsonl",
+ "date": "2026-12-24T04:29",
+ "missing": [
+  "sim/term.js",
+  "sim/worker.js"
+ ],
+ "sum": {
+  "texts": 150,
+  "law": 10,
+  "most": 86,
+  "wish": 46,
+  "change": 1,
+  "nothing": 7
+ },
+ "near": {
+  "labelled": 72,
+  "reading": 12,
+  "within": 19
+ },
+ "bad": []
+}

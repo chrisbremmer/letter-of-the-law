@@ -226,6 +226,8 @@ const dearer = (c, from, now) => cases(c, (r) => capsPrice(r) && forAll(r)).flat
     return { e, rows, good, n, asked, start, first, when: [c.does('cap'), ...inForce(c, now), ...f.when, c.is(n, '>=', 4),
       c.is(asked, '==', f.n), c.is(minus(its(e, 'price'), asked), '>', 0), c.is(eve, '>', f.n),
       c.is(q('PRICE', asked.where, 'min', 'price'), '==', f.n)] }; }).filter(Boolean); });
+/** What somebody could have paid with that day. MONEY is counted at breakfast, so whatever came in after it is added. */
+const means = (who, d) => plus(q('MONEY', { who, d }, 'max', 'coins'), sum('INCOME', { who, d, sum: [0, MANY] }, 'sum'));
 /** The ship's price is in PRICE too: what it pays, which is about half. */
 const cheapest = (d) => q('PRICE', { made: 'bread', d, seller: FOLK }, 'min', 'price');
 /** A loaf costs more on day d than on any day of the week before. */
@@ -737,8 +739,8 @@ const LINES = {
     && !GOODS[e.made].service), (e) => `${e.seller}|${e.d}|${e.made}`).map((rows) => {
     const [e] = rows, own = { made: e.made, spot: STALLS, seller: e.seller, d: e.d };
     if (!c.holds(c.is(q('SUPPER', { d: e.d - 1, ate: 0, who: e.seller }), '==', 1))) return null;
-    const bread = c.all('SALE', { buyer: e.seller, made: 'bread', d: e.d }).at(-1), home = bread && homeOf(c, e.seller, e.d - 1);
-    if (!home || !clean(size(rows))) return null;
+    const home = homeOf(c, e.seller, e.d - 1); if (!home || !clean(size(rows)) || !c.holds(wentWithout(c, home.folk, e.d - 1))) return null;
+    const bread = c.all('SALE', { buyer: e.seller, made: 'bread', d: e.d }).at(-1); if (!bread) return null;
     return { fills: { first: c.first(e.seller), item: c.count(sum('SALE', own), { good: e.made, a: true, speech: true }),
       day: c.day(e, 'd') }, refs: [e, bread, home.e], score: home.folk.length,
       when: [hungry(c, e.d - 1), ...home.when, wentWithout(c, home.folk, e.d - 1),
@@ -748,8 +750,7 @@ const LINES = {
     return c.all('SUPPER', { d, ate: 0 }).filter((e) => resident(e.who)).map((e) =>
       ({ fills: { before: up.before, after: up.after, first: c.first(e.who) },
       refs: [e, ...c.all('MONEY', { who: e.who, d })], score: e.nights,
-      when: [...up.when, hungry(c, d), c.is(its(e, 'ate'), '==', 0), c.is(q('MONEY', { who: e.who, d }, 'last', 'coins'),
-        '<', up.price)] })); },
+      when: [...up.when, hungry(c, d), c.is(its(e, 'ate'), '==', 0), c.is(means(e.who, d), '<', up.price)] })); },
 
   'hunger-06': (c) => c.all('STOCK', loaves(c.week, { soldOutSlot: [0, 9] })).flatMap((s) =>
     c.all('SUPPER', { d: s.d, ate: 0, who: FOLK }).map((e) => {
@@ -795,11 +796,11 @@ const LINES = {
 
   'hunger-11': (c) => week(c).map((d) => { const up = risen(c, d); if (!up) return null;
     const who = c.all('SUPPER', { d, ate: 0, who: FOLK }).map((e) =>
-      e.who).filter((id) => { const has = c.ask(q('MONEY', { who: id, d }, 'max', 'coins')); return has !== null && has < up.price; });
+      e.who).filter((id) => { const has = c.ask(means(id, d)); return has !== null && has < up.price; });
     const n = q('SUPPER', { d, ate: 0, who }), rows = c.all('SUPPER', n.where); if (!who.length) return null;
     return { fills: { before: up.before, after: up.after, day: c.day(rows[0], 'd'), count: c.count(n) }, refs: rows, score: who.length,
       when: [...up.when, c.is(n, '>=', 2), c.is(q('MONEY', { d, who }, 'distinct', 'who'), '==', who.length),
-        c.is(q('MONEY', { d, who }, 'max', 'coins'), '<', up.price)] }; }),
+        ...who.map((id) => c.is(means(id, d), '<', up.price))] }; }),
 
   'hunger-12': (c) => { const d = last(c), baked = c.law && lastBaked(c), n = q('SUPPER', { d, ate: 0 });
     return (baked ? breadCaps(c, d) : []).map(({ a, when }) => { const cost = lawful(c, a, ...c.week);
@@ -816,9 +817,10 @@ const LINES = {
       after: c.count(q('SUPPER', { d, ate: 0 }), { unit: 'resident' }) }, refs: rows, score: rows.length,
       when: [c.is(n, '>=', 2), hungry(c, d)] }; }),
 
-  // Grain landed is in LARDER, day by day. SHIP says that the ship called.
+  // Grain landed is in LARDER, day by day. SHIP says that the ship called, and that she had so much aboard.
   'hunger-14': (c) => { const missed = (d) => q('SUPPER', { d, ate: 0 }), was = c.week.map((d) => d - 7);
     return c.all('SHIP', { d: c.week }).map((e) => { const landed = sum('LARDER', { food: 'grain', d: e.d }, 'landed');
+      if (!(c.ask(landed) <= (e.cargo?.grain ?? 0))) return null;
       return { fills: { before: c.count(missed(was)), after: c.count(missed(c.week)), total: c.count(landed), day: c.day(e, 'd') },
         refs: [e, ...c.all('LARDER', { food: 'grain', d: e.d })], score: c.ask(landed),
         when: [...[was, c.week].map((d) => c.is(q('SUPPER', { d }, 'distinct', 'd'), '==', 7)), c.is(missed(c.week), '>=', 2),
@@ -843,6 +845,8 @@ const LINES = {
     return { fills: { cost: c.money(loaf, SPOKEN), before: c.money(coins, SPOKEN), count: c.words(its(e, 'nights')) }, people: [e.who],
       refs: [e, ...c.all('JOB', past).slice(-1)], score: e.nights,
       when: [c.is(its(e, 'nights'), '>=', 2), c.is(q('JOB', past, 'last', 'op'), '==', op), c.is(coins, '>=', 0),
+        // "I have": nothing has come in or gone out since breakfast
+        c.is(q('INCOME', { who: e.who, d }), '==', 0), c.is(q('SALE', { buyer: e.who, d }), '==', 0),
         c.is(minus(loaf, coins), '>', 0), hungry(c, d)] }; })); },
 
   'hunger-18': (c) => by(queues(c, c.week), (e) => `${e.firm}|${e.d}`).map((es) => {

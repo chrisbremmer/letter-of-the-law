@@ -52,7 +52,7 @@ try {
     const { page, ctx } = await open([1280, 800], 'go=problem&still'), at = () => page.evaluate(() => __sheet.game.state.screen),
         tab = async (text, max = 14) => { for (let i = 0; i < max;
         i++) { if (await page.evaluate((t) => document.activeElement.matches('button') && document.activeElement.textContent.includes(t),
-        text)) return true; await page.keyboard.press('Tab'); } bad('keys: Tab never reached', text); return false; };
+        text)) return true; await page.keyboard.press(kind === 'webkit' ? 'Alt+Tab' : 'Tab'); } bad('keys: Tab never reached', text); return false; };
     const want = async (screen) => { for (let i = 0; i < 40 && await at() !== screen; i++) await page.waitForTimeout(100);
         if (await at() !== screen) bad('keys: wanted', screen, 'got', await at()); };
     await tab('Write a law'); await page.keyboard.press('Enter'); await want('writing'); await page.keyboard.type('asdf');

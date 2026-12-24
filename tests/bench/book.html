@@ -1,0 +1,68 @@
+<!doctype html>
+<!-- Bench for game/ui/book.js and game/ui/menu.js, on hand-made laws in the shape of CONTRACTS 6.4 and a real log (createLog).
+     ?open=book|menu|none  &law=L3  &case=usual|long|empty|many|markup  &screen=writing|playing|sunday|ending|problem  &text=2  &motion=off
+     &real=1: the real controller, clerk, law sheet, cards and access.js, with a town that never moves.
+     &claude=ready  &draft=words  &clip=refuse|hang  &refuse=1 (the desk takes no change). __did: what the page asked the game to do. __set(patch): a new state. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Bench: statute book and menu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Holtwood+One+SC&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../game/ui/style.css"><link rel="stylesheet" href="../../game/ui/book.css"><link rel="stylesheet" href="../../game/ui/menu.css">
+<style>body{background:#0a0807 url(../../docs/art/final/night-wide.png) 50%/cover}#opener{position:fixed;left:20px;top:20px;padding:10px;background:var(--paper)}</style></head>
+<body><button id="opener">Open</button><div id="ui"></div>
+<script type="module">
+import * as bookPart from '../../game/ui/book.js';
+import * as menuPart from '../../game/ui/menu.js';
+import { fromShort } from '../../game/clerk/rules.js';
+import { createLog } from '../../game/sim/records.js';
+import { binder } from '../../game/story/claims.js';
+const q = new URLSearchParams(location.search), kind = q.get('case') ?? 'usual', screen = q.get('screen') ?? 'writing', week = 4, BASE = 21, day = (w) => BASE + 7 * (w - 1);
+const law = (n, typed, short, more = {}) => ({ id: `L${n}`, n, typed, toWit: null, via: 'typed', rules: short.split(' || ').flatMap((s) => fromShort(s)), facts: {}, week: n, start: { day: day(n) }, end: null, asleep: null, engine: [], laws: [], bit: n, history: [], guilty: [], ...more });
+const long400 = 'No person, household, shop, tavern or boat may keep, lend, borrow, sell or hide any rat, cat, hen, pig or goose after eight at night on Cod Row, Net Lane, Hook Street or the docks, except the constable, his mother and the vicar, unless they first pay the town two shillings for each one, and anybody who tells the clerk of it shall have half of the fine, for three weeks from Monday, and I do mean everybody, Ivo.'.slice(0, 400);
+const usual = [
+  law(0, 'Two shillings for every rat.', 'bounty surrender rat amt=2c', { via: 'inherited', week: -1, start: { day: 7 }, end: { day: day(1), why: 'repeal' }, guilty: [{ stop: 'S0', from: 23, to: 23, omitted: 'wild', text: '', week: 0 }],
+    history: [{ week: 1, op: 'repeal', oldText: 'Two shillings for every rat.', newText: '', oldRules: [], newRules: [], text: 'Stop paying for rats.' }] }),
+  law(2, 'No noise after eight at night. Fine: 100 shillings.', 'ban noise h=20-0 pen=fine:100', { guilty: [{ stop: 'S4', from: 9, to: 20, omitted: null, text: '', week: 2 }], asleep: { untilDay: day(5) }, history: [{ week: 4, op: 'suspend', oldText: '', newText: '', oldRules: [], newRules: [], text: 'no curfew this week' }] }),
+  law(3, 'be nice to each other', 'subsidise give food amt=1c', { toWit: 'the town pays one shilling for every meal given', via: 'offer', guilty: [{ stop: 'S7', from: 0, to: 21, omitted: null, text: '', week: 3 }], end: { day: day(6), why: 'expire' } }),
+  law(4, 'Every house must own a bucket.', 'require own bucket amt=2i#household pen=fine:6', { history: [{ week: 4, op: 'amend', oldText: 'Every house must own a bucket.', newText: 'Every house must own two buckets.', oldRules: [], newRules: [], text: 'make it two' }], guilty: [{ stop: 'S9', from: 17, to: 29, omitted: null, text: '', week: 4 }] }),
+  { ...law(1, 'Landlords are excused from the rent law.', 'ban evict'), id: 'C1', via: 'crown' }];
+const cases = { usual, empty: [], long: [law(1, long400, 'ban own rat,cat,pig,chicken,goose h=20-0 at=cod_row,net_lane,hook_street,docks pen=fine:6 || require own bucket amt=1i#household || cap sell bread amt=1c || ban breed rat', { toWit: long400, guilty: [{ from: 55, to: 90, omitted: null, week: 1 }, { from: 130, to: 150, omitted: null, week: 2 }],
+    history: [1, 2, 3].map((w) => ({ week: w, op: 'exempt', oldText: long400, newText: `${long400.slice(0, 380)} ${w}`, text: long400 })) }), law(2, 'x'.repeat(400), 'ban own goose')],
+  many: Array.from({ length: 11 }, (_, i) => law(i + 1, `Nobody may keep more than ${i + 2} loaves on Cod Row.`, `cap own bread amt=${i + 2}i`)),
+  markup: [law(1, '<img src=x onerror="window.__owned=1"><b>No rats</b>', 'ban own rat', { toWit: '<script>window.__owned=1<\/script>' })] };
+const book = cases[kind], ev = (id, k, d, more) => ({ id, k, d, s: 3, ...more });
+const slice = (w, events) => ({ week: w, events, tables: {} });
+const slices = [slice(0, [ev(1, 'LAW', 7, { law: 'L0', op: 'start', typed: 'Two shillings for every rat.' }), ev(2, 'TREASURY', 15, { sum: -132, why: 'bounty', law: 'L0', who: 0 }), ev(3, 'LEDGER', 20, { who: 0, law: 'L0', sum: 118, total: 118 }), ev(4, 'LEDGER', 20, { who: 10, law: 'L0', sum: 14, total: 14 })]),
+  slice(2, [ev(20, 'LAW', day(2), { law: 'L2', op: 'start', typed: usual[1].typed }), ev(21, 'TREASURY', day(2) + 3, { sum: 200, why: 'fine', law: 'L2', who: 4 }), ev(22, 'LEDGER', day(3) - 1, { who: 4, law: 'L2', sum: -200, total: -200 })]),
+  slice(3, [ev(30, 'LAW', day(3), { law: 'L3', op: 'start', typed: usual[2].typed }), ev(31, 'TREASURY', day(3) + 1, { sum: -61, why: 'gift', law: 'L3', who: 7 }), ev(32, 'LEDGER', day(4) - 1, { who: 7, law: 'L3', sum: 31, total: 31 })]),
+  slice(4, [ev(40, 'LAW', day(4), { law: 'L4', op: 'start', typed: usual[3].typed }), ev(41, 'TREASURY', day(4) + 1, { sum: -400, why: 'gift', law: 'L3', who: 7 })])], log = createLog(slices);
+// that week's cards, whose proved lines the book quotes
+const c = binder(log), card = (who, did, ref) => ({ who: c.make('card.who', { fills: { name: c.introduce(who) }, refs: [ref] }, '{name}'), did: c.make('card.did', { refs: [ref] }, did) });
+const weeks = [{ week: 2, stops: [{ id: 'S4', who: 4, card: card(4, 'Shut at eight. Opened at six in the morning.', 'E22') }] }, { week: 3, stops: [{ id: 'S7', who: 7, card: card(7, 'Gave Wilf Garrow the same loaf again.', 'E32') }] }];
+if (q.get('clip')) { document.execCommand = () => false; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => (q.get('clip') === 'hang' ? new Promise(() => {}) : Promise.reject(new Error('refused'))) } }); }
+window.__did = []; const late = ['playing', 'card', 'sunday', 'letters', 'ending'].includes(screen);
+let state = { screen, code: 1234, week, of: 5, monday: { week, of: 5, facts: { day: day(week) }, book }, result: late ? { week, days: [day(week), day(week) + 6], book } : null, draft: q.get('draft') ?? '', reading: null, panel: null, claude: q.get('claude') ?? 'off',
+  settings: { sound: true, motion: q.get('motion') !== 'off', text: +(q.get('text') ?? 1), claude: true } };
+const parts = [], root = document.documentElement;
+const set = (patch) => { state = Object.freeze({ ...state, ...(patch.screen && patch.screen !== state.screen ? { panel: null } : {}), ...patch }); root.style.setProperty('--text', state.settings.text); root.dataset.motion = state.settings.motion ? 'on' : 'off'; parts.forEach((p) => p.update(state)); return state; };
+let game = { get state() { return state; }, log, weeks: [...weeks, { week: 3, stops: [], book }], async do(a) {                                 // the few rules of shell/game.js that these two rely on
+  window.__did.push(a); if (a.do === 'open') set({ panel: { kind: a.panel, id: a.id ?? null, data: null, busy: false } }); if (a.do === 'close') set({ panel: null }); if (a.do === 'set') set({ settings: { ...state.settings, [a.key]: a.value } });
+  if (a.do === 'write' && state.screen === 'problem') set({ screen: 'writing' }); if (a.do === 'reword') set({ screen: 'writing', reading: null }); if (a.do === 'type' && state.screen === 'writing') set({ draft: a.text });
+  if (a.do === 'resign' && state.screen !== 'sealing') set({ screen: 'ending' }); if (a.do === 'again' && state.screen === 'ending') set({ screen: 'curtain', code: 4321 }); return state; },
+  async propose(sheet) { window.__did.push({ propose: sheet }); return q.get('refuse') ? state : set({ reading: { status: 'change', sheet }, screen: 'change' }); } };
+const stage = { setLoad: (n) => window.__did.push({ setLoad: n }) };
+await Promise.all(['400 20px "Holtwood One SC"', '400 20px "Old Standard TT"', '700 20px "Old Standard TT"', 'italic 20px "Old Standard TT"'].map((f) => document.fonts.load(f).catch(() => {})));
+let mounted = [bookPart, menuPart];
+if (q.get('real')) {
+  const get = (f) => import(`../../game/${f}.js`), [{ createGame }, { createClerk }, { translate }, { runs }, { createSaves }, sheet, cards, access, { monday }] = await Promise.all([...['shell/game', 'clerk/clerk', 'sim/translate', 'sim/features', 'shell/save', 'ui/sheet', 'ui/cards', 'ui/access'].map(get), import('../fixtures/readings.mjs')]);
+  const now = { ...monday(), week, of: 5, facts: { day: day(week) }, book }, ctx = { book: book.filter((l) => !(l.end?.day <= day(week))).map((l) => ({ id: l.id, text: l.typed, rules: l.rules })), problem: now.problem.id, week };
+  const clerk = createClerk({ runs, translate, facts: () => ({ day: day(week), price: {}, rent: { now: 24, usual: 24, last: 24 }, wage: 10, blocks: {} }) });
+  const OPS = { boot: () => ({ simVersion: 'bench', have: [], prologue: slices, weeks: [] }), monday: () => now, warm: () => null,
+    read: ({ text }) => clerk.read(text, ctx), rules: ({ rules, changes, text, via }) => clerk.fromRules(rules, changes, text, via, ctx) };
+  const host = { send: async (op, args) => { window.__did.push({ op, ...args }); if (!OPS[op]) throw new Error(`bench has no ${op}`); return structuredClone(OPS[op](args ?? {})); }, on() {}, restart() {} };
+  game = createGame({ host, saves: createSaves({ store: () => null, hot: () => null }) }); game.on((s) => parts.forEach((p) => p.update(s)));
+  await game.do('loaded'); await game.begin({ code: 1234 }); mounted = [sheet, cards, access, ...mounted];
+}
+for (const m of mounted) parts.push(m.mount(document.getElementById('ui'), game, stage));
+window.__set = set; window.__game = game; window.__book = bookPart; window.__log = log; const opener = document.getElementById('opener'), open = q.get('open') ?? 'book';
+opener.onclick = () => game.do({ do: 'open', panel: open, id: q.get('law') }); opener.focus(); if (!q.get('real')) set({}); if (open !== 'none') opener.click();
+setTimeout(() => { window.__ready = true; }, 700);
+</script></body></html>

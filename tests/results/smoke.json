@@ -1,0 +1,16 @@
+{
+ "ok": true,
+ "strict": false,
+ "total": 74,
+ "bad": [],
+ "absent": [],
+ "stubs": [
+  "sim/guilt.js",
+  "sim/term.js",
+  "sim/problems.js",
+  "sim/worker.js",
+  "sim/playback.js",
+  "story/stops.js"
+ ],
+ "linked": []
+}

@@ -27,8 +27,8 @@
   {
    "id": "argument", "title": "The argument",
    "stops": [
-    { "id": "start", "title": "The first town", "number": "206", "label": "minutes from the instructions to the finished stage",
-     "text": "The instructions were saved before there was any town. That evening there was a finished stage, with 200 residents, weather and a night. Nobody could play it yet. Drag the brass knob to see what happened.",
+    { "id": "start", "title": "One afternoon", "number": "206", "label": "minutes from the instructions to the finished stage",
+     "text": "The project began as instructions and no town. That evening it had a finished stage, with 200 wooden residents, weather and a night. Nobody could play it yet. Drag the brass knob to see what happened.",
      "pictures": ["speed-test"],
      "facts": [
       { "n": ["206"], "commits": ["336ee06", "48bb2a5"], "says": "Add the final look: carved toy theatre with 200 residents, weather and night" },

@@ -4,7 +4,7 @@
 // tray(rule, k, have)    every value that may be put in slot k and that the engine can run
 import { needs, objs, validateRule } from '../rules.mjs';
 import { ACT, OBJ, PLACE, STATE, WHO } from '../words.mjs';
-const J = JSON.stringify, copy = structuredClone;
+import { copy, J } from './offer.mjs';
 export const SLOTS = ['who', 'is', 'do', 'act', 'obj', 'to', 'at', 'when', 'amt', 'pen', 'weeks', 'unless'];
 const c = (n, x) => ({ n, unit: 'coin', ...x }), it = (n, x) => ({ n, unit: 'item', ...x }), pct = (n, of) => ({ n, unit: 'pct', ...(of && { of }) });
 /** Amounts worth offering, plainest first. The first that suits the law is what a slot falls back on. */

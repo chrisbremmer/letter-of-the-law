@@ -5,14 +5,18 @@
 //   the Monday c.week[0]: "last week" is the seven days before it, and nothing later is asked, but for that Monday morning itself.
 // WHERE THE FACTS COME FROM
 //   The chest     TREASURY.balance is written at dawn. A Sunday closes with END.purse, or with that dawn and what moved after it. Any other
-//                 day closes with the next dawn. What moves in slot 3 may lie on either side of the balance, so it is never counted.
+//                 day closes with the next dawn. What moves in slot 3 may lie on either side of the balance, so on a Sunday with such a
+//                 movement and no END nobody knows what is left, and the line is silent.
+//   Purses        MONEY is counted at breakfast. What somebody "has" on Sunday night needs a count that evening (slot 9 to 11).
 //   Town trust    TRUST has old and new for each person each Sunday. The town's is their average, or the row of person -1 if there is one.
 //   Fines         `sum` is what somebody was fined, `paid` what the chest got. A `paid` that is no number gives no line.
 //   Who lives by  STREET knows houses and not people, so HOUSE is asked as well wherever a line says "neighbours" or "of us".
-//   A petition    `asks` is read as the shorthand of a ticket ("repeal obj=rat", "require own bucket amt=1i#household").
+//   A petition    `asks` is read as the shorthand of a ticket ("repeal obj=rat", "require own bucket amt=1i#household"). `answeredBy` alone
+//                 does not say that this law is what they wanted: "asked for it" also needs the same kind of rule about the same thing.
 //                 In any other form, the lines that need it stay silent.
 // Lines that no record can prove are in DROPPED, at the end, each with its reason.
-import { GOODS } from '../../sim/data.js';
+import { GOODS, SPOTS } from '../../sim/data.js';
+import { fromShort, validateRule } from '../../clerk/rules.js';
 import { OBJ } from '../../clerk/words.js';
 import { ROSTER } from '../../data/roster.js';
 
@@ -36,6 +40,8 @@ const first = (k, where, of) => q(k, where, 'first', of), distinct = (k, where, 
 const minus = (a, b) => ({ get: 'minus', a, b }), over = (a, b) => ({ get: 'over', a, b });
 const plus = (...xs) => xs.reduce((a, b) => ({ get: 'plus', a, b }));
 const negative = (x) => minus(x, plus(x, x)), one = (x) => over(x, x), times = (a, b) => over(a, over(one(b), b));
+/** Two sums that also differ in print: parts of a coin may round to the same words. */
+const differ = (c, a, b) => (c.money(a).text !== c.money(b).text ? [] : false);
 /** One field of one record. */
 const its = (e, of) => first(e.k, e.ref ? { week: Number(e.ref.split(':')[1]), id: e.id } : { id: e.id }, of);
 
@@ -86,7 +92,8 @@ function bounty(c, law, d) {
 function rate(c, law, d) {
   const e = c.all('CLAIM', { law, act: 'surrender', d: [0, d] }).findLast((x) => x.paid > 0 && !x.owed); if (!e) return null;
   const each = over(its(e, 'paid'), its(e, 'n')), n = c.ask(each);
-  return { e, each, n, when: [c.is(each, '==', n), c.is(last('LAW', { law, op: ['start', 'amend'], d: [0, d] }, 'amounts'), 'has', n)] };
+  return { e, each, n, when: [c.is(each, '==', n), c.is(last('LAW', { law, op: ['start', 'amend'], d: [0, d] }, 'amounts'), 'has', n),
+    c.is(q('LAW', { law, op: 'amend', d: [e.d + 1, d] }), '==', 0)] };
 }
 
 // ---- money ----------------------------------------------------------------------------------------------------------
@@ -94,7 +101,10 @@ const dawn = (d) => first('TREASURY', { d }, 'balance'), moved = (d, s) => sum('
 /** What was in the chest as that day ended. */
 function chest(c, d) {
   if (c.ask(q('END', { d }))) return last('END', { d }, 'purse');
-  return d % 7 !== 6 && c.ask(dawn(d + 1)) !== null ? dawn(d + 1) : plus(dawn(d), moved(d, [4, 11]));
+  if (d % 7 !== 6 && c.ask(dawn(d + 1)) !== null) return dawn(d + 1);
+  // before the balance or after it? Nobody can say, and this asks for a figure that is not there
+  if (c.ask(q('TREASURY', { d, s: 3, sum: [-BIG, BIG] }))) return last('END', { d }, 'purse');
+  return plus(dawn(d), moved(d, [4, 11]));
 }
 const owes = (c, t) => c.is(chest(c, t.to), '<', 0), empty = (c, t) => c.is(chest(c, t.to), '<=', 0);
 /** What the laws have moved for somebody, everything added up. */
@@ -113,7 +123,7 @@ function most(c, who, d) {
 }
 /** The largest total that any one law has ever stood at for anybody, still standing. */
 function topOfAll(c, t) {
-  const all = { d: t.term }, max = c.ask(q('LEDGER', all, 'max', 'total')); if (!(max > 0)) return [];
+  const all = { d: t.past }, max = c.ask(q('LEDGER', all, 'max', 'total')); if (!(max > 0)) return [];
   return c.all('LEDGER', { ...all, total: max }).filter((e) => resident(e.who)).map((e) => ({ who: e.who, law: e.law, e,
     q: stood(e.who, e.law, t.to), when: [c.is(q('LEDGER', all, 'max', 'total'), '==', max), c.is(stood(e.who, e.law, t.to), '==', max)] }));
 }
@@ -128,6 +138,8 @@ function dearest(c, t, law) {
 const cash = (c, where) => c.all('FINE', where).every((e) => typeof e.paid === 'number');
 /** Fines are paid in full, so that the sum in print is what the chest got. */
 const inFull = (c, where) => [cash(c, where) ? [] : false, c.is(minus(sum('FINE', where, 'paid'), sum('FINE', where, 'sum')), '==', 0)];
+/** Whoever was fined paid it: an owner may have paid for them, and then it cost them nothing. */
+const ownPurse = (c, who, where) => c.is(minus(q('FINE', { ...where, who }), q('FINE', { ...where, who, payer: who })), '==', 0);
 const byWho = (list, of) => { const m = new Map();
   for (const e of list) if (resident(e.who)) m.set(e.who, (m.get(e.who) ?? 0) + (of ? e[of] : 1)); return m; };
 
@@ -161,17 +173,23 @@ const houseOf = (c, who, d) => houses(c, d).find((h) => h.e.folk.includes(who));
 const lives = (c, who, d) => { const h = houseOf(c, who, d);
   return h ? [c.is(last('HOUSE', { home: h.e.home, d: [0, d] }), '==', `E${h.e.id}`), c.is(its(h.e, 'folk'), 'has', who),
     c.is(first('STREET', { home: h.e.home }, 'street'), '==', h.street)] : [false]; };
+/** Every home on that street has been counted, so "all" of them are known. */
+const wholeStreet = (c, street, d) => { const homes = unique(c.all('STREET', { street }).map((e) => e.home));
+  return c.is(distinct('HOUSE', { home: listed(homes), d: [0, d] }, 'home'), '==', homes.length); };
 const evening = (who, good, d) => last('HOLD', { who, good, d, s: DUSK }, 'n');
 const held = (who, good, d) => sum('HOLD', { who, good, d, s: DUSK }, 'n');
 
 // ---- bread ----------------------------------------------------------------------------------------------------------
+/** No bread from any hand on these days: none sold, none in a shop at opening or closing, none baked, landed or handed out by the town. */
+const noBread = (c, from, to) => { const d = [from, to], n = to - from + 1, stock = { good: 'bread', d };
+  return [c.is(q('SALE', { made: 'bread', d }), '==', 0), c.is(distinct('STOCK', stock, 'd'), '==', n),
+    ['open', 'close'].map((x) => c.is(q('STOCK', stock, 'max', x), '==', 0)), c.is(distinct('LARDER', { d }, 'd'), '==', n),
+    ['made', 'landed', 'handed'].map((x) => c.is(sum('LARDER', { food: 'bread', d }, x), '==', 0))]; };
 const unfed = (d, more) => distinct('SUPPER', { ate: 0, d, ...more }, 'who');
 /** The last loaf sold in town by that day, and that no bakery has had one since. */
 function breadless(c, d) {
   const e = c.all('SALE', { made: 'bread', d: [0, d] }).at(-1); if (!e || e.d >= d) return null;
-  const since = { good: 'bread', d: [e.d + 1, d] };
-  return { e, gap: d - e.d, when: [c.is(last('SALE', { made: 'bread', d: [0, d] }, 'd'), '==', e.d),
-    c.is(distinct('STOCK', since, 'd'), '==', d - e.d), c.is(q('STOCK', since, 'max', 'open'), '==', 0)] };
+  return { e, gap: d - e.d, when: [c.is(last('SALE', { made: 'bread', d: [0, d] }, 'd'), '==', e.d), noBread(c, e.d + 1, d)] };
 }
 /** The lowest price asked in town on two days. Even the dearest shop is now below what the cheapest took then. */
 function cheaper(c, good, then, now) {
@@ -179,7 +197,7 @@ function cheaper(c, good, then, now) {
   const who = listed(unique([...asks(then), ...asks(now)].map((e) => e.seller))),
     low = (d) => q('PRICE', { ...at(d), seller: who }, 'min', 'price');
   return { before: low(then), after: low(now), refs: [...asks(now), ...asks(then)].slice(0, 4),
-    when: [c.is(minus(low(then), q('PRICE', { ...at(now), seller: who }, 'max', 'price')), '>', 0)] };
+    when: [c.is(minus(low(then), q('PRICE', { ...at(now), seller: who }, 'max', 'price')), '>', 0), differ(c, low(then), low(now))] };
 }
 
 // ---- petitions ------------------------------------------------------------------------------------------------------
@@ -187,6 +205,15 @@ function cheaper(c, good, then, now) {
 const asked = (c, p) => { const words = [p.asks ?? []].flat().filter((x) => typeof x === 'string');
   return words.map((x) => ({ words: x, is: c.is(its(p, 'asks'), Array.isArray(p.asks) ? 'has' : '==', x) })); };
 const asksFor = (c, p, test) => asked(c, p).find((x) => test.test(x.words));
+/** The rules it asks for. A repeal, or words that are no shorthand, ask for none. */
+const wants = (c, p) => asked(c, p).flatMap((x) => { let rules = [];
+  try { rules = fromShort(x.words).filter((r) => !validateRule(r).length); } catch { /* not shorthand */ }
+  return rules.map((rule) => ({ rule, is: x.is })); });
+/** This law is what they asked for: the same kind of rule, on the same act and the same thing. */
+const askedFor = (c, p, d) => { const same = (a, b) => (a.length ? a.some((x) => b.includes(x)) : !b.length), now = rulesOf(c, d);
+  const hit = wants(c, p).find(({ rule }) => now.some((r) => r.do === rule.do && (r.act ?? null) === (rule.act ?? null)
+    && same(goodsOf(rule), goodsOf(r))));
+  return hit ? [hit.is, c.is(its(p, 'answeredBy'), '==', c.law.id), c.does(hit.rule.do)] : false; };
 
 // =====================================================================================================================
 const won = (c, t) => c.is(q('END', { how: WON, d: t.to }), '==', 1);
@@ -196,23 +223,25 @@ const winning = {
   'win-gossip-02': weekly((c, t) => { const left = ends(t, 'purse');
     return top(byWho(c.all('FINE', { d: t.term }), 'sum'), 12).flatMap(([who, n]) => { const where = { who, payer: who, d: t.term },
       fines = sum('FINE', where, 'paid');
-    return tell(c, [won(c, t), c.is(left, '>', 0), inFull(c, where), c.is(fines, '>', 0),
+    return tell(c, [won(c, t), c.is(left, '>', 0), inFull(c, where), ownPurse(c, who, { d: t.term }),
+      c.is(fines, '>', 0),
       c.is(minus(plus(fines, fines), left), '>=', 0), c.is(minus(left, fines), '>=', 0)],                       // half of it, and not more
     () => ({ fills: { total: c.money(left), first: c.first(who), after: c.money(minus(left, fines)) },
       refs: [...end(c, t), ...c.all('FINE', where)], score: n })); }); }),
 
   'win-gossip-04': lawful((c, t, law) => { const b = bounty(c, law, t.past), e = c.all('LAW', { law, op: 'repeal', d: t.past }).at(-1);
     if (!b || !e) return [];
-    const { good } = b, other = { do: 'bounty', op: 'start', d: t.past }, laws = unique(c.all('LAW', other).map((x) => x.law));
+    // whatever else pays for things, however it began
+    const { good } = b, other = { do: ['bounty', 'subsidise', 'award'], d: t.past }, laws = unique(c.all('LAW', other).map((x) => x.law));
     const ago = minus({ get: 'term', where: { d: t.to + 1 }, of: 'week' }, { get: 'term', where: { d: e.d }, of: 'week' });
     const own_ = c.all('HOLD', { good, d: t.to, s: DUSK }).filter((x) => resident(x.who) && x.n >= 2);
     return best(own_, (x) => x.n, 12).flatMap(({ who, n }) => { const since = { who, good, d: [e.d - 1, t.to], s: DUSK };
       return tell(c, [won(c, t), b.when, c.is(lastOp(law, t.to), '==', 'repeal'), c.is(its(e, 'd'), '==', e.d), c.is(ago, '>=', 2),
-        c.is(sum('CLAIM', { ...b.where, d: [0, e.d] }, 'paid'), '>', 0),
+        c.is(sum('CLAIM', { ...b.where, d: [e.d - 7, e.d - 1] }, 'paid'), '>', 0),              // until then they did pay
         c.is(distinct('LAW', other, 'law'), '==', laws.length),                  // no other bounty pays for them now
         laws.map((x) => c.is(q('LAW', { law: x, op: ['repeal', 'expire'], d: t.past }), '>=', 1)),
         c.is(evening(who, good, t.to), '>=', 2), c.is(distinct('HOLD', since, 'd'), '==', t.to - e.d + 2),      // "still": every evening
-        c.is(q('HOLD', since, 'min', 'n'), '>=', 1)],
+        c.is(minus(q('HOLD', since, 'min', 'n'), evening(who, good, t.to)), '>=', 0)],                 // and never fewer: none is new
       () => ({ fills: { item: b.item(MANY), weeks: c.weeks(ago), first: c.first(who), count: c.words(evening(who, good, t.to)) },
         refs: [e, ...c.all('HOLD', { who, good, d: t.to, s: DUSK })], score: n })); }); }),
 
@@ -228,7 +257,7 @@ const winning = {
   'win-headline-01': weekly((c, t) => { const start = c.all('LAW', { op: 'start', d: t.term }).find((e) => players(e.law));
     if (!start) return [];
     return top(nets(c, t.term), 1).flatMap(([who]) => { const left = ends(t, 'purse'), gain = net(who, t.term);
-      const before = first('MONEY', { who, d: start.d }, 'coins'), now = last('MONEY', { who, d: t.to }, 'coins'),
+      const before = last('MONEY', { who, d: start.d - 1 }, 'coins'), now = last('MONEY', { who, d: t.to, s: DUSK }, 'coins'),
         more = minus(now, before);
       return tell(c, [won(c, t), c.is(gain, '>', 0), most(c, who, t.term), c.is(minus(gain, left), '>', 0), c.is(minus(more, left), '>', 0),
         c.is(q('LAW', { law: start.law, op: 'start', d: start.d }), '==', 1),
@@ -245,23 +274,26 @@ const winning = {
         refs: [...b.all.map((x) => c.all('LEDGER', { who, law: x }).at(-1)), ...end(c, t)], score: b.all.length }))); }),
 
   'win-headline-05': weekly((c, t) => { const about = new Map();
-    for (const p of c.all('PETITION', { d: t.term })) {
-      const a = asksFor(c, p, /^(cap|floor) (sell|buy) .*\bamt=\d+(c|s|%)/); if (!a || !GOODS[p.good]) continue;
+    for (const p of c.all('PETITION', { d: t.past })) {
+      const a = GOODS[p.good] && wants(c, p).find(({ rule: r }) => ['cap', 'floor'].includes(r.do) && ['sell', 'buy'].includes(r.act)
+        && ['coin', 'sixpence', 'pct'].includes(r.amt.unit) && goodsOf(r).includes(p.good)); if (!a) continue;
       about.set(p.good, [...about.get(p.good) ?? [], { p, a }]); }
     return [...about].flatMap(([good, all]) => { const { p } = all[0], fell_ = cheaper(c, good, p.d, t.to);
       const n = q('PETITION', { id: listed(all.map((x) => x.p.id)), good, answeredBy: null });
       return tell(c, [won(c, t), all.map((x) => x.a.is), c.is(n, '>=', 2), c.is(n, '==', all.length), fell_.when,
-        c.is(q('LAW', { do: ['cap', 'floor', 'ban'] }), '==', 0)],               // LAW does not say of what, so there may be none at all
+        // LAW does not say of what, so there may be none at all but those that pay for things handed in, and none of these was
+        c.is(q('LAW', { do: ['ban', 'require', 'tax', 'subsidise', 'cap', 'floor', 'ration', 'schedule', 'license', 'first'] }), '==', 0),
+        c.is(q('CLAIM', { good }), '==', 0)],
       () => ({ fills: { item: c.good(p, 'good'), count: c.count(n), before: c.money(fell_.before), after: c.money(fell_.after) },
         refs: [...all.map((x) => x.p), ...fell_.refs], score: all.length })); }); }),
 
-  'win-lead-01': weekly((c, t) => { const mine = book(c, t.to).all.filter(players), days = ends(t, 'breadDays'),
+  'win-lead-01': lawful((c, t, law) => { const mine = book(c, t.to).all.filter(players), days = ends(t, 'breadDays'),
     whole = Math.floor(c.ask(days) ?? 0);
     const passed = distinct('LAW', { law: mine, op: 'start', d: t.term }, 'law');
-    return topOfAll(c, t).filter((x) => players(x.law)).flatMap((x) => c.all('PETITION', { answeredBy: x.law })
+    return topOfAll(c, t).filter((x) => x.law === law && players(law)).flatMap((x) => c.all('PETITION', { answeredBy: x.law })
       .filter((p) => p.who !== x.who && resident(p.who)).flatMap((p) => tell(c, [won(c, t), c.is(ends(t, 'purse'), '>', 0), x.when,
         c.is(passed, '>=', 2), c.is(days, '>=', Math.max(2, whole)), c.is(days, '<', whole + 0.5),              // so it is not rounded up
-        inForce(c, x.law, t.to), unchanged(c, x.law, t.to), c.is(its(p, 'answeredBy'), '==', x.law),
+        inForce(c, x.law, t.to), unchanged(c, x.law, t.to), askedFor(c, p, t.to),
           c.is(stood(p.who, x.law, t.to), '<', 0)],
       () => ({ fills: { weeks: c.weeks(ends(t, 'week')), count: c.count(passed), total: c.money(ends(t, 'purse')), after: c.count(days),
         name: c.name(x.who), trade: c.role(x.who), gain: c.money(x.q), law: c.typed(x.law), friend: c.name(p.who),
@@ -302,24 +334,28 @@ const bankruptcy = {
         () => ({ fills: { day: c.day(e, 'd'), gain: c.money(got) }, refs: [e], people: [e.who], score: e.paid })); })),
 
   'bankrupt-gossip-02': lawful((c, t, law) => { const b = bounty(c, law, t.term);
-    if (!b || GOODS[b.good].food) return [];                                     // the town hands food out again, and then has not "got" it
-    const n = sum('CLAIM', b.where, 'n');
-    return tell(c, [owes(c, t), b.when, dearest(c, t, law), c.is(n, '>=', 2), c.is(sum('CLAIM', b.where, 'owed'), '==', 0),
-      c.is(q('CLAIM', { ...b.where, paid: IN }), '==', b.all.length)],                                         // "all paid for"
+    // the town hands food out again, and drink goes off: then it has not "got" it
+    if (!b || !lasting(b.good)) return [];
+    // all it ever took in, under any law, and not only what this one paid for this term
+    const got = { good: b.good, act: 'surrender', d: t.past }, n = sum('CLAIM', got, 'n'), claims = c.all('CLAIM', got);
+    return tell(c, [owes(c, t), b.when, dearest(c, t, law), c.is(n, '>=', 2), c.is(sum('CLAIM', got, 'owed'), '==', 0),
+      c.is(q('CLAIM', { ...got, paid: IN }), '==', claims.length)],                                         // "all paid for"
     () => ({ fills: { cost: c.money(negative(chest(c, t.to))), count: c.words(n), item: b.item(MANY) },
       refs: b.all.slice(-20).reverse(), score: c.ask(n) })); }),
 
   'bankrupt-gossip-04': lawful((c, t, law) => lent(c, t).filter((e) => e.law === law).flatMap((e) => {
-    const where = { who: e.lender, law, d: [0, e.d] }, cost = sum('FINE', where, 'paid');
+    const eve = e.d - (e.d % 7) - 1, all = { law, d: [0, eve] }, where = { ...all, who: e.lender }, cost = sum('FINE', where, 'paid');
     return tell(c, [empty(c, t), c.is(its(e, 'law'), '==', law), inForce(c, law, t.to), unchanged(c, law, t.to), inFull(c, where),
-      c.is(cost, '>', 0)],
+      c.is(cost, '>', 0), ownPurse(c, e.lender, all), c.is(q('FINE', { ...where, d: [eve + 1, e.d] }), '==', 0),
+      c.is(plus(sum('LEDGER', where, 'sum'), cost), '==', 0)],                   // fines were all it had cost, by the last account
     () => ({ fills: { first: c.first(e, 'lender'), total: c.money(e, 'sum'), law: c.typed(), fine: c.money(cost) },
       refs: [e, ...c.all('FINE', where)], score: c.ask(cost) })); })),
 
   'bankrupt-headline-02': weekly((c, t) => { const early = [t.base, t.base + 6]; if (t.from <= t.base) return [];
     const n = (d) => q('OFFENCE', { d }), paid = (d) => sum('FINE', { d }, 'paid');
     return tell(c, [owes(c, t), cash(c, {}) ? [] : false, c.is(n(early), '>=', 2),
-      c.is(minus(n(early), plus(n(c.week), n(c.week))), '>=', 0), c.is(minus(paid(early), paid(c.week)), '>', 0)],
+      c.is(minus(n(early), plus(n(c.week), n(c.week))), '>=', 0), c.is(minus(paid(early), paid(c.week)), '>', 0),
+      differ(c, paid(early), paid(c.week))],
     () => ({ fills: { count: c.count(n(early)), total: c.count(n(c.week)), before: c.money(paid(early)), after: c.money(paid(c.week)) },
       refs: [...c.all('OFFENCE', { d: c.week }), ...c.all('OFFENCE', { d: early }).slice(0, 5), ...c.all('TREASURY', { d: t.to })],
       score: c.ask(n(early)) })); }),
@@ -328,21 +364,24 @@ const bankruptcy = {
     c.all('TREASURY', { d: c.week, balance: IN }).filter((x) => x.d >= e.d).slice(-1).flatMap((x) => tell(c, [owes(c, t),
       c.is(dawn(x.d), '>', 0), c.is(chest(c, x.d), '<', 0),                       // it lasted until that day, and has been gone since
       c.is(q('TREASURY', { d: [x.d + 1, t.to], balance: [0, BIG] }), '==', 0),
+      // it had not been spent before and other money come in, nor was there a second loan
+      c.is(q('TREASURY', { d: [e.d + 1, x.d], balance: [-BIG, 0] }), '==', 0), c.is(q('LOAN', { d: [e.d, t.to] }), '==', 1),
       c.is(its(e, 'law'), '==', law), inForce(c, law, t.to), unchanged(c, law, t.to),
       c.is(q('LAW', { law, d: [e.d + 1, t.to] }), '==', 0)],                      // nothing was changed since: "still excused"
     () => ({ fills: { day: c.day(x, 'd'), total: c.money(e, 'sum'), name: c.name(e, 'lender'), law: c.typed() }, refs: [e, x],
       score: 1 }))))),
 
   'bankrupt-headline-04': weekly((c, t) => { const had = new Map(c.all('MONEY', { d: t.base }).reverse().map((e) => [e.who, e.coins]));
-    const now = c.all('MONEY', { d: t.to }).filter((e) => resident(e.who) && had.has(e.who));
+    const night = { d: t.to, s: DUSK }, now = c.all('MONEY', night).filter((e) => resident(e.who) && had.has(e.who));
     return best(now, (e) => e.coins - had.get(e.who), 1).filter((e) => ROSTER[e.who].name.split(' ').length === 2 && !ROSTER[e.who].title)
       .flatMap((e) => { const start = (who) => first('MONEY', { who, d: t.base }, 'coins'),
-        have = (who) => last('MONEY', { who, d: t.to }, 'coins');
+        have = (who) => last('MONEY', { who, ...night }, 'coins');
         const up = (who) => minus(have(who), start(who)), n = c.ask(up(e.who)); if (!(n > 0)) return [];
         // Whoever has less than that today cannot have gained as much, so only the others are compared.
-        const rich = unique(c.all('MONEY', { d: t.to, coins: [n, BIG] }).map((x) => x.who)).filter((x) => x !== e.who);
+        const rich = unique(c.all('MONEY', { ...night, coins: [n, BIG] }).map((x) => x.who)).filter((x) => x !== e.who);
         return tell(c, [owes(c, t), c.is(q('MONEY', { d: t.base }, 'min', 'coins'), '>=', 0),
-          c.is(distinct('MONEY', { d: t.to, coins: [n, BIG] }, 'who'), '==', rich.length + 1),
+          c.is(minus(distinct('MONEY', { d: t.base }, 'who'), distinct('MONEY', night, 'who')), '<=', 0),        // nobody was left out
+          c.is(distinct('MONEY', { ...night, coins: [n, BIG] }, 'who'), '==', rich.length + 1),
           rich.map((x) => c.is(minus(up(e.who), up(x)), '>', 0)), c.is(dawn(t.base), '>', 0)],
         () => ({ fills: { cost: c.money(negative(chest(c, t.to))), name: c.name(e.who), after: c.money(have(e.who)),
           total: c.money(dawn(t.base)),
@@ -357,12 +396,18 @@ const bankruptcy = {
     return top(paid, 1).filter(([who]) => who !== f.who).flatMap(([who]) => tell(c, [c.is(q('END', { how: 'bankrupt', d: t.to }), '==', 1),
       owes(c, t), c.is(chest(c, t.to - 7), '<', 0), dearest(c, t, law), unchanged(c, law, t.to), c.is(dawn(t.base), '>', 0),
       c.is(distinct('CLAIM', { law, d: t.term, paid: IN }, 'who'), '==', paid.size),
-      [...paid.keys()].filter((x) => x !== who).map((x) => c.is(minus(got(who), got(x)), '>', 0)), counted(c), clean(c, who, t.term),
+      [...paid.keys()].filter((x) => x !== who).map((x) => c.is(minus(got(who), got(x)), '>', 0)), counted(c), clean(c, who, t.past),
       // nobody was turned away before
       c.is(q('CLAIM', { d: [t.base, day - 1], owed: IN }), '==', 0), c.is(chest(c, day), '<=', 0),
+      // It ran out that day and not before: there was money at dawn, or on credit the town was still paying, and it has paid nobody since.
+      c.ask(dawn(day)) > 0 ? c.is(dawn(day), '>', 0) : c.is(q('CLAIM', { d: [day - 1, day], paid: IN, owed: 0 }), '>=', 1),
+      day < t.to ? c.is(q('CLAIM', { d: [day + 1, t.to], paid: IN }), '==', 0) : [],
       // nor can have been paid since
       c.is(q('TREASURY', { d: [day + 1, t.to], balance: IN }), '==', 0),
-      c.is(distinct('CLAIM', left, 'who'), '>=', 2), c.is(q('CLAIM', { ...left, place: f.place }), '==', 1),
+      c.is(distinct('CLAIM', left, 'who'), '>=', 2),
+      // residents, and no sailors
+      c.is(distinct('CLAIM', left, 'who'), '==', unique(line.filter((e) => e.d === day).map((e) => e.who)).length),
+      c.is(q('CLAIM', { ...left, place: f.place }), '==', 1),
       c.is(its(f, 'place'), '==', c.ask(place)), c.is(minus(owed(t.term), owed(day)), '==', 0)],
     () => ({ fills: { cost: c.money(negative(chest(c, t.to))), before: c.money(dawn(t.base)), law: c.typed(), total: c.money(all),
       name: c.name(who),
@@ -396,7 +441,8 @@ const bankruptcy = {
     people: [e.lender], score: 1 })))),
 
   'bankrupt-clerk-01': lawful((c, t, law) => { const r = rate(c, law, t.to), left = chest(c, t.to); if (!r || !GOODS[r.e.good]) return [];
-    return tell(c, [c.does('bounty'), inForce(c, law, t.to), r.when, c.is(left, '>=', 0), c.is(minus(r.each, left), '>', 0)],
+    return tell(c, [c.does('bounty'), inForce(c, law, t.to), r.when, c.is(left, '>=', 0), c.is(minus(r.each, left), '>', 0),
+      differ(c, r.each, left)],
       () => ({ fills: { gain: c.money(r.each), item: c.good(r.e, 'good', { one: true }), total: c.money(left) },
         refs: [...c.all('TREASURY', { d: t.to }).slice(-1), ...c.all('LAW', { law, op: 'start' })], score: 1 })); }),
 
@@ -409,18 +455,11 @@ const bankruptcy = {
     () => ({ fills: { cost: c.money(out), gain: c.money(back) }, refs: best(c.all('TREASURY', where), (e) => -e.sum), score: c.ask(out) }));
       }),
 
-  'bankrupt-notice-01': lawful((c, t, law) => { const b = bounty(c, law, t.term); if (!b) return [];
-    const line = { ...b.where, owed: IN }, ahead = q('CLAIM', line);
-    return top(byWho(unpaid(c, law, t.term)), 3).flatMap(([who, n]) => tell(c, [empty(c, t), b.when, c.is(ahead, '>=', 2),
-      // "four of them" of four is odd
-      c.is(q('CLAIM', { ...line, who }), '>=', 2), c.is(minus(ahead, q('CLAIM', { ...line, who })), '>=', 1),
-      c.is(q('TREASURY', { d: [unpaid(c, law, t.term)[0].d + 1, t.to], balance: IN }), '==', 0)],
-    () => ({ fills: { item: b.item(MANY), count: c.count(ahead), total: c.count(q('CLAIM', { ...line, who })), name: c.name(who) },
-      refs: [...c.all('CLAIM', { ...line, who }), ...c.all('TREASURY', { d: t.to })], score: n }))); }),
 };
 
 // ---- hunger, told plainly -------------------------------------------------------------------------------------------
-const hungry = (c, d) => c.is(unfed(d), '>=', 2);
+const hungry = (c, d) => { const all = unique(c.all('SUPPER', { ate: 0, d }).map((e) => e.who));
+  return all.every(resident) ? [c.is(unfed(d), '>=', 2), c.is(unfed(d), '==', all.length)] : false; };
 /** What a loaf cost to make, by the last bakery accounts there are, and that nobody has baked since. */
 function lastBatch(c, t) {
   const e = c.all('MAKE', { good: 'bread', n: IN, d: t.past }).at(-1); if (!e) return null;
@@ -435,6 +474,10 @@ const famine = {
       const near = (x) => { const y = houseOf(c, x, d); return y && y.street === h.street && y !== h; };
       // bread has run out in the town
       return tell(c, [c.is(last('HOLD', { who: -1, good: 'bread', d: t.to }, 'n'), '<', 1),
+        // as much as the whole house had the night before, and none came in that day: so nobody there ate or sold any of it
+        c.is(minus(sum('HOLD', { who: listed(h.e.folk), good: 'bread', d: d - 1, s: DUSK }, 'n'), sum('GIFT', mine, 'n')), '==', 0),
+        c.is(q('SALE', { made: 'bread', buyer: listed(h.e.folk), d }), '==', 0),
+        c.is(q('GIFT', { good: 'bread', to: listed(h.e.folk), d }), '==', 0),
         c.is(sum('GIFT', mine, 'n'), '>=', 2), to.length >= 2 && to.every(near) ? to.map((x) => lives(c, x, d)) : false, lives(c, who, d),
         c.is(q('HOLD', { good: 'bread', d, s: DUSK }), '>=', 1), h.e.folk.map((x) => c.is(held(x, 'bread', d), '==', 0)),
         c.is(held(who, 'bread', t.to), '==', 0)],                                                               // the house, and then now
@@ -446,7 +489,9 @@ const famine = {
     .flatMap((e) => { const ship = last('PRICE', { seller: SHIP, made: 'grain', d: e.d }, 'price'), n = its(e, 'n');
       return tell(c, [hungry(c, t.to), c.is({ get: 'person', where: { who: e.buyer }, of: 'role' }, '==', 'baker'),
         c.is(q('SHIP', { d: e.d }), '>=', 1),
-        c.is(minus(ship, its(e, 'price')), '>', 0)],                             // the same sacks, at the ship's price
+        c.is(q('SALE', { seller: e.buyer, made: 'bread', d: t.past }), '>=', 1),  // a baker with a bakery, not a hand buying supper
+        c.is(minus(ship, its(e, 'price')), '>', 0),
+        differ(c, times(n, ship), times(n, its(e, 'price')))],                   // the same sacks, at the ship's price
       () => ({ fills: { first: c.first(e, 'seller'), day: c.day(e, 'd'), cost: c.money(times(n, its(e, 'price'))),
         gain: c.money(times(n, ship)) },
         refs: [e], people: [e.buyer], score: (c.ask(ship) - e.price) * e.n })); })),
@@ -468,7 +513,8 @@ const famine = {
   'famine-lead-01': lawful((c, t, law) => { const made = lastBatch(c, t), b = breadless(c, t.to);
     const rule = rulesOf(c, t.to).find((r) => r.do === 'cap' && ['sell', 'buy'].includes(r.act) && COINS[r.amt?.unit] && !r.amt.of &&
       goodsOf(r).includes('bread')
-      && !['when', 'at', 'if', 'after', 'unless', 'is'].some((k) => r[k]));
+      && !['when', 'at', 'if', 'after', 'unless', 'is', 'to', 'that', 'for'].some((k) => r[k])
+      && (!r.who || r.who.some((x) => ['everyone', 'baker'].includes(x))) && [undefined, 'item'].includes(r.amt.per));
     if (!made || !b || b.gap > 6 || !rule) return [];
     const cap = rule.amt.n * COINS[rule.amt.unit], start = c.ask(last('LAW', { law, op: 'start', d: t.past }, 'd'));
     const e = c.all('PRICE', { made: 'bread', named: 'bread', price: cap, d: [start, t.to] }).at(-1), third = unfed(t.to, { nights: 3 });
@@ -476,7 +522,8 @@ const famine = {
       unchanged(c, law, t.to),
       c.is(last('LAW', { law, d: t.past, op: 'start' }, 'amounts'), 'has', cap), c.is(its(e, 'price'), '==', cap), b.when, made.when,
       c.is(q('MAKE', { good: 'bread', n: IN, d: [b.e.d + 1, t.to] }), '==', 0),          // none was baked after the last was sold
-      c.is(minus(made.cost, its(e, 'price')), '>', 0), c.is(distinct('MAKE', { good: 'bread', n: IN, d: [start, t.to] }, 'firm'), '>=', 2),
+      c.is(minus(made.cost, its(e, 'price')), '>', 0), differ(c, made.cost, its(e, 'price')),
+      c.is(distinct('MAKE', { good: 'bread', n: IN, d: [start, t.to] }, 'firm'), '>=', 2),
       hungry(c, t.to), c.is(third, '>=', 2)],
     () => ({ fills: { day: c.day(b.e, 'd'), count: c.count(unfed(t.to)), total: c.count(third), after: c.money(made.cost), law: c.typed(),
       cost: c.money(e, 'price') }, refs: [...end(c, t), made.e, b.e, e], score: 1 })); }),
@@ -504,8 +551,9 @@ const famine = {
       missed = q('SUPPER', { who: e.buyer, ate: 0, d: [t.base, e.d - 1] });
     const ship = c.all('SHIP', { d: [was.d + 1, e.d] }).at(-1); if (!ship || !resident(e.buyer)) return [];
     const sacks = sum('LARDER', { food: 'grain', d: ship.d }, 'landed');
-    return tell(c, [c.is(q('SALE', { made: 'bread', d: gap.d }), '==', 0), c.is(distinct('STOCK', gap, 'd'), '==', e.d - was.d - 1),
-      c.is(q('STOCK', gap, 'max', 'open'), '==', 0), c.is(first('SALE', { made: 'bread', d: e.d }, 'buyer'), '==', e.buyer),
+    return tell(c, [noBread(c, ...gap.d), c.is(q('SALE', { made: 'bread', d: t.to }), '>=', 1),              // and is on sale still
+      ship.d < t.to - 6 ? false : c.is(its(ship, 'd'), '==', ship.d),
+      c.is(first('SALE', { made: 'bread', d: e.d }, 'buyer'), '==', e.buyer),
       // that baker had the ship's grain
       c.is(q('SALE', { made: 'grain', seller: SHIP, buyer: e.seller, d: [ship.d, e.d] }), '>=', 1),
       c.is(q('LANDING', { good: 'grain', d: ship.d }), '==', 0), c.is(sacks, '>=', 2), c.is(missed, '>=', 2)],
@@ -518,9 +566,13 @@ const ousted = (c, t) => [c.is(q('END', { how: 'runout', d: t.to }), '==', 1), c
 const came = (t, more) => distinct('BOAT', { d: [t.from, t.to + 1], ...more }, 'who'), 
   aboard = (c, t) => c.all('BOAT', { d: [t.from, t.to + 1] }).filter((e) => resident(e.who));
 
+const ON_THE_WAY = [1, 2, 3, 4, 5, 6, 7, 8, 14, 15];          // the streets, the square and the quay: not the tavern
+/** Residents only: a sailor may come and look, and is not one of them. */
+const locals = (c, t) => c.is(came(t), '==', unique(aboard(c, t).map((e) => e.who)).length);
+
 const boat = {
   'run-out-of-town-gossip-03': weekly((c, t) => { const mine = book(c, t.to).all.filter(players),
-    here = new Set(aboard(c, t).map((e) => e.who));
+    here = new Set(aboard(c, t).map((e) => e.who)); if (here.size < 2) return [];
     return top(new Map([...byWho(c.all('LEDGER', { law: mine, d: t.term }), 'sum')].filter(([x]) => here.has(x))), 5).flatMap(([who, n]) =>
       tell(c, [ousted(c, t), c.is(came(t, { who }), '==', 1), c.is(came(t), '>=', 3), c.is(net(who, t.term, mine), '>', 0)],
         () => ({ fills: { first: c.first(who), gain: c.money(net(who, t.term, mine)) },
@@ -528,10 +580,12 @@ const boat = {
           refs: [...aboard(c, t).filter((e) => e.who === who), ...c.all('LEDGER', { who, law: mine, d: t.term })], score: n }))); }),
 
   'run-out-of-town-gossip-04': lawful((c, t, law) => { const walk = aboard(c, t); if (!walk.length) return [];
-    const quiet = rulesOf(c, t.to).some((r) => ['ban', 'schedule'].includes(r.do) && ['noise', 'music'].includes(r.act));
+    const quiet = rulesOf(c, t.to).some((r) => ['ban', 'schedule'].includes(r.do) && r.act === 'noise');
     const where = { law, by: WILF, who: listed(unique(walk.map((e) => e.who))), d: walk[0].d,
-      s: listed(unique(walk.map((e) => e.slot ?? e.s))) };
-    return !quiet ? [] : tell(c, [ousted(c, t), inForce(c, law, t.to), c.is(came(t), '>=', 2), c.is(q('FINE', where), '>=', 1)],
+      s: listed(unique(walk.map((e) => e.slot ?? e.s))), spot: ON_THE_WAY };
+    return !quiet ? [] : tell(c, [ousted(c, t), inForce(c, law, t.to), c.is(came(t), '>=', 2), c.is(q('FINE', where), '>=', 1),
+      // each at the hour at which they walked
+      c.all('FINE', where).map((f) => c.is(q('BOAT', { who: f.who, d: f.d, slot: f.s }), '>=', 1))],
       () => ({ fills: { count: c.words(came(t)), total: c.words(distinct('FINE', where, 'who')) }, refs: [...c.all('FINE', where), walk[0]],
         people: [walk.map((e) => e.who).find((x) => x !== WILF), WILF], score: 1 })); }),    // "us": the speaker walked too
 
@@ -549,10 +603,11 @@ const boat = {
       n = distinct('TRUST', { who: listed(fans), d: t.to, new: LOYAL }, 'who');
     const people = (range) => minus(distinct('TRUST', { d: t.to, new: range }, 'who'),
       distinct('TRUST', { d: t.to, new: range, who: -1 }, 'who'));
-    if (fans.length < 2) return [];
+    const rest = [...all.keys()].filter((x) => !fans.includes(x)); if (fans.length < 2 || !rest.length) return [];
     return top(new Map([...nets(c, t.term)].filter(([x]) => fans.includes(x))), 3).flatMap(([who, gain]) => tell(c, [ousted(c, t),
       c.is(n, '>=', 2), c.is(minus(people(LOYAL), n), '==', 0), c.is(came(t, { who: listed(fans) }), '==', 0),
-      c.is(minus(people(SCALE), plus(n, came(t))), '==', 0), c.is(came(t), '>=', 2),                            // "the other", all of them
+      c.is(minus(people(SCALE), plus(n, came(t))), '==', 0), c.is(came(t), '>=', 2),
+      c.is(came(t, { who: listed(rest) }), '==', rest.length),                            // "the other", all of them
       c.is(own(who, t, 'new'), '>', 50), c.is(net(who, t.term), '>', 0)],
     () => ({ fills: { count: c.count(n), total: c.count(came(t)), name: c.name(who), trade: c.role(who), gain: c.money(net(who, t.term)) },
       refs: [all.get(who), ...end(c, t), ...c.all('LEDGER', { who, d: t.to })], score: gain }))); }),
@@ -562,7 +617,7 @@ const boat = {
     const glad = top(new Map([...sums].filter(([x, n]) => n > 0 && here.has(x))), 3);
     return fined.flatMap(([who, n]) => glad.filter(([x]) => x !== who).flatMap(([friend]) => tell(c, [ousted(c, t), inForce(c, law, t.to),
       unchanged(c, law, t.to), c.is(q('FINE', { who, law, d: t.past }), '>=', 2), c.is(stood(friend, law, t.to), '>', 0),
-      c.is(came(t, { who }), '==', 1), c.is(came(t, { who: friend }), '==', 1)],
+      c.is(came(t, { who }), '==', 1), c.is(came(t, { who: friend }), '==', 1), locals(c, t)],
     () => ({ fills: { day: c.day(first('BOAT', { d: [t.from, t.to + 1] }, 'd')), weeks: c.weeks(ends(t, 'week')), count: c.count(came(t)),
       name: c.name(who),
       trade: c.role(who), total: c.times(q('FINE', { who, law, d: t.past })), friend: c.name(friend),
@@ -570,7 +625,8 @@ const boat = {
       refs: [...aboard(c, t).filter((e) => e.who === who), ...c.all('FINE', { who, law }), ...end(c, t)], score: n })))); }),
 
   // The last magistrate was rowed out as this one's first week began (DESIGN section 2), so the boat has lain there for the weeks served.
-  'run-out-of-town-caption-01': weekly((c, t) => tell(c, [ousted(c, t), c.is(ends(t, 'week'), '>=', 2)],
+  'run-out-of-town-caption-01': weekly((c, t) => tell(c, [ousted(c, t), c.is(ends(t, 'week'), '>=', 2),
+    c.is(q('WHY', { act: 'nightrun', d: t.term }), '==', 0)],                    // the smugglers row too, and in what nobody wrote down
     () => ({ fills: { weeks: c.weeks(ends(t, 'week')) }, refs: end(c, t), score: 1 }))),
 
   // Other laws' words are not in the log, only their kinds. So every law in force must be of a kind that forbids nobody anything.
@@ -590,6 +646,8 @@ const newcomer = (c, t) => c.is({ get: 'term', where: { d: t.from }, of: 'week' 
 /** There from before the term, and nobody has touched it, this Monday included. */
 const inherits = (c, t, law) => [c.is(q('LAW', { law, op: 'start', d: [0, t.base - 1] }), '==', 1), inForce(c, law, t.from),
   unchanged(c, law, t.from)];
+/** A law that ran out, or came back, this very morning is not as the book had it last night. */
+const settled = (c, t) => c.is(q('LAW', { op: ['expire', 'resume'], d: t.from }), '==', 0);
 /** Who lost by a law, most first. */
 const losers = (c, law, d) => top(new Map([...totals(c, law, d)].filter(([, n]) => n < 0).map(([x, n]) => [x, -n])), 3).map(([x]) => x);
 /** Something to keep, not to eat or drink. */
@@ -632,27 +690,32 @@ const opening = {
       score: c.ask(cost(me, b.law)) })))); }),
 
   // Only beasts that never run wild here: nobody knows how many loose rats and geese are on a street.
-  'week-opening-gossip-04': monday((c, t) => c.all('PETITION', { d: c.week }).filter((p) => resident(p.who) && GOODS[p.good]?.live &&
+  // A petition that names no street is about all there are, so then the owner must have every one in town.
+  'week-opening-gossip-04': monday((c, t) => c.all('PETITION', { d: t.from }).filter((p) => resident(p.who) && GOODS[p.good]?.live &&
     !GOODS[p.good].wild)
-    .flatMap((p) => { const { good } = p, a = asksFor(c, p, /^(?!repeal|amend)\w/),
+    .flatMap((p) => { const { good } = p, a = wants(c, p).find(({ rule }) => goodsOf(rule).join() === good), at = a?.rule.at,
+      hold = { good, d: t.eve, s: DUSK, n: IN },
+      holders = minus(distinct('HOLD', hold, 'who'), distinct('HOLD', { ...hold, who: -1 }, 'who')),
       own_ = new Map(c.all('HOLD', { good, d: t.eve, s: DUSK, n: IN }).map((e) => [e.who, e]));
-      return [1, 2, 3, 4, 5, 6].flatMap((street) => { const here = houses(c, t.eve).filter((h) => h.street === street),
-        folk = here.flatMap((h) => h.e.folk);
+      return [1, 2, 3, 4, 5, 6].filter((x) => a && (!at || at.join() === SPOTS[x].key)).flatMap((street) => {
+        const here = houses(c, t.eve).filter((h) => h.street === street), folk = here.flatMap((h) => h.e.folk);
         const owners = folk.filter((x) => own_.has(x)), [who] = owners; if (owners.length !== 1 || who === p.who) return [];
         const others = listed(folk.filter((x) => x !== who));
-        return tell(c, [a?.is ?? false, c.is(evening(who, good, t.eve), '>=', 2), lives(c, who, t.eve), folk.map((x) => lives(c, x, t.eve)),
+        return tell(c, [a.is, wholeStreet(c, street, t.eve), at ? [] : c.is(holders, '==', 1), c.is(evening(who, good, t.eve), '>=', 2),
+          lives(c, who, t.eve), folk.map((x) => lives(c, x, t.eve)),
           c.is(sum('HOLD', { who: others, good, d: t.eve, s: DUSK }, 'n'), '==', 0),
-            c.is(distinct('PETITION', { good, who, d: c.week }, 'who'), '==', 0)],
+            c.is(distinct('PETITION', { good, who, d: t.from }, 'who'), '==', 0)],
         () => ({ fills: { item: c.good(p, 'good', MANY), place: c.place(first('STREET', { home: houseOf(c, who, t.eve).e.home }, 'street'),
           { at: true }),
           first: c.first(p.who), friend: c.first(who) }, refs: [p, own_.get(who)], score: own_.get(who).n })); }); })),
 
   'week-opening-gossip-06': lawful((c, t, law) => { const gone = [t.from - 7, t.from - 1], live = book(c, t.from - 1).live;
     return c.all('PETITION', { answeredBy: law, d: gone }).filter((p) => resident(p.who)).flatMap((p) => c.all('PETITION',
-      { who: p.who, d: c.week })
+      { who: p.who, d: t.from })
       .flatMap((r) => { const a = asksFor(c, r, /^repeal\b/), named = a && new RegExp(`\\b${law}\\b`).test(a.words);
         if (!a || !(named || (r.good && r.good === p.good && live.length === 1))) return [];                    // which law is meant
-        return tell(c, [c.is(its(p, 'answeredBy'), '==', law), a.is, c.is(its(r, 'good'), '==', r.good ?? null), book(c, t.from - 1).when,
+        return tell(c, [askedFor(c, p, t.from - 1), settled(c, t), a.is, c.is(its(r, 'good'), '==', r.good ?? null),
+          book(c, t.from - 1).when,
           c.is(q('LAW', { law, op: 'start', d: gone }), '==', 1), unchanged(c, law, t.from - 1), inForce(c, law, t.from - 1)],
         () => ({ fills: { first: c.first(p.who), day: c.day(r, 'd'), law: c.typed() }, refs: [r, p], score: 1 })); })); }),
 
@@ -662,14 +725,19 @@ const opening = {
     return [...under].flatMap(([who, laws]) => { const rest = b.live.filter((x) => !laws.has(x)), gain = net(who, t.gone, rest);
       if (!rest.length) return [];
       const fines = distinct('FINE', { who, law: b.live, d: t.gone }, 'law');
-      return tell(c, [b.when, c.is(b.n(b.live), '>=', 3), c.is(fines, '>=', 1), c.is(q('FINE', { who, law: rest, d: t.gone }), '==', 0),
+      return tell(c, [b.when, settled(c, t), c.is(b.n(b.live), '>=', 3), c.is(fines, '>=', 1),
+        c.is(q('FINE', { who, law: rest, d: t.gone }), '==', 0),
         c.is(gain, '>', 0)],
         () => ({ fills: { count: c.count(b.n(b.live)), name: c.name(who), trade: c.role(who), total: c.count(fines), gain: c.money(gain) },
           refs: [...c.all('FINE', { who, d: t.gone }), ...c.all('LEDGER', { who, law: rest, d: t.gone })], score: c.ask(gain) })); }); }),
 
-  'week-opening-headline-03': monday((c, t) => c.all('PETITION', { d: [t.gone[0], t.from] }).filter((p) => resident(p.who) &&
+  'week-opening-headline-03': monday((c, t) => c.all('PETITION', { d: [t.from - 6, t.from] }).filter((p) => resident(p.who) &&
     lasting(p.good)).flatMap((p) => {
-    const a = asksFor(c, p, /^require own \w+ .*#household\b/); if (!a) return [];
+    // one for each house, of this thing, and for every house there is
+    const a = wants(c, p).find(({ rule: r }) => r.do === 'require' && r.act === 'own' && goodsOf(r).join() === p.good && r.amt?.n === 1
+      && r.amt.unit === 'item' && r.amt.each === 'household'
+      && !['who', 'is', 'at', 'when', 'if', 'after', 'unless', 'that'].some((k) => r[k]));
+    if (!a) return [];
     return unique(c.all('SALE', { buyer: p.who, made: p.good, d: [p.d - 6, p.d - 1] }).map((e) => e.d)).flatMap((d) => {
       const on = { buyer: p.who, made: p.good, d }, n = sum('SALE', on, 'n');
       // and holds more than two still
@@ -716,7 +784,7 @@ const opening = {
     const days = distinct('TREASURY', { d: gone, balance: [-BIG, BIG] }, 'd'),
       out = negative(sum('TREASURY', { law, d: gone, sum: OUT }, 'sum'));
     const paid = byWho(c.all('CLAIM', { law, d: gone, paid: IN }), 'paid'), got = (who) => sum('CLAIM', { who, law, d: gone }, 'paid');
-    return top(paid, 1).flatMap(([who]) => tell(c, [newcomer(c, t), b.when, inherits(c, t, law), c.is(days, '==', 7),
+    return top(paid, 1).flatMap(([who]) => tell(c, [newcomer(c, t), b.when, settled(c, t), inherits(c, t, law), c.is(days, '==', 7),
       c.is(minus(out, got(who)), '>=', 0),
       c.is(distinct('CLAIM', { law, d: gone, paid: IN }, 'who'), '==', paid.size),
         [...paid.keys()].filter((x) => x !== who).map((x) => c.is(minus(got(who), got(x)), '>', 0))],
@@ -728,9 +796,9 @@ const opening = {
     typed = (x) => last('LAW', { law: x, op: 'start', d: t.past }, 'typed');
     const long = (x) => String(c.ask(typed(x)) ?? '').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length,
       rows = (x) => q('LEDGER', { law: x, d: [0, t.from - 1] });
-    const others = b.live.filter((x) => x !== law); if (b.live.length < 3 || !b.live.includes(law) ||
+    const others = b.live.filter((x) => x !== law); if (b.live.length < 3 || !players(law) || !b.live.includes(law) ||
       others.some((x) => long(x) <= long(law))) return [];
-    return tell(c, [b.when, c.is(b.n(b.live), '>=', 3), b.live.map((x) => [unchanged(c, x, t.from - 1),
+    return tell(c, [b.when, settled(c, t), c.is(b.n(b.live), '>=', 3), b.live.map((x) => [unchanged(c, x, t.from - 1),
       c.is(typed(x), '==', c.ask(typed(x)))]),
       others.map((x) => c.is(minus(rows(law), rows(x)), '>', 0))],
     () => ({ fills: { law: c.typed(), count: c.count(rows(law)), total: c.count(q('LEDGER', { d: [0, t.from - 1] })) },
@@ -769,15 +837,19 @@ const rising = {
       score: 1 })); }),
 
   'trust-rising-gossip-06': lawful((c, t, law) => { const eve = t.from - 1, down = cheaper(c, 'bread', eve, t.to);
-    const about = [...rulesOf(c, eve), ...rulesOf(c, t.to)].some((r) => goodsOf(r).includes('bread')), before = byWho([]), now = byWho([]);
+    const on = (rules, kind) => rules.some((r) => goodsOf(r).includes('bread') && (!kind || r.do === kind)),
+      about = on([...rulesOf(c, eve), ...rulesOf(c, t.to)]), before = byWho([]), now = byWho([]);
     if (!about) return [];
     for (const e of c.all('SALE', { made: 'bread', d: [t.from - 7, t.to] })) if (resident(e.buyer)) { const m = e.d < t.from ? before : now;
       m.set(e.buyer, (m.get(e.buyer) ?? 0) + e.n); }
     const n = (who, d) => sum('SALE', { buyer: who, made: 'bread', d }, 'n');
     // under a law,
-    const cause = [[c.does('cap'), ...inForce(c, law, t.to).flat(), c.is(q('LAW', { law, op: ['start', 'amend'], d: c.week }), '>=', 1)],
+    const capped = on(rulesOf(c, t.to), 'cap');
+    const cause = [capped && [c.does('cap'), ...inForce(c, law, t.to).flat(),
+      c.is(q('LAW', { law, op: ['start', 'amend'], d: c.week }), '>=', 1)],
       // or after one
-      [c.is(q('LAW', { law, op: 'repeal', d: c.week }), '>=', 1)]].find((w) => w.every((x) => c.holds(x))); if (!cause) return [];
+      [c.is(q('LAW', { law, op: 'repeal', d: c.week }), '>=', 1)]].find((w) => w && w.every((x) => c.holds(x)));
+    if (!cause) return [];
     return best([...now].filter(([x, m]) => m >= 2 && before.get(x) === 1),
       ([, m]) => m).flatMap(([who, m]) => tell(c, [rose(c, t), cause, down.when,
       c.is(n(who, [t.from - 7, eve]), '==', 1), c.is(n(who, c.week), '>=', 2)],
@@ -802,27 +874,20 @@ const rising = {
       refs: [e, ...c.all('FINE', { law, who: listed(all) }).slice(0, 20)],
       people: all, score: all.length })); }),
 
-  'trust-rising-petition-01': weekly((c, t) => c.all('FINE',
-    { d: c.week }).filter((f) => resident(f.who)).flatMap((f) => { const pairs = c.all('BOND', { d: [0, f.d] });
-    return unique(pairs.filter((b) => b.a === f.who ||
-      b.b === f.who).map((b) => (b.a === f.who ? b.b : b.a))).filter(resident).flatMap((me) => {
-      const pair = listed([me, f.who]), on = { who: f.who, d: f.d };
-      return tell(c, [rose(c, t), thinks(c, me, t), c.is(last('BOND', { a: pair, b: pair, d: [0, f.d] }, 'turned'), '==', 'rivals'),
-        c.is(sum('TRUST', { who: me, d: f.d }, 'delta'), '>', 0), c.is(q('FINE', on), '==', 1)],
-      () => ({ fills: { friend: c.name(f.who), fine: c.money(f, 'sum'), day: c.day(f, 'd') },
-        refs: [f, ...c.all('TRUST', { who: me, d: f.d })], people: [me],
-        score: f.sum })); }); })),
 };
 
-const NEIGHBOURS = 'cleverer neighbours';                // the engine's words, in sim/talk.js
 const falling = {
   'trust-falling-gossip-01': lawful((c, t, law) => { const week = nets(c, c.week, law);
     return [...opinions(c, t).values()].filter((e) => e.old > 50 && e.new < 50 && week.get(e.who) < 0).flatMap(({ who }) => {
       const days = unique([...c.all('FINE', { who, law, d: c.week }), ...c.all('TAX', { who, law, d: c.week })].map((e) => e.d));
         if (days.length !== 1) return [];
-      const [d] = days, on = { who, law, d }, cost = negative(net(who, c.week, law)), hurt = sum('TRUST', on, 'delta'),
+      // TRUST keeps a small change without a name, so nobody knows how it stood on any morning but Monday's, when Sunday's figure holds.
+      if (days[0] !== t.from) return [];
+      const [d] = days, that = sum('TRUST', { who, d }, 'delta'), on = { who, law, d },
+        cost = negative(net(who, c.week, law)), hurt = sum('TRUST', on, 'delta'),
         day = [...c.all('FINE', on), ...c.all('TAX', on)];
       return tell(c, [fell(c, t), cash(c, on) ? [] : false, c.is(own(who, t, 'old'), '>', 50), c.is(own(who, t, 'new'), '<', 50),
+        c.is(minus(plus(own(who, t, 'old'), that), hurt), '>', 50),               // nor had anything else done it that day
         c.is(minus(own(who, t, 'new'), hurt), '>', 50),                           // but for what the law did that day, it would be above
         c.is(cost, '>', 0), c.is(minus(cost, plus(sum('FINE', on, 'paid'), sum('TAX', on, 'sum'))), '==', 0), unchanged(c, law, t.to)],
       () => ({ fills: { day: c.day(its(day[0], 'd')), law: c.typed(), cost: c.money(cost) }, refs: [...day, ...c.all('TRUST', on)],
@@ -839,16 +904,6 @@ const falling = {
             ...c.all('LEDGER', { who: me, d: t.to })], people: [me],
           score: -n })); })); }),
 
-  'trust-falling-headline-01': weekly((c, t) => { const whys = unique(c.all('TRUST', { d: c.week, delta: OUT }).map((e) => e.why));
-    const weight = (why) => sum('TRUST', { d: c.week, why }, 'delta'), now = mood(c, t, 'new'), was = mood(c, t, 'old');
-    if (!whys.includes(NEIGHBOURS)) return [];
-    return topOfAll(c, t).flatMap((x) => tell(c, [fell(c, t), shown(c, now, was), x.when, counted(c), clean(c, x.who, [0, t.to]),
-      c.is(weight(NEIGHBOURS), '<', 0),
-      whys.filter((w) => w !== NEIGHBOURS).map((w) => c.is(minus(weight(w), weight(NEIGHBOURS)), '>', 0)),
-      c.is(distinct('TRUST', { d: c.week, delta: OUT }, 'why'), '==', whys.length)],
-    () => ({ fills: { before: c.trust(was), after: c.trust(now), name: c.name(x.who), trade: c.role(x.who), gain: c.money(x.q) },
-      refs: [x.e, ...c.all('TRUST', { d: c.week, why: NEIGHBOURS })], score: x.e.total }))); }),
-
   'trust-falling-headline-03': lawful((c, t, law) => [1, 2, 3, 4, 5, 6].flatMap((street) => { const here = houses(c,
     t.to).filter((h) => h.street === street);
     const all = c.all('FINE', { law, d: t.past }), fined = new Set(all.map((e) => e.who));
@@ -858,9 +913,9 @@ const falling = {
     const folk = listed(here.flatMap((h) => h.e.folk)), then = { who: folk, d: t.to, new: SCALE };
     return c.all('PETITION', { answeredBy: law }).filter((p) => folk.includes(p.who)).flatMap((p) => c.all('FINE',
       { who: p.who, law, d: c.week }).slice(-1)
-      .flatMap((f) => tell(c, [fell(c, t), c.is(n, '>=', 3), one_.map((x) => [lives(c, x, t.to),
+      .flatMap((f) => tell(c, [fell(c, t), c.is(n, '>=', 3), wholeStreet(c, street, t.to), one_.map((x) => [lives(c, x, t.to),
         c.is(q('FINE', { who: x, law, d: t.past }), '>=', 1)]),
-        c.is(its(p, 'answeredBy'), '==', law), lives(c, p.who, t.to), c.is(q('FINE', { who: p.who, law, d: f.d }), '>=', 1),
+        askedFor(c, p, t.to), lives(c, p.who, t.to), c.is(q('FINE', { who: p.who, law, d: f.d }), '>=', 1),
         // it is their confidence that fell
         c.is(minus(sum('TRUST', then, 'new'), sum('TRUST', then, 'old')), '<', 0)],
       () => ({ fills: { place: c.street(first('STREET', { home: here[0].e.home }, 'street')), count: c.count(n), name: c.name(p.who),
@@ -875,7 +930,8 @@ const falling = {
       const crowd = unique(ideas.filter((x) => x.scheme === e.scheme).map((x) => x.who)),
         n = minus(distinct('IDEA', same, 'who'), distinct('IDEA', { ...same, who: e.who }, 'who'));
       const sad = losers(c, law, t.to).find((x) => !knew.has(x) && c.holds(clean(c, x, t.past, law))); if (sad === undefined) return [];
-      return tell(c, [fell(c, t), shown(c, now, was), unchanged(c, law, t.to), inForce(c, law, t.to), c.is(its(e, 'from'), '==', -1),
+      return tell(c, [crowd.every(resident) ? [] : false, fell(c, t), shown(c, now, was), unchanged(c, law, t.to), inForce(c, law, t.to),
+        c.is(its(e, 'from'), '==', -1),
         c.is(n, '>=', 2),
         // they all kept it
         c.is(stood(e.who, law, t.to), '>', 0), counted(c), crowd.map((x) => clean(c, x, t.past, law)), clean(c, sad, t.past, law),
@@ -891,7 +947,8 @@ const falling = {
     const kept = listed([...opinions(c, t).keys()].filter((x) => !bad.has(x))),
       fine = last('LAW', { law, op: ['start', 'amend'], d: t.past }, 'fine'); if (!kept.length) return [];
     const cost = over(negative(net(kept, c.week, law)), distinct('TRUST', { who: kept, d: t.to, new: SCALE }, 'who'));
-    return tell(c, [fell(c, t), inForce(c, law, t.to), c.is(fine, '>', 0), c.is(minus(cost, fine), '>', 0),
+    return tell(c, [fell(c, t), inForce(c, law, t.to), c.is(fine, '>', 0), c.is(minus(cost, fine), '>', 0), differ(c, cost, fine),
+      counted(c),
       ['OFFENCE', 'FINE'].map((k) => c.is(q(k, { law, d: c.week, who: kept }), '==', 0))],
     () => ({ fills: { cost: c.money(cost), fine: c.money(fine) }, refs: [c.all('LAW', { law, op: ['start', 'amend'] }).at(-1),
       ...best(c.all('LEDGER', { law, d: c.week }), (e) => -e.sum)],
@@ -899,16 +956,17 @@ const falling = {
 
   'trust-falling-caption-02': weekly((c, t) => c.all('FINE', { d: c.week }).filter((f) => resident(f.who)).flatMap((f) => c.all('IDEA',
     { who: f.who, act: f.act, d: [0, f.d] })
-    .filter((e) => resident(e.from) && (e.good ?? null) === (f.good ?? null)).slice(-1).flatMap((e) => tell(c,
+    .filter((e) => resident(e.from) && (e.d < f.d || e.s <= f.s) && (e.good ?? null) === (f.good ?? null)).slice(-1).flatMap((e) => tell(c,
       [fell(c, t), c.is(its(f, 'act'), '==', e.act),
       c.is(its(f, 'good'), '==', f.good ?? null), c.is(its(e, 'from'), '==', e.from), c.is(q('FINE', { who: e.from, d: t.past }), '==', 0)],
     () => ({ fills: { name: c.name(f.who), friend: c.name(e, 'from'), first: c.first(f.who) }, refs: [f, e], score: f.sum }))))),
 
   'trust-falling-petition-02': lawful((c, t, law) => { const know = new Set(c.all('IDEA', { law, d: t.past }).map((e) => e.who));
-    return [1, 2, 3, 4, 5, 6].flatMap((street) => { const folk = houses(c,
-      t.to).filter((h) => h.street === street).flatMap((h) => h.e.folk);
-      const wise = folk.filter((x) => know.has(x)), me = folk.find((x) => !know.has(x)),
-        n = distinct('IDEA', { law, who: listed(wise), d: t.past }, 'who');
+    return [1, 2, 3, 4, 5, 6].flatMap((street) => { const here = houses(c, t.to).filter((h) => h.street === street);
+      // Whoever has the most to envy speaks. Those they live with are no neighbours.
+      const [best_] = best(here.flatMap((h) => h.e.folk.filter((x) => !know.has(x)).slice(0, 1).map((me) => ({ me,
+        wise: here.filter((y) => y !== h).flatMap((y) => y.e.folk.filter((x) => know.has(x))) }))), (x) => x.wise.length, 1);
+      const { me, wise = [] } = best_ ?? {}, n = distinct('IDEA', { law, who: listed(wise), d: t.past }, 'who');
       return wise.length < 2 || me === undefined ? [] : tell(c, [fell(c, t), inForce(c, law, t.to), unchanged(c, law, t.to),
         c.is(n, '>=', 2), wise.map((x) => lives(c, x, t.to)),
         // a legal way
@@ -921,12 +979,15 @@ export const DROPPED = {
   'win-caption-02': 'OFFENCE ends with the law, and no record says that somebody still keeps one that was scrapped.',
   'bankrupt-gossip-05': 'TAX does not say where it was paid, so nobody can be shown to have taken it to the courthouse.',
   'bankrupt-gossip-06': 'CLAIM has a place in line and the hour of the claim, and not the hour at which somebody joined the line.',
+  'bankrupt-notice-01': 'It promises that claims will be paid when there is money. The engine never pays what it once left owing.',
   'famine-clerk-01': 'Days of bread are in the log once, in END. A week earlier there is no such figure, nor one to work it out from.',
   'run-out-of-town-petition-01': 'It is written before the walk, and BOAT is only written during it. Nor does LAW hold the hour of a law.',
   'week-opening-headline-01': 'The new magistrate takes over the morning the last one leaves, so no day was without one.',
   'week-opening-lead-01': 'Neither the length of the term nor the days of bread on its first morning is in the log.',
   'trust-rising-gossip-03': 'JOB has the hour at which a shop starts, and not the hour at which anybody came in.',
   'trust-rising-headline-04': 'What a way round a law has cost is not recorded. LEDGER has only what the law itself moved.',
+  'trust-rising-petition-01': 'TRUST adds up small changes without a name, so on no single day is it known whether an opinion rose.',
+  'trust-falling-headline-01': 'TRUST does not say how many people gave a reason, nor which neighbour they had in mind.',
   'trust-rising-clerk-01': 'No reason in TRUST is the end of a law: feel() has fines, taxes, payments and the like.',
   'trust-falling-clerk-01': 'The losing mark is in no record, and in the game it is 25 on two Sundays running, not one figure on one '
     + 'day.' };

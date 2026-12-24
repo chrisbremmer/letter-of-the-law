@@ -175,6 +175,7 @@ line('leaving-town-limits-gossip-06', ([who, law]) => { const t = housed(new Tow
   'no home in the log': (t) => t.cut('HOUSE'), 'moved out': (t) => t.put('HOUSE', { d: WED, s: 3, home: 5, folk: [99] }),
     'has no roof': (t) => t.put('HOUSE', { d: WED, s: 3, who: ODO, roofless: true }),
   'the law sets hours': (t) => { t.law.laws[0].when = { from: 6, to: 18 }; },
+    'the law is about one place': (t) => { t.law.laws[0].spots = mask(7); },
     'hours not logged': (t) => t.cut('HOURS', (f) => f.d === FRI) });
 
 const FORSHOPS = (good, typed) => ({ typed, kinds: ['ban'], rules: [{ do: 'ban', act: 'sell', obj: good, who: ['shopkeeper'] }],
@@ -341,7 +342,9 @@ line('leaving-town-limits-clerk-01', ([law, list]) => gone(drafted(new Town(law)
   [[TRADE('weaver', 'Weavers pay a shilling'), [23, 24, 25]],
     'This applies inside the boundary stone. Of the five shops it describes, two are inside.'],
 ], { ...read, 'more are inside': (t) => t.cut('FIRM', (f) => f.op === 'move' && f.purse === ODO),
-  'one is inside': (t) => t.move(VERITY, 24), 'it is about cats, and not shops': (t) => { t.law.laws[0].on.verb = ['hold']; }, 'it names no trade': (t) => { delete t.law.laws[0].who; } });
+  'one is inside': (t) => t.move(VERITY, 24), 'an odd-job man owns one, and is no baker by law': (t) => t.put('FIRM',
+    { d: 24, s: 3, firm: firmOf(VERITY), op: 'ruin', spot: 10, paper: JORY, purse: JORY }),
+  'it is about cats, and not shops': (t) => { t.law.laws[0].on.verb = ['hold']; }, 'it names no trade': (t) => { delete t.law.laws[0].who; } });
 
 const NOTHERE = (good, at) => ({ typed: `No ${good} at the ${at}`, kinds: ['ban'], rules: [{ do: 'ban', act: 'sell', obj: good, at: [at] }],
   laws: [engine('ban', 'sell', good)] });
@@ -666,7 +669,8 @@ line('night-trade-headline-04', ([who, friend, good, slot, price]) => new Town(D
     'Witness to night trading comes forward\nHector Plumb saw Magda Quist sell a pint of ale at midnight. Hector Plumb paid three shillings for it.'],
     [[PEG, ODO, 'bread', 2, 4],
     'Witness to night trading comes forward\nPeg Rudd saw Odo Pell sell a loaf at four in the morning. Peg Rudd paid two shillings for it.'],
-], { ...changed, ...kind, 'the report was false': (t) => t.fix('REPORT', () => true, { true: false }), 'bought two': (t) => t.fix('SALE', (f) => f.buyer === HECTOR, { n: 2 }),
+], { ...changed, ...kind, 'the report may be about noise': (t) => { t.law.laws[0].on.verb = ['sell', 'work']; },
+  'the report was false': (t) => t.fix('REPORT', () => true, { true: false }), 'bought two': (t) => t.fix('SALE', (f) => f.buyer === HECTOR, { n: 2 }),
   'bought by day': (t) => t.fix('SALE', (f) => f.buyer === HECTOR, { slot: 5 }),
   'bought nothing': (t) => t.cut('SALE', (f) => f.buyer === HECTOR),
   'bought after reporting': (t) => t.fix('SALE', (f) => f.buyer === HECTOR, { d: FRI }),

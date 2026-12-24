@@ -34,7 +34,9 @@ if (process.argv.includes('--write')) {
 const quiet = { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 };
 const git = (f, commit) => { try { return execFileSync('git', ['show', `${commit}:${f}`], quiet); } catch { return ''; } };
 const versions = (f, commit) => [existsSync(at(f)) ? read(f) : '', commit ? git(f, commit) : ''].filter(Boolean);
-const commit = (c, what) => { try { return execFileSync('git', ['show', '-s', `--format=${what}`, c], quiet).trim(); } catch { return ''; } };
+const commit = (c, what) => {
+  try { return execFileSync('git', ['show', '-s', `--format=${what}`, c], quiet).trim(); } catch { return ''; }
+};
 const keys = (json, name) => { try { return Object.keys(JSON.parse(json)[name]).length; } catch { return -1; } };
 
 const WORDS = ('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen ' +
@@ -57,7 +59,8 @@ function wrongWith(f) {                                                    // on
   }
   if (f.commits) {                                                         // whole minutes between two commits
     const [from, to] = f.commits.map((c) => Number(commit(c, '%ct')));
-    if (!from || !to || Math.floor((to - from) / 60) !== Number(f.n[0])) return [`${f.n[0]} is not the minutes from ${f.commits.join(' to ')}`];
+    if (!from || !to || Math.floor((to - from) / 60) !== Number(f.n[0]))
+      return [`${f.n[0]} is not the minutes from ${f.commits.join(' to ')}`];
     return f.says && commit(f.commits[1], '%B').includes(f.says) ? [] : [`${f.commits[1]} does not say "${f.says}"`];
   }
   if (!f.file) return [`no source file for ${f.n}`];

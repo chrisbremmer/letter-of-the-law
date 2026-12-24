@@ -1,6 +1,7 @@
 // Two small word models and one scorer. Pure arithmetic on weights made by build.mjs.
 import { canon, objs } from '../rules.mjs';
 import { ACT } from '../words.mjs';
+import { fall } from './audit.mjs';
 import { gather, generate, features, kindOf, J, uniq } from './offer.mjs';
 
 const STOP = new Set('the a an of and or is are be in on at to for it that this with by as i you your they their he she his her we my our them so'.split(' '));
@@ -20,11 +21,11 @@ const COMMON = new Set('do not that this with from have has are the and for you 
 function lay(H, M) { const P = priorOf(H, M), E = gather(H), con = H.T.filter(x => !x.num && x.w.length > 2 && !COMMON.has(x.w)); let k = 0; for (const x of con) { const i = H.T.indexOf(x); if (!H.tags.some(t => t.i <= i && t.j > i)) k++; } E.unk = con.length ? k / con.length : 0; return { P, E }; }
 /** Two orders in one breath: cut where a new order begins. */
 export function clauses(H) {
-  const T = H.T, cut = [0], LAW = /^(?:must|shall|should|may|can|not|no|nobody|never|will)$/; for (let i = 2; i < T.length - 2; i++) { const w = T[i].w; if (/^[.;:!?]$/.test(w)) cut.push(i + 1); else if (/^(?:and|but|nor|or|,)$/.test(w) && H.seg[i + 1] !== 'pen' && H.seg[i + 1] !== 'exc' && T.slice(i + 1, i + 5).some((x, k, l) => LAW.test(x.w) && !l.slice(0, k).some(y => /^[.,;]$/.test(y.w))) && (T.slice(cut.at(-1), i).some(x => LAW.test(x.w)) || i - cut.at(-1) > 3 && H.tags.some(t => t.i >= cut.at(-1) && t.j <= i && (t.k === 'a' && !t.weak || t.k === 'm' && t.v === 'reward')))) cut.push(i + 1); }
+  const T = H.T, cut = [0], LAW = /^(?:must|shall|should|may|can|not|no|nobody|never|will|got)$/; for (let i = 2; i < T.length - 2; i++) { const w = T[i].w; if (/^[.;:!?]$/.test(w)) cut.push(i + 1); else if (/^(?:and|but|nor|or|,)$/.test(w) && H.seg[i + 1] !== 'pen' && H.seg[i + 1] !== 'exc' && T.slice(i + 1, i + 5).some((x, k, l) => LAW.test(x.w) && !l.slice(0, k).some(y => /^[.,;]$/.test(y.w))) && (T.slice(cut.at(-1), i).some(x => LAW.test(x.w)) || i - cut.at(-1) > 3 && H.tags.some(t => t.i >= cut.at(-1) && t.j <= i && (t.k === 'a' && !t.weak || t.k === 'm' && t.v === 'reward')))) cut.push(i + 1); }
   const out = []; cut.forEach((a, k) => { const b = cut[k + 1] ?? T.length; if (H.tags.filter(t => t.i >= a && t.j <= b && /[aow]/.test(t.k)).length) out.push([a, b]); }); return out.length > 1 ? out.slice(0, 4) : [];
 }
 function part(H, [a, b], prev) {                              // the hearing of one clause, with what "it" and "they" stand for taken from the clause before
-  const mv = l => l.filter(t => t.i >= a && t.i < b).map(t => ({ ...t, i: t.i - a, j: Math.min(t.j, b) - a })), G = { text: H.text, T: H.T.slice(a, b), tags: mv(H.tags), nums: mv(H.nums), times: mv(H.times), seg: H.seg.slice(a, b), whole: H.T.slice(a, b).map(x => x.w).join(' ') };
+  const mv = l => l.filter(t => t.i >= a && t.i < b).map(t => ({ ...t, i: t.i - a, j: Math.min(t.j, b) - a })), G = { text: H.text, T: H.T.slice(a, b), tags: mv(H.tags), nums: mv(H.nums), times: mv(H.times), seg: H.seg.slice(a, b), odd: [], whole: H.T.slice(a, b).map(x => x.w).join(' ') };
   if (prev) { const has = k => G.tags.some(t => t.k === k && !t.weak), lead = /^(?:they|he|she|it|them|must|shall|may|never|not|if|and|do)\b|\b(?:it|them|they|he|one)\b/.test(G.whole); for (const k of ['o', 'w']) if (!has(k) && (lead || k === 'o' && !G.tags.some(t => t.k === 'a'))) { const l = prev.tags.filter(t => t.k === k && !t.weak && t.seg !== 'exc').slice(0, 1); G.tags.push(...l.map(t => ({ ...t, i: 0, j: 1, seg: 'main' }))); } } return G;
 }
 export function weigh(H, M, R) {
@@ -36,16 +37,17 @@ export function weigh(H, M, R) {
 }
 const uniqRules = l => { const s = new Set(); return l.filter(r => { const k = J(r); if (s.has(k)) return false; s.add(k); return true; }); };
 export const total = (R, x) => { let s = 0; for (const k in x) { const w = R[k]; if (w !== undefined) s += w * x[k]; } return s; };
-export function rank(cs, R) { const z = cs.map(c => total(R, c.x)); if (!z.length) return cs; const p = soft(z); cs.forEach((c, i) => { c.p = p[i]; c.z = z[i]; }); return cs.sort((a, b) => b.p - a.p); }
+export function rank(cs, R) { const z = cs.map(c => total(R, c.x)); if (!z.length) return cs; const p = soft(z); let s = 0; cs.forEach((c, i) => { c.p = p[i] * (c.a ? fall(c.a) : 1); s += c.p; c.z = z[i]; }); if (s > 0) for (const c of cs) c.p /= s; return cs.sort((a, b) => b.p - a.p); }
 
-const core = r => { const c = canon(r); return `${c.do === 'ration' ? 'cap' : c.do} ${c.act ?? '-'} ${[].concat(c.obj ?? '-').join()}`; }, FAM = { ration: 'cap', floor: 'require', bounty: 'subsidise' };
+const CAN = new WeakMap(), can = r => { let c = CAN.get(r); if (!c) { const q = canon(r), s = { ...q }; delete s.amt; delete s.pen; delete s.weeks; CAN.set(r, c = { q, strip: J(s), core: `${q.do === 'ration' ? 'cap' : q.do} ${q.act ?? '-'} ${[].concat(q.obj ?? '-').join()}` }); } return c; }, core = r => can(r).core, FAM = { ration: 'cap', floor: 'require', bounty: 'subsidise' };
 /** How much of a second offer is worth, beside one already made: 0 the same law again, 1 a different idea. */
 export function fresh(a, b, K) {
-  if (a.changes || b.changes) return a.changes && b.changes ? 0 : 1; const x = a.rules, y = b.rules; if (x.length !== y.length) return x.some(r => y.some(q => core(r) === core(q))) ? K.part : 1; let same = 0; x.forEach((r, i) => { if (core(r) === core(y[i])) same++; }); if (same < x.length) { const r = canon(x[0]), q = canon(y[0]); return r.act === q.act && J(r.obj) === J(q.obj) && (FAM[r.do] ?? r.do) === (FAM[q.do] ?? q.do) ? K.fam : r.act === q.act && r.do === q.do ? K.obj : 1; }
-  const A = x.map(canon), B = y.map(canon), strip = r => { const q = { ...r }; delete q.amt; delete q.pen; delete q.weeks; return J(q); }; if (A.every((r, i) => strip(r) === strip(B[i]))) { const m = A[0].amt, n = B[0].amt; return m && n && (m.unit !== n.unit || m.of !== n.of) ? K.fig : 0; } return K.scope;
+  if (a.changes || b.changes) return a.changes && b.changes ? 0 : 1; const x = a.rules, y = b.rules; if (x.length !== y.length) return x.some(r => y.some(q => core(r) === core(q))) ? K.part : 1; let same = 0; x.forEach((r, i) => { if (core(r) === core(y[i])) same++; });
+  if (same < x.length) { const r = can(x[0]).q, q = can(y[0]).q; return r.act === q.act && J(r.obj) === J(q.obj) && (FAM[r.do] ?? r.do) === (FAM[q.do] ?? q.do) ? K.fam : r.act === q.act && r.do === q.do ? K.obj : 1; }
+  if (x.every((r, i) => can(r).strip === can(y[i]).strip)) { const m = can(x[0]).q.amt, n = can(y[0]).q.amt; return m && n && (m.unit !== n.unit || m.of !== n.of) ? K.fig : 0; } return K.scope;
 }
 export const KEEP = { part: .5, fam: .8, obj: .7, fig: .5, scope: .45, own: 2, unk: .34, sure: .9 };
 /** The three best, no two alike. When the clerk is out of his depth the third is the player's own words, kept as a habit. */
-export function pick(cs, n = 3, K = KEEP) { const out = []; const pool = cs.slice(0, 80); while (out.length < n) { let b = null, bs = 0; for (const c of pool) { if (out.includes(c)) continue; let s = c.p; for (const o of out) s *= fresh(c, o, K); if (s > bs) { bs = s; b = c; } } if (!b) break; out.push(b); }
+export function pick(cs, n = 3, K = KEEP) { const out = []; const pool = cs.slice(0, 80); while (out.length < n) { let b = null, bs = 0; for (const c of pool) { if (c.p <= bs) break; if (out.includes(c)) continue; let s = c.p; for (const o of out) s *= fresh(c, o, K); if (s > bs) { bs = s; b = c; } } if (!b) break; out.push(b); }
   if (out.length === n && K.own > 0 && !out.some(c => c.rules?.[0].act === 'custom')) { const h = cs.find(c => c.rules?.length === 1 && c.rules[0].act === 'custom' && c.src === 'habit'); if (h && (out[n - 1].p < K.own * (h.p + .02) || cs.unk >= K.unk && out[0].p < K.sure)) out[n - 1] = h; } return out; }
 export { uniq, objs, ACT };

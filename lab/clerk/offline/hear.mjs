@@ -19,13 +19,14 @@ function mend(w) {
 }
 function slip(a, b) {
   let i = 0; while (i < a.length && a[i] === b[i]) i++; let x = a.length - 1, y = b.length - 1; while (x >= i && y >= i && a[x] === b[y]) { x--; y--; }
+  if (a.length === b.length && a.length < 6 && x === y && x === i) return false;                              // five letters with one of them changed is another word, not a slip
   return x - i < 1 && y - i < 1 || x - i === 1 && y - i === 1 && a[i] === b[y] && a[x] === b[i];
 }
 function split(text) {
   const out = [], t = text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘`]/g, "'").replace(/[“”]/g, '"').toLowerCase();
   for (const m of t.matchAll(/(?:b4|every1|evry1|some1|any1|no1|4ever|2day|24\/7)\b|[£$]?\d+(?:[:.]\d+)?(?:st|nd|rd|th)?|%|[a-z]+(?:['-][a-z]+)*\/?|[.,;:!?()&\n]/g)) {
     const a = m.index, b = a + m[0].length, put = (...w) => w.forEach(x => out.push({ w: x, a, b })); let w = m[0];
-    if (/^[£$]/.test(w)) { put(w.slice(1), 'coins'); continue; } if (/^\d/.test(w) && !SAID.has(w)) { const n = w.match(/^\d+/)[0]; put(String(+n)); if (/(st|nd|rd|th)$/.test(w)) out.at(-1).ord = true; continue; }
+    if (/^[£$]/.test(w)) { put(w.slice(1), 'coins'); continue; } if (/^\d/.test(w) && !SAID.has(w)) { const n = w.match(/^\d+/)[0]; put(String(+n)); if (/[:.]\d\d$/.test(w)) out.at(-1).clock = true; if (t[a - 1] === '-' && (a < 2 || /[\s(]/.test(t[a - 2]))) out.at(-1).neg = true; if (/(st|nd|rd|th)$/.test(w)) out.at(-1).ord = true; continue; }
     if (w === '&') { put('and'); continue; } if (w === '\n' || w === '(' || w === ')') { put(','); continue; } if (/^[.,;:!?]$/.test(w)) { put(w); continue; }
     w = w.replace(/\/$/, ''); const flat = w.replace(/n't$/, 'nt'); if (SAID.has(w) || SAID.has(flat)) { if (w === 'its' && t[a - 1] !== undefined && !/^\s*(?:$|[.,;!?])/.test(t.slice(0, a))) { put('its'); continue; } put(...(SAID.get(w) ?? SAID.get(flat))); continue; }
     w = w.replace(/'(?:s|re|ll|ve|d|m)?$/, ''); if (/^[a-z]+-[a-z]+$/.test(w) && !/^(?:x|t)-/.test(w)) { put(...w.split('-')); continue; } w = w.replace(/['-]/g, '');
@@ -33,7 +34,7 @@ function split(text) {
   }
   return out;
 }
-const say = t => t.map(x => x.w).join(' ');
+const say = t => t.map(x => x.w).join(' '), NOUN = /^(?:sacks?|catch|lands?|traps?|tips?|bins?|pass|cross|docks?|ships?|watch|mill|patrols?|shops?|coats?|stores?)$/;
 function figures(T) {
   const o = [];
   for (let i = 0; i < T.length; i++) {
@@ -50,7 +51,7 @@ const DARK = { noon: 12, midday: 12, lunch: 12, lunchtime: 12, midnight: 0, dawn
 function clock(T, i, ctx) {
   let j = i; if (T[j]?.w === 'the') j++; const w = T[j]?.w; if (w === undefined) return null; const s = T.slice(j, j + 5).map(x => x.w).join(' ');
   if (/^(?:sun|the sun) (?:go(?:es)?|is|sets?) ?(?:down|set)?/.test(s)) return { h: 20, k: j - i + (s.split(' ')[2] === 'down' ? 3 : 2), sure: true }; if (w in DARK) return { h: DARK[w], k: j - i + 1, sure: true };
-  let n = T[j].num ? T[j].n : ORD.indexOf(w); if (n < 0 || n > 24 || !T[j].num && T[j + 1]?.w !== 'bell') return null; const r = T.slice(j + 1, j + 5).map(x => x.w).join(' ');
+  let n = T[j].num ? T[j].n : ORD.indexOf(w); if (T[j].num && T[j].digit && n > 24 && n < 100 && T[j].clock) return { h: 0, k: j - i + 1, sure: true }; if (n < 0 || n > 24 || !T[j].num && T[j + 1]?.w !== 'bell') return null; const r = T.slice(j + 1, j + 5).map(x => x.w).join(' ');
   let m = r.match(/^(?:o ?clock |oclock |bell |of the clock )?(?:(am|pm|a m|p m)\b|(?:in|at|of|by) (?:the )?(morning|night|afternoon|evening|nite))/); const pre = r.match(/^(?:o ?clock|oclock|bell)\b/);
   if (m) { const pm = /p|night|afternoon|evening/.test(m[1] ?? m[2]) && !(m[2] === 'night' && n < 5); return { h: (n % 12 + (pm ? 12 : 0)) % 24, k: j - i + 1 + m[0].split(' ').length, sure: true }; }
   if (pre) return { h: n % 24, k: j - i + 2, sure: n > 12 }; if (T[j + 1] && /^(?:coin|penn|pence|shilling|%|percent|hour|day|week|month|year|time|people|person|sack|bag|loa|bread|fish|ale|pint|rat|or more|per|a$|an$|each|drink|minute|house|summer|winter|men)/.test(T[j + 1].w)) return null; return { h: n % 24, k: j - i + 1, sure: n > 12 };
@@ -74,6 +75,7 @@ function times(T, whole) {
 function range(c, d, i, j, night) {
   let a = c.h, b = d.h; if (!c.sure && !d.sure) { if (a > b) { if (a >= 8 && a <= 12 && night) a += 12; else b += 12; } else if (a < 6) { a += 12; b += 12; } else if (night && a > 5 && a < 12) { a += 12; b += 12; } }
   else if (!c.sure) { if (a < 12 && (b >= 13 && a < b - 12 || b < 9 && a > b || b === 0 && a > 5)) a += 12; } else if (!d.sure && b < a && b + 12 > a && b < 12) b += 12;
+  if (a % 24 === b % 24 && !(c.h === d.h && c.h === 12)) b = a + 2;
   return { kind: 'range', hours: [a % 24, b % 24], h: a % 24, i, j };
 }
 const REL = { half: 50, halve: 50, halved: 50, third: 33, quarter: 25, fifth: 20, tenth: 10, tithe: 10, twentieth: 5, double: 200, doubled: 200, twice: 200, triple: 300, tripled: 300, treble: 300 };
@@ -110,6 +112,7 @@ function amounts(T, busy) {
 /** The whole hearing. */
 export function hear(text) {
   ready(); const T = figures(split(String(text ?? '').slice(0, 600))); for (const x of T) { if (!x.num) x.w = mend(x.w); x.s = x.num ? 'N' : stem(x.w); }
+  const odd = []; if (/(?:^|[\s(])-\s?\d/.test(String(text ?? ''))) { odd.push('I have no number below nothing. I have read it as nought.'); T.forEach(x => { if (x.num && x.neg) { x.n = 0; x.w = '0'; } }); } if (/\b(?:2[5-9]|[3-9]\d)[:.]\d\d\b/.test(String(text ?? ''))) odd.push('There is no such hour. I have put the nearest thing I have.');
   const whole = say(T), clockT = times(T, whole), busy = new Set(clockT.flatMap(t => { const o = []; for (let i = t.i; i < t.j; i++) o.push(i); if (t.j2) for (let i = t.j; i < t.j2; i++) if (T[i].num) o.push(i); return o; }));
   const tags = [], by = LEX.by; T.forEach((x, i) => { if (/^(?:sack|bag|barrel|load)$/.test(x.s) && (T[i + 1]?.w === 'of' || T[i - 1]?.num)) x.s = 'sackful'; });
   for (let i = 0; i < T.length; i++) {
@@ -120,14 +123,22 @@ export function hear(text) {
   for (let i = 1; i < T.length; i++) if (T[i].w === 'year' && T[i - 1].w === 'in') T[i - 1].w = 'a', T[i - 1].s = stem('a');
   const at = []; let c = 0; T.forEach((x, i) => { at[c] = i; c += x.w.length + 1; }); const place = o => { while (o > 0 && at[o] === undefined) o--; return at[o] ?? 0; };
   for (const [re, g] of IDIOMS) { const m = g && whole.match(re); if (!m) continue; const i = place(m.index), j = Math.min(T.length, place(m.index + m[0].length - 1) + 1); if (/!$/.test(g)) for (let k = tags.length - 1; k >= 0; k--) if (tags[k].k === 'a' && tags[k].i >= i && tags[k].j <= j) tags.splice(k, 1); for (const t of g.split(' ')) if (t !== '!' && !tags.some(x => x.k + ':' + x.v === t && !x.weak && x.i >= i && x.j <= j)) tags.push({ k: t[0], v: t.slice(2), i, j, idiom: true }); }
+  // "shut it on Sundays. Actually no, Sunday mornings": what was said first about the time gives way
+  { const k = T.findIndex((x, i) => i > 2 && /^(?:actually|scratch|correction|sorry|rather)$/.test(x.w) || i > 2 && x.w === 'wait' && T[i + 1]?.w === 'no'); if (k > 0 && k < T.length - 2) { const later = f => tags.some(t => t.i > k && f(t)) || clockT.some(t => t.i > k); for (let q = tags.length - 1; q >= 0; q--) { const t = tags[q]; if (t.i >= k && t.i < k + 3 && t.k === 'm' && t.v === 'neg' || t.i < k && (t.k === 'd' || t.k === 'h') && later(x => x.k === 'd' || x.k === 'h')) tags.splice(q, 1); } for (let i = k; i < Math.min(T.length, k + 3); i++) if (/^(?:actually|no|wait|that|sorry|scratch|correction)$/.test(T[i].w)) T[i].aside = true; } }
+  // "no open fires": open is not a deed here
+  for (let k = tags.length - 1; k >= 0; k--) { const t = tags[k]; if (t.k === 'a' && t.v === 'open' && T[t.i].w === 'open' && /^(?:fires?|flames?|sea|air|doors?|barrels?|windows?|wounds?)$/.test(T[t.j]?.w ?? '')) tags.splice(k, 1); }
+  // a word after "the" that names a thing is not a deed: the sack, the catch
+  for (let k = tags.length - 1; k >= 0; k--) { const t = tags[k]; if ((t.k === 'a' || t.k === 'm' && t.v === 'dismiss') && t.j - t.i === 1 && NOUN.test(T[t.i].w) && /^(?:the|a|an|that|this|their|his|her|your|my|each|every|per|of|[0-9]+)$/.test(T[t.i - 1]?.w ?? '')) tags.splice(k, 1); }
+  // "in the bakery" is a place, not the baker; "lose at dice" is not a penalty
+  for (let k = tags.length - 1; k >= 0; k--) { const t = tags[k]; if (t.k === 'w' && t.v === 'baker' && /^bake(?:ry|house)$/.test(T[t.i].w) && /\b(?:in|at|near|inside|outside|from|to|by|except) (?:the |a )?$/.test(T.slice(Math.max(0, t.i - 2), t.i).map(x => x.w).join(' ') + ' ') || t.k === 'm' && t.v === 'seize' && /^los(?:e|es|ing)$/.test(T[t.i].w) && T[t.j]?.w === 'at') tags.splice(k, 1); }
   const nums = amounts(T, busy), seg = parts(T, tags); for (const x of [...tags, ...nums, ...clockT]) x.seg = seg[x.i];
-  return { text: String(text ?? ''), T, tags, nums, times: clockT, seg, whole };
+  return { text: String(text ?? ''), T, tags, nums, times: clockT, seg, whole, odd };
 }
 /** Which part of the law each word is in: main, exc(eption), pen(alty), con(dition), why, doer ("whoever steals"). */
 function parts(T, tags) {
   const seg = new Array(T.length).fill('main'), m = v => tags.filter(t => t.k === 'm' && v.includes(t.v)), starts = new Map(), stop = w => /^[.;:!?]$/.test(w), modal = i => /^(?:must|shall|should|will|may|can|pays?|gets?|goes|go|loses?|earns?|receives?|has|have|is|are|be|owes?|gives?)$/.test(T[i]?.w ?? '');
   const put = (i, k) => { if (!starts.has(i)) starts.set(i, k); };
-  T.forEach((x, i) => { if (/^(?:because|lest|since)$/.test(x.w) || x.w === 'so' && T[i + 1]?.w === 'that') put(i, 'why'); });
+  T.forEach((x, i) => { if (/^(?:because|lest|since)$/.test(x.w) || x.w === 'so' && T[i + 1]?.w === 'that') put(i, 'why'); if (x.w === 'not' && /^(?:care|mind|matter)$/.test(T[i + 1]?.w ?? '')) put(Math.max(0, /^(?:do|does|i|it)$/.test(T[i - 1]?.w ?? '') ? i - 1 : i), 'why'); });
   for (const t of m(['except'])) put(t.i, 'exc'); for (const t of m(['who'])) put(t.i, 'doer'); for (const t of m(['if'])) put(t.i, /^(?:if|whoever)$/.test(T[t.i].w) && t.i < 2 ? 'doer' : 'con');
   for (const t of m(['fine', 'jail', 'seize', 'banish', 'shame', 'dismiss', 'warn', 'labour', 'close'])) { let i = t.i; for (let k = i - 1; k >= Math.max(0, i - 6); k--) { if (stop(T[k].w)) break; if (T[k].w === 'or' || T[k].w === ',' || /^(?:gets?|goes|go|pays?|must|will|shall|be|face|on|under)$/.test(T[k].w)) i = k; } if (i > 1 && (tags.some(q => q.j <= i && (q.k === 'a' && !q.weak || q.k === 'm' && /^(?:neg|ban|max|min|only)$/.test(q.v) || q.k === 'w' && /^(?:thief|smuggler)$/.test(q.v))) || T.slice(0, i).some(x => /^(?:if|who|whoever|anyone|anybody|when|no|not)$/.test(x.w)))) put(i, 'pen'); }
   T.forEach((x, i) => { if (x.w === 'or' && /^(?:pay|pays|else|be|go|lose|face|you|they|get|gets|goes|i)$/.test(T[i + 1]?.w ?? '')) put(i, 'pen'); });

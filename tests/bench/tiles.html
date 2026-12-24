@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- Bench for game/ui/tiles.js and game/clerk/builder.js, with a stand-in for the controller
+     in the shape of CONTRACTS 12.1 and the worker's choices and change.
+     ?law=ban+breed+rat  (rule shorthand; several joined by ;)  &open=at  &have=today|all  &text=2  &motion=off  &slow=600
+     &case=nothing|long
+     window.__did lists what the page asked for; __rule() is the law now; __state() the state. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bench: the sentence-builder</title>
+<link rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Holtwood+One+SC&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../game/ui/style.css"><link rel="stylesheet" href="../../game/ui/tiles.css">
+<style>body{background:#0a0807 url(../../docs/art/final/day-close.png) 50%/cover}
+@media (max-width:760px){.leaf.main{left:8px;right:8px;top:auto;
+  bottom:8px;width:auto;max-width:none;max-height:calc(100dvh - 130px)}}</style></head>
+<body><div id="ui"></div>
+<script type="module">
+import { h, leaf, act, link, mount as access } from '../../game/ui/access.js';
+import { mount } from '../../game/ui/tiles.js';
+import { able, change, choices } from '../../game/clerk/builder.js';
+import { fromShort, settle } from '../../game/clerk/rules.js';
+import { runs as built } from '../../game/sim/features.js';
+import { translate } from '../../game/sim/translate.js';
+const q = new URLSearchParams(location.search), all = q.get('have') === 'all';
+const LONG = 'ban sell ale,gin,cordial who=tavernkeeper,sailor to=drunk,hungry at=cod_row,net_lane,hook_street h=20-6 '
+  + 'd=mon,tue,wed un.who=landlord un.at=docks&d=sun pen=warn,fine:200,jail:7 rew=50 exp=12';
+// as the worker will ask: the features built, and then whether anything is left of the law. have=all pretends everything is built
+const FACTS = { day: 1, price: {}, rent: { now: 24, usual: 24, last: 24 }, wage: 6, blocks: {} };
+const runs = all || q.get('case') === 'long' ? () => ({ ok: true, missing: [] }) : able(built, translate, FACTS);
+const rules = fromShort(q.get('case') === 'long' ? LONG : q.get('law') ?? 'ban breed rat').map((r) => settle(r).rule);
+const sheetOf = (rs) => ({ typed: 'bench', toWit: null, rules: rs, changes: [], via: 'builder', keepBoth: false });
+const reading = q.get('case') === 'nothing'
+  ? { sheet: null, offers: rules.map((r) => ({ text: 'a law', sheet: sheetOf([r]), left: [] })) }
+  : { sheet: sheetOf(rules), offers: [] };
+let state = { screen: reading.sheet ? 'reading' : 'offers', reading, panel: null, busy: null,
+  settings: { motion: q.get('motion') !== 'off', text: +(q.get('text') ?? 1) } };
+const ui = [], set = (patch) => { state = Object.freeze({ ...state, ...patch }); game.state = state;
+  for (const m of ui) m.update(state); return state; };
+const now = () => state.reading.sheet?.rules[0] ?? state.reading.offers[0].sheet.rules[0],
+  pause = () => new Promise((r) => { setTimeout(r, +(q.get('slow') ?? 0)); });
+window.__did = []; window.__rule = now; window.__state = () => state;
+const game = { state, async do(a) {
+  window.__did.push(a);
+  if (a.do === 'open') { set({ panel: { kind: a.panel, id: a.id, data: null, busy: true } }); await pause();
+    return state.panel?.id !== a.id ? state : set({ panel: { ...state.panel, data: choices(now(), a.id, runs), busy: false } }); }
+  if (a.do === 'close') return set({ panel: null });
+  if (a.do === 'build') { await pause(); const { rule } = change(now(), a.slot, a.value, runs);
+    const sheet = sheetOf([rule, ...(state.reading.sheet?.rules.slice(1) ?? [])]);
+    return set({ screen: 'reading', reading: { ...state.reading, sheet } }); }
+  return state; } };
+await document.fonts.load('20px "Holtwood One SC"').catch(() => {});
+await document.fonts.load('700 20px "Old Standard TT"').catch(() => {});
+const root = document.getElementById('ui'), slot = h('div', {}), paper = leaf(root, null, { cls: 'main' });
+paper.down({ label: 'The law', body: [h('p', { class: 'no' }, 'The second law of this town'), slot],
+  foot: [act('Set the seal', () => {}), link('Reword', () => {})], focus: false });
+ui.push(access(root, game, null), mount(slot, game, null)); set({});
+if (q.get('open')) slot.querySelector(`[data-key="${q.get('open')}"]`).click();
+setTimeout(() => { window.__ready = true; }, 900);
+</script></body></html>

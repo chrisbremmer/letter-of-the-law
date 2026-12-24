@@ -1,0 +1,51 @@
+/* The statute book: a bound ledger, open. Two leaves where there is room, one at a time on a phone or with very large text.
+   Colours and type come from style.css. Everything is in em, and the layout answers to its own width in letters. */
+.bk{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:none;color:var(--ink);font:400 1rem/1.3 var(--book);overflow-wrap:anywhere;container:bk/inline-size}
+.bk[open]{display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr)}.bk::backdrop{background:#0a0807b0}
+.bk [hidden]{display:none!important}
+.bk :is(h2,h3,h4,p,ol,ul,blockquote){margin:0;padding:0;list-style:none}
+.bk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.bk-board{display:flex;flex-direction:column;box-sizing:border-box;width:100%;height:100%;background:var(--paper);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);animation:bk-lift .45s cubic-bezier(.2,1,.35,1)}
+@keyframes bk-lift{from{transform:translateY(104%)}}
+.bk-head{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 1em;padding:.3em 1.15em .2em;border-bottom:3px double #2b1c1566}
+.bk-title{font:400 min(1.5em,9.5cqw)/1.1 var(--wood);color:var(--red)}.bk-title:focus,.bk h3:focus{outline:0}
+.bk-when{order:3;grid-column:1/-1;font-style:italic;color:var(--ink2);font-size:.9375em;padding-bottom:.25em!important}.bk-close{margin-left:auto}
+.bk:not(.bk-open) .bk-back,.bk-open .bk-when{display:none}.bk-back{order:4;grid-column:1/-1}
+.bk-link{min-height:44px;min-width:44px;padding:.2em 0;font:italic 400 1.0625em/1.2 var(--book);color:var(--ink);text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.bk-leaves{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;background:repeating-linear-gradient(90deg,#0000 0 21px,#8a6a3a0f 21px 22px),radial-gradient(130% 80% at 22% 0,#fffaf0 0,var(--paper) 46%,var(--shade) 100%)}
+.bk-list,.bk-law{padding:.4em 1.15em 1.4em!important}
+.bk-open .bk-list,.bk:not(.bk-open,.bk-none) .bk-law,.bk-none .bk-list{display:none}
+/* the index */
+.bk-list li+li{border-top:1px solid #2b1c1533}
+.bk-entry{display:block;width:100%;min-height:44px;padding:.65em .2em .6em;text-align:left;font:inherit;color:inherit}
+.bk-no{display:block;font:400 .875em/1.3 var(--wood);color:var(--red)}
+.bk-words{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-weight:700;font-size:1.125em;line-height:1.22;unicode-bidi:isolate}
+.bk-line{display:block;font-style:italic;color:var(--ink2)}
+.bk-sum{display:block;color:var(--ink)}.bk-hole{display:block;font-style:italic;color:var(--ink2);padding-bottom:.35em}
+.bk s{text-decoration-color:var(--red);text-decoration-thickness:2px}.bk-over .bk-words{font-weight:400}
+/* one law, in full */
+.bk-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5em 1em;padding:.4em .2em .2em 0;overflow-wrap:normal}.bk-law h3{font-size:1em}
+.bk-stamp{padding:.2em .5em .15em!important;border:2px solid;outline:1px solid;outline-offset:2px;font:400 .875em/1.2 var(--wood);color:var(--ink2);transform:rotate(2.5deg)}.bk-stamp.bk-force{color:#355b3a}.bk-stamp.bk-over{color:var(--red)}
+.bk-law blockquote{padding-top:.35em;font-weight:700;font-size:1.5em;line-height:1.2;letter-spacing:-.005em;text-wrap:pretty;unicode-bidi:isolate}.bk-law blockquote.bk-long{font-size:1.2em}
+.bk mark{background:none;color:inherit;border:2px solid var(--red);border-radius:50%/45%;padding:0 .18em;margin:0 -.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.bk-caret{color:var(--red);font-style:italic}
+.bk-wit{font-style:italic;padding-top:.35em!important;font-size:1.0625em}.bk-law>.bk-line{padding-top:.4em}
+.bk-part{margin-top:.8em;padding-top:.5em;border-top:1px solid #2b1c1540}.bk-part h4{font:italic 400 1.0625em/1.2 var(--book);color:var(--red);padding-bottom:.2em}
+.bk-part li,.bk-part>p{padding:.15em 0}.bk q{font-style:italic}.bk ins{text-decoration:none;font-weight:700}
+.bk-claim{display:flex;align-items:center;width:100%;min-height:44px;padding:.2em 0;text-align:left;font:inherit;color:inherit;text-decoration:underline dotted var(--ink2);text-underline-offset:4px}
+.bk-part h4+.bk-claim{margin-top:-.35em}.bk-deeds{margin-top:1em;padding-top:.3em;border-top:2px dotted #2b1c1580}.bk-deeds>.bk-link{display:block}
+.bk-asks{padding:.2em 0 .3em .9em;border-left:3px solid var(--red)}.bk-asks .bk-link{margin-right:1.2em}
+.bk-note{font-size:.9375em;color:var(--ink2);padding-top:.3em!important}.bk-deeds~.bk-note,.bk-law>.bk-note{margin-top:1em}
+.bk-empty{padding:2em 0!important;font-style:italic;font-size:1.25em}
+.bk-told{padding:0 1.15em!important;color:#7f1f15;font-size:1.0625em}.bk-told:not(:empty){padding-block:.45em .6em!important;border-top:1px solid var(--rule)}
+@media (hover:hover){.bk-link:hover,.bk-claim:hover,.bk-entry:hover .bk-words{color:var(--red)}}
+@container bk (min-width:46em){
+  .bk-board{width:min(100% - 3em,64em);height:min(100% - 3em,45em);border:solid #3b2c26;border-width:9px 11px 11px;border-radius:3px 5px 5px 3px;box-shadow:0 1px 0 #7a5a48 inset,0 2px 4px #0007,0 18px 34px #0008}
+  .bk-head{display:flex}.bk .bk-when{display:block;order:0;flex:0 1 auto;padding:.35em 0 0!important}.bk .bk-back{display:none}
+  .bk-leaves{display:grid;grid-template:minmax(0,1fr)/minmax(0,5fr) minmax(0,6fr);overflow:hidden;background:linear-gradient(90deg,#0000 calc(500%/11 - 34px),#6a4f2a40 calc(500%/11 - 1px),#3b2c2670 calc(500%/11),#6a4f2a30 calc(500%/11 + 2px),#0000 calc(500%/11 + 38px)),repeating-linear-gradient(90deg,#0000 0 21px,#8a6a3a0f 21px 22px),radial-gradient(130% 80% at 22% 0,#fffaf0 0,var(--paper) 46%,var(--shade) 100%)}
+  .bk .bk-list,.bk .bk-law{display:block;overflow:hidden auto;overscroll-behavior:contain;min-height:0}.bk-list{padding-right:1.6em!important}.bk-law{padding-left:1.7em!important}
+  .bk-entry[aria-current]{background:linear-gradient(var(--red),var(--red)) 0 50%/3px calc(100% - 1.4em) no-repeat;padding-left:.8em}
+  .bk-none .bk-list{display:none!important}.bk-none .bk-law{grid-column:1/-1}
+}
+:root[data-motion=off] .bk-board{animation:none}
+@media (prefers-reduced-motion:reduce){.bk-board{animation:none}}

@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- The page: a painted curtain that needs no script and no other file, then the stage and the paper. main.js raises it.
+     If anything fails before main.js can speak for itself, the small script below turns the curtain into the recovery curtain. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Letter of the Law</title>
+<meta name="claude:search" content="Letter of the Law is a short comic game about writing laws. You type a law in plain words, seal it, and watch a wooden harbour town of 203 people do exactly what it says, which is seldom what you meant. A town lasts five weeks. It plays in a browser, on a phone or a computer, and needs no account.">
+<meta name="theme-color" content="#2a0508">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0807}
+#curtain{position:fixed;inset:0;z-index:50;overflow:hidden;color:#f0cd80;font-family:"Old Standard TT",Georgia,serif;text-align:center;touch-action:none}
+#curtain .half{position:absolute;top:0;bottom:0;width:50.5%;transition:transform 1.5s cubic-bezier(.62,0,.2,1);
+background:radial-gradient(120% 46% at 50% 106%,#ff9a3d66,#ff7a2e22 50%,#0000 76%),linear-gradient(180deg,#0009,#0000 26%,#0000 70%,#0006),repeating-linear-gradient(90deg,#34070b 0,#6d1218 19px,#99221f 33px,#861a1c 41px,#5a0d13 54px,#34070b 71px)}
+#curtain .half.l{left:0;box-shadow:inset -16px 0 18px -10px #0009}#curtain .half.r{right:0;box-shadow:inset 16px 0 18px -10px #0009}
+#curtain .hem{position:absolute;left:0;right:0;bottom:0;height:34px;background:repeating-linear-gradient(90deg,#8a5d22 0 2px,#d8a550 2px 5px,#a9772f 5px 7px);border-top:5px solid #e3b563;box-shadow:0 -3px 0 #5a0d13,0 -7px 0 #c08c3e;-webkit-mask:radial-gradient(circle at 50% 0,#000 97%,#0000) 0 0/14px 100%;mask:radial-gradient(circle at 50% 0,#000 97%,#0000) 0 0/14px 100%}
+#curtain .val{position:absolute;left:-4%;right:-4%;top:-6px;height:clamp(74px,14vh,132px);z-index:2;transition:transform 1.2s .25s cubic-bezier(.62,0,.2,1);filter:drop-shadow(0 7px 7px #0008)}
+#curtain .val svg{width:100%;height:100%;display:block}
+#curtain .front{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(86px,16vh,150px) 24px 9vh;box-sizing:border-box;transition:opacity .35s}
+#curtain h1{margin:0;font:400 clamp(40px,min(15vw,13vh),108px)/.94 "Holtwood One SC",Georgia,serif;letter-spacing:.01em;color:#eec36a;text-shadow:0 1px 0 #fbe6ae,0 2px 0 #a8742c,0 4px 0 #6d4517,0 9px 16px #0009}
+#curtain h1 small{display:block;font-size:.42em;line-height:1.5}
+#curtain .say{margin:18px 0 0;font-size:clamp(18px,2.3vw,25px);font-style:italic;line-height:1.3;text-shadow:0 1px 3px #000b;text-wrap:balance}
+#curtain .rail{position:relative;width:min(320px,70vw);height:12px;margin:34px 0 0;border-radius:7px;background:#23050acc;box-shadow:inset 0 2px 3px #000b,0 0 0 2px #a9772f,0 0 0 4px #5b3a12}
+#curtain .rail i{position:absolute;inset:2px;border-radius:5px;transform-origin:0 50%;transform:scaleX(.03);transition:transform 2.4s cubic-bezier(.12,.7,.3,1);background:linear-gradient(180deg,#fbe2a0,#d9a043 45%,#a87126)}
+#curtain .now{min-height:1.4em;margin:14px 0 0;font-size:17px;line-height:1.4;text-shadow:0 1px 3px #000b}
+#curtain.up{pointer-events:none}#curtain.up .l{transform:translateX(-102%)}#curtain.up .r{transform:translateX(102%)}#curtain.up .val{transform:translateY(-125%)}#curtain.up .front{opacity:0}
+#curtain.gone{visibility:hidden}
+#jam{display:none;box-sizing:border-box;width:min(400px,100%);max-height:100%;overflow:auto;padding:24px 26px 22px;text-align:left;color:#2b1c15;background:radial-gradient(130% 80% at 22% 0,#fffaf0 0,#f5ead0 46%,#e4d3ab 100%);box-shadow:0 2px 3px #0007,0 18px 30px #0009;transform:rotate(-.4deg)}
+#curtain.jam #jam{display:block}#curtain.jam :is(.rail,.now,.say){display:none}#curtain.jam h1{font-size:clamp(26px,min(8vw,7vh),52px);margin-bottom:26px}
+#jam h2{margin:0;font:400 21px/1.2 "Holtwood One SC",Georgia,serif;color:#9c2a1d}#jam p{margin:10px 0 0;font-size:18px;line-height:1.35}
+#jam div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;margin-top:16px}
+.slip button,#jam button{min-height:44px;padding:0;border:0;background:none;color:#2b1c15;font:italic 400 18px/1.2 "Old Standard TT",Georgia,serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.slip button.red,#jam button.red{color:#9c2a1d;font:400 17px/1.2 "Holtwood One SC",Georgia,serif;text-decoration:none;border-bottom:3px double #9c2a1d}
+.slip button:focus-visible,#jam button:focus-visible{outline:3px solid #1f7f86;outline-offset:4px}
+.slip{position:fixed;z-index:40;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 74px);box-sizing:border-box;width:min(420px,calc(100vw - 32px));padding:14px 20px;transform:translateX(-50%) rotate(-.3deg);background:#f5ead0;color:#2b1c15;font:400 18px/1.35 "Old Standard TT",Georgia,serif;box-shadow:0 2px 3px #0006,0 12px 22px #0006}
+.slip[hidden]{display:none}.slip p{margin:0}.slip div{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:8px}
+@media (max-height:480px){#curtain .front{padding-top:70px;padding-bottom:12px}#curtain .rail{margin-top:18px}#curtain .say{margin-top:8px}#curtain h1{font-size:clamp(30px,12vh,52px)}#curtain.jam h1{display:none}}
+@media (prefers-reduced-motion:reduce){#curtain .half,#curtain .val{transition:none}#curtain{transition:opacity .3s}#curtain.up{opacity:0}}
+</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Holtwood+One+SC&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"></head>
+<body>
+<div id="curtain">
+<div class="half l"><div class="hem"></div></div><div class="half r"><div class="hem"></div></div>
+<div class="val" aria-hidden="true"><svg viewBox="0 0 1200 132" preserveAspectRatio="none"><defs>
+<linearGradient id="vg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3d080d"/><stop offset=".6" stop-color="#8d1c1e"/><stop offset="1" stop-color="#5c0e14"/></linearGradient>
+<pattern id="vf" width="50" height="132" patternUnits="userSpaceOnUse"><path d="M0 0h9v132H0zM30 0h5v132h-5z" fill="#1c0306" opacity=".32"/><path d="M17 0h7v132h-7z" fill="#e4614a" opacity=".16"/></pattern></defs>
+<path d="M0 0H1200V74Q1100 146 1000 74Q900 146 800 74Q700 146 600 74Q500 146 400 74Q300 146 200 74Q100 146 0 74Z" fill="url(#vg)"/>
+<path d="M0 0H1200V74Q1100 146 1000 74Q900 146 800 74Q700 146 600 74Q500 146 400 74Q300 146 200 74Q100 146 0 74Z" fill="url(#vf)"/>
+<path d="M0 72Q100 144 200 72Q300 144 400 72Q500 144 600 72Q700 144 800 72Q900 144 1000 72Q1100 144 1200 72" fill="none" stroke="#6d4517" stroke-width="11"/>
+<path d="M0 70Q100 142 200 70Q300 142 400 70Q500 142 600 70Q700 142 800 70Q900 142 1000 70Q1100 142 1200 70" fill="none" stroke="#dba850" stroke-width="7"/></svg></div>
+<div class="front">
+<h1>Letter <small>of the</small> Law</h1>
+<p class="say">The town does exactly what you wrote.</p>
+<div class="rail" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+<p class="now" role="status">Raising the scenery</p>
+<div id="jam" role="alertdialog" aria-labelledby="jam-title" aria-describedby="jam-text"><h2 id="jam-title">The curtain has stuck</h2><p id="jam-text"></p><div><button type="button" class="red" id="jam-again">Try again</button><button type="button" id="jam-new" hidden>Start a new town</button></div></div>
+<noscript><p class="say">This theatre is worked by JavaScript. It is switched off in this browser.</p></noscript>
+</div></div>
+<script>
+// The recovery curtain. Works alone, before and without main.js: __jam({ title, text, again, fresh }) shows it, __jam(null) takes it away.
+(function () {
+  var c = document.getElementById('curtain'), by = function (id) { return document.getElementById(id); };
+  window.__jam = function (o) {
+    c.classList.toggle('jam', !!o); if (!o) return;
+    c.classList.remove('up', 'gone');
+    by('jam-title').textContent = o.title || 'The curtain has stuck'; by('jam-text').textContent = o.text;
+    by('jam-again').onclick = o.again || function () { location.reload(); };
+    by('jam-new').hidden = !o.fresh; by('jam-new').onclick = o.fresh || null; by('jam-again').focus();
+  };
+  window.__early = function () { if (!window.__up) window.__jam({ text: 'Part of the theatre did not arrive. It may be the connection. Anything you wrote here before is still kept.' }); };
+  addEventListener('error', function (e) { if (e.filename && e.filename.indexOf(location.origin) === 0) window.__early(); });      // a file that arrived broken
+  // Nothing failed, but nothing comes either. Only seconds in view count. If the town does arrive later, the curtain rises all the same.
+  var waited = 0; setInterval(function () {
+    if (c.classList.contains('up') || c.classList.contains('jam')) waited = 0;
+    else if (!document.hidden && ++waited === (window.__patience || 40))
+      window.__jam({ title: 'The scenery is late', text: 'It is still being carried in. You can wait here, or try again. Anything you wrote here before is still kept.' });
+  }, 1000);
+  if (!('noModule' in HTMLScriptElement.prototype) || (HTMLScriptElement.supports && !HTMLScriptElement.supports('importmap')))
+    window.__jam({ title: 'The door is too narrow', text: 'The scenery does not fit through this browser. A newer one will do.' });
+})();
+</script>
+<link rel="stylesheet" href="ui/style.css">
+<canvas id="stage" aria-label="A carved wooden harbour town on a toy theatre stage"></canvas>
+<div id="ui"></div>
+<div id="note" class="slip" aria-hidden="true" hidden><p></p></div>
+<div id="ask" class="slip" role="alertdialog" aria-labelledby="ask-text" hidden><p id="ask-text"></p><div><button type="button" class="red" id="ask-go"></button><button type="button" id="ask-stay">Stay here</button></div></div>
+<script type="module" src="main.js" onerror="__early()"></script>
+</body></html>

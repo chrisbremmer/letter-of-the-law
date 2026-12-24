@@ -35,7 +35,7 @@ export function mount(root, game) {
   const back = button('bt-step', 'Back', () => step(-1)), next = button('bt-step bt-next', 'Next', () => step(1));
   track.append(ticks, knob); rail.append(back, track, next);
   const live = el('p', 'bt-live'); live.setAttribute('aria-live', 'polite');
-  page.append(head, figure, words, acts, rail, live); box.append(page); root.append(box);
+  const foot = el('div', 'bt-foot'); foot.append(acts, rail); page.append(head, figure, words, foot, live); box.append(page); root.append(box);
 
   const figureOf = el('b'), labelOf = el('span');        // the big number and its words: the picture's own, or else the stop's
   const calm = () => still || quiet.matches;

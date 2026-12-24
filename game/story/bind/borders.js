@@ -258,7 +258,9 @@ const LEAVING = {
           c.is(distinct('SUPPER', { d: c.week }, 'd'), '==', 7), c.is(count('SUPPER', { d: c.week, ate: 0 }), '==', 0)],
         refs: [shelf, e], score: shelf.close }; })); },
 
-  'leaving-town-limits-gossip-06': (c) => (c.law.laws.some((l) => l.when) || c.law.rules.some((r) => r.when) ? [] : moves(c).map((e) => {
+  // A law about one place, or some days, does not apply to him in his bed
+  'leaving-town-limits-gossip-06': (c) => (c.law.laws.some((l) => l.when || l.days || l.spots || l.place)
+    || c.law.rules.some((r) => r.when || r.at) ? [] : moves(c).map((e) => {
     const bed = c.all('HOUSE', { folk: e.purse, d: ever(c) }).at(-1), days = daysOf(c.week).filter((d) => d >= e.d);
     const masks = days.map((d) => c.ask(maskOf(e.firm, d))); if (!bed || !masks.some((m) => m > 0)) return null;
     if (masks.some((m) => m === null || NIGHT.some((h) => open(m, h)))) return null;                           // sells only by day
@@ -429,7 +431,7 @@ const LEAVING = {
     const kinds = uniq(c.law.laws.flatMap((l) => l.who?.trade ?? [null])),
       under = firms.filter((f) => SHOPS.includes(f.kind.spot) && f.kind.trade === kinds[0]);
     const near = under.filter((f) => f.spot !== STONE), far = under.filter((f) => f.spot === STONE);
-    if (kinds.length !== 1 || !near.length) return [];
+    if (kinds.length !== 1 || !near.length || !under.every((f) => ofItsTrade(c, f))) return [];
     const ids = (list) => distinct('FIRM', { firm: list.map((f) => f.id), d: [0, now.eve] }, 'firm');
     return [{ fills: { total: c.count(ids(under)), count: c.count(ids(near)) },
       when: [...now.when, c.is(count('WHY', { act: 'relocate', d: [0, now.eve] }), '>=', 1), counted(c, firms, now.eve),
@@ -760,7 +762,8 @@ const AT_NIGHT = {
     && resident(r.about)).map((r) => {
     const e = c.all('SALE', { seller: r.about, buyer: r.who, slot: NIGHT, n: 1, d: [r.d - 6, r.d] })
       .filter((x) => plain(x) && before(x, r) < 0 && forbids(c, x, [x.slot], ['sell', 'operate'])
-        && c.law.laws.every((l) => l.when)).at(-1); if (!e) return null;
+        && c.law.laws.every((l) => l.when && l.on.verb.every((v) => ['sell', 'swap', 'buy', 'operate'].includes(v))))
+      .at(-1); if (!e) return null;
     return { fills: { name: c.name(r.who), friend: c.name(r.about), item: c.good(e, 'made', { a: true }), hour: c.hour(e, 'slot'),
       cost: c.money(e, 'price') },
       when: [...standing(c, 'ban'), ...sameTrade(c, [r.about]), c.is(ofLaw(c, { op: 'start', d: [0, e.d] }, 'count'), '>=', 1),

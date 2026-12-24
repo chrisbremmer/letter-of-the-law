@@ -14,7 +14,7 @@
   },
   "pram": {
    "src": "built/pram.webp",
-   "alt": "Close up: the man in the brown cap holds a crate of rats, beside two geese and a pram full of rats.",
+   "alt": "Close up: the man in the brown cap holds a crate of rats, beside some geese and a pram full of rats.",
    "caption": "The same man, closer. The pram is also rats."
   },
   "storm": {
@@ -118,10 +118,10 @@
    "title": "The argument",
    "stops": [
     {
-     "title": "The first town",
+     "title": "One afternoon",
      "number": "206",
      "label": "minutes from the instructions to the finished stage",
-     "text": "The instructions were saved before there was any town. That evening there was a finished stage, with 200 residents, weather and a night. Nobody could play it yet. Drag the brass knob to see what happened.",
+     "text": "The project began as instructions and no town. That evening it had a finished stage, with 200 wooden residents, weather and a night. Nobody could play it yet. Drag the brass knob to see what happened.",
      "pictures": [
       "speed-test"
      ],

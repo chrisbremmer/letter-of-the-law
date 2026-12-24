@@ -98,7 +98,7 @@ light     | light | lighting | lit | | !custom | lamp candle fire
 clean     | clean | cleaning | cleaned | | !custom | street house shop well boat rubbish
 repair    | repair | repairing | repaired | | !custom | house shop boat street net well tool roof
 build     | build | building | built | n | !custom | house shop boat street well roof
-dump      | dump | dumping | dumped | | !custom | rubbish fish food
+dump      | dump | dumping | dumped | | !custom |
 feed      | feed | feeding | fed | n | !custom | ${ANIMALS}
 wear      | wear | wearing | worn | n | !custom | hat cloth bell luxury weapon
 show      | show the price of | showing the price of | shown | | !custom |

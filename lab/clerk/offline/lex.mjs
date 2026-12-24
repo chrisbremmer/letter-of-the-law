@@ -114,7 +114,7 @@ a:catch | catch, caught, capture, trap, land
 a:surrender | hand in, bring, brought, turn in, deliver, hand over, surrender, handed in, bring in, bring me
 a:release | loose, roam, wander, stray, free range, run around, escape, walk alone, off the leash, off leash, leash, on a lead, let out, graze, straying, leashed, on the loose, fenced, in a pen, penned, wild
 a:import | import, imported, bring in, comes in by boat, from abroad, comes in, arrive by sea, brought in
-a:export | export, ship out, leave the town, leave town, sold abroad, sold outside, leave the island, sent away, exported, ship away, overseas, off the island, leaves the town, leaves town, leave the harbour, leaves the island
+a:export | export, ship out, sold abroad, sold outside, sent away, exported, ship away, overseas, off the island
 a:smuggle | smuggle, contraband, smuggler
 a:steal | steal, stole, stolen, theft, rob, thieve, thief, thieving, shoplift, robbery, burgle, pinch, nick, take what isnt, thieves
 a:rent | rent, let, lease, tenancy, rental
@@ -248,7 +248,7 @@ m:free | free, for free, for nothing, no charge, at no cost, free of charge, wit
 m:licence | licence, license, licensed, permit, permission, leave of, register, registered, approval, approved, permits, licences, written leave, ask permission, consent, papers, must ask, signed off
 m:award | belong, belongs, belong to, finders keepers, may be claimed, keep it, yours to keep, is mine, is yours, claim it
 m:first | first, priority, before anyone, before everyone, front of the queue, last, to queue, skip the queue, jump the queue, eat first, first pick
-m:repeal | repeal, scrap, cancel, revoke, undo, null and void, strike out, abolished, remove the law, get rid of the law, no longer applies, previous law, forget, lift, void, reverse, overturn, law about, all laws, end the, withdraw, laws concerning, take back
+m:repeal | repeal, repealed, scrap, scrapped, cancel, cancelled, canceled, revoke, undo, null and void, strike out, abolished, remove the law, get rid of the law, no longer applies, previous law, forget, lift, void, reverse, overturn, law about, all laws, end the, withdraw, laws concerning, take back
 m:except | except, unless, apart from, but not, other than, excluding, xcept, besides, excepted, exempt, save for, save where, save on, except for, excused, exemption, exempted, doesnt apply, does not apply, does not count, let off, bar, barring, cept
 m:if | if, when, while, whilst, whenever, once, provided, as long as, until, till, unless, during, where, in case, so long as, where a
 m:who | whoever, anyone who, anybody who, who, whosoever, person who, people who, those who, any person, he who, if you, if someone, if anyone, if u, any one, anyone caught, them that
@@ -302,6 +302,8 @@ export const LEXWORDS = () => new Set(RAW.match(/[a-z]+/g));
 
 /** Turns of phrase that a list of words cannot catch: [pattern on the plain words, tags]. "!x" takes the other deeds in it away. */
 export const IDIOMS = [
+  [/\b(?:bread|grain|fish|flour|food|ale|cloth|goods|nothing|anything|rope|timber|wood|coins?|money|gold|cargo|loaf|loaves|sacks?|things?) (?:\w+ ){0,4}?(?:leave|leaves|leaving) (?:the |this )?(?:town|island|harbour)\b/, 'a:export !'],
+  [/\b(?:rats?|mice|goose|geese|hens?|chickens?|cats?|dogs?|pigs?|gulls?|ducks?|goats?|horses?|animals?|pets?) (?:are|is|be) (?:\w+ ){0,2}?(?:banned|forbidden|illegal|allowed|permitted|prohibited|outlawed|welcome)\b/, 'a:own'],
   [/\bonly if (?:\w+ ){1,6}(?:tells?|registers?|asks?|signs?|names?|permit|permission|leave|consent)\b|\b(?:registered|written down|recorded|counted|entered in(?:to)? the|on the list|numbered)\b/, 'm:licence'], [/\b(?:boss|bosses|employers?|masters?) (?:must |has to |have to |should |shall |will )?pays?\b/, 'a:pay !'],
   [/\bput (?:\w+ ){0,3}(?:prices?|rents?) (?:of (?:\w+ ){1,2})?(?:up|higher)\b|\bprices? (?:of \w+ )?up\b/, 'a:raise !'], [/\b(?:display|show|write|post|hang|put)(?:ed)?(?: up)? (?:\w+ ){0,2}prices?(?! up| of \w+ up)\b/, 'a:show !'], [/\b(?:rents?|house) .*\b(?:exceed|more than|above|over)\b/, 'a:rent'],
   [/\b(?:served|sold|given|poured) (?:no )?more than\b|\bcut off\b/, 'a:buy a:drink !'], [/\b(?:not|cannot|never) (?:\w+ )?take (?:\w+ )?(?:presents?|gifts?|bribes?|free)\b/, 'a:accept !'], [/\breturn(?:ed)? .*\b(?:borrow\w*|lent|loan)\b|\bborrow\w* .*\b(?:give|return|bring|gives|returns)\b(?: it)?(?: back)?/, 'a:return !'],
