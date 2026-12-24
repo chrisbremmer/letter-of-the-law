@@ -1,3 +1,5 @@
+> **Owner's rule for the best version:** melodies keep their written pitch, octave included. See `lab/audio/best/READ-FIRST.md`.
+
 # Sound: final
 
 A pit band for the toy theatre: clarinet, pizzicato bass, accordion, brushed drum, plus harbour air and desk sounds. All made in code.

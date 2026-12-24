@@ -1,3 +1,5 @@
+> **Owner's rule for the best version:** melodies keep their written pitch, octave included. See `lab/audio/best/READ-FIRST.md`.
+
 # Sound: recast band
 
 The tunes, form, keys, tempo and states are those of `lab/audio/final`; `score.js` is byte for byte the same. The players are new. The old band gave the tune to a synthetic clarinet and most of the rest to a synthetic accordion. Exposed winds and reeds are what synthesis does worst, so the tune now goes to things that are plucked or struck.
