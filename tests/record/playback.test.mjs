@@ -37,7 +37,7 @@ test('every cue is a record, and says no more than the record does', () => all((
   assert.ok(play.cues.length > 60, k); let last = 0;
   for (const c of play.cues) {
     const e = log.get(c.ref), act = ACTIONS[c.act], say = `${k}: ${act} by ${c.who}, ${JSON.stringify(e)}`; assert.ok(e, `${k}: ${c.ref}`); assert.ok(c.slot >= last); last = c.slot;
-    if (e.k === 'QUEUE') { const x = e.order.find((y) => y.who === c.who); assert.ok(x && c.slot === (e.d - 21) * 12 + x.since, say); continue; }
+    if (e.k === 'QUEUE') { const x = e.order.find((y) => y.who === c.who); assert.ok(x && x.since === e.s && x.got === 0 && c.slot === (e.d - 21) * 12 + e.s, say); continue; }
     assert.equal(c.slot, slotOf(e), say); const n = (x) => assert.ok(Math.abs(c.n - x) < 1e-3, say), who = (x) => assert.equal(c.who, x, say), good = (g) => assert.equal(c.good, indexOf(g), say);
     if (e.k === 'WHY') { who(e.who); good(e.good); assert.equal(act, e.act); }
     if (e.k === 'RELEASE') { who(e.who); good(e.good); n(e.n); assert.equal(act, 'release'); assert.equal(c.at, e.home); assert.equal(c.spot, e.spot); }

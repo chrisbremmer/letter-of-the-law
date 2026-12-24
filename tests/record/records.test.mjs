@@ -1,7 +1,7 @@
 // node --test "tests/record/*.test.mjs"   The recorder keeps to section 7 of CONTRACTS.md, and the log answers as section 8.2 says.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFile } from 'node:fs/promises';
 import { createLog, createRecords, FIELDS, nullRecorder } from '../../game/sim/records.js';
-import { logSlice, stops } from '../fixtures/week.mjs';
+import { logSlice, stops } from '../fixtures/small.mjs';
 
 const clock = (day = 21, slot = 0) => ({ day, slot, names: ['coin', 'grain', 'bread', 'rat'] });
 const read = (rec, ...weeks) => createLog(weeks.map((w) => rec.week(w)));

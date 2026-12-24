@@ -1,7 +1,7 @@
 {
  "repo": "https://github.com/chrisbremmer/letter-of-the-law",
- "headline": "All parts of the playable week are built. Joining them comes next",
- "runAgents": 223,
+ "headline": "Joining the playable week. Then fresh testers play it",
+ "runAgents": 233,
  "steps": [
   {
    "name": "Prototypes and contests",
@@ -416,7 +416,8 @@
   "w2:typist-lawyer": "Careful and clever typists",
   "w2:plain-2": "Mending what the typists found",
   "w2:term": "Weeks two to five",
-  "w2:balance": "Is it fair, and is it fun?"
+  "w2:balance": "Is it fair, and is it fun?",
+  "w2:plug": "Connecting film, sound, newspaper and more"
  },
  "stageStart": 0,
  "phases": {
@@ -450,13 +451,16 @@
   "More to see": "Full game: sight gags and records",
   "Any law": "Full game: more laws the town can act out",
   "Plain English": "Full game: reading everyday laws right",
-  "Five weeks": "Full game: weeks two to five"
+  "Five weeks": "Full game: weeks two to five",
+  "Plug in": "Full game: connecting the pieces",
+  "Fix": "Fixing what testers found"
  },
  "paused": {
   "wf_179c9c57-ce3": 1798065393159,
   "wf_013ac5f0-34f": 1798069711767,
   "wf_418f131f-c09": 1798069710767,
   "wf_dcdf485c-c82": 1798070183189,
-  "wf_57f8f708-f9f": 1798081534625
+  "wf_57f8f708-f9f": 1798081534625,
+  "wf_e4393a0e-abe": 1798097241938
  }
 }

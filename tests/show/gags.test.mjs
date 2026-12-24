@@ -1,7 +1,7 @@
 // Sight gags: no cause, no gag; what is drawn is what was logged (CONTRACTS 11.3).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as fx from '../fixtures/week.mjs';
+import * as fx from '../fixtures/small.mjs';
 import { createLog } from '../../game/sim/records.js';
 import { ACTIONS } from '../../game/sim/data.js';
 import { SITES, HOMES } from '../../game/data/sites.js';
@@ -21,7 +21,9 @@ function stage({ events = [], hold = [], cues = [], cells = [], stops } = {}) {
   return { w, log, gags, snap, run, rows };
 }
 
-test('the names keep their numbers, and wave 1 has its four', () => { assert.deepEqual(Object.keys(GAGS), GAG_IDS.slice(0, 4)); assert.equal(new Set(GAG_IDS).size, 17); });
+test('the names keep their numbers, and every one of them has its gag', () => {
+  assert.deepEqual(Object.keys(GAGS).sort(), [...GAG_IDS].sort()); assert.deepEqual(GAG_IDS.slice(0, 5), ['hutches', 'queue', 'single file', 'lend', 'barrows']);
+  assert.equal(new Set(GAG_IDS).size, 17); });
 test('an ordinary slot has no gag at all', () => {
   const { gags, run, snap } = stage(); for (let s = 0; s < 84; s++) if (s !== 3) assert.equal(gags.at(s).length, 0, `slot ${s}`); run(20, 21, 3); assert.equal(snap.sets.n, 0); assert.equal(snap.beasts.n, 0);
 });

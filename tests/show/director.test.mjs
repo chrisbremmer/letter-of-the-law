@@ -1,7 +1,7 @@
 // The plan and the pace of the week (CONTRACTS 10.2, 10.3). Run: node --import ./tests/shell/three-in-node.mjs --test "tests/show/*.test.mjs"
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as fx from '../fixtures/week.mjs';
+import * as fx from '../fixtures/small.mjs';
 import { snapshot as filled } from '../fixtures/snapshot.mjs';
 import { createLog } from '../../game/sim/records.js';
 import { plan, hourIn, darkness, createDirector } from '../../game/show/director.js';
@@ -49,7 +49,7 @@ test('with reduced motion nothing travels', () => { for (const [w, stops] of wee
 function theatre(result = fx.weekResult(), more = {}) {
   const told = { stops: [], days: [], ends: 0, shots: [], modes: [], applied: 0, captures: 0, seen: null };
   const stage = { shot: (name, o) => told.shots.push({ name, ...o }), apply: (s) => { told.applied++; told.seen = s; }, capture: async () => { told.captures++; return null; } };
-  const staging = () => ({ fill(s, slot, dt, mode) { told.modes.push(mode); const f = filled(); s.people.marks.set(f.people.marks); s.people.look.fill(-1); s.people.x.set(f.people.x); s.people.z.set(f.people.z); s.beasts.n = 0; } });
+  const staging = () => ({ fill(s, slot, dt, mode) { told.modes.push(mode); const f = filled(); s.people.marks.set(f.people.marks.map((m) => m & ~32)); s.people.look.fill(-1); s.people.x.set(f.people.x); s.people.z.set(f.people.z); s.beasts.n = 0; } });
   const log = createLog([result.log]), d = createDirector({ stage, staging, log: () => log, code: () => 1234, onStop: (s) => told.stops.push(s.id), onDay: (x) => told.days.push(x), onEnd: () => told.ends++, ...more });
   const run = (seconds) => { for (let t = 0; t < seconds; t += 1 / 60) d.frame(1 / 60); };
   return { d, told, run, result };

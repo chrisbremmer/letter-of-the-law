@@ -5,7 +5,7 @@
 ## Running now
 | Run | What | When it ends |
 |---|---|---|
-| `wf_e4393a0e-abe` | Wave 1, the playable week: 22 builders, joiner, up to three rounds of testers and fixes | Review, commit, start wave 2 |
+| `lotl-join-and-play` | Join the week; then testers on a frozen copy (`tmp/play-<n>`) while `w2:plug` connects the wave 2 pieces; fixes; up to three rounds. Replaces the end of `wf_e4393a0e-abe`, stopped at 02:28 because its last builder kept retesting code that others were changing. All builders' reports: `tmp/join/REPORTS.md` | Look at it, commit, make a private artifact |
 | `lotl-film-foes-finish` | Early wave 2: opening film, constable, schemer, motion, light, then speed and an art critic | Commit; pass the plug-in notes to the wave 2 joiner |
 | `lotl-plain-english` | A precise grammar in front of the statistical reader; honest doubt; two fresh typists. Also brings the tuned `lab/clerk` into `game/clerk` | Commit |
 | `lotl-five-weeks` | Loan, letters, mercy, weeks 2 to 5, schemer wired in, then a balance tester | Commit |
