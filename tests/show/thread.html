@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Bench: the thread on the real stage, with a real week and the real case card. After ?: code=1234, laws=a|b (typed, one a week),
+     stop=1 (which stop of the last week), phone, still. window.step(name) presses a button of the thread. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bench: the thread</title>
+<link rel="stylesheet" href="../../game/ui/style.css"><style>html,body{margin:0;background:#222}#s{position:fixed;inset:0;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script></head>
+<body><canvas id="s"></canvas><div id="ui"></div>
+<script type="module">
+const q = new URLSearchParams(location.search), phone = q.has('phone'), still = q.has('still'); if (still) document.documentElement.dataset.motion = 'off';
+const [{ play }, { createStage }, { createDirector }, { createThread }, access, cards] = await Promise.all([import('../tale/weeks.mjs'),
+  import('../../game/stage/stage.js'), import('../../game/show/director.js'), import('../../game/show/thread.js'),
+  import('../../game/ui/access.js'), import('../../game/ui/cards.js')]);
+const laws = (q.get('laws') ?? 'Stop paying for rats.').split('|'), town = play({ code: Number(q.get('code') ?? 1234), laws }), { log } = town;
+const { result } = town.weeks.at(-1), stops = result.stops, n = Math.min(stops.length - 1, Number(q.get('stop') ?? stops.length - 1)), stop = stops[n];
+const stage = await createStage(document.getElementById('s'), { tier: phone ? 'phone' : 'high' }); await stage.whole;
+const root = document.getElementById('ui'), reduced = access.reduced, common = { stage, reduced, phone, log: () => log, code: () => 1234 };
+const director = createDirector(common), game = { state: { screen: 'card', stops, stop: n, result, book: result.book, panel: null }, do() {}, on() {} };
+document.body.append(Object.assign(document.createElement('div'), { id: 'live' }));
+cards.mount(root, game, stage); const thread = createThread({ ...common, director: () => director, result: () => result, root, paper: { ...access, bust: cards.bust } });
+director.play(result, stops); director.seek(stop.slot, { at: stop.id }); director.frame(0); stage.render(0); director.seek(stop.slot, { at: stop.id });
+// what ui/cards.js has to do: one link in the foot of the case card
+const offer = thread.offer(stop), foot = root.querySelector('.leaf.case .foot'); if (offer) foot.prepend(access.link(offer.ask, () => thread.open(stop), { id: 'pull' }));
+let before = performance.now(); window.run = (ms) => { for (let t = 0; t < ms; t += 33) { (thread.on ? thread : director).frame(1 / 30); stage.render(1 / 30); } };
+const loop = (t) => { const dt = Math.min(0.05, (t - before) / 1000); before = t; if (!window.manual) { (thread.on ? thread : director).frame(dt); stage.render(dt); } requestAnimationFrame(loop); };
+const copy = (o) => JSON.stringify(o, (k, v) => (k === 't' ? 0 : ArrayBuffer.isView(v) ? [...v].map((x) => Math.round(x * 1e4)) : v));
+Object.assign(window, { thread, director, stage, stop, offer, photo: () => ({ slot: director.slot, state: director.state, segs: director.segments.length, snap: copy(director.snapshot), focus: document.activeElement?.id || document.activeElement?.className, inert: root.querySelectorAll('[inert]').length }) });
+requestAnimationFrame(loop); window.__ready = true;
+</script></body></html>

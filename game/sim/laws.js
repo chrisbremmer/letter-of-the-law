@@ -11,6 +11,7 @@
 // 0 to 29, and carries blame: one typed law may be several engine laws, and a card blames the typed one. `key` is its id, for anything kept longer.
 import { SPOTS } from './data.js';
 import { H, ROLE_NAMES, plays, household } from './features.js';
+import { PENALTIES } from './penalties.js';
 
 export const VERBS = ['work', 'make', 'sell', 'swap', 'buy', 'gift', 'lend', 'gather', 'breed', 'release', 'surrender', 'report',
   'hire', 'dismiss', 'operate', 'export', 'import', 'steal', 'queue', 'hold', 'dwell', 'reside', 'employ', 'let', 'evict', 'roam'];
@@ -21,8 +22,9 @@ const SEIZED = new Set(['import', 'export']);        // caught at the gangway, t
 const PAID = new Set(['work']);                      // the other party sets the price, so the other party answers for it
 const FACTS = { trade: 'names', place: 'names', moneyOver: 'number', moneyUnder: 'number', jobless: 'flag', homeless: 'flag' };
 const WHOM = { ...FACTS, role: 'roles' }, EXCEPT = { ...WHOM, good: 'goods', spots: 'spots', when: 'when', days: 'days' }, NARROW = ['good', 'spots', 'when', 'days'];
-const KEYS = ['id', 'statute', 'text', 'effect', 'on', 'who', 'exempt', 'when', 'days', 'place', 'spots', 'each', 'amount', 'percent', 'over', 'limit', 'period', 'fine', 'enforce', 'flat'];
+const KEYS = ['id', 'statute', 'text', 'effect', 'on', 'who', 'exempt', 'when', 'days', 'place', 'spots', 'each', 'amount', 'percent', 'over', 'limit', 'period', 'fine', 'pen', 'reward', 'enforce', 'flat'];
 const NUMBERS = { amount: [0, 2000], percent: [0, 100], over: [0, 1e5], limit: [0, 1e5], fine: [0, 2000], enforce: [0, 1] };
+const STEP = ['kind', 'sum', 'pct', 'n', 'goods', 'to'], SHARES = ['victim', 'informer', 'constable'];           // one step of `pen`, and who may be paid out of it
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const plain = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const some = (a, test) => Array.isArray(a) && a.length > 0 && a.every(test);
@@ -86,6 +88,10 @@ export function validate(l, data) {
   if (l.when !== undefined && !isWhen(l.when)) bad.push('when');
   if (l.days !== undefined && !isDays(l.days)) bad.push('days');
   if (l.period !== undefined && !['day', 'week'].includes(l.period)) bad.push('period');
+  const upTo = (v, hi) => v === undefined || (typeof v === 'number' && v >= 0 && v <= hi), paid = to => to === undefined || SHARES.includes(to) || (Array.isArray(to) && to.length > 0);
+  const step = s => plain(s) && PENALTIES.includes(s.kind) && Object.keys(s).every(k => STEP.includes(k)) && upTo(s.sum, 2000) && upTo(s.pct, 1000) && upTo(s.n, 999) && (s.goods === undefined || isGoods(s.goods)) && paid(s.to);
+  if (l.pen !== undefined) { if (!(some(l.pen, step) && l.pen.length <= 3)) bad.push('pen'); else for (const s of l.pen) if (Array.isArray(s.to)) s.to.forEach(f => { if (Object.keys(plain(f) ? f : { x: 1 }).length) facts(f, 'to', WHOM); }); }
+  if (l.reward !== undefined && !(plain(l.reward) && Object.keys(l.reward).length === 1 && ((l.reward.sum !== undefined && upTo(l.reward.sum, 2000)) || (l.reward.pct !== undefined && upTo(l.reward.pct, 100))))) bad.push('reward');
   for (const [k, [lo, hi]] of Object.entries(NUMBERS)) if (l[k] !== undefined && !(typeof l[k] === 'number' && l[k] >= lo && l[k] <= hi)) bad.push(k);
   if (['tax', 'subsidy'].includes(l.effect) && l.amount === undefined && l.percent === undefined) bad.push('amount');
   if (['cap', 'floor', 'license'].includes(l.effect) && l.amount === undefined) bad.push('amount');
@@ -97,6 +103,8 @@ export function validate(l, data) {
 // main, key: position and id of the law most to be feared; keep the key, never the position.  p, fine, enforce: that law's odds.  maxQty: what is left on the ration card.
 const blank = () => ({ seize: false, money: 0, illegal: false, penalty: 0, risk: 0, push: 0, cap: Infinity, floor: 0, maxQty: Infinity, touched: 0, p: 0, fine: 0, enforce: 1, main: -1, key: '', parts: null });
 const NOTHING = Object.freeze(blank()), NONE = Object.freeze([]);
+/** What somebody who tells on another may hope for from this law. */
+const tipOf = l => (l.reward === undefined ? 0 : l.reward.sum ?? l.reward.pct / 100 * (l.fine || 20)) + (l.pen?.some(s => s.to === 'informer') ? 0.5 * (l.fine || 20) : 0);
 const subject = l => JSON.stringify([l.effect, l.on, l.period, l.each]);
 export class LawBook {
   constructor(data) {
@@ -112,7 +120,13 @@ export class LawBook {
     this.broke = false;    // a town that has used up its credit pays nothing, and its constables work half-heartedly
     this.load = 1;         // share of the usual vigilance left when constables are run off their feet
     this.bits = 0;         // statutes that touched anything assessed since the caller last cleared this
-    this.day = 0; this.wd = 0; this.anytime = false; this.telling = false; this.ctx = { book: this, place: 0, good: -1, slot: -1 }; this.index();
+    this.day = 0; this.wd = 0; this.anytime = false; this.telling = false; this.at = 0;
+    this.verb = ''; this.good = -1; this.qty = 0; this.price = 0; this.slot = -1; this.side = 0;                // the act being weighed, for penalties that depend on it. Kept only while `penal`
+    this.now = null;       // the breach commit() has just been told of, for the sentence that may follow
+    this.teller = -9;      // who last told the constable something
+    this.asked = null;     // the law somebody was last asked about by name
+    this.full = false;     // no bed left in the lock-up, as everybody can see. Renewed every two hours
+    this.ctx = { book: this, place: 0, good: -1, slot: -1 }; this.index();
   }
   /**
    * Replace the whole book. A law kept from before (same id) keeps its start day, licences and running counts; one that now counts
@@ -131,7 +145,7 @@ export class LawBook {
         placeIx: l.place ? this.data.PLACES.findIndex(q => q.name === l.place) : -1, spots: l.spots || 0, quarters: quartersOf(l.spots || 0),
         exempt: list ? null : l.exempt, lets: list ? l.exempt.map(e => ({ ...e, ...this.hours(e), goodSet: this.numbers(e.good), spots: e.spots || 0, quarters: quartersOf(e.spots || 0), narrow: NARROW.some(k => e[k] !== undefined) })) : null,
         counts: acts && (l.effect === 'ration' || l.effect === 'require' || l.period !== undefined), daily: l.period === 'day',
-        used: kept ? kept.used : new Map(), last: kept ? kept.last : new Map(), issued: this.sold.get(key) || 0, since: kept ? kept.since : day };
+        tip: tipOf(l), cases: was ? was.cases : new Map(), used: kept ? kept.used : new Map(), last: kept ? kept.last : new Map(), issued: this.sold.get(key) || 0, since: kept ? kept.since : day };
     });
     this.base = base; this.index();
   }
@@ -151,10 +165,11 @@ export class LawBook {
     this.shared = orNull(states.filter(l => l.each));                                                          // laws that count by the house, not by the head
     this.premises = orNull((this.by.hold || []).filter(l => l.who?.trade && !l.each));                         // a law about what named trades keep reaches their shops as well
     for (const l of this.laws) l.byTrade = trades(l).some(w => w.trade);                                       // would another trade in the register change what it does?
+    this.penal = this.laws.some(l => l.pen !== undefined || l.reward !== undefined);                             // is any penalty more than a plain fine?
     this.dole = this.laws.some(l => trades(l).some(w => w.jobless !== undefined));
   }
   /** The law with this id, if it is still in force. A breach remembers the id, and is judged a day later, perhaps by a new book. */
-  law(key) { return this.keys.get(key); }
+  law(key) { return this.asked = this.keys.get(key); }
   /** The statute with this id: { id, bit, news, laws }. */
   statute(id) { return this.statutes.find(s => s.id === id); }
   /** An errand in two: what is also in `some`, or null if nothing is, and the rest. */
@@ -169,13 +184,13 @@ export class LawBook {
   }
   /** An independent copy, for a fork of the town. The caller sets `town`. */
   copy() {
-    const B = new LawBook(this.data); B.laws = this.laws.map(l => ({ ...l, used: new Map(l.used), last: new Map(l.last) })); B.sold = new Map(this.sold);
+    const B = new LawBook(this.data); B.laws = this.laws.map(l => ({ ...l, used: new Map(l.used), last: new Map(l.last), cases: new Map(l.cases) })); B.sold = new Map(this.sold);
     B.base = this.base; B.only = this.only; B.off = this.off; B.bits = this.bits; B.anytime = this.anytime; B.telling = this.telling; B.follow(this); B.town = null; B.index(); return B;
   }
   /** A book of the laws as they would be without this Monday's change, for asking why. It is never charged for, and never counts. */
   past(laws, base) { const B = new LawBook(this.data); B.follow(this); B.sold = new Map(this.sold); B.set(laws, base, this.day); return B; }
   /** Bring an old book up to this one's day before asking it anything. */
-  follow(book) { this.day = book.day; this.wd = book.wd; this.load = book.load; this.broke = book.broke; this.town = book.town; return this; }
+  follow(book) { this.day = book.day; this.wd = book.wd; this.load = book.load; this.broke = book.broke; this.full = book.full; this.town = book.town; return this; }
   any(verb) { return this.by[verb] !== undefined; }
   /** Could a law touch this kind of dealing in this good, by whatever name or in whatever form? */
   near(verb, g) { const c = this.close[verb]; return c !== undefined && c[g] === 1; }
@@ -216,7 +231,9 @@ export class LawBook {
    * For a law that counts by the house, qty is still what this person has: the others' share is added here.
    */
   assess(verb, who, g, mine, price, slot, place, covert, noise, brain = who, side = 0, mask = 0) {
-    const a = this.list(verb, g); if (a === undefined || this.data.PLACES[place & 3].outside) return NOTHING; let out = null;
+    const a = this.list(verb, g); if (a === undefined || this.data.PLACES[place & 3].outside) return this.penal ? this.under(verb, who, null, place) : NOTHING; let out = null; this.at = place;
+    if (this.penal && verb === 'roam' && who.exile && who.house < 0) return NOTHING;                          // past the stone, wherever the town thinks they sleep
+    if (this.penal) { this.verb = verb; this.good = g; this.qty = mine; this.price = price; this.slot = slot; this.side = side; if (this.telling) this.now = null; }
     for (let j = 0; j < a.length; j++) {
       const l = a[j], stake = SEIZED.has(verb) ? mine * price : 0; if ((mask && !errand.has(mask, l)) || this.asleep(l) || !this.hits(l, verb, who, g, slot, place, noise)) continue;
       const other = PAID.has(verb), priced = l.effect === 'cap' || l.effect === 'floor'; if (side === 1 && !priced) continue;
@@ -233,14 +250,23 @@ export class LawBook {
         case 'ration': { const left = Math.max(0, l.limit - had); if (left < out.maxQty) out.maxQty = left; if (qty > left + 1e-9) this.breach(out, l, who, brain, covert, slot, stake); break; }
         case 'require':
           if (!l.counts || STATES.has(verb)) { if (qty < l.limit) this.breach(out, l, who, brain, covert, slot, stake); }
-          else if (had < l.limit && !covert) out.push += this.fear(l.fine, brain, 0.4 * l.enforce) / l.limit * Math.min(qty, l.limit - had);
+          else if (had < l.limit && !covert) out.push += this.fear(this.sting(l, who, brain), brain, 0.4 * l.enforce) / l.limit * Math.min(qty, l.limit - had);
           break;
         case 'license': if (qty > 0 && !(who.permits && who.permits.has(l.key))) this.breach(out, l, who, brain, covert, slot, stake); break;
         default: if (qty > 0 && had + qty > over + 1e-9) this.breach(out, l, who, brain, covert, slot, stake);           // a ban; `over` allows that much
       }
     }
-    return out === null ? NOTHING : out;
+    return this.penal ? this.under(verb, who, out, place) : out === null ? NOTHING : out;
   }
+  /** What sentences still running, and rewards for telling, make of an act: a shop that has been shut stays shut, inside the boundary and under that name. */
+  under(verb, who, out, place) {
+    if (verb === 'operate' && who.shutTill > this.day && !this.data.PLACES[place & 3].outside) {
+      const l = this.keys.get(who.shutBy); if (l !== undefined && !this.asleep(l)) { out ??= blank(); out.touched |= 1 << l.bit; this.bits |= 1 << l.bit; out.penalty += 1000; if (out.main < 0) out.main = l.i; } }
+    if (verb === 'report' && this.asked?.tip > 0) { out ??= blank(); out.push += this.asked.tip; }
+    return out ?? NOTHING;
+  }
+  /** What this law's penalty is worth avoiding, in coins, to this person in this act. */
+  sting(l, who, brain) { return l.pen === undefined ? l.fine : H.dread(this, l, who, brain); }
   /** How a fine looks to this person: bold people shrug, and anybody lately caught takes more care. */
   fear(sum, brain, p) { return p * sum * (1.6 - brain.daring) * (1 + (brain.wary || 0)); }
   /**
@@ -248,8 +274,10 @@ export class LawBook {
    * One catch brings one fine, the heaviest that applies, so piling up copies of a law adds nothing. Conscience weighs half when the name on it is another's.
    */
   breach(out, l, who, brain, covert, slot, stake = 0) {
-    const p = 0.4 * l.enforce * this.load * (this.broke ? 0.4 : 1) * (covert ? (slot >= 10 || (slot >= 0 && slot <= 2) ? 0.12 : 0.3) : 1), risk = this.fear(l.fine, brain, p) + p * stake;
-    if (out.main < 0 || risk > out.risk) { out.risk = risk; out.p = p; out.fine = l.fine; out.seize = stake > 0; out.enforce = l.enforce; out.main = l.i; out.key = l.key; }
+    const p = 0.4 * l.enforce * this.load * (this.broke ? 0.4 : 1) * (covert ? (slot >= 10 || (slot >= 0 && slot <= 2) ? 0.12 : 0.3) : 1) * (H.eye === null ? 1 : H.eye(this, l, who, brain, slot, this.at)), risk = this.fear(this.sting(l, who, brain), brain, p) + p * stake;
+    // the standing order gives way to a law whose penalty is of another kind, even where that is feared less
+    if (out.main < 0 || risk > out.risk || (l.pen !== undefined && out.main < this.base && l.i >= this.base)) { out.risk = risk; out.p = p; out.fine = l.fine; out.seize = stake > 0; out.enforce = l.enforce; out.main = l.i; out.key = l.key;
+      if (this.telling && this.penal) { this.now = l.pen === undefined && l.reward === undefined ? null : { key: l.key, who: who.id, verb: this.verb, good: this.good, qty: this.qty, price: this.price, place: this.at, slot, side: this.side }; if (this.now !== null) l.cases.set(who.id, this.now); } }
     out.illegal = true; out.penalty = out.risk + brain.honesty * (covert ? 2 : 3) * (brain.id === who.id ? 1 : 0.5);
   }
   /** Add to the running count of every law that keeps one, but only where, when and for whom that law applies. */
@@ -264,7 +292,8 @@ export class LawBook {
   }
   /** What duties left undone last time would cost, in a week, somebody with these facts. */
   owing(who, place) {
-    let s = 0; for (const l of this.laws) if (l.counts && l.effect === 'require' && !this.asleep(l) && this.covers(l, who, place)) { this.bits |= 1 << l.bit; if ((l.last.get(who.id) || 0) < l.limit) s += this.fear(l.fine, who, 0.4 * l.enforce) * (l.daily ? 7 : 1); }
+    this.qty = this.side = 0; this.good = this.verb = -1;
+    let s = 0; for (const l of this.laws) if (l.counts && l.effect === 'require' && !this.asleep(l) && this.covers(l, who, place)) { this.bits |= 1 << l.bit; if ((l.last.get(who.id) || 0) < l.limit) s += this.fear(this.sting(l, who, who), who, 0.4 * l.enforce) * (l.daily ? 7 : 1); }
     return s;
   }
 }

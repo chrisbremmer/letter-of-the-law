@@ -81,7 +81,7 @@ function ideas(event, r, g) {
   } else if (g.field === 'when') {
     if (r.when.hours) { const [a, b] = r.when.hours, long = (b - a + 24) % 24; if (long <= 18) out.push({ ...structuredClone(r), when: { ...r.when, hours: [(a + 22) % 24, (b + 2) % 24] } }); }
   } else out.push(g.wouldCover);
-  if (r.do === 'ban' && pen.kind === 'fine' && pen.n < 200) out.push({ ...structuredClone(r), pen: { ...pen, n: Math.min(200, Math.max(20, pen.n * 5)) } });
+  if (r.do === 'ban' && pen.kind === 'fine' && (pen.unit ?? 'coin') === 'coin' && pen.n < 200) out.push({ ...structuredClone(r), pen: { ...pen, n: Math.min(200, Math.max(20, pen.n * 5)) } });
   return out;
 }
 /** How many people did it in the week just run. */

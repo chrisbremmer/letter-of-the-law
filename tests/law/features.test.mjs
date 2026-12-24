@@ -21,6 +21,10 @@ const LAWS = {
   gauge: ['cap work amt=4h/day pen=fine:10', did('work'), true],
   be: ['ban loiter h=22-6 pen=fine:20', (e) => e.verb === 'work' && night(e), true],
   age: ['ban work who=elder pen=fine:20', (e) => e.verb === 'work' && e.r.age >= 60, true],
+  sentence: ['ban sell ale pen=jail:3', did('sell', 'ale'), true],
+  ladder: ['ban sell ale pen=warn,fine:6,jail:3', did('sell', 'ale'), true],
+  purse: ['ban sell ale pen=fine:50%>poor rew=2', did('sell', 'ale'), true],
+  kind: ['ban sell ale pen=fine:3i~cake', did('sell', 'ale'), true],
   strays: ['ban release rat pen=fine:300', did('release', 'rat'), true, breeders],
 };
 for (const [f, [short, count, less, town = quiet]] of Object.entries(LAWS)) test(`${f}: ${short}`, () => {
@@ -50,8 +54,8 @@ test('a duty: the hands have done what their shop did', () => {
 });
 test('runs() says no to what was tried and only brought fines, and to what translate.js cannot write', () => {
   const ok = (s) => { const r = fromShort(s)[0]; assert.deepEqual(validateRule(r), [], s); return runs(r).ok; };
-  for (const s of ['require own cat amt=1i#household', 'cap own chicken amt=1i#household', 'ban sell gin at=square,tavern', 'ban sell ale un.obj=gin&h=18-20', 'ban buy ale who=worker,tenant', 'ban work d=market_day', 'cap raise bread amt=1c', 'require open who=tavernkeeper h=6-10', 'require attend at=home h=20-6',
+  for (const s of ['require own cat amt=1i#household', 'cap own chicken amt=1i#household', 'ban sell gin at=square,tavern', 'ban sell drink un.obj=gin&h=18-20', 'ban buy ale who=worker,tenant', 'ban work d=market_day', 'cap raise bread amt=1c', 'require open who=tavernkeeper h=6-10', 'require attend at=home h=20-6',
     'ban buy bread if=qty>2/day', 'ban work who=elder', 'cap sell bread amt=75%@usual', 'ban own chicken at=hook_street', 'ban own chicken at=docks']) assert.ok(ok(s), s);
   for (const s of ['cap own bucket amt=3i#street', 'ration - bread amt=2i/day#household', 'ban own rat who=merchant', 'require breed cat', 'require hire', 'cap sell bread amt=10i/day', 'cap open amt=6h/day', 'ban enter at=tavern', 'require attend at=church d=sun', 'ban work who=child', 'ban sell gin if=age<18', 'ban sell grain if=stock:grain<100',
-    'ban raise goods', 'ban release rat un.that=loose', 'ban sell bread pen=jail:3', 'ban custom words="walk on the left"', 'ban sell ale is=drunk', 'ban noise at=home', 'subsidise amt=10c/week who=guard', 'ban own chicken at=courthouse', 'cap hire amt=3p']) assert.ok(!ok(s), s);
+    'ban raise goods', 'ban release rat un.that=loose', 'ban custom words="walk on the left"', 'ban sell ale is=drunk', 'ban noise at=home', 'subsidise amt=10c/week who=guard', 'ban own chicken at=courthouse', 'cap hire amt=3p']) assert.ok(!ok(s), s);
 });

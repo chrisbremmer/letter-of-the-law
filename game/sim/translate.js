@@ -7,6 +7,7 @@
 import DATA, { FIRMS, GOODS, LETTING, RECIPES, SPOTS, spotMask } from './data.js';
 import { MAX_PARTS, validate } from './laws.js';
 import { ROLE_NAMES } from './features.js';
+import { TERM, reaches, suits } from './penalties.js';
 import { ACT, OBJ, PLACE, STATE, STREETS, THAT, WHO } from '../clerk/words.js';
 import { objs, parts, settle } from '../clerk/rules.js';
 import { count, money } from '../story/text.js';
@@ -65,7 +66,7 @@ const NOTE = {
   dawn: 'That is settled at daybreak. I cannot set it by the hour.',
     inside: 'I cannot tell what is done at home from what is done at work.',
   share: 'Nothing is paid for that, so I cannot take a share of it.', house: 'Nothing is let in this town but houses.',
-  one: 'I can ask for one kind of thing at a time.', reward: 'I have left out the reward for reporting it.',
+  one: 'I can ask for one kind of thing at a time.', reward: 'I can only reward in money. I have left out the reward for reporting it.',
 };
 const COND = { price: 'I cannot make a law wait on a price.', stock: 'I cannot make a law wait on a stock.',
   qty: 'I cannot count that far for a condition.',
@@ -106,20 +107,44 @@ function blocks(t) {
 }
 
 // ---- the penalty ----------------------------------------------------------------------------------------------------------------
-/** The fine in engine coins. Anything else the engine cannot do yet becomes one, and is named. */
-function fineOf(t) {
-  const { r } = t; let pens = [].concat(r.pen ?? SIX);
-  if (pens.length > 1) {
-    const f = pens.find((x) => x.kind === 'fine' && x.unit !== 'item' && x.unit !== 'pct');
-    if (f) { t.drop('I count one offence at a time. The first fine stands for all.'); pens = [f]; }
-  }
-  let p = pens[0];
-  if (pens.length > 1 || (p.kind !== 'fine' && p.kind !== 'warn')) { t.drop('I can only fine, for now. I have put six shillings.');
+/** Who gets a fine or the goods, as sim/penalties.js wants it: nothing for the town, a word, or a list of facts. */
+function payee(t, p) {
+  const { to } = p; if (!to || to === 'town') return {};
+  if (!reaches(t.r, to, ROLE_NAMES)) {
+    t.drop(`I cannot ${to === 'victim' ? 'tell who was wronged' : 'find whoever is to have it'}. It goes to the town.`); return {}; }
+  if (to === 'victim') return { to }; if (to === 'informer' || to === 'finder') return { to: 'informer' };
+  return { to: to === 'guard' ? 'constable' : people(t, STATE[to] ? { is: [to] } : { who: [to] }, true) };
+}
+/** One step of a penalty: [as the read-back should have it, as the engine wants it]. */
+function stepOf(t, p) {
+  if (!suits(t.r, p)) {
+    t.drop(p.kind === 'fine' ? `I cannot collect ${OBJ[p.good].many}. I have put six shillings.`
+      : p.kind === 'close' ? 'There is no shop to shut in that. I have put six shillings.'
+        : 'There is nothing to take in that. I have put six shillings.');
     p = SIX; }
-  else if (p.unit === 'item') { t.drop('I can only fine in money. I have put six shillings.'); p = SIX; }
-  else if (p.unit === 'pct') { t.drop('I can only fine a fixed sum. I have put six shillings.'); p = SIX; }
-  if (p.to) { if (p.to !== 'town') t.drop('Fines go to the town.'); p = omit(p, 'to'); }
-  r.pen = { ...p }; return p.kind === 'warn' ? 0 : coins(p);
+  const to = payee(t, p), said = to.to || p.to === 'town' ? p : omit(p, 'to');
+  if (p.kind !== 'fine') { const n = p.n ?? TERM[p.kind];
+    return TERM[p.kind] ? [{ kind: p.kind, n }, { kind: p.kind, n }] : [said.n ? omit(said, 'n') : said, { kind: p.kind, ...to }]; }
+  if (p.unit === 'item') return [said, { kind: 'fine', goods: OBJ[p.good].goods, n: p.n, ...to }];
+  if (p.unit !== 'pct') return [said, { kind: 'fine', sum: coins(p), ...to }];
+  if (t.verbs.some((v) => FREE.has(v))) t.figure('no money changes hands, so the sum is what is in the purse');
+  return [said, { kind: 'fine', pct: p.n, ...to }];
+}
+/**
+ * The penalty of a law. A warning, or one plain fine to the town, is `fine` alone, as the engine has always had it. Anything more is a
+ * list of steps in `pen`, and `fine` is then only what a fixed sum in it comes to, for those who reckon with a fine.
+ */
+function penaltyOf(t) {
+  const { r } = t, steps = [].concat(r.pen ?? SIX).map((p) => stepOf(t, p)), pen = steps.map(([, p]) => p), sums = pen.filter((p) => p.sum);
+  r.pen = steps.length > 1 ? steps.map(([p]) => ({ ...p })) : { ...steps[0][0] };
+  if (pen.length === 1 && pen[0].kind === 'warn') return { fine: 0 };
+  if (pen.length === 1 && pen[0].sum !== undefined && !pen[0].to) return { fine: pen[0].sum };
+  return { fine: sums[0]?.sum ?? coins(SIX), pen };
+}
+/** What whoever tells is to have. Rewards in goods are left out, and named. */
+function rewardOf(t) {
+  const { r } = t, w = r.reward; if (w === undefined) return {}; if (w.good) { delete r.reward; t.drop(NOTE.reward); return {}; }
+  return { reward: w.unit === 'pct' ? { pct: w.n } : { sum: typeof w === 'number' ? w * 2 : coins(w) } };
 }
 
 // ---- the same law in plainer words ---------------------------------------------------------------------------------------------
@@ -443,9 +468,9 @@ function build(t) {
   const { r } = t; if (r.act === 'custom') no(NOTE.custom);
   plainer(t); actAndThing(t);
   const pays = r.do === 'subsidise' || r.do === 'bounty';
-  if (r.reward !== undefined) { delete r.reward; t.drop(NOTE.reward); }
+  if (pays && r.reward !== undefined) { delete r.reward; t.drop(NOTE.reward); }
   if (pays && r.pen) { delete r.pen; t.drop('Nobody can break this law, so I have left out the penalty.'); }
-  const fine = pays ? {} : { fine: fineOf(t) }, by = r.amt?.each;
+  const fine = pays ? {} : { ...penaltyOf(t), ...rewardOf(t) }, by = r.amt?.each;
   if (by === 'person') r.amt = omit(r.amt, 'each');
   else if (by && !(by === 'household' && ['hold', 'dwell'].includes(t.verbs[0]))) {
     if (by !== 'household') no(`I count people and houses. I cannot count by the ${by}.`);

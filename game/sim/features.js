@@ -3,6 +3,7 @@
 // No good, trade or place is named here: a feature reads the law, never a list of cases.
 import { needs } from '../clerk/rules.js';
 import { DOORS, PLACES, SPOTS } from './data.js';
+import { did, dread, found, reaches, sentence, serve, suits, term } from './penalties.js';
 
 const list = (s) => new Set(s.split(' ')), scopes = (r) => [r, ...(r.unless ?? [])], every = (r, test) => scopes(r).every(test), asks = (r, k) => scopes(r).some((s) => s.if?.some((c) => c.k === k));
 /** Who can be told by a duty, and will act on it: tried in the real engine, act by act. Hiring, letting, breeding and evicting only brought fines. */
@@ -11,6 +12,8 @@ const DUTIES = list('work buy drink sell swap make give catch fish kill surrende
 const LIMITS = list('work buy drink export catch fish');
 /** Nobody here is called one of these, or everybody would have to guess who is. */
 const UNKNOWN = list('merchant magistrate'), outside = (at) => !at || at.every((w) => w === 'street' || w === 'town');
+/** People known only by what they did before. */
+const REPEATS = list('thief smuggler'), penalties = (r) => [].concat(r.pen ?? []);
 /** To be out, or not to be at home: the one kind of whereabouts that translate.js can write down so far. */
 const curfew = (r) => (r.do === 'require' ? r.act === 'attend' && r.at?.join() === 'home' && !r.amt : ['ban', 'schedule', 'license'].includes(r.do) && (r.act === 'loiter' ? outside(r.at) : r.act === 'enter' ? !!r.at && outside(r.at) : r.act === 'leave' && r.at?.join() === 'home'));
 /**
@@ -27,6 +30,10 @@ const BUILT = {
   strays: (r) => r.act === 'release' && every(r, (s) => !s.that),
   gauge: (r) => (r.do !== 'cap' || r.amt.unit === 'coin' || r.amt.unit === 'sixpence' || LIMITS.has(r.act)) && every(r, (s) => !s.if || (s === r && s.if.every((c) => weighed(r, c)))),
   be: (r) => curfew(r),
+  sentence: (r) => penalties(r).every((p) => suits(r, p)),
+  ladder: (r) => penalties(r).length > 1 && r.amt?.unit !== 'time' && every(r, (s) => !s.who?.some((w) => REPEATS.has(w))),
+  purse: (r) => r.do !== 'award' && !(r.do === 'tax' && r.to) && penalties(r).every((p) => !p.to || reaches(r, p.to, ROLE_NAMES)),
+  kind: (r) => r.do !== 'subsidise' && !r.amt?.good && !r.for && !r.reward?.good && penalties(r).every((p) => suits(r, p)),
   age: (r) => !asks(r, 'age') && every(r, (s) => !s.who?.includes('child')),
 };
 /** Conditions that translate.js writes down as a limit: "if more than two are bought in a day" is a ration, "if it costs more than" a cap. */
@@ -109,7 +116,7 @@ export function done(town, l, r) {
 }
 /** The reckoning of a duty that is counted, for the free and for those in the cells alike. People are found out as often as anybody else who breaks a law. */
 function duty(town, l) {
-  const B = town.book, good = l.goodSet ? [...l.goodSet][0] : 0;
+  const B = town.book; B.now = null; B.teller = -9; const good = l.goodSet ? [...l.goodSet][0] : 0;
   for (const r of town.R) {
     const home = B.home(r); if (!B.covers(l, r, home) || done(town, l, r) >= l.limit - 1e-9) continue;
     const p = 0.4 * l.enforce * B.load; town.crimes += p; if (town.rnd() < p) town.punish(r, r, good, { fine: l.fine, key: l.key }, l.on.verb[0], home);
@@ -118,6 +125,8 @@ function duty(town, l) {
 }
 
 // ---- strays: a ban on letting beasts loose is kept in silence, so the log has to ask -------------------------------
+/** The hook of every block: sentences being served, and then the log. */
+const slot = (town, h) => { serve(town, h); kept(town, h); };
 /** Early each morning, for the log alone: who would have turned beasts out but for a law, and fed them another week instead? Asked once a week. */
 function kept(town, h) {
   const B = town.book; if (h !== 1 || !town.rec.on || !B.any('release')) return; const bits = B.bits, stamp = town.stamp, told = (town.notes.kept ??= new Map()), week = (town.day / 7) | 0; town.stamp = ++town.serial;
@@ -139,15 +148,17 @@ function kept(town, h) {
  * `town` is always the Town, `r` a resident or stranger, `good` a number, `place` a place code from laws.js where().
  */
 export const H = {
-  found: null,        // (town)  after founding
+  found,              // (town)  after founding
   dawn: null,         // (town)  in dawn(), after the book's newDay()
-  slot: kept,         // (town, h)  first thing in stepSlot(), after dawn
-  term: null,         // (town, r, act, good, slot, place) -> null | { gain, pen, bit }  in put() of choose(). gain is added to the act, pen to what is feared; set B.bits |= 1 << bit
-  did: null,          // (town, r, verb, good, qty, ctx)  end of commit(), also when no law mentions the verb. ctx: { label, price, slot, place, covert, payer }
+  slot,               // (town, h)  first thing in stepSlot(), after dawn
+  term,               // (town, r, act, good, slot, place) -> null | { gain, pen, bit }  in put() of choose(). gain is added to the act, pen to what is feared; set B.bits |= 1 << bit
+  did,                // (town, r, verb, good, qty, ctx)  end of commit(), also when no law mentions the verb. ctx: { label, price, slot, place, covert, payer }
+  eye: null,          // (book, l, who, brain, slot, place) -> number  in breach() of laws.js: times the flat odds of being seen. sim/constable.js
   price: null,        // (town, who, good, ask) -> ask  before deal() describes a sale, in rentDay(), and for a wage (good 0)
   other: null,        // (town, verb, a, b)  a did it, b is the second person: take(), supper(), hiring, rentDay()
-  sentence: null,     // (town, r, payer, law, step) -> bool  in punish(), before the fine. law from B.law(a.key); true: handled, take no fine
+  sentence,           // (town, r, payer, law, step) -> bool  in punish(), before the fine. law from B.law(a.key); true: handled, take no fine
   scope,              // (l, who, ctx) -> bool  called by laws.js alone, for laws whose exceptions are a list
   call,               // (town, r, errand) -> errand  in callOn(), for each person due, after everyone has prepared and before anyone is inspected. Only when B.shared is not null
+  dread,              // (book, l, who, brain) -> coins  in sting() of laws.js: what the penalty of a law with `pen` is worth avoiding
   duty,               // (town, l) -> bool  first thing in settleDuty(). true: it has found and fined whoever is short
 };

@@ -103,8 +103,9 @@ test('what is left out is named, and what cannot be left out stops the law', () 
     'ban sell ale if=stock:grain<3'])
     { let r; try { r = fromShort(s); } catch { continue; } if (validateRule(r[0]).length) continue; const t = T(s);
       assert.equal(t.laws.length, 0, s); assert.equal(t.left.length, 1, s); }
-  const jail = T('ban steal pen=jail:3'); assert.equal(jail.laws[0].fine, 12); assert.match(jail.left[0], /only fine/);
-  assert.deepEqual(jail.rule.pen, { kind: 'fine', n: 6 });
+  const jail = T('ban steal pen=jail'); assert.deepEqual(jail.laws[0].pen, [{ kind: 'jail', n: 3 }]); assert.deepEqual(jail.left, []);
+  assert.deepEqual(jail.rule.pen, { kind: 'jail', n: 3 }); const none = T('ban work pen=seize'); assert.equal(none.laws[0].fine, 12);
+  assert.match(none.left[0], /nothing to take/); assert.deepEqual(none.rule.pen, { kind: 'fine', n: 6 });
   const some = T('ban sell gin who=child,baker'); assert.deepEqual(some.rule.who, ['baker']); assert.equal(some.left.length, 1);
 });
 test('one typed law of several rules', () => {
