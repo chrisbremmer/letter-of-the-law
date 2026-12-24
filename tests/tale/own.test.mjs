@@ -10,7 +10,7 @@ test('where the old law begins on the same Monday, the week is still about what 
   assert.doesNotMatch(JSON.stringify(r.stops), /fits nobody/, 'there is a vicar'); });
 
 test('whoever changes trade to be out of a law, or in it, is on a card', () => {
-  const { result: r, sunday: sun } = play({ code: 1860, offers: true, laws: ['Landlords pay the town 20 shillings a week.'] }).weeks[0], s = r.stops.find((x) => x.dodge === 'register');
+  const { result: r, sunday: sun } = play({ code: 1860, laws: ['Landlords pay the town 20 shillings a week.'] }).weeks[0], s = r.stops.find((x) => x.dodge === 'register');
   assert.ok(s, r.stops.map((x) => x.dodge).join()); assert.match(s.card.did.text, /^Went to the courthouse, and came out an? /); assert.match(sun.got.text, /courthouse/); });
 
 test('a shop that moves its hours into hours that are forbidden too is not stamped legal', () => {
@@ -27,8 +27,8 @@ test('the words of a custom are bent, or left alone', () => {
   assert.equal(bend('whistle').ing, 'whistling'); assert.equal(bend('lie').ing, 'lying'); assert.equal(bend('be nice').many, 'were nice'); });
 
 test('a law that pays in ale is told in pints, and only as many as were handed over', () => {
-  const { weeks: [{ result: r, sunday: sun }], log } = play({ code: 3105, offers: true,
-    laws: ['Anyone who catches a rat in the granary gets a free pint at the tavern'] });
+  const { weeks: [{ result: r, sunday: sun }], log } = play({ code: 3105, laws: [{ text: 'A pint for every rat.',
+    rules: [{ do: 'bounty', act: 'surrender', obj: 'rat', amt: { n: 1, unit: 'item', good: 'ale' }, at: ['granary', 'tavern'] }] }] });
   const given = log.list('GIFT', { d: r.days, from: -1, good: 'ale' }).reduce((n, g) => n + g.n, 0); assert.ok(given > 5, 'no ale was given');
   const own = r.stops.filter((s) => s.law === 'L1'), told = [sun.got.text, ...own.flatMap((s) => [s.card.did.text, s.card.up?.text ?? ''])];
-  assert.ok(told.some((t) => /pints? of ale/.test(t)), told.join()); for (const t of told) assert.doesNotMatch(t, /paid|bought/, t); });
+  assert.ok(told.some((t) => /pints? of ale/.test(t)), told.join()); for (const t of told) assert.doesNotMatch(t, /paid|bought/); });

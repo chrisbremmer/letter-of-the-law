@@ -68,7 +68,7 @@ test('a changed law: the place is given in the words in force, not in the words 
 });
 test('what another law in the book forbids is not missing from this one', () => {
   const t = quiet(1), rec = record('No one may sell cakes.', 'ban sell cake', t), swap = { id: 'L2', rules: fromShort('ban swap cake') };
-  assert.equal(guilty(why('swap', 'cake'), rec).omitted, 'swap'); assert.equal(guilty(why('swap', 'cake'), rec, [rec, swap]), null);
+  assert.equal(guilty(why('swap', 'cake'), rec).wouldCover.act, 'swap'); assert.equal(guilty(why('swap', 'cake'), rec, [rec, swap]), null);
 });
 test('a mend that would empty the chest is not offered while a cheaper one helps', () => {
   const t = breeders(1), rec = record('Two shillings for every rat.', PLAIN, t), e = week(PLAIN, 1).log.list('WHY', { act: 'breed' })[0], had = t.treasury;

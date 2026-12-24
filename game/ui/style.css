@@ -176,6 +176,8 @@ q{unicode-bidi:isolate}
 .case .facts q{font-weight:700}
 .proof{display:inline;text-decoration:underline dotted #2b1c1599 1.5px;text-underline-offset:4px;line-height:inherit;position:relative}
 .proof:after{content:"";position:absolute;inset:-.8rem -.2rem}
+/* the last line's target must not make a sheet that fits scroll by a hair */
+.leaf .body>:last-child .proof:after,.leaf .body>.proof:last-child:after{bottom:-.4rem}
 .proof:hover{color:var(--red);text-decoration-style:solid}
 .ring{position:relative;display:inline;font:inherit;color:var(--red);background:none;padding:.05em .25em;margin:0 .02em;border:2.5px solid var(--red);border-radius:52% 46% 55% 44%/62% 54% 60% 52%;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 button.ring:after{content:"";position:absolute;inset:-.6rem}

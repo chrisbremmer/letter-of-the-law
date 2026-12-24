@@ -118,7 +118,9 @@ const taken = (act) => ({ charm: 6, gag: null, at: (x) => x.e, tally: (x) => (x.
   got: (x) => { const h = habit(ruleOf(x.c.law, act), act), [end, more, when] = tail(x, act);
     return [x.pays && line(`The town paid {n} {sum} for ${h.ing}.`, { n: x.people('CLAIM', { ...mine(x), act }, 'who'),
       sum: x.coins('CLAIM',
-      { ...mine(x), act }, 'paid') }), line(`{n} ${h.many}, and would not have without the law.${end}`, { n: x.crowd(), ...more },
+      { ...mine(x), act }, 'paid') }), x.c.ask(x.q('WHY', x.same, 'distinct', 'who')) === 1 &&
+      line(`{who}, ${h.past[0].toLowerCase()}${h.past.slice(1)}, and would not have without the law.${end}`, { who: x.c.introduce(x.who), ...more }, when),
+      line(`{n} ${h.many}, and would not have without the law.${end}`, { n: x.crowd(), ...more },
         when)]; } });
 /** Somebody left it alone because of the law. The record says what it would have been. */
 const LEFT = { charm: 6, gag: null, at: (x) => x.e, size: (x) => (NIGHT.has(x.e.s) ? 2 : 0),

@@ -7,13 +7,14 @@ import { runs } from '../../game/sim/features.js';
 import { translate, factsOf } from '../../game/sim/translate.js';
 import { sunday } from '../../game/story/stops.js';
 
-// offers: where the clerk has no sheet for the words, take the first law he offers, as a friend would.
-export function play({ code = 1234, laws, trials = false, offers = false }) {
+// A law may also be { text, rules }, for a reading that the test must be sure of.
+export function play({ code = 1234, laws, trials = false }) {
   const term = createTerm({ code, trials }), weeks = []; term.start();
   const clerk = createClerk({ runs, translate, facts: () => factsOf(term.town) });
   for (const typed of laws) {
     if (term.over) break;
-    const read = typed ? clerk.read(typed, term.ctx()) : null, sheet = read?.sheet ?? (offers ? read?.offers[0]?.sheet : null) ?? null, result = term.seal(sheet);
+    const read = !typed ? null : typed.rules ? clerk.fromRules(typed.rules, [], typed.text, 'typed', term.ctx()) : clerk.read(typed, term.ctx());
+    const sheet = read?.sheet ?? null, result = term.seal(sheet);
     weeks.push({ result, sheet, status: read?.status ?? 'left alone', sunday: sunday(result, weeks.map((w) => w.result)) }); }
   return { term, log: term.log, weeks };
 }
