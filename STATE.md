@@ -6,7 +6,7 @@
 | Run | What | When it ends |
 |---|---|---|
 | `wf_e4393a0e-abe` | Wave 1, the playable week: 22 builders, joiner, up to three rounds of testers and fixes | Review, commit, start wave 2 |
-| `wf_724f7385-95b` | `town-port`: first builder of the engine. `w1:engine` waits for `tmp/town-port/BUSY` to go, then reviews | Commit `game/sim` |
+| `lotl-film-foes-finish` | Early wave 2: opening film, constable, schemer, motion, light, then speed and an art critic | Commit; pass the plug-in notes to the wave 2 joiner |
 | `wf_26c3e857-b59` | Newsroom: ten reporters, ten fact-checkers, `story/paper.js`, editor | Commit `game/story/bind`, `tests/writers` |
 | `wf_66f5034b-39d` | Early pieces: built page, newspaper view, statute book and menu, tiles, packed script | Commit `game/ui` |
 | `wf_418f131f-c09` | Last step: `clerk:fix` in `lab/clerk` | Copy newer reader, rules and prompt into `game/clerk`, run `tests/clerk`, mend the read-back faults of CONTRACTS 5.2 |
@@ -30,6 +30,9 @@ Start no new round after 90% of the weekly allowance, or after 18:00 on 24 Decem
 - Agents inside a workflow cannot get messages: settle clashes in `CONTRACTS.md`.
 - `lab/laws/held-final` is the last exam. No builder may read it.
 - three.js 0.187.0 from cdn.jsdelivr.net/npm.
+
+## Notes from the simulation port
+`run(n)` counts weeks. `forkTown` works only at block 0. Heavy taxes on going out, working or keeping things still cause famine; tenants are fined for paying rent; fines start on day one: all tuning for `term`. One prompt-wording test in `tests/shell/claude.test.mjs` fails until the tuned clerk is copied in.
 
 ## Known weak spots
 Ten-week terms are too hard (careful play survived 0 of 5). The clerk without Claude misses its target. Phone start-up (5.4 s against 5) and night rain (16.6 ms) need a quiet machine. Motion has hardly been watched. Live Claude, real phones and the final sound need the owner.
