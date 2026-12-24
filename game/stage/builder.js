@@ -27,7 +27,14 @@ export const mixc = (a, b, t) => { a = hex(a); b = hex(b); return [a[0] + (b[0] 
 export const vary = (c, r, amt = 0.08) => { c = hex(c); const k = 1 + (r() * 2 - 1) * amt, h = (r() * 2 - 1) * amt * 0.5; return [c[0] * k * (1 + h), c[1] * k, c[2] * k * (1 - h)]; };
 
 const TM = new THREE.Matrix4(), ONE = new THREE.Vector3(1, 1, 1);
-const QN = [0, 0, 0]; // the normal quad() is working on
+const QN = [0, 0, 0], LP = [0, 0, 0], LN = [0, 0, 0]; // what quad() and lathe() are working on
+const TURNS = new Map();
+/** Cosines and sines of one turn of the lathe. The same few are wanted a hundred thousand times. */
+export function turn(seg, arc, a0) {
+  const key = arc === Math.PI * 2 && !a0 ? seg : `${seg} ${arc} ${a0}`; let t = TURNS.get(key); if (t) return t; t = [new Float64Array(seg + 1), new Float64Array(seg + 1)];
+  for (let k = 0; k <= seg; k++) { const a = a0 + arc * k / seg; t[0][k] = Math.cos(a); t[1][k] = Math.sin(a); }
+  if (TURNS.size < 400) TURNS.set(key, t); return t;
+}
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -39,13 +46,13 @@ export class Builder {
   constructor(seed = 1, cap = 1 << 16) {
     this.r = rng(seed); this.n = 0; this.ni = 0; this.cap = cap; this.icap = cap * 2;
     this.pos = new Float32Array(cap * 3); this.nor = new Int8Array(cap * 4); this.col = new Uint8Array(cap * 4);
-    this.uv = new Float32Array(cap * 3); this.rect = new Float32Array(cap * 4); this.mat = new Uint8Array(cap * 4); this.bon = new Float32Array(cap);
+    this.uv = new Float32Array(cap * 3); this.rect = new Uint16Array(cap * 4); this.mat = new Uint8Array(cap * 4); this.bon = new Float32Array(cap);
     this.idx = new Uint32Array(this.icap);
     this.pool = [new THREE.Matrix4()]; this.depth = 0; this.m = this.pool[0];
     this.c = [1, 1, 1]; this.layer = 0; this.rough = 0.6; this.metal = 0; this.wear = 0.5; this.bone = 0; this.ou = 0; this.ov = 0; this.seed = 0; this.lamps = []; this.q = 1; this.atlas = null; this.site = -1; // site: whose windows and lamps these are, an id of data/sites.js. q < 1 turns coarser work for distance versions
   }
-  grow() {
-    this.cap *= 2;
+  grow(to = this.cap * 2) {
+    this.cap = to;
     const g = (a, k) => { const b = new a.constructor(this.cap * k); b.set(a); return b; };
     this.pos = g(this.pos, 3); this.nor = g(this.nor, 4); this.col = g(this.col, 4); this.uv = g(this.uv, 3); this.rect = g(this.rect, 4); this.mat = g(this.mat, 4); this.bon = g(this.bon, 1);
   }
@@ -73,16 +80,25 @@ export class Builder {
   world(x, y, z) { return new THREE.Vector3(x, y, z).applyMatrix4(this.m); }
   lamp(x, y, z, color, power, radius) { const p = this.world(x, y, z); this.lamps.push({ p, color: hex(color), power, radius }); }
   newGrain() { this.ou = this.r() * 7; this.ov = this.r() * 7; this.seed = this.r(); }
+  // nine tenths of all carving time once passed through here: no garbage, and the colour is worked out once for each pot of paint
   vert(p, n, u, v, edge = 0, rx = 50, ry = 50, rw = 100, rh = 100) {
     if (this.n >= this.cap) this.grow();
-    const i = this.n++, e = this.m.elements, [x, y, z] = p;
-    this.pos[i * 3] = e[0] * x + e[4] * y + e[8] * z + e[12]; this.pos[i * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; this.pos[i * 3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
-    let a = e[0] * n[0] + e[4] * n[1] + e[8] * n[2], b = e[1] * n[0] + e[5] * n[1] + e[9] * n[2], c = e[2] * n[0] + e[6] * n[1] + e[10] * n[2];
-    const l = 127 / (Math.sqrt(a * a + b * b + c * c) || 1); this.nor[i * 4] = a * l; this.nor[i * 4 + 1] = b * l; this.nor[i * 4 + 2] = c * l;
-    const C = this.c; this.col[i * 4] = Math.min(255, Math.sqrt(C[0]) * 255); this.col[i * 4 + 1] = Math.min(255, Math.sqrt(C[1]) * 255); this.col[i * 4 + 2] = Math.min(255, Math.sqrt(C[2]) * 255); this.col[i * 4 + 3] = edge * 255;
-    this.uv[i * 3] = u + this.ou; this.uv[i * 3 + 1] = v + this.ov; this.uv[i * 3 + 2] = this.seed;
-    this.rect[i * 4] = rx; this.rect[i * 4 + 1] = ry; this.rect[i * 4 + 2] = rw; this.rect[i * 4 + 3] = rh;
-    this.mat[i * 4] = this.rough * 255; this.mat[i * 4 + 1] = this.metal * 255; this.mat[i * 4 + 2] = this.layer; this.mat[i * 4 + 3] = this.layer === L.GLASS || this.layer === L.LAMP ? this.site + 1 : this.wear * 255; this.bon[i] = this.bone; // glass and lamps do not wear, so they say whose they are
+    const i = this.n++, i3 = i * 3, i4 = i * 4, e = this.m.elements, x = p[0], y = p[1], z = p[2], P = this.pos, N = this.nor, K = this.col,
+      T = this.uv, R = this.rect, M = this.mat, nx = n[0], ny = n[1], nz = n[2];
+    P[i3] = e[0] * x + e[4] * y + e[8] * z + e[12]; P[i3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
+      P[i3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+    const a = e[0] * nx + e[4] * ny + e[8] * nz, b = e[1] * nx + e[5] * ny + e[9] * nz, c = e[2] * nx + e[6] * ny + e[10] * nz,
+      l = 127 / (Math.sqrt(a * a + b * b + c * c) || 1); N[i4] = a * l; N[i4 + 1] = b * l; N[i4 + 2] = c * l;
+    const C = this.c; if (C !== this.pot) { this.pot = C; this.p0 = Math.min(255, Math.sqrt(C[0]) * 255) | 0;
+      this.p1 = Math.min(255, Math.sqrt(C[1]) * 255) | 0; this.p2 = Math.min(255, Math.sqrt(C[2]) * 255) | 0; }
+    K[i4] = this.p0; K[i4 + 1] = this.p1; K[i4 + 2] = this.p2; K[i4 + 3] = edge * 255;
+    T[i3] = u + this.ou; T[i3 + 1] = v + this.ov; T[i3 + 2] = this.seed; 
+    // where on its board a point lies, for wear along the edges: centimetres are plenty, and it halves what the card must read
+    R[i4] = Math.min(65535, rx * 655.35); R[i4 + 1] = Math.min(65535, ry * 655.35); R[i4 + 2] = Math.min(65535, rw * 655.35);
+      R[i4 + 3] = Math.min(65535, rh * 655.35);
+    // glass and lamps have no wear: that byte says whose they are
+    const L0 = this.layer; M[i4] = this.rough * 255; M[i4 + 1] = this.metal * 255; M[i4 + 2] = L0;
+      M[i4 + 3] = L0 === 16 || L0 === 17 ? this.site + 1 : this.wear * 255; this.bon[i] = this.bone;
     return i;
   }
   tri(a, b, c) { if (this.ni + 3 > this.icap) { this.icap *= 2; const q = new Uint32Array(this.icap); q.set(this.idx); this.idx = q; } this.idx[this.ni++] = a; this.idx[this.ni++] = b; this.idx[this.ni++] = c; }
@@ -152,18 +168,21 @@ export class Builder {
   lathe(pf, seg = 16, o = {}) {
     this.newGrain(); if (this.q < 1) { seg = Math.max(5, Math.round(seg * this.q)); if (o.flute && seg < (o.fn ?? 8) * 2.5) o = { ...o, flute: 0 }; if (this.q < 0.3 && pf.length > 7) pf = pf.filter((_, i) => i % 2 === 0 || i === pf.length - 1); }
     const S = []; for (let i = 0; i < pf.length - 1; i++) { const dr = pf[i + 1][0] - pf[i][0], dy = pf[i + 1][1] - pf[i][1], l = hyp(dr, dy) || 1e-6; S.push([dy / l, -dr / l, l]); }
-    const flute = o.flute ?? 0, fn = o.fn ?? 8, arc = o.arc ?? Math.PI * 2, a0 = o.a0 ?? 0, sq = o.sq ?? 1; let acc = 0;
+    const flute = o.flute ?? 0, fn = o.fn ?? 8, arc = o.arc ?? Math.PI * 2, a0 = o.a0 ?? 0, sq = o.sq ?? 1, [Tc, Ts] = turn(seg, arc, a0); let acc = 0;
     for (let i = 0; i < S.length; i++) {
       const s = S[i], P = S[i - 1], N = S[i + 1];
       const na = P && P[0] * s[0] + P[1] * s[1] > 0.6 ? [(P[0] + s[0]) / 2, (P[1] + s[1]) / 2] : s, nb = N && N[0] * s[0] + N[1] * s[1] > 0.6 ? [(N[0] + s[0]) / 2, (N[1] + s[1]) / 2] : s;
-      const ea = na === s && i > 0 ? 0.75 : 0, eb = nb === s && i < S.length - 1 ? 0.75 : 0; let prev = null;
+      const ea = na === s && i > 0 ? 0.75 : 0, eb = nb === s && i < S.length - 1 ? 0.75 : 0, W = Math.max(0.15, pf[i][0]); let p0 = 0, p1 = 0;
       for (let k = 0; k <= seg; k++) {
-        const t = a0 + arc * k / seg, c = Math.cos(t), z = Math.sin(t), f = flute ? 1 + flute * Math.cos(t * fn) : 1;
+        const c = Tc[k], z = Ts[k], t = a0 + arc * k / seg, f = flute ? 1 + flute * Math.cos(t * fn) : 1;
         const fs = flute ? flute * fn * Math.sin(t * fn) : 0; // tilt normal round the flute
-        const mk = (q, nn, e, u) => { let nx = nn[0] * c - fs * -z * nn[0], nz = nn[0] * z - fs * c * nn[0]; return this.vert([q[0] * f * c, q[1], q[0] * f * z * sq], norm([nx, nn[1], nz]), u, t * Math.max(0.15, pf[i][0]), e); };
-        const a = mk(pf[i], na, ea, acc), b = mk(pf[i + 1], nb, eb, acc + s[2]);
-        if (prev) { if (pf[i + 1][0] > 1e-6) this.tri(prev[0], prev[1], b); if (pf[i][0] > 1e-6) this.tri(prev[0], b, a); } // no slivers at the poles
-        prev = [a, b];
+        let a = 0, b = 0; for (let j = 0; j < 2; j++) {
+          const q = pf[i + j], nn = j ? nb : na, nx = nn[0] * c - fs * -z * nn[0], ny = nn[1], nz = nn[0] * z - fs * c * nn[0],
+            l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; LN[0] = nx / l; LN[1] = ny / l; LN[2] = nz / l;
+          LP[0] = q[0] * f * c; LP[1] = q[1]; LP[2] = q[0] * f * z * sq; const id = this.vert(LP, LN, j ? acc + s[2] : acc, t * W, j ? eb : ea);
+          if (j) b = id; else a = id; }
+        if (k) { if (pf[i + 1][0] > 1e-6) this.tri(p0, p1, b); if (pf[i][0] > 1e-6) this.tri(p0, b, a); } // no slivers at the poles
+        p0 = a; p1 = b;
       }
       acc += s[2];
     }
@@ -234,7 +253,7 @@ export class Builder {
   }
   // The arrays go to the card as they are. room: leave space for this many vertices, to be filled later by more().
   geometry(withBone = false, room = 0) {
-    while (this.cap < room) this.grow(); const g = new THREE.BufferGeometry(), n = Math.max(this.n, room);
+    if (this.cap < room) this.grow(room); const g = new THREE.BufferGeometry(), n = Math.max(this.n, room);
     for (const [nm, key, k, unit] of withBone ? ATTR : ATTR.slice(0, -1)) g.setAttribute(nm, new THREE.BufferAttribute(this[key].subarray(0, n * k), k, unit));
     g.setIndex(new THREE.BufferAttribute(this.idx.subarray(0, this.ni), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4); g.room = n; g.done = this.n;
     return g;
@@ -246,4 +265,4 @@ export class Builder {
     g.done = this.n; return true;
   }
 }
-const ATTR = [['position', 'pos', 3], ['normal', 'nor', 4, true], ['aCol', 'col', 4, true], ['aUv', 'uv', 3], ['aRect', 'rect', 4], ['aMat', 'mat', 4], ['aBone', 'bon', 1]];
+const ATTR = [['position', 'pos', 3], ['normal', 'nor', 4, true], ['aCol', 'col', 4, true], ['aUv', 'uv', 3], ['aRect', 'rect', 4, true], ['aMat', 'mat', 4], ['aBone', 'bon', 1]];

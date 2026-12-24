@@ -1,15 +1,16 @@
 // The stage: builds the town, then draws whatever the snapshot says, every frame. main.js makes it, show/ feeds it, ui/ asks it questions.
 // createStage() is the whole interface (CONTRACTS 10.5). It knows no rules, no story and no page: a canvas goes in, pictures come out.
 // The first frame waits for the town, its light and the 60 people nearest the opening shot. `whole` says when everybody else is there.
+// The card starts first: it compiles every shader and draws one picture of a single block while the town is still being carved.
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { makeTextures } from './textures.js';
 import { makeLettering } from './lettering.js';
 import { U, townMaterial, depthMaterial } from './material.js';
 import { Volume } from './volume.js';
-import { buildTown } from './town.js';
+import { carveTown } from './town.js';
 import { BOAT_LAMP, apron, buildStage, drapes, makeBeams, makeLighthouseBeam, makeSea, makeSky, moveScenery, smoke } from './scenery.js';
-import { makeContacts, makeMirror, makeWeather } from './effects.js';
+import { makeContacts, makeMirror, makeThread, makeWeather } from './effects.js';
 import { createFixtures, siteLights } from './fixtures.js';
 import { Print } from './print.js';
 import { LodIndex } from './lod.js';
@@ -38,6 +39,11 @@ const HIDDEN = 1, CHOSEN = 32, TAP = 44, STONE = 38, FIRST = 60;
 const BELLY = [0.16, 0.2, 0.17, 0.4, 0.24];
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), lerp = (a, b, k) => a + (b - a) * k, breathe = () => new Promise((r) => setTimeout(r));
 
+/** Runs a generator to its end, and lets the page breathe about every 12 ms: the curtain moves, and shaders are fetched as they come. */
+async function spread(g) {
+  for (let t = performance.now();;) { const x = g.next(); if (x.done) return x.value;
+    if (performance.now() - t > 12) { await breathe(); t = performance.now(); } }
+}
 /** Reorders the town's triangles into square cells; returns [start, count, bounding sphere, key] for each. */
 function cells(b, S = 11) {
   const n = b.ni / 3, key = new Uint8Array(n), count = new Uint32Array(64), P = b.pos, I = b.idx;
@@ -81,6 +87,7 @@ function makeShadow(renderer, SR, town, movers) {
     f = renderer.properties.get(rt).__webglFramebuffer; } return f; };
   let baked = null, key = '', was = '', odd = false, since = 0, step = 0; const c = V3(1, 5, -4), at = V3(0, 0, 0);
   return {
+    mats: [min4, dil],
     /** wait: how many frames must pass before the sun may take another small step; the moon never moves */
     aim(name, d, wait) { const same = name === was; if (same && (d.distanceToSquared(at) < 4e-5 || since < wait)) return at;
       since = 0; at.copy(d); was = name; key = `${name}${++step}`; sc.position.copy(c).addScaledVector(d, 50); sc.lookAt(c);
@@ -102,21 +109,39 @@ function makeShadow(renderer, SR, town, movers) {
 }
 
 /** Everything that lives on the graphics card. Built once by createStage, and again by restore(). */
-async function boot(canvas, name, T, first, stats) {
+async function boot(canvas, name, T, first, stats, cam, res) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance',
     stencil: false }), t00 = performance.now(); let t0 = t00, dead = false;
   const tick = (n) => { stats.times[n] = Math.round(performance.now() - t0); t0 = performance.now(); };
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false;
     renderer.setClearColor(0x0a0807, 1);
-  const scene = new THREE.Scene(), sign = await makeLettering(), tx = makeTextures(renderer, T.tex, 4), print = new Print(renderer),
-    lights = siteLights(); U.tA.value = tx.tA; U.tN.value = tx.tN; U.tSign.value = sign.tex; U.tPrint.value = print.tex;
-    U.tSite.value = lights.tex; tick('textures');
-    sign.late.then((came) => { if (came && !dead) print.again(); }); await breathe();
+  const scene = new THREE.Scene(), sign = makeLettering(), tx = makeTextures(renderer, T.tex, 4), print = new Print(renderer),
+    lights = siteLights(), rig = new Rig(20); U.tA.value = tx.tA; U.tN.value = tx.tN; U.tSign.value = sign.tex; U.tPrint.value = print.tex;
+    U.tSite.value = lights.tex; U.tBones.value = rig.tex; sign.late.then((came) => { if (came && !dead) print.again(); });
+  // ---- everything with a shader, before anything with a shape
+  const bit = new Builder(1, 64); bit.box(1, 1, 1); const bitS = bit.geometry(), bitB = bit.geometry(true),
+    matS = townMaterial({ taps: T.taps }), matB = townMaterial({ taps: T.taps, bones: true }), dS = depthMaterial(),
+    dB = depthMaterial({ bones: true }), mk = (g, m) => { const o = new THREE.Mesh(g, m); o.frustumCulled = o.matrixAutoUpdate = false;
+    scene.add(o); return o; }, mB = mk(bitB, matB), sea = makeSea(T.detail), sky = makeSky(renderer, T.tex * 2), beams = makeBeams(),
+    rain = makeWeather(T.drops, T.flakes), lh = makeLighthouseBeam(), mirror = makeMirror(renderer), feet = makeContacts(),
+    wool = makeThread(); scene.add(sea, sky, beams, rain, lh, feet.mesh, wool.mesh);
+  const s1 = new THREE.Mesh(bitS, dS), s2 = new THREE.Mesh(bitB, dB), shadow = makeShadow(renderer, T.shadow, s1, s2),
+    post = new Post(renderer, T), vol = new Volume(V3(-28.5, -0.6, -23), V3(31, 21, 21.5), T.vox, T.dirs);
+    renderer.setSize(res[0], res[1], false); post.size(...res); stats.res = res;
+  const ready = rehearse(renderer, cam, scene, [matS, matB, dS, dB, tx.mat, sky.userData.brush, mirror.mat, ...vol.mats, ...shadow.mats,
+    ...post.mats], () => { tx.paint(); sky.userData.paint(); vol.warm(renderer, DAY); mirror.stale(true);
+    const all = [mk(bitS, matS), rain, lh, beams], was = all.map((o) => o.visible); for (const o of all) o.visible = true;
+    wool.show({ kind: 'red', points: [0, 0, 1, 0], k: 1 }); feet.start();
+    feet.add(0, 0, 0, 1); feet.end(); shadow.aim('trial', DAY.keyDir, 0); shadow.draw(true); renderer.setRenderTarget(post.main);
+    renderer.clear(); renderer.render(scene, cam); post.render(cam);
+    all.forEach((o, i) => { o.visible = was[i]; }); wool.show(null); scene.remove(all[0]);
+  }); tick('textures'); await breathe();
   // ---- carving
-  const town = buildTown({ detail: T.detail, atlas: sign.uv }), sb = town.b; tick('town'); await breathe();
-  const far = name === 'phone' ? new Builder(1, 64) : buildTown({ detail: T.detail, atlas: sign.uv, q: 0.28 }).b, front = new Builder(3);
+  const town = await spread(carveTown({ detail: T.detail, atlas: sign.uv })), sb = town.b; tick('town'); await breathe();
+  const far = name === 'phone' ? new Builder(1, 64) : (await spread(carveTown({ detail: T.detail,
+    atlas: sign.uv, q: 0.28 }))).b, front = new Builder(3);
     front.atlas = sign.uv; apron(front); tick('townFar'); await breathe();
-  const db = new Builder(11, 1 << 18), rig = new Rig(20); db.atlas = sign.uv; const M = buildStage(db, rig, T.detail),
+  const db = new Builder(11, 1 << 18); db.atlas = sign.uv; const M = buildStage(db, rig, T.detail),
     wings = drapes(db, rig), puffs = smoke(db, rig, town.chims, T.puffs), fixtures = createFixtures(db, rig, town, print);
   // the brass disc: only ever under whoever is chosen
   const mark = rig.add(); db.bone = mark.idx; db.brass(0xe2aa4a, 0.22);
@@ -131,17 +156,14 @@ async function boot(canvas, name, T, first, stats) {
     setPart.createSets?.(db, rig, opt)], [cast, beasts, sets] = parts, crew = parts.filter(Boolean);
   if (cast) for (let left = 1, n = 0; left && n < FIRST; n += 12) { left = cast.build(12); await breathe(); } db.bone = 0; tick('people');
   // ---- light
-  const vol = new Volume(V3(-28.5, -0.6, -23), V3(31, 21, 21.5), T.vox); vol.splat(sb); tick('voxels'); await breathe();
+  vol.splat(sb); tick('voxels'); await ready; tick('compile');
     U.uVolMin.value.copy(vol.min); U.uVolSize.value.copy(vol.size); U.uVox.value = T.vox;
     stats.lamps = sb.lamps.length + front.lamps.length;
-  const [bd, bn] = await vol.bake(renderer, [DAY, NIGHT], [...front.lamps, ...sb.lamps], T.dirs); U.tVA0.value = bd[0];
+  const [bd, bn] = await vol.bake(renderer, [DAY, NIGHT], [...front.lamps, ...sb.lamps]); U.tVA0.value = bd[0];
     U.tVB0.value = bd[1]; U.tR0.value = bd[2]; U.tVA1.value = bn[0]; U.tVB1.value = bn[1]; U.tR1.value = bn[2]; tick('bake');
 
   // ---- meshes: static town in two copies, forestage, everything that moves
-  U.tBones.value = rig.tex; const matS = townMaterial({ taps: T.taps }), matB = townMaterial({ taps: T.taps, bones: true }),
-    dS = depthMaterial(), dB = depthMaterial({ bones: true });
-  const mk = (g, m) => { const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.matrixAutoUpdate = false; scene.add(o); return o;
-    }, groups = crew.map((c) => c.items);
+  const groups = crew.map((c) => c.items);
   const near0 = cells(sb), far0 = cells(far), gS = sb.geometry(), gSf = far.geometry(), gF = front.geometry(), lod = new LodIndex(db,
     [0, baseEnd], null, { groups, room: 1 << 20 }), shade = new LodIndex(db, [0, baseEnd], null, { groups, shade: true, room: 1 << 19 });
   // what the card has, the page need not keep: restore() carves everything again. Saves some 100 MB on a phone
@@ -149,18 +171,16 @@ async function boot(canvas, name, T, first, stats) {
   for (const g of [gS, gSf, gF]) for (const a of [...Object.values(g.attributes), g.index]) a.onUpload(drop);
   for (const q of spare) for (const n of [...ARRAYS, 'idx']) q[n] = null;
   let gB, gBs, full = false; const wrap = (room) => { gB?.dispose(); gB = db.geometry(true, room); gBs = new THREE.BufferGeometry();
-    for (const k in gB.attributes) gBs.setAttribute(k, gB.attributes[k]); gBs.boundingSphere = gB.boundingSphere; };
+    for (const k in gB.attributes) gBs.setAttribute(k, gB.attributes[k]); gBs.boundingSphere = gB.boundingSphere; mB.geometry = gB;
+    s2.geometry = gBs; };
   wrap(crew.length ? T.room : 0); const index = () => { if (gB.index !== lod.index) gB.setIndex(lod.index);
     if (gBs.index !== shade.index) gBs.setIndex(shade.index); gB.setDrawRange(0, lod.count); gBs.setDrawRange(0, shade.count); }; index();
   const mS = new THREE.Group(), blocks = new Map(); for (const [list, G, lv] of [[near0, gS, 0], [far0, gSf, 1]]) for (const [a, n,
     sphere, key] of list) { const g = new THREE.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]);
     g.setIndex(G.index); g.setDrawRange(a, n); g.boundingSphere = sphere; const o = new THREE.Mesh(g, matS); o.matrixAutoUpdate = false;
     mS.add(o); const e = blocks.get(key) ?? {}; e[lv] = o; blocks.set(key, e); } scene.add(mS);
-  const pairs = [...blocks.values()].filter((e) => e[0] && e[1]), mB = mk(gB, matB); mk(gF, matS);
-    const sea = makeSea(T.detail), sky = makeSky(renderer, T.tex * 2), beams = makeBeams(), rain = makeWeather(T.drops, T.flakes),
-    lh = makeLighthouseBeam(), mirror = makeMirror(renderer), feet = makeContacts(); scene.add(sea, sky, beams, rain, lh, feet.mesh);
-  const s1 = new THREE.Mesh(gS, dS), s2 = new THREE.Mesh(gBs, dB), shadow = makeShadow(renderer, T.shadow, s1, s2),
-    post = new Post(renderer, T);
+  const pairs = [...blocks.values()].filter((e) => e[0] && e[1]); mk(gF, matS); s1.geometry = gS;
+    bitS.dispose(); bitB.dispose(); await sign.soon;
   Object.assign(stats, { tris: { town: sb.ni / 3, townFar: far.ni / 3, moving: baseEnd / 3 }, verts: { town: sb.n, base: db.n } });
 
   /** After a picture that has everybody in it: lets go of the carvings of whatever moves too. The index list is still read. */
@@ -171,7 +191,7 @@ async function boot(canvas, name, T, first, stats) {
     const t = performance.now(); for (const part of crew) for (let left = 1; left && !dead;) {
       await breathe(); if (dead) return; const s = performance.now(); do left = part.build(1); while (left && performance.now() - s < 7);
         db.bone = 0;
-      if (!db.more(gB)) { wrap(Math.ceil(db.n * 1.4)); mB.geometry = gB; s2.geometry = gBs; index(); }
+      if (!db.more(gB)) { wrap(Math.ceil(db.n * 1.4)); index(); }
     }
     stats.times.whole = Math.round(performance.now() - t); stats.verts.all = db.n; stats.bones = rig.nodes.length;
       stats.items = groups.reduce((n, g) => n + g.length, 0); full = true;
@@ -230,29 +250,52 @@ async function boot(canvas, name, T, first, stats) {
       e[13] + 0.012, e[14], BELLY[B.kind[i]] ?? 0.2); } feet.end();
   };
   return { renderer, ext: renderer.getContext().getExtension('WEBGL_lose_context'), scene, stats, M, wings, puffs, lh, rain, post, shadow,
-    stand, trim,
-    lod, shade, rig, print, fixtures, lights, cast, beasts, sets, crew, groups, mark, townLod, index, finish, light, tick, t00, kill() {
+    stand, trim, wool, lod, shade, rig, print, fixtures, lights, cast, beasts, sets, crew, groups, mark, townLod,
+    index, finish, light, tick, t00, kill() {
     dead = true; mirror.dispose(); post.dispose(); print.dispose(); renderer.dispose(); } };
 }
+
+/** Compiles, then runs `trial`: the first use of a shader costs the card as much again as compiling it. Nobody waits for either. */
+async function rehearse(renderer, cam, scene, mats, trial) {
+  const all = new THREE.Scene(), g = new THREE.PlaneGeometry(); for (const m of mats) all.add(new THREE.Mesh(g, m));
+  await Promise.all([renderer.compileAsync(all, cam), renderer.compileAsync(scene, cam)]);
+  // asking a program for its uniforms waits for the card, and so for any drawing sent before: ask them all first
+  const seen = new Set(mats); scene.traverse((o) => { if (o.material) seen.add(o.material); });
+  for (const m of seen) { const p = renderer.properties.get(m).currentProgram; p?.getUniforms(); p?.getAttributes(); } trial();
+}
+/** Resolves when the card has drawn everything it has been given, without holding up the page. */
+async function drawn(gl) {
+  const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!f) return; gl.flush();
+  for (let i = 0; i < 1500 && !gl.isContextLost() && gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED; i++) await breathe();
+  gl.deleteSync(f);
+}
+
+// milliseconds for one picture, of several sent together, above which a machine begins at load 1, 2 and 3
+const LIMP = [21, 30, 45];
+export const startLoad = (ms) => LIMP.filter((x) => ms > x).length;
+export const stepDown = (load, before, n) => (n > before ? Math.min(3, Math.max(n, load + (load > before ? 1 : 0))) : n);
 
 export async function createStage(canvas, { tier = 'high', first = [] } = {}) {
   const T = TIERS[tier] ?? TIERS.high, name = TIERS[tier] ? tier : 'high', house = new StageCamera(canvas), cam = house.cam, stats = {
     tier: name, times: {}, calls: 0 };
-  let core = null, snap = null, clock = 20, load = 0, inset = {}, fit = true, still = true, who = null;
+  let core = null, snap = null, clock = 20, load = 0, asked = 0, inset = {}, fit = true, still = true, who = null;
     const env = { t: 0, wet: 0, cam, load: 0 }, v = V3(0, 0, 0), jobs = [];
+  const measure = () => { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, s = LOADS[load][0],
+      d = Math.min(devicePixelRatio || 1, T.dpr) * s; house.size(w, h, inset); stats.scale = s;
+      return [Math.max(2, Math.round(w * d)), Math.max(2, Math.round(h * d))]; };
   const size = () => {
-    fit = false; const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, s = LOADS[load][0],
-      d = Math.min(devicePixelRatio || 1, T.dpr) * s, W = Math.max(2, Math.round(w * d)), H = Math.max(2, Math.round(h * d));
-      house.size(w, h, inset);
+    fit = false; const [W, H] = measure();
     if (stats.res?.[0] === W && stats.res[1] === H) return; core.renderer.setPixelRatio(1); core.renderer.setSize(W, H, false);
-      core.post.size(W, H); stats.res = [W, H]; stats.scale = s; };
+      core.post.size(W, H); stats.res = [W, H]; };
   const refit = () => { fit = true; }, gone = (e) => { e.preventDefault(); stage.lost = true; }; addEventListener('resize', refit);
     canvas.addEventListener('webglcontextlost', gone);
+  const shed = (n) => { load = Math.max(0, Math.min(3, n | 0)); env.load = stats.load = load; fit = true; if (core) { core.post.ease(load);
+      core.rain.userData.thin(LOADS[load][2]); } };
   const draw = (hot) => { const { renderer, scene, post, shadow } = core; shadow.draw(hot); renderer.setRenderTarget(post.main);
     renderer.clear(); renderer.render(scene, cam); post.render(cam); };
-  /** has anybody's hat, face or hiding changed? */
-  const touched = () => { let hot = false; for (const g of core.groups) for (let i = 0; i < g.length; i++) if (g[i].changed) {
-    g[i].changed = false; hot = true; } return hot; };
+  /** The first in the row whose hat, face or hiding has changed, or -1. */
+  const touched = () => { let hot = -1, n = 0; for (const g of core.groups) for (let i = 0; i < g.length; i++, n++) if (g[i].changed) {
+    g[i].changed = false; if (hot < 0) hot = n; } return hot; };
   const personAt = (i) => (core?.cast && snap && i >= 0 && i < snap.people.n &&
     !(snap.people.marks[i] & HIDDEN) ? core.cast.root(i) : null);
   /** CSS pixels of a point, in v: x, y, and z between -1 and 1 when it is in front of the lens. */
@@ -274,15 +317,17 @@ export async function createStage(canvas, { tier = 'high', first = [] } = {}) {
       if (chosen) { c.mark.sleep = false; c.mark.scale.setScalar(1); c.mark.position.set(chosen.position.x, chosen.position.y - 0.035,
         chosen.position.z); } else c.mark.scale.setScalar(1e-4);
       if (who !== null) { const r = personAt(who); if (r !== (house.follow?.root ?? null)) house.keep(r ? { root: r } : null); }
-      const g0 = house.update(clock, dt), hot = touched() || still; post.S.uFocus.value = g0.dist + g0.focus; post.S.uAp.value = g0.ap;
+      const g0 = house.update(clock, dt), first = touched(), hot = first >= 0 || still, from = still ? 0 : first;
+        post.S.uFocus.value = g0.dist + g0.focus; post.S.uAp.value = g0.ap;
         U.uFog.value.w = Math.max(70, g0.dist + 10); U.uTime.value = post.S.uTime.value = clock;
         // the follow spot: the light keeps to what the shot is about, at every distance, and the edges give way
         const pl = snap.night < 0.5 ? POOL.day : POOL.night; U.uPool.value.set(g0.t.x, g0.t.z, POOL.r0 + g0.dist * POOL.k, pl);
         post.S.uMid.value.set(0.5 - house.inset.x, 0.5 + house.inset.y);
       c.wings[1].o.position.x = THREE.MathUtils.smoothstep(g0.turn, 0.05, 0.42) * 26;
         c.wings[0].o.position.x = -THREE.MathUtils.smoothstep(-g0.turn, 0.35, 0.7) * 14; c.rig.sync(); c.stand(snap);
-      const near = T.near * LOADS[load][1]; c.townLod(cam, near * 0.95); const a = c.lod.update(cam, near, hot), b = c.shade.update(null,
-        0, hot); if (a || b) c.index(); c.print.step();
+        c.wool.show(snap.thread);
+      const near = T.near * LOADS[load][1]; c.townLod(cam, near * 0.95);
+        const a = c.lod.update(cam, near, from, still), b = c.shade.update(null, 0, from, still); if (a || b) c.index(); c.print.step();
       stats.cpu = lerp(stats.cpu ?? 0, performance.now() - c0, stats.cpu ? 0.05 : 1); renderer.info.reset(); draw(hot);
         stats.calls = renderer.info.render.calls; stats.drawn = renderer.info.render.triangles; stats.near = c.lod.near;
         stats.seen = c.lod.visible; still = false;
@@ -328,8 +373,8 @@ export async function createStage(canvas, { tier = 'high', first = [] } = {}) {
           resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }).then(ok, no); }));
     },
     print(slot, what) { core?.print.set(slot, what); },
-    setLoad(n) { load = Math.max(0, Math.min(3, n | 0)); env.load = stats.load = load; if (core) { core.post.ease(load);
-      core.rain.userData.thin(LOADS[load][2]); } fit = true; },
+    /** The stage may have begun below what it is asked for (see raise). More asked than last time: it is still too much. Less: a wish. */
+    setLoad(n) { shed(stepDown(load, asked, n)); asked = n; },
     setInset(box) { inset = box ?? {}; fit = true; },
     /** Builds everything again on the same canvas: baked light and shadow exist only on the card. The last snapshot is shown again. */
     async restore() {
@@ -345,9 +390,16 @@ export async function createStage(canvas, { tier = 'high', first = [] } = {}) {
       const ext = core?.ext; core?.kill(); core = null; ext?.loseContext(); },
   };
   async function raise() {
-    stats.res = null; const c = await boot(canvas, name, T, first, stats); core = c; stage.lost = false; fit = true; still = true; size();
-      stage.setLoad(load); house.update(clock, 0);
-    await c.renderer.compileAsync(c.scene, cam).catch(() => 0); c.tick('compile'); if (snap) stage.render(0);
+    const c = await boot(canvas, name, T, first, stats, cam, measure()); core = c; stage.lost = false; fit = true; still = true;
+      shed(load); size(); house.update(clock, 0); if (snap) stage.render(0); else draw(true);
+    const gl = c.renderer.getContext(); await drawn(gl); c.tick('card');
+    // Pictures against the clock, behind the curtain. A weak machine starts lighter, instead of limping for its first three seconds.
+    // One by itself is mostly waiting, so what counts is how much longer three take
+    if (!snap) { const lap = async (n) => { const t = performance.now(); while (n--) draw(true); await drawn(gl);
+      return performance.now() - t; },
+      one = await lap(1), ms = one > 150 ? one : Math.max(0, await lap(3) - one) / 2;
+      stats.probe = Math.round(ms); shed(Math.max(load, startLoad(ms)));
+      c.tick('probe'); }
       stats.bootMs = Math.round(performance.now() - c.t00); stage.whole = c.finish();
   }
   await raise(); return stage;

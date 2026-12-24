@@ -57,11 +57,16 @@ test('fixtures follow the snapshot', () => {
     ready: () => true }; b.atlas = words;
   const fx = createFixtures(b, rig, near, print), s = snapshot(), run = () => { for (let i = 0; i < 3; i++) { fx.apply(s, 99); rig.sync();
     } };
+  // the baked week is baked again whenever the town changes: only what this test is about may be on the stage
+  s.sets.n = 0; s.signs = [];
+  s.notices = [{ law: 'L1', text: 'Two shillings for every rat.', toWit: null, struck: false }];
   s.sites.shutters.fill(255); run(); const blind = near.fronts.length;
     assert.ok(rig.nodes.slice(1, blind + 1).every((o) => Math.abs(o.scale.y - 1) < 1e-6));
   const doors = rig.nodes.slice(blind + 1, blind + 5); assert.ok(doors.every((o) => Math.abs(o.rotation.y) < 1e-6), 'shut at night');
   s.sites.shutters.fill(0); run(); assert.ok(doors.slice(1).every((o) => o.rotation.y < -1.9));
     assert.ok(doors[0].rotation.y > -0.6 && doors[0].rotation.y < 0, 'the arch front only stands ajar');
+  s.sites.shutters[39] = 1; run(); assert.ok(doors[0].rotation.y < -1.9, 'wide open while a card shows what is inside');
+  s.sites.shutters[39] = 0; run(); assert.ok(doors[0].rotation.y > -0.6);
   s.sets.n = 1; s.sets.gag[0] = 2; s.sets.a[0] = 39; run(); assert.ok(doors[0].rotation.y < -1.9, 'and swings wide for the rats');
   assert.ok(fx.noticeAt(0)); assert.equal(fx.noticeAt(1), null); assert.deepEqual(asked[0], ['notice', 0, 'Two shillings for every rat.']);
   s.notices = []; run(); assert.equal(fx.noticeAt(0), null);

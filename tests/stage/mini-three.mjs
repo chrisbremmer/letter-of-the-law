@@ -28,7 +28,8 @@ export class Matrix4 { constructor() { this.elements = [1, 0, 0, 0, 0, 1, 0, 0, 
 export class Object3D { constructor() { this.position = new Vector3(); this.rotation = new Euler(); this.scale = new Vector3(1, 1, 1); this.children = []; this.parent = null; this.matrixWorld = new Matrix4(); this.matrix = new Matrix4(); this.matrixAutoUpdate = true; }
   updateMatrix() { this.matrix.compose(this.position, new Quaternion().setFromEuler(this.rotation), this.scale); } add(o) { o.parent = this; this.children.push(o); return this; } }
 export class BufferAttribute { constructor(array, itemSize, normalized) { Object.assign(this, { array, itemSize, normalized, count: array.length / itemSize, updateRanges: [] }); } addUpdateRange(start, count) { this.updateRanges.push({ start, count }); } clearUpdateRanges() { this.updateRanges = []; } setUsage() { return this; } }
-export class BufferGeometry { constructor() { this.attributes = {}; this.index = null; } setAttribute(n, a) { this.attributes[n] = a; return this; } setIndex(a) { this.index = a; return this; } }
+export class BufferGeometry { constructor() { this.attributes = {}; this.index = null; } setAttribute(n, a) { this.attributes[n] = a; return this; } setIndex(a) { this.index = a; return this; }
+  setDrawRange(start, count) { this.drawRange = { start, count }; } }
 export class Sphere { constructor(center = new Vector3(), radius = -1) { this.center = center; this.radius = radius; } }
 export class Box3 {}
 export class DataTexture { constructor(data, width, height) { this.image = { data, width, height }; } }

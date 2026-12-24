@@ -1,7 +1,7 @@
 // Turned-wood townsfolk. makePerson() carves one resident at two or three levels of detail from a line of data/roster.js,
 // POSES holds every gesture as numbers. Called by cast.js, which moves the bones, dresses people and hands out props.
 // Hats, rain gear and faces are index ranges of their own, so they can change without touching a vertex: see dress().
-import { L, vary, mixc, hex, rng } from './builder.js';
+import { L, vary, mixc, hex, rng, turn } from './builder.js';
 
 export const SKIN = [0xf3c8a2, 0xe6b088, 0xcc8f63, 0xa06a48, 0x74492f, 0xf6d6ba];
 export const HAIR = [0x2c1e1a, 0x5c3822, 0x8f5a2e, 0xc98f45, 0x948b84, 0xd6cfc4, 0x86371e];
@@ -38,9 +38,9 @@ function lathe(pf, seg = 16, o = {}) {
     for (let i = 0; i < n; i++) { const dr = pf[i + 1][0] - pf[i][0], dy = pf[i + 1][1] - pf[i][1],
     l = Math.sqrt(dr * dr + dy * dy) || 1e-6; sx.push(dy / l); sy.push(-dr / l); sl.push(l); }
   const flute = o.flute ?? 0, fn = o.fn ?? 8, arc = o.arc ?? Math.PI * 2, a0 = o.a0 ?? 0, sq = o.sq ?? 1, p = [0, 0, 0], m = [0, 0, 0];
-    let acc = 0, above = -1;
+    const [Tc, Ts] = turn(seg, arc, a0); let acc = 0, above = -1;
   const ring = (i, nx, ny, edge) => { const R = pf[i][0], at = this.n;
-    for (let k = 0; k <= seg; k++) { const t = a0 + arc * k / seg, c = Math.cos(t), z = Math.sin(t),
+    for (let k = 0; k <= seg; k++) { const t = a0 + arc * k / seg, c = Tc[k], z = Ts[k],
     g = flute ? 1 + flute * Math.cos(t * fn) : 1, fs = flute ? flute * fn * Math.sin(t * fn) : 0;
     p[0] = R * g * c; p[1] = pf[i][1]; p[2] = R * g * z * sq; m[0] = nx * c + fs * z * nx; m[1] = ny; m[2] = nx * z - fs * c * nx;
       const l = Math.sqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]) || 1; m[0] /= l; m[1] /= l; m[2] /= l;

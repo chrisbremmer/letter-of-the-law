@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { DAY, GLOW, NIGHT, POOL, WEATHER } from '../../game/stage/lights.js';
-import { makeContacts, makeWeather } from '../../game/stage/effects.js';
+import { makeContacts, makeThread, makeWeather } from '../../game/stage/effects.js';
 import { U } from '../../game/stage/material.js';
 
 const DIR = new URL('../../game/stage/', import.meta.url), files = readdirSync(DIR).filter((f) => f.endsWith('.js'));
@@ -60,4 +60,18 @@ test('rain and snow: even over the ground, and fewer when the machine is struggl
   assert.deepEqual(rows, [], 'rain in rows');
   U.uSnow.value = 0; w.userData.thin(0.5); assert.equal(w.geometry.instanceCount, 900);
   U.uSnow.value = 1; w.userData.thin(1); assert.equal(w.geometry.instanceCount, 2600); U.uSnow.value = 0;
+});
+
+test('the thread: laid along its points, and each new leg winds off from where the last one ended', () => {
+  const w = makeThread(), g = w.mesh.geometry, end = (p) => p[p.length - 1], at = () => w.mesh.material.uniforms.uAt.value;
+  w.show(null); assert.equal(w.mesh.visible, false);
+  const one = Float32Array.of(0, 9, 4, 9, 4, 12), two = Float32Array.of(...one, 9, 12); w.show({ kind: 'red', points: one, k: 0 });
+  assert.ok(w.mesh.visible); assert.equal(at(), 0); w.show({ kind: 'red', points: one, k: 1 }); const first = at(); assert.ok(first >= 6.99);
+  w.show({ kind: 'red', points: two, k: 0 }); assert.equal(at(), first, 'what lies there stays');
+  w.show({ kind: 'red', points: two, k: 1 }); assert.ok(at() >= first + 4.99); const n = g.drawRange.count / 6 + 1, P = g.attributes.position.array;
+  assert.deepEqual([P[(n * 2 - 1) * 3], P[(n * 2 - 1) * 3 + 2]], [end(two) - 3, end(two)]);
+  w.show({ kind: 'red', points: one, k: 0 }); assert.ok(at() >= 6.99, 'going back unwinds nothing');
+  // far more than there is room for: cut short, never past the end of the list
+  w.show({ kind: 'grey', points: Float32Array.from({ length: 4000 }, (_, i) => (i * 7) % 30 - 15), k: 1 });
+  assert.ok(g.drawRange.count <= g.index.array.length);
 });

@@ -1,16 +1,17 @@
 // The town plan: terraces, streets, houses, landmarks, market, quay. Parts come from kit.js, places and ids from data/sites.js.
-// Called by stage.js, once for the near copy and once more for the coarse one. Nothing here may claim an event (CONTRACTS 10.6):
+// Called by stage.js, once for the near copy and once more for the coarse one, a street at a time. Nothing here may claim an event (CONTRACTS 10.6):
 // what depends on the week is moved by fixtures.js, which hangs its blinds, doors and notices on the lists returned at the end.
 import { Builder, L, vary, mixc, hex } from './builder.js';
 import { TERRACES, STAIRS, STREETS, JETTIES, outline, stairAt, onTerrace, mound, ground } from './layout.js';
 import { makeKit, P, LAMPC } from './kit.js';
 import { SITES } from '../data/sites.js';
 
-export function buildTown(o) {
+/** A generator, so that the page can breathe between two streets: a phone needs most of a second for the whole. */
+export function* carveTown(o) {
   const b = new Builder(7, 1 << 19), r = b.r, hi = o.detail >= 1, sw = hi ? 0.34 : 0.62, ex = hi ? 0.3 : 0.5; const swings = [], posts = [], clutter = [], put = (what, x, z, rad) => clutter.push([what, x, z, rad]); b.atlas = o.atlas; b.q = o.q ?? 1; // o.q < 0.3 builds the same town coarsely, for distance
   const { windowAt, door, lantern, lampPost, bracket, roof, chimney, chims, fronts, front, house, roofR, sign, awning, crate, fruit, barrel, sack, coil, pot, bollard, tree, bush, hangIvy } = makeKit(b, o), kit = { windowAt, lantern, bracket, roofR, sack, crate };
 
-  // ================= mounds: felt over soft wooden steps, one quiet ply tone (marching squares, one contour per step)
+  yield; // ================= mounds: felt over soft wooden steps, one quiet ply tone (marching squares, one contour per step)
   { const x0 = -30, x1 = 30, z0 = -23, z1 = -6, st = hi ? 0.32 : 0.5, nx = Math.round((x1 - x0) / st), nz = Math.round((z1 - z0) / st), W = nx + 1, F = new Float32Array(W * (nz + 1));
     for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) F[j * W + i] = mound(x0 + i * st, z0 + j * st);
     const gr = (x, z) => { const e = 0.12, a = mound(x - e, z) - mound(x + e, z), c = mound(x, z - e) - mound(x, z + e), l = Math.hypot(a, c) || 1; return [a / l, 0, c / l]; };
@@ -32,7 +33,7 @@ export function buildTown(o) {
       } } }
 
   const KEEP = [9.6, 12.4, 16.4, 18.6, 21.6]; // along the square: cellar doors and a notice, so no buttress there
-  // ================= terraces: felt tops, dressed-stone retaining walls, coping, railings, buttresses
+  yield; // ================= terraces: felt tops, dressed-stone retaining walls, coping, railings, buttresses
   for (const t of TERRACES) {
     const O = outline(t.b, 0.45), y = t.y, sq = t.n === 'square', [cx, cz, hx, hz, rr] = t.b, open = (x, z, pad) => { const s = stairAt(x, z, pad); return s !== null && s > y - 0.9; };
     b.ou = b.ov = 0; b.seed = 0; b.felt(sq ? P.stone : mixc(P.felt, P.felt2, r())); const c = b.vert([cx, y, cz], [0, 1, 0], cx, cz), rim = O.map((p) => b.vert([p[0], y, p[1]], [0, 1, 0], p[0], p[1])); for (let i = 0; i + 1 < rim.length; i++) b.tri(c, rim[i], rim[i + 1]);
@@ -60,7 +61,7 @@ export function buildTown(o) {
     q.in?.();
   });
 
-  // ================= quay: base slabs, ashlar walls and coping
+  yield; // ================= quay: base slabs, ashlar walls and coping
   const COB = 0xa0937f, slab = (xa, xb, za, zb, y, q = {}) => { b.ou = b.ov = 0; b.seed = 0; b.mt(COB, L.COBBLE, 0.68, 0, 0); b.quad([xa, y, za], [xb, y, za], [xb, y, zb], [xa, y, zb], [0, 1, 0], 0, false, q.swap); };
   slab(2.5, 31.5, -12, 11, 1.0); slab(-60, 2.5, -12, -2, 1.0); slab(31.5, 60, -24, -6, 1.0); slab(-20.5, -17.5, -2, 10, 1.0, { swap: true });
   const quayWall = (ax, az, bx, bz, plain) => { const len = Math.hypot(bx - ax, bz - az); b.at(ax, 0, az, Math.atan2(-(bz - az), bx - ax), () => { // local x along, +z out to sea
@@ -71,12 +72,12 @@ export function buildTown(o) {
   }); };
   quayWall(2.5, 11, 31.5, 11); quayWall(2.5, -2, 2.5, 11); quayWall(-17.5, -2, 2.5, -2); quayWall(-17.5, 8, -17.5, -2); quayWall(-20.5, -2, -20.5, 8); quayWall(-60, -2, -20.5, -2, true); quayWall(31.5, 11, 31.5, -6, true);
 
-  // ================= streets: cobbled runs with a kerb
+  yield; // ================= streets: cobbled runs with a kerb
   const pave = (pts, w) => { for (let i = 0; i + 1 < pts.length; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], len = Math.hypot(bx - ax, bz - az) + 0.5, y = ground((ax + bx) / 2, (az + bz) / 2) - 0.07; b.at((ax + bx) / 2, y - 0.1, (az + bz) / 2, Math.atan2(-(bz - az), bx - ax), () => {
     b.mt(vary(COB, r, 0.04), L.COBBLE, 0.7, 0, 0); b.box(len, 0.13, w, { b: 0.02 }); for (let x = -len / 2; x < len / 2 - 0.1;) { const s = Math.min(len / 2 - x, r.r(0.4, 0.75)); b.mt(vary(P.stone, r, 0.12), L.GOUGE, 0.7, 0, 0.2); b.at(x + s / 2, 0, -w / 2, () => b.box(s - 0.03, 0.18, 0.14, { b: 0.025, j: 0.008 })); x += s; } }); } };
   pave(STREETS.high, 1.5); pave(STREETS.upper, 1.4); pave(STREETS.west, 1.35); pave(STREETS.west2, 1.15); pave(STREETS.mid, 1.1); pave(STREETS.court, 1.4);
 
-  // ================= market square: field, two rings of darker setts, the fountain of Justice
+  yield; // ================= market square: field, two rings of darker setts, the fountain of Justice
   { const cx = 16.4, cz = 4.8, y = 1.515; b.ou = b.ov = 0; b.seed = 0; b.mt(COB, L.COBBLE, 0.7, 0, 0); b.quad([8.5, y, -2.78], [24.7, y, -2.78], [24.7, y, 7.6], [8.5, y, 7.6], [0, 1, 0], 0, false); b.quad([8.7, y, 7.6], [24.5, y, 7.6], [24.5, y, 9.5], [8.7, y, 9.5], [0, 1, 0], 0, false);
     for (const [R, w, c] of [[4.4, 0.16, 0x8b7f72], [2.0, 0.2, 0x857468]]) b.at(cx, y, cz, () => { b.mt(c, L.COBBLE, 0.7, 0, 0); b.lathe([[R + w, 0.0], [R + w, 0.016], [R, 0.016], [R, 0]], 64); });
     b.at(cx, y, cz, () => {
@@ -95,16 +96,16 @@ export function buildTown(o) {
         b.brass(0xe0ad50, 0.25); b.at(0.35, 1.08, 0.05, () => { b.cyl(0.012, 0.16, 6, { b: 0 }); b.at(0, 0.15, 0, 0.5, 0, 0.12, 1, () => { b.box(0.62, 0.028, 0.028, { b: 0.006, c: 1 }); for (const s of [-1, 1]) { for (let k = 0; k < 3; k++) b.rope([s * 0.3, 0, 0], [s * 0.3 + Math.cos(k * 2.1) * 0.09, -0.24, Math.sin(k * 2.1) * 0.09], 0, 0.005, 1); b.at(s * 0.3, -0.275, 0, () => b.lathe([[0, 0], [0.07, 0.01], [0.105, 0.04], [0.095, 0.042], [0, 0.02]], 14)); } }); });
         b.brass(0xe6c06a, 0.2); b.beam([-0.25, 0.62, 0.14], [-0.25, -0.02, 0.16], 0.035, 0.014, { b: 0.004 }); b.brass(g); b.beam([-0.33, 0.6, 0.14], [-0.17, 0.6, 0.14], 0.028, 0.028, { b: 0.005 }); });
     }); }
-  // ================= stairs
+  yield; // ================= stairs
   for (const s of STAIRS) { const dx = s[3] - s[0], dz = s[4] - s[1], run = Math.hypot(dx, dz), n = Math.round((s[5] - s[2]) / 0.25), ry = Math.atan2(-dx, -dz), w = s[6]; b.at(s[0], s[2], s[1], ry, () => { // local -z = up the stair
       for (let i = 0; i < n; i++) { const h = 0.25 * (i + 1); b.mt(vary(i % 2 ? 0xc2ab88 : 0xb59d7a, r, 0.07), L.GOUGE, 0.68, 0, 0.5); b.at(0, h - 0.55, -run * (i + 0.5) / n + 0.0, () => b.box(w, 0.55, run / n + 0.07, { b: 0.03, j: 0.008 })); }
       for (const e of [-1, 1]) { const X = e * (w / 2 + 0.09); b.mt(P.stone2, L.ASHLAR, 0.7, 0, 0.3); b.at(X, 0, 0, e * Math.PI / 2, () => { const f = (z) => -e * z; b.cut([[f(0.1), -0.6], [f(0.1), 0.2], [f(-run - 0.05), s[5] - s[2] + 0.2], [f(-run - 0.05), s[5] - s[2] - 1.4], [f(-run * 0.5), -0.6]].map((p) => [p[0], p[1]]), 0.2, { b: 0.025 }); });
         for (const t of [0, 1]) b.at(X, t * (s[5] - s[2]), -run * t, () => { b.mt(P.stone, L.GOUGE, 0.65, 0, 0.4); b.at(0, -0.4, 0, () => b.box(0.28, 0.98, 0.28, { b: 0.03 })); b.brass(); b.at(0, 0.66, 0, () => b.ball(0.11, 12, 8)); });
         if (w > 1.55) { b.brass(0xb98a3c); b.beam([X, 0.56, 0], [X, s[5] - s[2] + 0.56, -run], 0.035, 0.035, { b: 0 }); const m = Math.round(run / 0.55); for (let i = 1; i < m; i++) { const t = i / m; b.beam([X, t * (s[5] - s[2]) + 0.15, -run * t], [X, t * (s[5] - s[2]) + 0.57, -run * t], 0.02, 0.02, { b: 0 }); } } } }); }
 
-  // ================= houses, one for each row of data/sites.js. Half the roofs are clay; the rest slate, shake, heather and one of thatch.
+  yield; // ================= houses, one for each row of data/sites.js. Half the roofs are clay; the rest slate, shake, heather and one of thatch.
   const FR = Math.PI / 2;
-  for (const q of SITES) if (q.house) { const h = q.house; house(h.x, h.z, h.yaw, h.w, h.d, h.floors, { ...LOOKS[q.id], id: q.id, col: h.col, stack: h.stack, board: q.sign ? TRADE_BOARD[q.id] : undefined }); }
+  for (const q of SITES) if (q.house) { yield; const h = q.house; house(h.x, h.z, h.yaw, h.w, h.d, h.floors, { ...LOOKS[q.id], id: q.id, col: h.col, stack: h.stack, board: q.sign ? TRADE_BOARD[q.id] : undefined }); }
   r.set(77123);
 
   // painted flats behind the hill: more town than the stage has room for. Cut-outs with real lit windows.
@@ -124,7 +125,7 @@ export function buildTown(o) {
   for (const [x, z, y, w, h] of [[24.8, F1, 3.95, 1.2, 1.6], [11.2, F1, 3.95, 0.8, 0.8], [11.4, -7.86, 6.45, 1.4, 1.2], [20.0, -7.86, 6.45, 1.3, 1.4], [6.4, -7.86, 6.45, 1.2, 0.9], [-9.4, -8.06, 3.45, 1.6, 1.3], [-4.6, -8.06, 3.45, 1.1, 1.5], [-18.4, -8.06, 3.45, 1.1, 1.1], [-8.6, -12.56, 5.95, 1.5, 1.2], [-17.6, -12.56, 5.95, 1.2, 1.4], [9.2, -13.16, 8.95, 1.6, 1.3], [16.6, -13.16, 8.95, 1.5, 1.5], [0.9, -10.56, 4.95, 1.4, 1.6], [-2.2, -10.56, 4.95, 1.0, 1.2]]) hangIvy(x, y, z, 0, w, h);
   hangIvy(3.98, 3.95, -5.9, -FR, 1.6, 1.5); hangIvy(4.58, 6.45, -10.8, -FR, 2, 1.7); hangIvy(4.18, 8.95, -17, -FR, 3, 1.8);
 
-  // ================= tavern: The Loophole
+  yield; // ================= tavern: The Loophole
   b.site = 35; b.at(7.0, 0.98, -0.1, () => { const w = 4.6, d = 3.4, H = 1.9; b.mt(P.stone2, L.ASHLAR, 0.75, 0, 0.3); b.at(0, -0.2, 0, () => b.box(w + 0.16, 0.5, d + 0.16, { b: 0.05, j: 0.01 }));
     b.mt(0xb8a58a, L.ASHLAR, 0.7, 0, 0.2); b.at(0, 0.28, 0, () => b.box(w, H, d, { b: 0.04 })); const y2 = 0.28 + H, W = w + 0.44, D = d + 0.44; b.mt(0xe8cf9c, L.PAINT, 0.6, 0, 0.5); b.at(0, y2, 0, () => b.box(W, H - 0.1, D, { b: 0.04 })); b.walnut(0x4e2f1c, 0.5); b.wear = 0.5; const t = 0.15;
     for (const s of [1, -1]) { const z = s * (D / 2 + 0.015); for (const yy of [0.07, H - 0.18]) b.beam([-W / 2, y2 + yy, z], [W / 2, y2 + yy, z], t, 0.1, { b: 0.02 }); for (let i = 0; i <= 5; i++) { const x = -W / 2 + 0.07 + (W - 0.14) * i / 5; b.beam([x, y2, z], [x, y2 + H - 0.1, z], t, 0.1, { b: 0.02 }); } for (const [i, k] of [[0, 1], [5, 4]]) { const f = (q) => -W / 2 + 0.07 + (W - 0.14) * q / 5; b.beam([f(i), y2 + 0.1, z], [f(k), y2 + H - 0.2, z], t * 0.8, 0.09, { b: 0.02 }); } }
@@ -141,7 +142,7 @@ export function buildTown(o) {
   for (const [x, z] of [[3.7, 2.2], [3.8, 5.4], [9.3, 5.6]]) { const y = ground(x, z) - 0.07; b.paint(P.rust, 0.6); b.at(x, y, z, () => { b.lathe([[0.1, 0], [0.1, 0.1], [0.05, 0.14], [0.04, 3.1], [0.07, 3.15], [0, 3.25]], 8); }); }
   bulbs([3.7, 4.1, 2.2], [3.8, 4.1, 5.4], 0.35, 9); bulbs([3.8, 4.1, 5.4], [9.3, 4.6, 5.6], 0.6, 14); bulbs([9.3, 4.6, 5.6], [9.2, 3.5, 1.8], 0.35, 10); bulbs([3.7, 4.1, 2.2], [5.0, 3.6, 1.75], 0.12, 5);
 
-  // ================= courthouse
+  yield; // ================= courthouse
   b.site = 32; b.at(13, 8.98, -17.6, () => { const w = 6.6, d = 3.6, H = 3.4; const st = 0xe3d5b8; b.mt(P.stone, L.GOUGE, 0.65, 0, 0.3); for (let i = 0; i < 4; i++) b.at(0, i * 0.2, 0.5 - i * 0.0, () => b.box(w + 1.4 - i * 0.36, 0.2, d + 2.4 - i * 0.5, { b: 0.03 })); const y = 0.8; b.mt(st, L.ASHLAR, 0.62, 0, 0.3); b.at(0, y, -0.3, () => b.box(w, H, d, { b: 0.04 })); b.paint(st, 0.5); const cz = d / 2 + 0.75;
     for (let i = 0; i < 6; i++) { const x = -w / 2 + 0.35 + (w - 0.7) * i / 5; b.at(x, y, cz, () => { b.paint(0xf0e4c8, 0.45); b.at(0, 0, 0, () => b.box(0.56, 0.12, 0.56, { b: 0.02 })); b.at(0, 0.12, 0, () => b.lathe([[0.26, 0], [0.27, 0.05], [0.22, 0.1], [0.215, 0.16], [0.205, 1.4], [0.175, H - 0.5]], hi ? 40 : 16, { flute: 0.045, fn: 12 })); b.brass(0xd6a344, 0.35); b.at(0, H - 0.42, 0, () => b.lathe([[0.18, 0], [0.2, 0.04], [0.19, 0.08], [0.28, 0.2], [0.28, 0.24], [0, 0.24]], 16)); b.paint(0xf0e4c8, 0.45); b.at(0, H - 0.2, 0, () => b.box(0.58, 0.14, 0.58, { b: 0.02 })); }); }
     for (const x of [-2.35, -1.2, 1.2, 2.35]) windowAt(x, y + 0.9, d / 2 - 0.3, 0.62, 1.5, { trim: P.bone }); door(0, y, d / 2 - 0.3, 1.1, 2.2, P.navy, { trim: P.bone }); for (const s of [-1, 1]) for (const z of [-1.1, 0.4]) b.at(s * w / 2, y + 0.9, z, s * Math.PI / 2, () => windowAt(0, 0, 0, 0.6, 1.5, { trim: P.bone }));
@@ -153,7 +154,7 @@ export function buildTown(o) {
       b.lamp(0, 1.7, 1.3, [1, 0.8, 0.5], 1.6, 6); b.at(0, 2.54, 0, () => { b.paint(0xf0e4c8, 0.5); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.39; b.at(Math.cos(a) * 0.68, 0, Math.sin(a) * 0.68, () => b.lathe([[0.11, 0], [0.08, 0.06], [0.075, 0.95], [0.12, 1.05]], 10)); } b.brass(0xc08a35); b.at(0, 0.3, 0, () => b.lathe([[0.34, 0], [0.3, 0.1], [0.22, 0.4], [0.1, 0.55], [0, 0.58]], 14)); b.lamp(0, 0.5, 0, LAMPC, 1.2, 5); b.paint(0xf0e4c8, 0.5); b.at(0, 1.05, 0, () => b.lathe([[0.95, 0], [0.98, 0.08], [0.85, 0.14], [0, 0.14]], 24)); b.mt(P.copper, L.BRASS, 0.5, 0.35, 0); b.at(0, 1.18, 0, () => b.lathe([[0.84, 0], [0.86, 0.2], [0.8, 0.5], [0.64, 0.82], [0.4, 1.06], [0.16, 1.18], [0.12, 1.3]], 32, { flute: 0.018, fn: 12 })); b.brass(0xe6b24c, 0.22); b.at(0, 2.46, 0, () => b.lathe([[0.13, 0], [0.16, 0.08], [0.06, 0.16], [0.05, 0.4], [0.14, 0.52], [0.05, 0.64], [0.02, 1.0], [0, 1.02]], 14)); }); });
     for (const s of [-1, 1]) lampPost(13 * 0 + s * 2.1, 3.7, 2.2, 0.02); });
 
-  // ================= granary, lighthouse, windmill body
+  yield; // ================= granary, lighthouse, windmill body
   b.site = 31; b.at(-16.6, 0.98, -5.4, () => { b.mt(P.stone2, L.ASHLAR, 0.75, 0, 0.3); b.box(4.0, 0.7, 3.2, { b: 0.05 }); b.mt(0x8a3b2b, L.CLAP, 0.66, 0, 0.6); b.at(0, 0.7, 0, () => b.box(3.9, 3.0, 3.1, { b: 0.04 })); b.paint(P.bone, 0.6); for (const x of [-1.95, 1.95]) b.at(x, 0.7, 1.55, () => b.box(0.18, 3.0, 0.14, { b: 0.02, g: 1 })); b.at(0, 3.65, 0, Math.PI / 2, () => { // gambrel
       const W = 3.1, D = 3.9; b.mt(0x8a3b2b, L.CLAP, 0.66, 0, 0.5); for (const s of [-1, 1]) b.at(s * (W / 2 - 0.05), 0, 0, Math.PI / 2, () => b.cut([[-D / 2, 0], [D / 2, 0], [D * 0.36, 1.25], [0, 1.95], [-D * 0.36, 1.25]], 0.1, { b: 0 })); const pr = [[D / 2 + 0.25, -0.2], [D * 0.36 + 0.03, 1.28], [0, 1.99]]; for (const s of [-1, 1]) for (let i = 0; i < 2; i++) { const a = pr[i], e = pr[i + 1], v = [0, e[1] - a[1], s * (e[0] - a[0])], l = Math.hypot(v[1], v[2]); b.shingles([-W / 2 - 0.25, a[1], s * a[0]], [1, 0, 0], v.map((q) => q / l), W + 0.5, l, 0x5a6470, { sw, ex }); b.paint(P.bone, 0.6); for (const x of [-1, 1]) b.beam([x * (W / 2 + 0.24), a[1] - 0.05, s * a[0]], [x * (W / 2 + 0.24), e[1] - 0.05, s * e[0]], 0.07, 0.17); } b.walnut(); b.at(0, 2.0, 0, () => b.box(W + 0.55, 0.12, 0.2, { b: 0.03 })); });
     b.paint(P.bone, 0.7); b.at(0, 0.72, 1.56, () => { b.box(1.5, 1.7, 0.06, { b: 0.01 }); b.paint(0x6c2c1e, 0.8); for (const s of [-1, 1]) b.at(s * 0.36, 0.06, 0.04, () => { b.box(0.62, 1.55, 0.06, { b: 0.015, g: 1 }); b.paint(P.bone, 0.7); b.beam([-0.26, 0.08, 0.05], [0.26, 1.45, 0.05], 0.08, 0.04); b.paint(0x6c2c1e, 0.8); }); }); b.at(0, 3.9, 1.56, () => { b.paint(P.bone, 0.7); b.box(0.95, 1.0, 0.06, { b: 0.01 }); b.paint(0x3a2a20, 0.3); b.at(0, 0.08, 0.02, () => b.box(0.75, 0.82, 0.06, { b: 0 })); }); b.walnut(0x5a3a22); b.beam([0, 5.35, 1.2], [0, 5.35, 2.7], 0.14, 0.16); b.linen(0xc2a268); b.rope([0, 5.3, 2.6], [0, 3.0, 2.6], 0, 0.02, 2); sack(0, 2.5, 2.6, 1.1); bracket(-1.2, 2.5, 1.55, 0, 0.4); bracket(1.2, 2.5, 1.55, 0, 0.4); b.at(0, 2.62, 1.6, () => b.panel('granary', 2.3)); windowAt(-1.35, 3.2, 1.55, 0.4, 0.5, { trim: P.bone }); windowAt(1.35, 3.2, 1.55, 0.4, 0.5, { trim: P.bone }); });
@@ -161,7 +162,7 @@ export function buildTown(o) {
   b.at(-19, 0, 9.6, () => { b.mt(0x9d8e78, L.ASHLAR, 0.7, 0, 0); b.lathe([[2.7, -1.5], [2.6, 0.85]], 28); b.mt(P.stone, L.GOUGE, 0.66, 0, 0.2); b.lathe([[2.74, 0.85], [2.76, 1.02], [2.68, 1.08], [2.2, 1.08]], 28); b.mt(0xb7a184, L.COBBLE, 0.7, 0, 0); b.lathe([[2.25, 1.06], [1.5, 1.06], [0.5, 1.07]], 28); b.mt(P.stone, L.GOUGE, 0.66, 0, 0.3); b.at(0, 1.05, 0, () => b.lathe([[1.4, 0], [1.4, 0.3], [1.2, 0.36], [1.2, 0.5], [0, 0.5]], 20)); const R = (y) => 1.05 - y * 0.075; for (let i = 0; i < 5; i++) { b.paint(i % 2 ? 0xf1e6cf : 0xb23a28, 0.65); b.at(0, 1.55 + i * 1.02, 0, () => b.lathe([[R(i * 1.02), 0], [R(i * 1.02 + 1.02), 1.02]], 28)); } b.at(0, 6.65, 0, () => { b.iron(0x2c3a38); b.lathe([[0.66, 0], [1.0, 0.12], [1.02, 0.2], [0, 0.2]], 24); b.brass(); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; b.beam([Math.cos(a) * 0.95, 0.2, Math.sin(a) * 0.95], [Math.cos(a) * 0.95, 0.62, Math.sin(a) * 0.95], 0.025, 0.025, { b: 0 }); } b.tube(Array.from({ length: 29 }, (_, i) => [Math.cos(i * Math.PI / 14) * 0.95, 0.62, Math.sin(i * Math.PI / 14) * 0.95]), 0.022, 5); b.mt([1, 0.72, 0.36], L.LAMP, 0.15, 0, 0); b.seed = 0; b.at(0, 0.2, 0, () => b.lathe([[0.4, 0], [0.44, 0.1], [0.44, 0.7], [0.3, 0.85]], 16)); b.lamp(0, 0.6, 0, [1, 0.7, 0.4], 5, 12); b.brass(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; b.beam([Math.cos(a) * 0.5, 0.2, Math.sin(a) * 0.5], [Math.cos(a) * 0.5, 1.02, Math.sin(a) * 0.5], 0.035, 0.035, { b: 0 }); } b.mt(P.copper, L.BRASS, 0.5, 0.4, 0); b.at(0, 1.0, 0, () => b.lathe([[0.68, 0], [0.66, 0.06], [0.5, 0.3], [0.22, 0.5], [0.08, 0.56], [0.06, 0.7]], 20)); b.brass(); b.at(0, 1.72, 0, () => b.lathe([[0.1, 0], [0.12, 0.08], [0.02, 0.2], [0.02, 0.6], [0, 0.61]], 10)); }); door(0, 1.55, 1.04, 0.6, 1.2, P.navy); b.at(0, 4.0, 0.84, () => windowAt(0, 0, 0, 0.34, 0.5, { trim: P.bone })); });
   b.at(-19.8, 8.48, -18.6, () => { b.mt(P.stone2, L.ASHLAR, 0.7, 0, 0.2); b.lathe([[1.5, -0.3], [1.45, 0.8]], 8); b.mt(P.bone, L.CLAP, 0.66, 0, 0.4); b.lathe([[1.4, 0.8], [0.85, 4.2]], 8); b.paint(P.bone, 0.6); b.at(0, 0.8, 0, () => b.lathe([[1.46, 0], [1.5, 0.08], [1.4, 0.12]], 8)); b.at(0, 4.2, 0, () => { b.paint(P.rust, 0.5); b.lathe([[1.0, 0], [1.02, 0.1], [0.92, 0.5], [0.6, 0.95], [0.2, 1.15], [0, 1.2]], 16); b.brass(); b.at(0, 1.2, 0, () => b.lathe([[0.07, 0], [0.02, 0.1], [0.02, 0.4], [0, 0.42]], 8)); }); door(0.1, 0.8, 1.22, 0.62, 1.2, P.teal); windowAt(0, 2.6, 0.98, 0.4, 0.55, { trim: P.rust }); });
 
-  // ================= market stalls
+  yield; // ================= market stalls
   const STALLS = [[13.0, 3.0, 0.25, P.rust, 'apple', 'orange'], [19.2, 1.4, -0.1, P.teal, 'fish', 'fish'], [22.0, 2.2, -0.55, P.mustard, 'bread', 'bread'], [23.2, 5.2, -1.45, P.green, 'cabbage', 'beet'], [21.2, 8.2, 3.5, P.coral, 'lemon', 'onion'], [10.6, 6.4, 1.3, P.navy, 'pumpkin', 'cabbage'], [10.7, 1.6, 0.35, P.plum, 'orange', 'apple']];
   b.site = 36; for (const [x, z, ry, c, f1, f2] of STALLS) b.at(x, ground(x, z) - 0.02, z, ry, () => { const W = 2.1, D = 1.05; b.raw(0xa97b4b); for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.at(sx * W * 0.47, 0, sz * D * 0.44, () => b.box(0.075, sz > 0 ? 1.62 : 2.05, 0.075, { b: 0.012, g: 1 })); b.at(0, 0.58, 0.08, 0, 0.16, 0, 1, () => { b.box(W, 0.06, D, { b: 0.015 }); }); b.linen(vary(c, r, 0.05)); b.at(0, 0.14, D / 2 + 0.1, () => { for (let i = 0; i < 8; i++) b.at((i - 3.5) * W / 8, 0, 0.02 * Math.sin(i * 2.1), Math.sin(i * 1.7) * 0.14, () => b.box(W / 8 + 0.02, 0.46, 0.02, { b: 0 })); });
     crate(-0.72, 0.56, 0.22, 0, 1, f1); crate(-0.05, 0.56, 0.22, 0, 1, f2); crate(0.62, 0.56, 0.22, 0, 1, f1); crate(-0.4, 0.68, -0.24, 0, 0.95, f2); crate(0.35, 0.68, -0.24, 0, 0.95, f1); b.at(0, 2.05, -D * 0.5, () => awning(0, 0, 0, W + 0.35, D + 0.45, c, P.bone, { drop: 0.42 })); b.at(0, 2.05, -D * 0.5, Math.PI, () => awning(0, 0, 0, W + 0.35, 0.3, c, P.bone, { drop: 0.2 })); lantern(W * 0.36, 1.22, D * 0.5, 1.0, 4.5, 0.9); b.linen(0x8a7350); b.rope([W * 0.36, 1.66, D * 0.5], [W * 0.36, 1.48, D * 0.5], 0, 0.01, 1);
@@ -172,7 +173,7 @@ export function buildTown(o) {
   for (const [x, z, h] of [[9.6, 9.0, 4.2], [23.6, 9.0, 4.2]]) { b.paint(P.teal, 0.6); b.at(x, ground(x, z) - 0.05, z, () => b.lathe([[0.11, 0], [0.11, 0.12], [0.055, 0.16], [0.045, h], [0.09, h + 0.05], [0, h + 0.18]], 10)); }
   bunt([9.6, 5.6, 9], [16.4, 5.0, 4.8], 0.55, 18); bunt([23.6, 5.6, 9], [16.4, 5.0, 4.8], 0.55, 18); bunt([11.5, 7.3, -4.7], [16.4, 5.0, 4.8], 0.7, 22); bunt([20.4, 7.3, -4.7], [16.4, 5.0, 4.8], 0.7, 22); b.brass(); b.at(16.4, 4.2, 4.8, () => b.cyl(0.03, 0.85, 6));
 
-  // ================= streets and quay furniture
+  yield; // ================= streets and quay furniture
   lampPost(15.5, 6.35, 2.1); put('lamp', 15.5, 6.35, 0.1);
   for (const [x, z] of [[4, 8.6], [10.0, 10.2], [20.6, 10.3], [25.2, 10.2], [3.4, -2.9], [-2.2, -3.0], [-7.2, -2.4], [-11.4, -2.4], [15.6, -3.0], [18.8, -3.1], [8.9, -3.0], [12.1, -8.1], [18.7, -8.1], [-9, -8.4], [-14.9, -8.4], [-10.5, -12.8], [-19.0, 5.6], [-19, 1], [15.2, -13.6], [10.8, -13.6], [0.6, -11.2], [25.6, -3.1]]) { lampPost(x, z); put('lamp', x, z, 0.1); }
   for (const [x, z] of [[2.95, 1], [2.95, 4], [2.95, 7], [6, 10.5], [12, 10.5], [15, 10.5], [20, 10.5], [-1, -2.5], [-5, -2.5], [-10, -2.5], [-13.5, -2.5], [-17.95, 1.5], [-17.95, 5]]) { bollard(x, z); put('bollard', x, z, 0.15); }
@@ -204,6 +205,8 @@ export function buildTown(o) {
   buildHill(b, r, { ...kit, arch, put });
   return { b, chims, fronts, swings, posts, clutter, TABLES, STALLS };
 }
+/** All at once. */
+export function buildTown(o) { const g = carveTown(o); for (;;) { const x = g.next(); if (x.done) return x.value; } }
 
 // ---- how each house of data/sites.js is dressed, by site id. Clothes only: place, size, door and chimney come from the table.
 export const LOOKS = {

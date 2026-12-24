@@ -1,6 +1,6 @@
 // Painted lettering: one atlas for shop boards, notices, the crier's scroll and the stage plate.
-// Use: b.atlas = (await makeLettering()).uv; then b.panel('tavern', width). Add new words here, never as DOM over the scene.
-// Drawn at start-up, and once more if the page's typefaces arrive later than that. Words that change during a town (laws, boards that no longer say what they did) belong to print.js.
+// Use: b.atlas = makeLettering().uv; then b.panel('tavern', width). Add new words here, never as DOM over the scene.
+// The places of the words are known at once; they are inked when the page's typefaces are there (soon), and once more if those arrive later than that. Words that change during a town (laws, boards that no longer say what they did) belong to print.js.
 import * as THREE from 'three';
 const W = 2048, H = 1024, BONE = '#f3e3bd', RULE = '#d9c48f';
 /** name: [word, ground, letters, shadow, rule] */
@@ -11,16 +11,15 @@ export const BOARDS = {
   fish: ['Fish', '#2f6a70', BONE, '#123338', RULE], grain: ['Grain', '#c79a38', '#3b2414', '#ecd08a', '#3b2414'], wood: ['Wood', '#5b4226', BONE, '#2a1c0e', RULE], blank: ['', '#7a5a3a', '', '', '#5b4226'],
 };
 export const PLATES = { codrow: 'Cod Row', netlane: 'Net Lane', hook: 'Hook Street', well: 'Well Lane', bell: 'Bell Street', chapel: 'Chapel Rise' };
-export async function makeLettering() {
+export function makeLettering() {
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), uv = {};
   const faces = () => Promise.all(['60px "Holtwood One SC"', '40px "Old Standard TT"', 'bold 40px "Old Standard TT"'].map((f) => document.fonts.load(f)))
     .then((l) => l.every((k) => k.length), () => false), nap = (ms) => new Promise((r) => setTimeout(r, ms));   // false: not declared yet
-  const inTime = await Promise.race([faces(), nap(1200).then(() => false)]);
-  const ink = () => {
+  const ink = (dry) => {
   let px = 0, py = 0, rowH = 0, sd = 7; x.globalAlpha = 1; x.clearRect(0, 0, W, H); const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   const slot = (name, w, h, draw) => {
     if (px + w > W) { px = 0; py += rowH + 8; rowH = 0; }
-    x.save(); x.beginPath(); x.rect(px, py, w, h); x.clip(); x.translate(px, py); draw(w, h); x.restore();
+    if (!dry) { x.save(); x.beginPath(); x.rect(px, py, w, h); x.clip(); x.translate(px, py); draw(w, h); x.restore(); }
     uv[name] = [(px + 1) / W, 1 - (py + h - 1) / H, (px + w - 1) / W, 1 - (py + 1) / H, w / h]; px += w + 8; rowH = Math.max(rowH, h);
   };
   const scuff = (w, h, n, col) => { x.fillStyle = col; for (let i = 0; i < n; i++) { const a = rnd() * w; x.globalAlpha = 0.1 + rnd() * 0.35; x.fillRect(a, rnd() * h, 4 + rnd() * 26, 1 + rnd() * 1.6); } x.globalAlpha = 1; };
@@ -36,8 +35,9 @@ export async function makeLettering() {
   for (const [k, t] of Object.entries(PLATES)) slot(k, 300, 64, board('#e9dcc0', '#2a1a12', null, t, '#2a1a12'));
   slot('stone', 200, 150, (w, h) => { x.fillStyle = '#cfc4b2'; x.fillRect(0, 0, w, h); word('Port', w, h * 0.3, w * 0.5, '#4a4038', null, 54); word('Verbatim', w, h * 0.66, w * 0.86, '#4a4038', null, 54); scuff(w, h, 60, '#cfc4b2'); });
   };
-  ink(); const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace;
+  ink(true); const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace;
   // The page's own faces may come after the first picture. Then every word is inked once more, in the same places. True if that happened
-  const late = (async () => { if (inTime) return false; for (let i = 0; i < 60; i++) { if (await faces()) { ink(); t.needsUpdate = true; return true; } await nap(500); } return false; })();
-  return { tex: t, uv, canvas: c, late };
+  const soon = Promise.race([faces(), nap(1200).then(() => false)]).then((came) => { ink(); t.needsUpdate = true; return came; });
+  const late = (async () => { if (await soon) return false; for (let i = 0; i < 60; i++) { if (await faces()) { ink(); t.needsUpdate = true; return true; } await nap(500); } return false; })();
+  return { tex: t, uv, canvas: c, soon, late };
 }

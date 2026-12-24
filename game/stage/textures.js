@@ -1,8 +1,8 @@
 // Tiling material library, painted on the GPU at load: grain, brush strokes, gouge marks, felt, linen, brass.
 import * as THREE from 'three';
 export const LAYERS = 11;
-const FRAG = (out) => /* glsl */`precision highp float; precision highp int;
-in vec2 vUv; out vec4 o; uniform float uLayer; uniform float uRes;
+const FRAG = /* glsl */`precision highp float; precision highp int;
+in vec2 vUv; layout(location=0) out vec4 o; layout(location=1) out vec4 o1; uniform float uLayer; uniform float uRes;
 uint h1(uvec2 p){ p=p*uvec2(1664525u,1013904223u)+uvec2(17u,59u); p.x+=p.y*1664525u; p.y+=p.x*1013904223u; p^=p>>16u; p.x+=p.y*1664525u; return p.x^(p.x>>16u); }
 float hh(vec2 p,vec2 per,float s){ p=mod(p,per); return float(h1(uvec2(p)+uvec2(uint(s)*131u,uint(s)*57u))&0xffffffu)/16777215.; }
 float vn(vec2 p,vec2 per,float s){ vec2 i=floor(p),f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.); return mix(mix(hh(i,per,s),hh(i+vec2(1,0),per,s),f.x),mix(hh(i+vec2(0,1),per,s),hh(i+vec2(1,1),per,s),f.x),f.y); }
@@ -33,18 +33,24 @@ S mat(vec2 u){ S s; int L=int(uLayer+.5);
   else if(L==10){ vec2 q=u+(vec2(fb(u,vec2(3,3),121.),fb(u,vec2(3,3),122.))-.5)*.16; float a=fb(q,vec2(3,10),123.),b=fb(q,vec2(7,24),125.); float rd=1.-abs(2.*a-1.),r2=1.-abs(2.*b-1.); s.h=pow(rd,2.2)*.72+pow(r2,2.)*.16; s.c=vec3(s.h); s.r=.5; s.ao=s.h; } // silk folds
   else { s=bricks(u,vec2(5,10),.03,.05,111.); float g=gouge(u,vec2(15,24),113.); s.h=s.h*.8+g*.25; s.c*=(1.+(g-.4)*.24)*(1.+(fb(u,vec2(3,3),115.)-.5)*.3); }
   return s; }
-void main(){ ${out ? `S s=mat(vUv); o=vec4(clamp(s.c*.8,0.,1.),clamp(s.h,0.,1.));`
-    : `float e=1./uRes; S s=mat(vUv); float k=uLayer>5.5?(uLayer>6.5&&uLayer<7.5?7.:uLayer>9.5?16.:9.):uLayer>3.5?5.:uLayer>2.5?4.5:4.; float hx=mat(vUv+vec2(e,0)).h-mat(vUv-vec2(e,0)).h, hy=mat(vUv+vec2(0,e)).h-mat(vUv-vec2(0,e)).h; vec3 n=normalize(vec3(-hx*k,-hy*k,1.)); o=vec4(n.xy*.5+.5,clamp(s.r,0.,1.),clamp(s.ao,0.,1.));`} }`;
+void main(){ float e=1./uRes; S s=mat(vUv); o=vec4(clamp(s.c*.8,0.,1.),clamp(s.h,0.,1.));
+  float k=uLayer>5.5?(uLayer>6.5&&uLayer<7.5?7.:uLayer>9.5?16.:9.):uLayer>3.5?5.:uLayer>2.5?4.5:4.;
+  float hx=mat(vUv+vec2(e,0)).h-mat(vUv-vec2(e,0)).h, hy=mat(vUv+vec2(0,e)).h-mat(vUv-vec2(0,e)).h; vec3 n=normalize(vec3(-hx*k,-hy*k,1.));
+  o1=vec4(n.xy*.5+.5,clamp(s.r,0.,1.),clamp(s.ao,0.,1.)); }`;
 
+/** tA is colour and height, tN is relief, roughness and shade: both come out of one pass. paint() when `mat` has been compiled. */
 export function makeTextures(renderer, size, aniso = 8) {
-  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), out = {};
-  quad.frustumCulled = false;
-  for (const [key, alb] of [['tA', true], ['tN', false]]) {
-    const rt = new THREE.WebGLArrayRenderTarget(size, size, LAYERS, { depthBuffer: false });
-    const t = rt.texture; t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.mipmapsAutoUpdate = false; t.anisotropy = Math.min(aniso, renderer.capabilities.getMaxAnisotropy());
-    const m = quad.material = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: { uLayer: { value: 0 }, uRes: { value: size } }, vertexShader: 'in vec3 position; out vec2 vUv; void main(){ vUv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: FRAG(alb) });
-    for (let i = 0; i < LAYERS; i++) { if (i === LAYERS - 1) t.mipmapsAutoUpdate = true; m.uniforms.uLayer.value = i; renderer.setRenderTarget(rt, i); renderer.render(quad, cam); }
-    renderer.setRenderTarget(null); m.dispose(); out[key] = t;
-  }
-  return out;
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  quad.frustumCulled = false; const rt = new THREE.WebGLArrayRenderTarget(size, size, LAYERS, { depthBuffer: false, count: 2 });
+  for (const t of rt.textures) Object.assign(t, { format: THREE.RGBAFormat, type: THREE.UnsignedByteType, wrapS: THREE.RepeatWrapping,
+    wrapT: THREE.RepeatWrapping, wrapR: THREE.ClampToEdgeWrapping,
+    minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true,
+    mipmapsAutoUpdate: false, anisotropy: Math.min(aniso, renderer.capabilities.getMaxAnisotropy()) });
+  const mat = quad.material = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: {
+    uLayer: { value: 0 }, uRes: { value: size } }, fragmentShader: FRAG,
+    vertexShader: 'in vec3 position; out vec2 vUv; void main(){ vUv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }' });
+  return { tA: rt.textures[0], tN: rt.textures[1], mat, paint() {
+    for (let i = 0; i < LAYERS; i++) { if (i === LAYERS - 1) for (const t of rt.textures) t.mipmapsAutoUpdate = true;
+      mat.uniforms.uLayer.value = i; renderer.setRenderTarget(rt, i); renderer.render(quad, cam); }
+    renderer.setRenderTarget(null); mat.dispose(); quad.geometry.dispose(); } };
 }

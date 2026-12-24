@@ -85,7 +85,7 @@ void main(){ vec4 p=vec4(position,1.); vec3 n=normal.xyz;
 #else
   p=modelMatrix*p; 
 #endif
-  vP=p.xyz; vN=n; vCol=aCol; vRect=aRect; vUv=aUv; vMat=aMat; vLit=uWin; if(aMat.z>15.5&&aMat.z<17.5&&aMat.w>.5){ vec4 s=texelFetch(tSite,ivec2(int(aMat.w+.5)-1,0),0); vLit=aMat.z<16.5?min(1.,s.r*mix(1.,4.,uWin)):s.g*mix(.55,1.05,uWin); } gl_Position=projectionMatrix*viewMatrix*p;
+  vP=p.xyz; vN=n; vCol=aCol; vRect=aRect*100.; vUv=aUv; vMat=aMat; vLit=uWin; if(aMat.z>15.5&&aMat.z<17.5&&aMat.w>.5){ vec4 s=texelFetch(tSite,ivec2(int(aMat.w+.5)-1,0),0); vLit=aMat.z<16.5?min(1.,s.r*mix(1.,4.,uWin)):s.g*mix(.55,1.05,uWin); } gl_Position=projectionMatrix*viewMatrix*p;
 #ifdef DEPTH
   if(aMat.z>18.5&&aMat.z<19.5) gl_Position=vec4(9.,9.,9.,1.); // the velvet wings hang outside the lamp's way
 #endif

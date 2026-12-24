@@ -1,6 +1,7 @@
-// Light effects that are drawn, not baked: what polished things mirror, the shade under feet, rain and snow.
-// Made by stage.js, which calls the mirror when the light changes and the contacts once a frame. Each is one draw call.
+// Effects that are drawn, not baked: what polished things mirror, the shade under feet, the red thread, rain and snow.
+// Made by stage.js, which calls the mirror when the light changes, contacts and thread once a frame. Each is one draw call.
 import * as THREE from 'three';
+import { ground } from './layout.js';
 import { HOUSE, U } from './material.js';
 
 /**
@@ -22,6 +23,7 @@ export function makeMirror(renderer, n = 48, layers = 8) {
     cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false; U.tHouse.value = t; U.uHouse.value.set(n, layers);
   let due = 0, at = 0;
   return {
+    mat: quad.material,
     /** The light has changed. At once after a cut; while the day turns, one slice a frame, so that a phone does not feel it. */
     stale(cut) { due = layers; if (cut) while (due) this.step(); },
     step() { if (!due) return; due--; const was = renderer.getRenderTarget(); slice.value = at; renderer.setRenderTarget(rt, at);
@@ -88,4 +90,55 @@ export function makeWeather(drops, flakes) {
   const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 6;
   /** much: 0..1, the share that setLoad leaves */
   o.userData.thin = (much) => { g.instanceCount = Math.round((U.uSnow.value > 0.5 ? flakes : drops) * much); }; return o;
+}
+
+const PLY = { red: 0, green: 1, grey: 2 }, STEP = 0.35;
+/**
+ * Snapshot.thread: a strand of wool laid along the ground from door to door. Red is two-ply, green is plaited, grey is one loose strand:
+ * never told apart by colour alone. It turns to the lens and is never thinner than a few pixels. Costs nothing while there is none.
+ */
+export function makeThread(max = 1400) {
+  const g = new THREE.BufferGeometry(), P = new Float32Array(max * 6), A = new Float32Array(max * 4), I = new Uint16Array(max * 6),
+    D = new Float32Array(max * 6), at = { value: 0 }, ply = { value: 0 }, col = { value: new THREE.Vector3() };
+  for (let i = 0; i < max - 1; i++) I.set([i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2], i * 6);
+  for (const [n, a, w] of [['position', P, 3], ['aDir', D, 3], ['aS', A, 2]]) g.setAttribute(n, new THREE.BufferAttribute(a, w));
+  g.setIndex(new THREE.BufferAttribute(I, 1)); g.setDrawRange(0, 0);
+  const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
+    uniforms: { ...U, uAt: at, uPly: ply, uWool: col },
+    vertexShader: `precision highp float; precision highp sampler3D; in vec3 position,aDir; in vec2 aS;
+      uniform mat4 viewMatrix,projectionMatrix; uniform vec3 cameraPosition,uVolMin,uVolSize; uniform float uMix;
+      uniform sampler3D tVA0,tVA1;
+      out vec2 v; flat out float vR; out vec3 vL; void main(){ vec3 d=cameraPosition-position; float dist=length(d), r=max(.085,dist*.0062);
+        vec3 s=normalize(cross(aDir,d)); v=aS; vR=r; vec3 q=(position+vec3(0.,.3,0.)-uVolMin)/uVolSize;
+        vL=uMix<.5?textureLod(tVA0,q,0.).rgb*.5+vec3(.42,.40,.38):textureLod(tVA1,q,0.).rgb*1.9+vec3(.20,.20,.25);
+        gl_Position=projectionMatrix*viewMatrix*vec4(position+s*aS.y*r,1.); }`,
+    fragmentShader: `precision highp float; in vec2 v; flat in float vR; in vec3 vL; out vec4 o; uniform float uAt,uPly; uniform vec3 uWool;
+      void main(){ if(v.x>uAt) discard; float t=v.x/vR, y=v.y, w=uPly<1.5?.62:.40, a;
+        if(uPly>1.5) y-=.28*sin(t*.9); float h=abs(y)/w, f;
+        if(uPly<.5) f=abs(sin((t*.8+y*1.1)*1.571)); else if(uPly<1.5) f=abs(sin((t*.8+abs(y)*1.6)*1.571)); else f=.75;
+        a=1.-smoothstep(.86,1.,h); vec3 c=uWool*vL*(.42+.75*sqrt(f))*(1.12-.5*h*h);
+        float sh=(1.-smoothstep(.55,1.,abs(v.y)))*.5; o=vec4(c*a/max(a+sh*(1.-a),.001),a+sh*(1.-a)); }` });
+  const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.matrixAutoUpdate = false; o.renderOrder = 2; o.visible = false;
+  const TINT = { red: [0.52, 0.045, 0.03], green: [0.055, 0.17, 0.09], grey: [0.30, 0.28, 0.26] };
+  let points = null, n = 0, long = 0, old = 0;
+  const put = (x, z, dx, dz) => {
+    if (n >= max) return; const y = ground(x, z) + 0.03, b = n * 6 - 6; if (n) long += Math.hypot(x - P[b], y - P[b + 1], z - P[b + 2]);
+    for (let e = 0; e < 2; e++) { const i = n * 6 + e * 3, j = n * 4 + e * 2; P[i] = x; P[i + 1] = y; P[i + 2] = z;
+      D[i] = dx; D[i + 1] = 0; D[i + 2] = dz; A[j] = long; A[j + 1] = e * 2 - 1; } n++; };
+  /** How much of it is wound off already: all, when nothing is new; what lay there before, when a leg is added. */
+  const kept = (p) => { const was = points; if (!was) return 0; for (let i = 0; i < Math.min(was.length, p.length); i++)
+    if (was[i] !== p[i]) return 0; return p.length > was.length ? long : 1e9; };
+  return { mesh: o,
+    /** The points are laid when they change. What was there already stays, and k (0..1) winds off the rest. */
+    show(t) {
+      if (!t || t.points.length < 4) { o.visible = false; points = null; old = 0; return; }
+      const p = t.points; if (p !== points) { old = kept(p); points = p; n = 0; long = 0;
+        for (let i = 2; i < p.length; i += 2) { const x = p[i - 2], z = p[i - 1], ex = p[i] - x, ez = p[i + 1] - z, l = Math.hypot(ex, ez);
+          if (l < 1e-4) continue; const c = Math.ceil(l / STEP);
+          for (let k = n ? 1 : 0; k <= c; k++) put(x + ex * k / c, z + ez * k / c, ex / l, ez / l); }
+        for (const q of Object.values(g.attributes)) q.needsUpdate = true; g.setDrawRange(0, Math.max(0, n - 1) * 6); }
+      at.value = old + Math.max(0, long - old) * t.k; if (old > long) at.value = long; ply.value = PLY[t.kind] ?? 0;
+      col.value.set(...(TINT[t.kind] ?? TINT.red)); o.visible = n > 1;
+    } };
 }

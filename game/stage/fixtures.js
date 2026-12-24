@@ -42,7 +42,7 @@ export function createFixtures(b, rig, town, print) {
         b.at(x, 0, 0, () => b.box(s.w / 5 - 0.012, s.sp + Math.sqrt(Math.max(0, s.R * s.R - q * q)) - 0.05, 0.05, { b: 0.012, g: 1 })); }
       for (const z of [-1, 1]) { b.iron(); for (const y of [0.3, 0.95]) b.at(s.w * 0.38, y, z * 0.035, () => b.box(s.w * 0.7, 0.06, 0.02,
         { b: 0 })); b.brass(); b.at(s.w * 0.86, 0.66, z * 0.05, () => b.ball(0.045, 8, 6)); } });
-    doors.push({ o, site: s.site, k: 0 });
+    doors.push({ o, site: s.site, k: 0, one: 0 });
   }
   // ---- six places for a law, twelve for a board
   b.atlas = print.uv;
@@ -80,8 +80,9 @@ export function createFixtures(b, rig, town, print) {
       const S = snapshot.sites, sets = snapshot.sets; let open = -1; for (let i = 0; i < sets.n;
         i++) if (sets.gag[i] === SINGLE_FILE) open = sets.a[i];
       for (const q of blinds) { q.o.scale.y = 0.02 + 0.98 * ease(q, q.site === open ? 0 : S.shutters[q.site] / 255, dt, 0.9); }
-      for (const q of doors) { const sh = S.shutters[q.site],
-        want = q.site === open ? 1 : q.site === ARCH ? (sh < 60 ? 0.22 : 0) : 1 - sh / 255;
+      for (const q of doors) { const sh = S.shutters[q.site]; q.one = sh === 1 ? q.one + dt : 0;
+        // exactly 1, and not just in passing on the way to 0: the director wants what is under the arch to be seen
+        const want = q.site === open ? 1 : q.site === ARCH ? (q.one > 0.6 ? 1 : sh < 60 ? 0.22 : 0) : 1 - sh / 255;
         q.o.rotation.y = -2.0 * ease(q, want, dt, 0.8); }
       for (let i = 0; i < sacks.length; i++) { const q = sacks[i]; if (snapshot.sacks * sacks.length > i + 0.2) show(q.o, q.s);
         else hide(q.o); }
