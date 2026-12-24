@@ -1,7 +1,7 @@
 {
  "repo": "https://github.com/chrisbremmer/letter-of-the-law",
- "headline": "First players: 9 out of 10 for looks, but typed laws must matter more. That comes first now",
- "runAgents": 234,
+ "headline": "Everything is connected: film, sound, newspaper, five weeks. Now making the fixes players type really work",
+ "runAgents": 242,
  "steps": [
   {
    "name": "Prototypes and contests",
@@ -423,7 +423,10 @@
   "w2:term": "Weeks two to five",
   "w2:balance": "Is it fair, and is it fun?",
   "w2:plug": "Connecting film, sound, newspaper and more",
-  "w3:consequences": "Every law gets a story"
+  "w3:consequences": "Every law gets a story",
+  "w4:mend": "Letting players close every loophole",
+  "w4:mend-check": "Playing that loop as a clever friend",
+  "w4:plain-3": "Teaching the clerk what strangers type"
  },
  "stageStart": 0,
  "phases": {
@@ -460,7 +463,9 @@
   "Five weeks": "Full game: weeks two to five",
   "Plug in": "Full game: connecting the pieces",
   "Fix": "Fixing what testers found",
-  "Consequences": "Making every typed law matter"
+  "Consequences": "Making every typed law matter",
+  "Mend the gap": "Making every loophole fixable",
+  "Clerk again": "The clerk, tested by strangers"
  },
  "paused": {
   "wf_179c9c57-ce3": 1798065393159,
