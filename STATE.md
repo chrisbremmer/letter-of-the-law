@@ -7,7 +7,6 @@
 |---|---|---|
 | `wf_e4393a0e-abe` | Wave 1, the playable week: 22 builders, joiner, up to three rounds of testers and fixes | Review, commit, start wave 2 |
 | `lotl-film-foes-finish` | Early wave 2: opening film, constable, schemer, motion, light, then speed and an art critic | Commit; pass the plug-in notes to the wave 2 joiner |
-| `wf_66f5034b-39d` | Early pieces: built page, newspaper view, statute book and menu, tiles, packed script | Commit `game/ui` |
 | `wf_418f131f-c09` | Last step: `clerk:fix` in `lab/clerk` | Copy newer reader, rules and prompt into `game/clerk`, run `tests/clerk`, mend the read-back faults of CONTRACTS 5.2 |
 | `wf_6662ea49-329` | Real instruments into `lab/audio/best`, tunes locked | Move the new instruments into `game/sound`, but keep that folder's own `audio.js` change (a sleeping context holds only the newest sound) and `cues.js`. Update the private listening page `b9208711-d9e6-4a28-bc5b-29c59f0a7d80` from `lab/audio/listen` |
 

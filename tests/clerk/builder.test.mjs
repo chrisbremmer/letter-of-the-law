@@ -15,8 +15,10 @@ const having = (...have) => { const h = new Set(have); return (r) => { const mis
 const PRICES = 'bread cake grain fish ale gin cordial wood cloth bucket rat cat pig hen goose'.split(' ');
 const FACTS = { day: 8, price: Object.fromEntries(PRICES.map((g, i) => [g, { now: 3 + i, usual: 4 + i, last: 3 + i }])),
   rent: { now: 24, usual: 20, last: 22 }, wage: 6, blocks: {}, chest: 1800 };
-/** Five towns: the real one, as the worker asks about it; features alone; the engine with nothing added, with wave 2's first features, and with everything the language can say. */
-const TOWNS = { real: able(built, translate, FACTS), built, today: having(), soon: having('scope', 'each', 'duty', 'relative', 'state', 'sentence', 'gauge', 'streets', 'kind',
+/** Five towns: the real one, as the worker asks about it; features alone; the engine with nothing added,
+ * with wave 2's first features, and with everything the language can say. */
+const TOWNS = { real: able(built, translate, FACTS), built, today: having(),
+  soon: having('scope', 'each', 'duty', 'relative', 'state', 'sentence', 'gauge', 'streets', 'kind',
   'other'), all: () => ({ ok: true, missing: [] }) };
 const BASE = `ban breed rat|ban sell cake who=baker at=market h=12-0 pen=fine:10|bounty surrender rat amt=2c
 require own cat amt=1i#household|license open who=tavernkeeper h=20-0 amt=10c|ban noise h=20-0
@@ -153,8 +155,10 @@ test('a word that no longer fits moves to its nearest, and is named', () => {
 
 test('the clerk reads back the very law that was tapped', () => {
   const runs = TOWNS.real, clerk = createClerk({ runs: built, translate, facts: () => FACTS }), { rule } = maker(4242);
-  for (const r of [...BASE.filter((x) => x.amt?.n !== 0 && runs(x).ok && !runs(x).left.length).slice(0, 12),
-    ...Array.from({ length: 6 * DEEP }, () => rule(runs)).filter((x) => !runs(x).left.length)]) for (const { key } of sentence(r).slots)
+  // the clerk turns "at most no rats" into a ban before anybody sees it, so no sentence starts there
+  const fair = (x) => x.amt?.n !== 0 && runs(x).ok && !runs(x).left.length;
+  for (const r of [...BASE.filter(fair).slice(0, 12), ...Array.from({ length: 6 * DEEP }, () => rule(runs)).filter(fair)])
+    for (const { key } of sentence(r).slots)
     for (const c of choices(r, key, runs)) { const next = change(r, key, c.value, runs).rule,
       read = clerk.fromRules([next], [], 'x', 'builder', {});
     assert.deepEqual(read.sheet?.rules, [next], `${J(r)}\n${key} -> ${c.text}`); assert.deepEqual(read.left, [], J(next));
@@ -169,6 +173,11 @@ test('a tap does not lead to a law that does nothing', () => {
   none('ban breed rat', 'who', ['constables', 'people who have no work']);
   none('ban breed rat', 'hours', ['from noon to midnight']); none('bounty surrender rat amt=2c', 'at', ['at home']);
   none('cap own rat amt=2i', 'amt', ['none']);
+  // one sort let off can be swapped for another in one tap, and "brought in" stands among "sold" and "kept"
+  const off = choices(law('ban sell ale un.who=landlord'), 'unless', TOWNS.real).find((c) => c.text === 'bakers');
+  // added beside the first where the town can run two exceptions, swapped for it where it cannot
+  assert.ok(off?.value.some((s) => s.who?.includes('baker')), 'bakers are let off'); assert.ok(TOWNS.real({ ...law('ban sell ale'), unless: off.value }), 'and the law still runs');
+  assert.ok(text('bounty sell ale amt=1c', 'act').includes('brought in by sea'));
   // a law with a fault already may keep it, and every other word can still be changed
   const horses = law('ban own horse'), out = change(horses, 'who', { who: ['baker'] }, TOWNS.real); assert.equal(out.rule.obj, 'horse');
     assert.deepEqual(out.moved, []);

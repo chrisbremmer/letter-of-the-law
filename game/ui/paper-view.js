@@ -55,8 +55,8 @@ export async function copy(text) {
 }
 
 /**
- * Makes a picture ready for the engraver. Sun and shade are evened out, so that faces in full light still catch some lines. Then what is grey
- * is made paler: on the stage only people and awnings have colour, so the crowd stands dark on pale stone and can be made out at phone size.
+ * Makes a picture ready for the engraver. Sun and shade are evened out, so that faces in full light still catch some lines. Then
+ * what is grey is made paler: on the stage only people and awnings have colour, so the crowd stands dark on pale stone, even small.
  * On a small plate the middle is brought closer, because a stop is always framed on somebody.
  */
 function prepare(src, w, hgt, close) {
@@ -65,7 +65,8 @@ function prepare(src, w, hgt, close) {
   g.drawImage(src, (w - src.width * k) / 2, (hgt - src.height * k) / 2, src.width * k, src.height * k);
   const image = g.getImageData(0, 0, w, hgt), d = image.data, light = (a, i) => (a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11) / 255;
   const soft = (cw, ch) => { // the same picture without anything finer than cw by ch
-    const small = canvas(cw, ch), sg = small.getContext('2d'), back = canvas(w, hgt), b = back.getContext('2d', { willReadFrequently: true });
+    const small = canvas(cw, ch), sg = small.getContext('2d'), back = canvas(w, hgt);
+    const b = back.getContext('2d', { willReadFrequently: true });
     sg.imageSmoothingQuality = b.imageSmoothingQuality = 'high'; sg.drawImage(c, 0, 0, cw, ch); b.drawImage(small, 0, 0, w, hgt);
     return b.getImageData(0, 0, w, hgt).data; };
   const wide = soft(20, 13), fine = soft(320, 200);
@@ -144,7 +145,8 @@ export function mount(root, game, stage, { still } = {}) {
   };
   /** An advertisement: the capitals it opens with are set in the big type, as on a handbill. The words are the claim's own. */
   const ad = (claim, i) => {
-    const b = line(claim, `ad-${i}`), body = b.lastChild, text = body.textContent, big = /^[A-Z][A-Z\u2019' ]{1,17}[A-Z]\b[.:]?(?=\s)/.exec(text)?.[0];
+    const b = line(claim, `ad-${i}`), body = b.lastChild, text = body.textContent;
+    const big = /^[A-Z][A-Z\u2019' ]{1,17}[A-Z]\b[.:]?(?=\s)/.exec(text)?.[0];
     if (big) body.replaceChildren(h('b', 'pv-big', big), h('span', 'pv-rest', text.slice(big.length)));
     return h('p', 'pv-ad', b);
   };
@@ -157,7 +159,8 @@ export function mount(root, game, stage, { still } = {}) {
       const wrote = h('div', 'pv-wrote', h('b', label, 'You wrote'), h('q', cut(p.wrote).length > 90 ? 'pv-small' : '', quoted(p.wrote)));
       if (cut(p.toWit)) wrote.append(h('span', 'pv-wit', h('i', '', 'To wit: '), cut(p.toWit)));
       const did = h('div', 'pv-did', h('b', label, 'They did'), usable(p.did) ? line(p.did, `pair-${i}`) : null);
-      const row = h('div', `pv-pair${usable(p.did) ? '' : ' pv-alone'}`, wrote, usable(p.did) ? did : null); row.setAttribute('role', 'listitem'); dl.append(row);
+      const row = h('div', `pv-pair${usable(p.did) ? '' : ' pv-alone'}`, wrote, usable(p.did) ? did : null);
+      row.setAttribute('role', 'listitem'); dl.append(row);
     });
     return dl.childElementCount ? dl : null;
   }
@@ -181,7 +184,8 @@ export function mount(root, game, stage, { still } = {}) {
     const ads = (p.ads ?? []).filter(usable).slice(0, 2);
     const small = h('div', 'pv-ads', ...ads.map(ad));
     small.setAttribute('role', 'group'); small.setAttribute('aria-label', 'Advertisements');
-    press.append(...[block(`pv-lead${cut(p.lead?.text, STORY).length < 240 ? ' pv-brief' : ''}`, p.lead, 'lead'), pairs(p.pairs ?? []), block('pv-best', p.best, 'best', 'Who did best'),
+    const brief = cut(p.lead?.text, STORY).length < 240 ? ' pv-brief' : '';
+    press.append(...[block(`pv-lead${brief}`, p.lead, 'lead'), pairs(p.pairs ?? []), block('pv-best', p.best, 'best', 'Who did best'),
       block('pv-correction', p.correction, 'correction', 'Correction'), ads.length ? small : null,
       block('pv-said', p.verdict, 'verdict'), block('pv-hook', p.hook, 'hook')].filter(Boolean));
     press.classList.toggle('pv-thin', press.textContent.length < 560); // little news makes a short page, not a stretched one
@@ -201,7 +205,8 @@ export function mount(root, game, stage, { still } = {}) {
     const open1 = async (x) => (x instanceof Blob ? createImageBitmap(x) : x);
     const now = async () => {
       const live = stage && !stage.lost ? await Promise.resolve(stage.capture(640, 400)).catch(() => null) : null;
-      return live ? set(live, 'Port Verbatim, as the edition went to press') : set(woodcut(640, 400), 'Port Verbatim, from the sea', false, true);
+      return live ? set(live, 'Port Verbatim, as the edition went to press')
+        : set(woodcut(640, 400), 'Port Verbatim, from the sea', false, true);
     };
     const run = async () => {
       await new Promise((r) => { setTimeout(r, 60); }); // let the page be laid out and painted first
@@ -223,18 +228,24 @@ export function mount(root, game, stage, { still } = {}) {
     const say = h('p', 'pv-say'), words = h('div', 'pv-words'), link = shareLink(state.code);
     say.setAttribute('role', 'status'); words.hidden = true;
     const go = (text, action, cls = 'pv-link') => { const b = h('button', cls, text); b.type = 'button'; b.onclick = action; return b; };
-    const send = go('Copy for a friend', async () => {
+    let told = 0;
+    const COPY = 'Copy for a friend', send = go(COPY, async () => {
       const text = copyWords(state.paper, state.code, link);
       say.textContent = '';
-      if (await copy(text)) { words.hidden = true; say.textContent = 'Copied. Paste it to a friend.'; return; }
+      if (await copy(text)) { // told on the button too: on a phone the line under it is below the edge of the screen
+        words.hidden = true; say.textContent = 'Copied. Paste it to a friend.'; send.textContent = 'Copied. Now paste it';
+        clearTimeout(told); told = setTimeout(() => { send.textContent = COPY; }, 4000); return;
+      }
       const box = h('textarea', 'pv-box'); box.readOnly = true; box.value = text; box.rows = 6;
       box.setAttribute('aria-label', 'The words to copy');
       words.replaceChildren(box); words.hidden = false;
-      box.style.height = `${box.scrollHeight + 4}px`; box.focus(); box.select(); box.setSelectionRange(0, text.length);
+      box.style.height = `${box.scrollHeight + 4}px`; box.focus({ preventScroll: true }); box.select();
+      box.setSelectionRange(0, text.length);
       box.onclick = () => { box.select(); box.setSelectionRange(0, text.length); };
       say.textContent = matchMedia('(pointer: coarse)').matches
         ? 'Copying is blocked here. The words are selected: hold a finger on them, then tap Copy.'
         : 'Copying is blocked here. The words are selected: press Ctrl or Cmd with C.';
+      words.scrollIntoView({ block: 'center' }); // the button may be the last thing on the screen, and the words are under it
     }, 'pv-copy');
     const share = document.createElement('claude-share'); share.className = 'pv-share'; // hides itself where sharing is not offered
     const again = (kind) => () => game.do({ do: 'again', kind });

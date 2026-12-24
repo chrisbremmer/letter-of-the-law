@@ -264,7 +264,7 @@ const noWorse = (runs, ...old) => { const had = new Set(old.flatMap((r) => (vali
 const good = (r, runs) => !validateRule(r).length && runs(r).ok, GONE = set('school beach mill lighthouse well town');
 const here = (o) => o !== 'person' && o !== 'street' && !(OBJ[o].goods && !OBJ[o].goods.length), OBJS = Object.keys(OBJ).filter(here);
 const KINDS = ['rat cat chicken goose pig animal', 'bread cake fish flour grain food', 'ale gin cordial drink',
-  'wood cloth bucket water fire luxury coin goods', 'house shop boat roof'].map(list);
+  'wood cloth bucket water luxury coin goods', 'house shop boat roof'].map(list);
 const DEEDS = ['sell buy swap give make', 'own hoard breed catch kill surrender release', 'import export smuggle', 'open work music noise',
   'pay hire dismiss earn',
   'rent raise evict live', 'steal hide lend borrow return mislabel cheat', 'enter leave loiter gather attend sleep',
@@ -452,7 +452,7 @@ export function choices(rule, slotKey, runs) {
   const alike = ['do', 'who', 'act', 'obj'].includes(slotKey) && spoken(sentence(rule)), both = slotKey === 'hours' && !!now,
     said = many ? null : say(rule, slotKey, now, both);
   const offer = (value, on, label, tile) => {
-    const id = many ? label : text(value); if (seen.has(id)) return; seen.add(id);
+    const id = `${many ? label : ''}${text(value)}`; if (seen.has(id)) return; seen.add(id);
     const { rule: r, moved } = on && !many ? { rule, moved: [] } : change(rule, slotKey, value, runs);
     if (r !== rule && !same(put(r, slotKey, value), r) || r.do !== rule.do && slotKey !== 'do') return;
       // it did not land, or it made another law of it
@@ -467,7 +467,8 @@ export function choices(rule, slotKey, runs) {
   if (many) {
     offer(null, !now, NONE.unless, 'nothing');
     const l = [...(now ?? []), ...excuses(rule).filter((s) => !now?.some((x) => same(x, s)))];
-    for (const s of l) offer(toggle(now, s), !!now?.some((x) => same(x, s)), except(s), tileOfScope(s));
+    for (const s of l) { const on = !!now?.some((x) => same(x, s)); offer(toggle(now, s), on, except(s), tileOfScope(s));
+      if (now && !on) offer([s], false, except(s), tileOfScope(s)); }     // where the town can let off only one sort, this one instead
   } else {
     const l = values(rule, slotKey); if (!l.some((v) => same(v, now))) offer(now, true);
     for (const v of l) offer(v, same(v, now));
@@ -485,6 +486,6 @@ function say(r, key, v, changing) {
   if (key === 'pen') return penalty(v).replace(/^(Fine|Penalty): /, '');
   if (key === 'weeks') return `${num(v)} week${v === 1 ? '' : 's'}`;
   const s = sentence(r).slots.find((x) => x.key === key); if (!s) return `${v}`;
-  const t = s.text.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()), tail = key === 'act' && TRAIL[v]; // "sold", "selling", as the law has it
+  const t = s.text.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()), tail = key === 'act' && TRAIL[v];
   return v.to && key === 'act' ? `${t} to ${towards(v.to)}` : tail && !t.endsWith(tail) ? t + tail : t;
 }

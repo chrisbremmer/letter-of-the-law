@@ -46,7 +46,7 @@
 .pv-press{display:grid;grid-template:"mast mast mast" auto "date date date" auto "head head head" auto "pic pic pairs" minmax(15em,1fr) "lead lead best" auto "corr ads ads" auto "verd verd hook" auto/1fr 1fr 1.05fr;gap:.6em 1.4em;min-height:calc(100svh - 122px)}
 .pv-mast{grid-area:mast;font-size:3.4em}.pv-date{grid-area:date;font-size:1em;margin-top:-.1em!important}.pv-head{grid-area:head;font-size:2.9em;padding:.02em 0 .1em!important}.pv-head.pv-long{font-size:2.2em}.pv-wait{grid-column:1/-1}
 .pv-plate{grid-area:pic;max-height:none;min-height:15em}
-.pv-lead,.pv-best,.pv-correction,.pv-said{font-size:1.0625em;line-height:1.25}.pv-lead{grid-area:lead;columns:2;column-gap:1.32em;column-rule:1px solid var(--rule);text-align:justify}.pv-lead .pv-claim{display:inline}.pv-lead .pv-claim:after{content:none}.pv-lead.pv-brief{columns:1;text-align:left;font-size:1.25em}
+.pv-lead,.pv-best,.pv-correction,.pv-said{font-size:1.0625em;line-height:1.25}.pv-lead{grid-area:lead;columns:2;column-gap:1.32em;column-rule:1px solid var(--rule)}.pv-lead .pv-claim{display:inline}.pv-lead .pv-claim:after{content:none}.pv-lead.pv-brief{columns:1;text-align:left;font-size:1.25em}
 .pv-pairs{grid-area:pairs;border-top:0;border-left:1px solid var(--rule);padding-left:1.4em;display:flex;flex-direction:column;justify-content:space-around}.pv-pair{grid-template-columns:1fr;gap:.45em;padding:.6em 0;font-size:1.125em}.pv-pair q{font-size:1.3em}.pv-did{border-left:0;padding-left:0}.pv-wit{font-size:.9375rem}
 .pv-best{grid-area:best}.pv-correction{grid-area:corr}.pv-ads{grid-area:ads;grid-template-columns:1fr 1fr;gap:.8em}.pv-ad{font-size:1em}.pv-best,.pv-correction,.pv-ads{border-top:1px solid var(--ink);padding-top:.5em!important}
 .pv-said{grid-area:verd;text-align:left;padding-top:.5em!important;display:grid;align-items:center}.pv-stamp{font-size:1.9em;top:auto;bottom:.5em}.pv-hook{grid-area:hook;font-size:1.0625em;border-top:3px double var(--ink);padding-top:.5em!important;display:grid;align-items:center}
@@ -57,6 +57,8 @@
 
 /* no law to quote: story, best and correction stand in one column beside the picture. Same specificity as above, so this block stays last */
 @container pv (min-width:46em){.pv-lawless{grid-template:"mast mast mast" auto "date date date" auto "head head head" auto "pic pic lead" auto "pic pic best" auto "pic pic corr" 1fr "ads ads ads" auto "verd verd hook" auto/1fr 1fr 1.05fr}.pv-lawless .pv-lead{columns:1;text-align:left;hyphens:manual;font-size:1.375em}}
+
+@container pv (min-width:46em){.pv-lawless.pv-thin{min-height:0}.pv-lawless.pv-thin .pv-plate{min-height:24em}}
 
 /* the buttons: a pasteboard ticket under the page, whose red part shows below the fold of the first screen */
 .pv-acts{max-width:62em;margin:0 auto;padding:10px max(8px,env(safe-area-inset-right)) 14px max(8px,env(safe-area-inset-left));container:pva/inline-size}

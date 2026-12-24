@@ -15,14 +15,16 @@
 .sb-word.sb-faint{font-weight:400;font-style:italic;font-size:.86em;color:var(--ink2);
   text-decoration-style:dotted;text-decoration-thickness:2px}
 .sb-word.sb-op{text-decoration-color:var(--red);text-decoration-thickness:2.5px}
-.sb-word:hover{text-decoration-color:var(--red)}
+.sb-light{font-weight:400;color:var(--ink2)}
+@media (hover:hover){.sb-word:hover{text-decoration-color:var(--red)}}
 .sb-word[aria-expanded=true]{color:var(--red);text-decoration:underline solid var(--red) 3px}
 /* a word the clerk had to move: red and wavy until the next change, after two slow blinks */
 .sb-word.sb-moved{color:var(--red);text-decoration:underline wavy var(--red) 1.5px;animation:sb-blink .8s ease-in-out 2}
 /* the word just chosen is struck on to the paper, like type */
 .sb-word.sb-fresh{animation:sb-strike .34s cubic-bezier(.2,.9,.3,1)}
 .sb-word.sb-whole.sb-fresh{animation-name:sb-stamp}
-@keyframes sb-stamp{from{transform:scale(1.5) rotate(-3deg);opacity:0}60%{transform:scale(.95)}}
+/* never larger than itself, or a word at the edge would widen the paper */
+@keyframes sb-stamp{from{transform:scale(.55) rotate(-4deg);opacity:0}}
 @keyframes sb-strike{from{opacity:0;background:#9c2a1d3d}}
 @keyframes sb-blink{50%{background:#9c2a1d3d}}
 .sb-note{margin-top:.15rem;font-size:1.06rem;line-height:1.35;color:var(--red2)}

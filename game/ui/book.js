@@ -271,9 +271,11 @@ export function mount(root, game) {
         picked = asked ?? laws.findLast((l) => !l.end)?.id ?? laws.at(-1)?.id ?? null;
         box.classList.toggle('bk-open', Boolean(asked) || laws.length === 1);
         tell(); box.showModal(); draw(); leaves.scrollTop = list.scrollTop = page.scrollTop = 0;
-        // by hand: in Safari scrollIntoView does nothing in a dialog that has only just opened
-        const at = list.querySelector(`[data-key="${CSS.escape(picked ?? '')}"]`);
-        if (at && !folded()) list.scrollTop = Math.max(0, at.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom + 12);
+        // the open law, in view in the index. Again a frame later: on a page still loading Safari has no layout to scroll yet
+        const show = () => { const at = list.querySelector(`[data-key="${CSS.escape(picked ?? '')}"]`);
+          if (at && !folded() && !list.scrollTop) list.scrollTop = Math.max(0,
+            at.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom + 12); };
+        show(); requestAnimationFrame(show);
         box.querySelector('h2').focus({ preventScroll: true });
       } else if (keys.some((k, i) => k !== last[i])) { seen = book(); draw(); }
       last = keys;

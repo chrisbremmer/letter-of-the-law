@@ -213,7 +213,8 @@ export function mount(root, game, stage) {
     if (step && !step.back) { before = step.from; moved = step.moves; fresh = step.slot; }
       else { before = null; moved = []; fresh = null; }
     const near = document.activeElement?.closest?.('.sb-word')?.dataset.key;
-    line.replaceChildren(...slots.flatMap((s) => [s.lead ? `${s.lead} ` : '', h('span', { class: s.text.length < 17 ? 'sb-unit' : '' },
+    line.replaceChildren(...slots.flatMap((s) => [s.lead ? `${s.lead} ` : '',
+      h('span', { class: `${s.text.length < 17 ? 'sb-unit' : ''}${s.faint ? ' sb-light' : ''}` },
       slotEl(s), s.end), ' ']));
     if (near) word(near)?.focus({ preventScroll: true });
     const kept = slots.filter((s) => moved.includes(s.key)), gone = old.filter((s) => moved.includes(s.key) && !has.has(s.key) && !s.faint);
@@ -231,7 +232,8 @@ export function mount(root, game, stage) {
   }
 
   function tile(c, key) {
-    const more = c.moves?.length ? `changes ${parts(c.moves.slice(0, 2))}${c.moves.length > 2 ? ' and more' : ''} too` : '';
+    const n = new Set(c.moves?.map((x) => PART[x])).size,
+      more = !n ? '' : n < 2 ? `changes ${parts(c.moves)} too` : `changes ${n} more words`;
     return h('button', { class: `sb-tile${c.on ? ' sb-on' : ''}`, 'aria-pressed': String(Boolean(c.on)),
       onclick: () => (c.on && key !== 'unless' ? shut() : build(key, c.value, c.moves)) },
       pictureOf(c.tile), h('b', {}, c.text), more && h('i', {}, more));

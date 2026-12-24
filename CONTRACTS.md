@@ -1765,3 +1765,19 @@ This runs the real controller, clerk, term and stories, without stage or interfa
 | Real phones, real Safari and live Claude have not been tested by anyone | qa |
 | Replay makes a reload slow late in a ten-week term: 7 s once, on a busy machine | term |
 | Of 150 exam laws a perfect reader could run 28 today and 83 with Tier 1, by the language author's own count. The 85% gate depends on Tier 1, the next seven features and good offers together | law, clerk |
+
+---
+
+## Appendix A. Plugging in the wave 2 pieces (for the wave 2 joiner)
+
+Each piece works on its bench page and has passed a critic. None is in the game yet. Sound: section 13.
+
+**Newspaper** (`story/paper.js`, `ui/paper-view.js`). Link `ui/paper-view.css`. `mount(root, game, stage, { still })` after `counters.js`, and remove the stand-in ending sheet there. `still(shot)` is optional and returns a Blob, a bitmap or null; it matches on week and slot. `game.js` sets `state.paper` from `compose` (after `await ready()`, with `code`, `weeks` from the real stops, and `seen`). The paper view places Share on the ending, so `menu.js` does not. The page covers the menu: leave a way to sound and text size.
+
+**Statute book and menu** (`ui/book.js`, `ui/menu.js`). Link `book.css` and `menu.css`. Mount both after `sheet`, `cards` and `access`. Add visible buttons that send `{ do: 'open', panel: 'menu' }` and `{ do: 'open', panel: 'book' }`: there are none yet. `game.propose(sheet)` is the way to change a law by id, and must not put a change's name in the draft. In week 1, after the pen has written a ticket, the box ignores new drafts: check "Change its words". `sheet.js` must show an amended law's current words. A mend pinned on Monday must survive a change made from the book. Ask before leaving for a friend's town. New town may flash the ending: hide it.
+
+**Building a law by tapping** (`clerk/builder.js`, `ui/tiles.js`). Link `tiles.css`; mount inside the sheet's body. Controller: `open` with panel `tray` sends the worker `choices { rule, slot: id }` and fills `panel.data`; `build` sends `change { rule, slot, value }`, stores the reading that comes back and closes the panel, keeping the sheet's other rules. Worker: build `able(runs, translate, factsOf(town))` once each Monday and pass it to `choices` and `change`; the changed rule goes through `clerk.fromRules(..., 'builder')`, which keeps plain `runs`. At 200% text the tray hides the sentence: fix it in the real page.
+
+**How Claude built this** (`ui/built.js`). Link `ui/built.css` after `style.css`, mount it, pass it every state. Open with `game.do({ do: 'open', panel: 'built' })`, also when the address ends in `#built`. After editing `making-of/story.json`: `node tools/heavy.mjs node tests/sheet/story.test.mjs --write`. Its last stop is dated 23 December and must be brought up to date before release.
+
+**All of them** were tested in browsers without a real simulated week, a real phone or a real screen reader. Test the first of those here.
