@@ -9,6 +9,8 @@ export const blankNotes = t => ({ known: false, lapsed: new Set(), firsts: new S
   shelf: new Map(), quoted: new Map(), named: new Map(), queues: new Map(), ship: new Map(), homes: [], fate: new Map(), roofless: new Set(), woken: new Set(), din: [], wrong: 0 });
 const FRIEND = 0.15, SOURCES = 'born caught bought stolen';
 const NOBODY = {};
+/** How many false reports are found out, where the law sets a fine on them. */
+const FOUND = 0.5;
 
 export default {
   // ---- ties ------------------------------------------------------------------
@@ -90,10 +92,15 @@ export default {
       else if (base > 1) { this.count[AX.shelter * this.NG]++; this.warm(r, w, 0.06, 'kept quiet'); if (told) this.rec.saw({ who: w.id, about: r.id, act: this.say(s.verb), law: l.statute, forgone: Math.max(0, a.money) }); }
     }
     if (!B.any('report') || !B.active || this.no.has('falseReport')) return; const code = AX.falseReport * this.NG;
-    const gains = r => { const a = this.book.assess('report', r, 0, 1, 0, 5, this.desk, 0, 0); return a.money - a.penalty - 1 - r.honesty * 6; };
+    // where a false one costs something, the clerk asks the neighbours, and finds out about half of them
+    const oath = () => this.book.by.report?.find(l => l.on.sworn && !this.book.asleep(l));
+    const gains = r => { const a = this.book.assess('report', r, 0, 1, 0, 5, this.desk, 0, 0), l = oath(), won = l ? (1 - FOUND) * a.money - this.book.fear(l.fine, r, FOUND) : a.money; return won - a.penalty - 1 - r.honesty * 6; };
     for (const r of this.R) {
       B.bits = 0; const gain = gains(r); if (gain <= 0 || r.id % 3 !== this.day % 3 || !(this.can(r, AX.falseReport, 0) || this.idea(r, code, gain))) continue;
       let t = null, tb = 0.1; for (const [j, v] of r.ties) if (v < tb) { tb = v; t = this.R[j]; } if (!t) continue; const laws = this.because({ r, act: 'falseReport', good: 0, code, per: 'once', choice: gain, value: gain, bits: B.bits, key: x => x > 0, again: () => gains(r), worth: () => 0, tell: () => 'say nothing' });
+      const l = oath(), caught = l !== undefined && this.rnd() < FOUND; if (l !== undefined && told) this.tellBreach(r, 'falseReport', 0, l, caught);
+      if (caught) { this.punish(r, r, 0, { fine: l.fine, key: l.key }, 'falseReport', this.desk); if (told) this.rec.report({ who: r.id, about: t.id, act: null, law: laws[0]?.law ?? null, paid: 0, true: false });
+        if (this.tally(AX.falseReport, r, 0, 1)) this.adopt(r, AX.falseReport, 0, laws, gain, 'once'); r.did[code] = this.day; continue; }
       const paid = this.commit('report', r, 0, 0, 1, 0, this.desk, 0, 0); this.warm(t, r, -0.3, 'false report'); this.feel(t, -1.5, 'false reports', { law: laws[0]?.law, other: r.id }); if (told) this.rec.report({ who: r.id, about: t.id, act: null, law: laws[0]?.law ?? null, paid: Math.max(0, paid), true: false }); if (this.tally(AX.falseReport, r, 0, 1)) this.adopt(r, AX.falseReport, 0, laws, gain, 'once'); r.did[code] = this.day; }
   },
 

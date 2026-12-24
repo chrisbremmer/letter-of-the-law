@@ -17,7 +17,7 @@ const FRAMES = [
   // people whose first language is another
   [/\b(must|can|may|should|shall|will|can(?:'?t|not| not)|must not|may not|should not|shall not) to (?=[a-z])/gi, '$1 '],
   [/^(please |pls )?to not (?=[a-z])/i, '$1do not '], [/^(please |pls )to (?=[a-z])/i, '$1'], [/^(?:please |pls )?not to (?=[a-z]+ )/i, 'do not '],
-  [/\b(?:every|all|each) (?:the )?(?:peoples?|persons)\b/gi, 'everyone'], [/\bchildrens\b/gi, 'children'], [/\bpeoples\b/gi, 'people'], [/\bbreads\b/gi, 'loaves of bread'],
+  [/\b(?:every|all|each) (?:the )?(?:peoples?|persons)\b/gi, 'everyone'], [/\bchildrens\b/gi, 'children'], [/\bpeoples\b/gi, 'people'], [/\bbreads\b/gi, 'loaves'],
   [/\b(?:the )?old (?:persons?|peoples)\b/gi, 'old people'], [/\b(?:the )?poor (?:persons?|peoples|famil(?:y|ys|ies))\b/gi, 'the poor'], [/\b(?:the )?rich persons?\b/gi, 'the rich'],
   [/^(?:to )?who (?=(?:do(?:es)?(?:n'?t| not)|has|have|is|are|not|wants?|makes?|sells?|steals?|breaks?|comes?|goes|works?) )/i, 'whoever '], [/\bto who (?=(?:has|have|is|are|does|do) )/gi, 'to anyone who '],
   [/\bwhoever do(?:n'?t| not) /gi, 'whoever does not '], [/\b(night|evening|morning|day) (?:the|all the) (?=\w+ (?:must|may|shall|should|can))/i, '$1, all the '],
@@ -40,13 +40,17 @@ const FRAMES = [
   [/\bwho(?:m)?so(?:ever)?\b/gi, 'whoever'], [/\b(?:any|a|every|each) (?:person|one|body|man|woman|citizen|resident|inhabitant|individual)(?:,? being)? (?:who|that|which) (?:shall |should |may )?/gi, 'anyone who '],
   [new RegExp(`^(?:any (?:person|one)|anyone|whoever|persons?|those|people)(?: who (?:is|are))? (?:found guilty|convicted) of (?:the )?(\\w+)`, 'i'), (a, x) => ({ theft: 'thieves', stealing: 'thieves', robbery: 'thieves', burglary: 'thieves', smuggling: 'smugglers' }[x.toLowerCase()] ?? `anyone caught ${/ing$/i.test(x) ? x : `at ${x}`}`)],
   [/\bable-?bodied (?=[a-z])/gi, ''], [/\b(?:householders?)\b/gi, (w) => (/s$/i.test(w) ? 'households' : 'household')], [/\b(under|over|below|above) (\w+) years(?: of age| old)?\b/gi, '$1 $2'], [/\b(\w+) years of age\b/gi, '$1'],
-  [/\b(child(?:ren)?(?: under \w+)?|minors?) ((?:shall|may|must|can|is to|are to)(?: not)?) be (?:employed|put to work|engaged|hired)(?: in any (?:trade|work|business|capacity))?\b/gi, '$1 $2 work'],
+  [/\b(child(?:ren)?(?: under \w+)?|minors?) ((?:shall|may|must|can|is to|are to)(?: not)?) be (?:employed|put to work|engaged|hired)(?: in any (?:trade|work|business|capacity)| for (?:wages|pay|money|hire))?\b/gi, '$1 $2 work'],
   [/\b(?:save|saving) (?=(?:on|in|for|with|where|when|that|at) )/gi, 'except '], [/\b(?:shall|will|must) be guilty of an offence\b/gi, 'pays a fine'],
   [/\b(?:dwellings?|dwelling-?houses?|residences?|abodes?)\b/gi, (w) => (/s$/i.test(w) ? 'houses' : 'house')], [/\bintoxicated\b/gi, 'drunk'], [/\b(?:upon|on to)\b/gi, 'on'], [/\bpremises\b/gi, 'shops'], [/\bincome\b/gi, 'wages'],
   [/\b(may|shall|must|can|will)( not)? exceed\b/gi, (a, m, no) => (no || /^(?:may|can)$/i.test(m) ? `may${no ? ' not' : ''} be more than` : `${m} be more than`)], [/\b(?:strikes?|assaults?|hits) (another|another person|any other person|others)\b/gi, 'fights'],
   [/\b(fisher(?:s|man|men)?|person|nobody|no ?one|anyone|boat|sailors?) (may|shall|must|can)( not)? land (?=(?:more|any|at|over|[a-z]+ )*\w* ?fish\b)/gi, '$1 $2$3 catch '],
   [/\b(?:be )?(?:confined|detained|held|imprisoned|locked up) for (one|a|two|three|four|five|six|\d+) (?:day and )?night(s?)\b/gi, (a, n, many) => `go to jail for ${n} day${many}`],
   [/^(whoever|any ?one who|those who|people who|he who) ((?:does not |do not )?\w+(?: \w+){0,3}?) (?:do(?:es)?(?:n'?t| not)|shall not|must not) (?=[a-z]+)/i, '$1 $2 may not '],
+  // "to under 18s"
+  [/\b(?:the )?under[- ]?(\d+)(?:'?s)\b/gi, 'anyone under $1'],
+  // "the rats have to leave town"
+  [/^(?:all |every |any |each |the |these |those |our )*((?:rat|cat|dog|pig|hen|chicken|duck|gull|goat)s?|goose|geese) (?:must|has to|have to|need to|should|shall|ha(?:s|ve) got to|gotta) (?:all )?(?:leave(?: (?:the |this |our )?(?:town|island|city))?|go(?: away)?|get out(?: of (?:the |this )?town)?|vanish|disappear|be (?:gone|got rid of|removed|driven out))$/i, 'get rid of the $1'],
   // a stray one
   [/^(?:(?:any|all|every|a|an) )?([a-z]+) (?:which (?:is|are) |that (?:is|are) )?(?:found |caught |seen )?(?:wandering|roaming|straying|running|loose|at large)(?: (?:at large|loose|free|wild|about|around|the streets?))* (?=(?:may|must|shall|should|can|is|are|will|belongs?)\b)/i, 'stray $1 '],
   [/\b(?:seized|impounded|taken into custody|confiscated)\b/gi, 'caught'],

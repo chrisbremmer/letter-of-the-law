@@ -12,7 +12,7 @@ import { factsOf, keepFacts, translate, translateAll } from './translate.js';
 
 /** Acts of the log that are an act of the rule language under another name. Any other act is no way round a law, or cannot be forbidden. */
 const SAYS = { swap: 'swap', gift: 'give', lend: 'lend', gather: 'catch', make: 'make', breed: 'breed', release: 'release', surrender: 'surrender', export: 'export', import: 'import',
-  passoff: 'surrender', proxy: 'sell', steal: 'steal', sell: 'sell', buy: 'buy', resell: 'sell' };
+  passoff: 'surrender', proxy: 'sell', steal: 'steal', sell: 'sell', buy: 'buy', resell: 'buy', falseReport: 'report' };
 /** Two sides of one bargain: a law on the one is not dodged by the other, only by what is dealt in. */
 const DEAL = new Set(['sell', 'buy']), PAYS = new Set(['bounty', 'subsidise']);
 const FORBIDS = new Set(['ban', 'cap', 'ration', 'tax', 'schedule', 'license']), PAPERS = new Set(['front', 'register']);
@@ -57,6 +57,7 @@ const perHouse = (r) => ({ ...structuredClone(r), amt: { ...r.amt, each: 'househ
 function* relaxed(r, e, record) {
   const act = SAYS[e.act], own = about(r, e.good);
   if (PAYS.has(r.do)) {
+    if (e.act === 'falseReport' && r.act === 'report' && !r.pen) yield ['pen', { ...structuredClone(r), pen: { kind: 'fine', n: 10 } }, 'a fine'];
     if (!own) return; const paid = r.act === 'surrender' || r.act === 'kill';
     if (paid && !r.that && (e.act === 'breed' || e.act === 'resell') && GOODS[e.good].wild && GOODS[e.good].live)
       yield ['obj', { ...structuredClone(r), that: 'loose' }, 'wild'];
@@ -91,9 +92,9 @@ const unsaid = (field, rule) => (field === 'act' ? rule.act : null);
 /** Does this ban stand in the book already, for everything the new one would name? */
 const narrower = (a, b) => !b.who && !b.at && !b.when && [].concat(a.obj ?? []).every((o) => goodsOf(o).every((g) => about(b, g)));
 /** Can the town run it? A gap whose mend it could not run is never circled. */
-function covers(rule, record) {
+function covers(rule, record, book) {
   if (validateRule(rule).length || !runs(rule).ok) return false;
-  if (rule.do === 'ban' && record.rules.some((r) => r.do === 'ban' && r.act === rule.act && narrower(rule, r))) return false;
+  if (rule.do === 'ban' && [record, ...book ?? []].some((l) => l.rules?.some((r) => r.do === 'ban' && r.act === rule.act && narrower(rule, r)))) return false;
   const x = translate(settle(rule).rule, { id: 'mend', facts: record.facts ?? {} }); return !x.absent && (x.laws.length > 0 || !record.facts);
 }
 const SAME = { wild: 'wild|stray|strays|feral|loose', 'per house': 'house|houses|household|households|family|families|home' };
@@ -107,13 +108,14 @@ function says(record, rule, word) {
  * Which part of the player's sentence let this through, or null: for a change to the book, for plain obedience, and for a breach the law
  * already covers. from and to count letters in record.typed; with `omitted` they are both the place for the caret. Of a law whose words
  * were changed since, they are null, and `now` holds the words in force with places of their own: { text, from, to }.
+ * book: the other laws in force, as the book keeps them, if the caller knows them. What one of them forbids is not missing from this one.
  */
-export function guilty(event, record) {
+export function guilty(event, record, book = null) {
   if (!event || event.change || !record?.typed || record.via === 'crown') return null; let at = null;
   const now = record.text && record.text !== record.typed ? record.text : null;
   const mark = (from, to, more) => ({ ...(now ? { from: null, to: null, now: { text: now, from, to } } : { from, to }), ...more });
   for (const [ruleIndex, r] of record.rules.entries()) for (const [field, wouldCover, missing, other] of relaxed(r, event, record)) {
-    if (!covers(wouldCover, record)) continue; at ??= finder(now ?? record.typed);
+    if (!covers(wouldCover, record, book)) continue; at ??= finder(now ?? record.typed);
     const thing = at.obj(r, event.good), hit = missing ? null : at[field](r, event.good), say = missing ?? unsaid(field, wouldCover);
     if (hit) return { ruleIndex, field, ...mark(hit[0], hit[1], { omitted: null, wouldCover }) };
     if (say && !says(record, wouldCover, say)) { const i = thing ? thing[0] : at.end();
@@ -132,7 +134,7 @@ function ideas(event, r, g, record) {
     out.push(limits ? [set(), asked] : asked); if (g.field === 'obj') out.push([set(), most(r, 5)]);
     if (['breed', 'resell', 'passoff'].includes(event.act))
       out.push({ do: 'ban', act: event.act === 'resell' ? 'sell' : 'breed', obj: structuredClone(r.obj), pen: { kind: 'fine', n: 20 } });
-    if (r.amt?.unit === 'coin') out.push(set({ amt: r.amt.n > 1 ? { ...r.amt, n: Math.floor(r.amt.n / 2) } : { ...r.amt, unit: 'sixpence' } }));
+    const less = half(!limits && PAYS.has(asked.do) ? asked : r); if (less) out.push(less);
     // what comes off a ship is sold by nobody who lives here, so it is the buyers who have to be told
     if (event.act === 'resell') out.push(noBuying(r));
   } else if (g.field === 'when') {
@@ -147,6 +149,8 @@ function ideas(event, r, g, record) {
   const kept = record.rules.filter((q) => q !== r && q.do === 'cap' && q.act === 'surrender'), alone = (o) => !Array.isArray(o) && PAYS.has(o.do);
   return kept.length ? out.map((o) => (alone(o) ? [o, ...kept] : o)) : out;
 }
+/** The same reward at half the price: what stops a dodge may still cost more than the chest holds. */
+const half = (r) => (r.amt?.unit !== 'coin' ? null : { ...structuredClone(r), amt: r.amt.n > 1 ? { ...r.amt, n: Math.floor(r.amt.n / 2) } : { ...r.amt, unit: 'sixpence' } });
 const noBuying = (r) => ({ ...alsoBan(r, 'buy'), pen: { kind: 'fine', n: 20 } });
 /** A rule without its fine, to tell whether two say the same. */
 const bald = (r) => JSON.stringify({ ...r, pen: 0 });
@@ -169,18 +173,22 @@ function beside(before, record) {
   const gone = new Set(rest.filter((l) => record.laws.some((n) => same(l, n))).map((l) => l.statute)); return rest.filter((l) => !gone.has(l.statute));
 }
 /**
- * At most two better laws, first the one that puts in what was circled, if it stops half of them, and then the best.
+ * At most two better laws, first the one that puts in what was circled, if it stops half of them, and then the best. One that would empty
+ * the chest within a second week is offered only if nothing cheaper helps. `purse` is the chest on Sunday, in sixpences, as it was and with the mend.
  * before: a copy of the town as it stood before the seal, between two days; it is left as it was.
  * book: every engine law that was in force in the week that happened, if the caller knows it. Without it the book is worked out from
- * the town before and this law alone, so a second change on the same sheet would be missed.
+ * the town before and this law alone, so a second change on the same sheet would be missed. records: the other laws as the book keeps them.
+ * It yields false after every two hours of a trial, for a page that has no worker.
  */
-export function patches(before, event, record, { book = null, onDay = null } = {}) {
-  const g = guilty(event, record); if (!g) return []; const facts = factsOf(before), tried = [];
+export function patches(...a) { const it = patching(...a); for (;;) { const x = it.next(); if (x.done) return x.value; } }
+export function* patching(before, event, record, { book = null, records = null, onDay = null } = {}) {
+  const g = guilty(event, record, records); if (!g) return []; const facts = factsOf(before), tried = [];
   const others = book ? book.filter((l) => l.statute !== record.id) : beside(before, record), old = record.rules[g.ruleIndex];
-  const week = (laws) => {
-    const t = forkTown(before); t.enact(laws); if (onDay === null) return t.run(1);
-    for (let k = 0; k < 84; k++) { if (k % 12 === 0) onDay(t, k / 12 + 1); t.stepSlot(); } return t; };
-  const lived = week([...others, ...record.laws]), any = count(lived, event) === 0, was = count(lived, event, any); if (!was) return [];
+  const week = function* (laws) {
+    const t = forkTown(before); t.enact(laws);
+    for (let k = 0; k < 84; k++) { if (onDay && k % 12 === 0) onDay(t, k / 12 + 1); t.stepSlot(); yield false; } return t; };
+  const lived = yield* week([...others, ...record.laws]), any = count(lived, event) === 0, was = count(lived, event, any); if (!was) return [];
+  const less = half(g.wouldCover), cheap = less && bald(less);
   const same = (a, b) => a.length === b.length && a.every((r, i) => bald(r) === bald(b[i]));
   for (const idea of ideas(event, old, g, record)) {
     const rules = [].concat(idea); if (rules.some((r) => validateRule(r).length || !runs(r).ok)) continue;
@@ -191,10 +199,11 @@ export function patches(before, event, record, { book = null, onDay = null } = {
     const left = record.rules.filter((r) => !x.rules.some((n) => overlaps(n, r)));
     const stay = left.length === record.rules.length ? record.laws
       : translateAll(left, { id: record.id, facts: keepFacts(record.facts, facts) }).laws;
-    const now = count(week([...others, ...stay, ...x.laws]), event, any); if (now > was * 0.8) continue;     // one in 68 fewer is luck, not a mend
-    const fits = rules.some((r) => bald(r) === bald(g.wouldCover)) && now * 2 <= was ? 0 : 1;
+    const then = yield* week([...others, ...stay, ...x.laws]), now = count(then, event, any); if (now > was * 0.8) continue;     // one in 68 fewer is luck, not a mend
+    const fits = rules.some((r) => bald(r) === bald(g.wouldCover) || bald(r) === cheap) && now * 2 <= was ? 0 : 1;
     const sheet = { typed: text, toWit: null, rules: x.rules, changes: [], via: 'mend', keepBoth: false };
-    tried.push({ fits, stop: null, text, sheet, was, now });
+    tried.push({ fits, stop: null, text, sheet, was, now, purse: { was: lived.treasury, now: then.treasury } });
   }
-  return tried.sort((a, b) => a.fits - b.fits || a.now - b.now).slice(0, 2).map(({ fits, ...m }) => m);
+  const lasts = tried.filter((m) => 2 * m.purse.now >= before.treasury);     // it could pay for another week like that one
+  return (lasts.length ? lasts : tried).sort((a, b) => a.fits - b.fits || a.now - b.now).slice(0, 2).map(({ fits, ...m }) => m);
 }

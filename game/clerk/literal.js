@@ -52,7 +52,7 @@ export function subject(s0) {
 }
 function whoIs(s0) {
   let s = s0.replace(/^(?:all(?: of)?(?: the| our| my)?|every(?: single)?|each(?: and every)?|any|the|our|my|these|those|a|an|both) (?=\S)/, ''); if (EVERY.test(s0) || EVERY.test(s)) return {};
-  const key = FOLK.get(s) ?? FOLK.get(s.replace(/ (?:people|person|folk|ones|men|women)$/, '')); if (key === 'child') return { cond: 'if a child' }; if (key && key !== 'magistrate') return { who: [key] };
+  const key = FOLK.get(s) ?? FOLK.get(s.replace(/ (?:people|person|folk|ones|men|women)$/, '')); if (key === 'child') return { who: ['child'] }; if (key && key !== 'magistrate') return { who: [key] };
   if (SHOPS[s]) return { who: [SHOPS[s]] }; if (BEASTS.has(THING.get(s))) return { beast: THING.get(s) };
   let m = /^(?:every ?one|every ?body|any ?one|any ?body|people|persons?|those|whoever|folks?|(?:the )?ones?|citizens?|\w+)? ?(?:who|that|which) (?:is|are) (.+)$/.exec(s); if (m) return { cond: `if ${m[1]}` };
   m = /^(whoever|(?:.+ )?(?:who|that|which)) (.+)$/.exec(s); if (m) { const f = m[1].replace(/ ?(?:who|that|which)$/, ''), k = FOLK.get(f), has = /^(?:owns?|keeps?|has|have) (?:a |an |any |at least one )?([a-z]+)$/.exec(m[2]), pet = has && THING.get(has[1]); if (pet && pet !== 'coin' && pet !== 'goods') return { ...(k && k !== 'child' && { who: [k] }), owns: pet, deed: plural(m[2]) }; return { ...(k && k !== 'child' && { who: [k] }), cond: `if they ${plural(m[2])}`, deed: plural(m[2]) }; }
@@ -98,6 +98,8 @@ const doing = (s) => { const [w, ...rest] = s.split(' '), v = DOING.get(w) ?? (/
 const verbed = (s0) => { const s = s0.replace(/^(?:the )?(export|import|sale|theft|purchase|killing|eating|use|consumption) of /, (a, w) => `${{ sale: 'sell', theft: 'steal', purchase: 'buy', killing: 'kill', eating: 'eat', consumption: 'eat' }[w] ?? w} `); return doing(s) ?? (BASE.has(s.split(' ')[0]) && !THING.has(s.split(' ')[0]) && !VERBOF[s.split(' ')[0]] && !CLOTHES.has(s.split(' ')[0]) || s !== s0 ? s : null); };
 /** The same order in the shape that heardIn knows. */
 const TURNS = [
+  // "there must be music in the tavern"
+  [/^there (?:must|shall|should|has to|have to) be (?:a |an |some )?(\w+)( .+)?$/, (a, x, r) => `everyone must ${VERBOF[x] ?? 'have'} ${x}${r ?? ''}`],
   [/ as (\w+) as (?:they|you|we|he|she|i) (?:want|like|please|wish|can)\b/, ' $1'],
   [/^((?:every|each|on) (?:day|week|night|morning|evening|month|year|(?:mon|tues|wednes|thurs|fri|satur|sun)days?)),? (.+)$/, '$2 $1'],
   [/^i (?:want|need|demand|would like|want to have|require|deserve) (?!to |every|all |any|people|no |the town)(.+)$/, 'everyone must give me $1'],
@@ -167,7 +169,7 @@ function heardIn(s) {
   if ((m = /^(?:more|mandatory|compulsory|daily|weekly|let there be(?: more)?|bring back) (.+)$/.exec(s) ?? /^(.+?) (?:is|are|should be|must be|shall be)(?: now)? (?:mandatory|compulsory|required|obligatory|the law)(?: .+)?$/.exec(s))) { add('require', doing(m[1]) ?? using(m[1]), {}); return o; }
   // "lonely people get invited to dinner", "everyone gets a hug"
   if ((m = /^(.+?) (?:gets?|is|are|be) (?:to be )?(\S+)( .+)?$/.exec(s)) && PAST.has(m[2]) && !/^(?:allowed|permitted)$/.test(m[2])) { const sub = subject(m[1]), whom = EVERY.test(m[1]) ? 'everyone' : m[1].replace(/^(?:all|every|each|any) /, ''); o.push({ do: 'require', words: `${PAST.get(m[2])} ${whom}${m[3] ?? ''}`, cond, thing: undefined, ...(sub.who && {}) }); return o; }
-  if ((m = /^(.+?) (?:gets?|receives?|deserves?) ((?:a|an|one|two|three|some|free|their|extra|more|the) .+)$/.exec(s)) && m[1].split(' ').length < 5) { const sub = subject(m[1]); if (sub.beast) add('require', `give it ${m[2]}`, sub); else put('require', `give ${EVERY.test(m[1]) ? 'everyone' : m[1].replace(/^(?:all|every|each|any) /, '')} ${m[2]}`, { cond }); return o; }
+  if ((m = /^(.+?) (?:gets?|receives?|deserves?) ((?:a|an|one|two|three|some|free|their|extra|more|the) .+)$/.exec(s)) && m[1].split(' ').length < 6) { const sub = subject(m[1]); if (sub.beast) add('require', `give it ${m[2]}`, sub); else put('require', `give ${EVERY.test(m[1]) ? 'everyone' : m[1].replace(/^(?:all|every|each|any) /, '')} ${m[2]}`, { cond }); return o; }
   // "a tenant may leave without notice": nothing forbids it, and he can go further
   if ((m = new RegExp(`^(.+?) ${MAY} (.+)$`).exec(s)) && !/^(?:only|no|not|nobody)\b/.test(m[2]) && !/^(?:only|no|not|nobody|neither)\b/.test(m[1])) { add('require', m[2], { ...subject(m[1]), may: true }); return o; }
   // an order to nobody in particular: "swap jobs every week"

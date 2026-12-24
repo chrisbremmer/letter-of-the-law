@@ -32,6 +32,6 @@ test('a mend that goes on paying is not the first thing offered to a town with a
   assert.deepEqual(term.monday().mend.filter((m) => m.stop === stop.id), []); });
 
 test('the mend of a law that costs the town nothing is offered as before', () => {
-  const { term, say } = start(1234); const r = say('Every house must keep a cat.'), stop = r.stops.find((s) => s.law === 'L1' && s.guilt);
-  assert.ok(stop, 'nobody got round the law about cats'); const mend = term.patches(stop.id); assert.ok(mend.length);
+  const { term, say } = start(1234); const r = say('no ale before lunch'), stop = r.stops.find((s) => s.law === 'L1' && s.guilt);
+  assert.ok(stop, 'nobody got round the law about ale'); const mend = term.patches(stop.id); assert.ok(mend.length);
   assert.deepEqual(term.monday().mend, mend); });

@@ -22,7 +22,7 @@ const FRAME = set(`a an the this that these those it its they them their he she 
   pay pays paid paying payment money coin coins shilling shillings sum figure price prices cost costs charge charges fee tax taxes taxed toll fine fined fines penalty reward bounty wage wages
   caught found guilty strictly absolutely total totally completely entirely simply merely exactly own per more less most least many much few fewer max maximum minimum limit limited up another other others same such including etc
   want wants like would wish start starting begin today tomorrow tonight mr mrs sir clerk tench magistrate mayor court council everywhere anywhere whatever whatsoever whatsoever strict heavy big total full whole entire
-  come comes go goes going give gives giving given take takes taken taking keep keeps keeping kept put puts putting set use uses used using bring brings have getting back away around else otherwise instead unless until except without because since when whenever while whilst where wherever`);
+  come comes go goes going give gives giving given take takes taken taking keep keeps keeping kept put puts putting set use uses used using bring brings have getting back away around else otherwise instead unless until except without because since when whenever while whilst where wherever within already`);
 const PARTS = set('night nights evening evenings morning mornings afternoon afternoons noon midnight midday dawn dusk dark sunset sundown sunrise daybreak nightfall bedtime daytime daylight oclock curfew overnight nightly early late'),
   DAYS = set('monday mondays tuesday tuesdays wednesday wednesdays thursday thursdays friday fridays saturday saturdays sunday sundays weekend weekends weekday weekdays sabbath'),
   SEASON = set('winter summer spring autumn rain rains raining rainy storm storms stormy fog foggy snow snowing snows windy'), OFTEN = set('once twice daily weekly monthly yearly annually hourly'), SPANS = /^(?:day|week|month|year|fortnight|hour|minute)s?$/, EACH = set('a per every each'),
@@ -32,6 +32,11 @@ const IF = set('if when whenever while whilst unless until once provided'), BUT 
 const KIN = [['landlord', 'rent', 'house', 'evict', 'raise'], ['tenant', 'rent', 'evict', 'house'], ['thief', 'steal'], ['smuggler', 'smuggle'], ['employer', 'pay', 'hire', 'dismiss', 'work', 'earn'], ['worker', 'pay', 'hire', 'dismiss', 'work', 'earn'],
   ['tavernkeeper', 'tavern'], ['tavern', 'tavernkeeper'], ['bakery', 'baker', 'bread'], ['shop', 'shopkeeper', 'open'], ['market', 'open', 'shopkeeper'], ['street', 'loiter', 'enter'], ['harbour', 'docks', 'import', 'export'], ['docks', 'harbour', 'import', 'export'], ['guard', 'patrol'], ['musician', 'music'], ['beggar', 'beg'], ['house', 'home', 'household', 'loiter', 'live', 'sleep', 'rent'],
   ['boat', 'import', 'export', 'moor'], ['rubbish', 'dump', 'clean'], ['fire', 'light'], ['water', 'bucket'], ['coin'], ['unemployed', 'idle'], ['weapon', 'fight'], ['drink', 'tavern', 'tavernkeeper'], ['net', 'fish'], ['child', 'age'], ['adult', 'child'], ['elder', 'age'], ['goods', 'sell', 'buy', 'steal', 'open', 'shopkeeper'], ['square', 'market']].map(([k, ...l]) => [k, new Set(l)]);
+/** The same said by a lawyer, or by somebody whose first language is another: what the law must hold for it to be there. */
+const ALIAS = Object.entries({ intoxicated: 'drunk', inebriated: 'drunk', dwelling: 'house', dwellings: 'house', residence: 'house', income: 'rent pay earn', earnings: 'earn pay', impounded: 'catch', seized: 'catch', wandering: 'loose stray', roaming: 'loose', loose: 'loose', strikes: 'fight', strike: 'fight',
+  householder: 'household', householders: 'household', family: 'household poor rich', families: 'household poor rich', familys: 'household poor rich', household: 'household', households: 'household', drunk: 'drink', drunken: 'drink', sober: 'drink', confined: 'jail', detained: 'jail', expense: 'landlord employer', labour: 'work', trade: 'work sell', employed: 'work hire', land: 'fish', landed: 'fish', theft: 'steal', robbed: 'victim', repay: 'steal' })
+  .map(([k, v]) => [k, v.split(' ')]), OTHER = new Map(ALIAS), FRACTION = set('half third quarter fifth tenth twentieth hundredth thirds quarters double twice triple');
+const SYNONYMS = new Map(); for (const n of NAMES) SYNONYMS.set(n.key, [...(SYNONYMS.get(n.key) ?? []), ...n.w]);
 const near = new Map(); for (const [k, l] of KIN) near.set(k, new Set([...(near.get(k) ?? []), ...l]));
 const stem = (w) => w.toLowerCase().replace(/['’]s?$/, '').replace(/(?:ies|ied)$/, 'y').replace(/(?:([^s])s|es|ed|ing|er|ly)$/, '$1').replace(/(.)\1$/, '$1').replace(/e$/, '');
 const list = (s) => s.toLowerCase().match(/[a-z]+(?:['’][a-z]+)?|\d+/g) ?? [];
@@ -41,26 +46,29 @@ const list = (s) => s.toLowerCase().match(/[a-z]+(?:['’][a-z]+)?|\d+/g) ?? [];
  * told: everything the clerk writes on the sheet (the law, his remarks). standard: the fine is his own and not the player's.
  */
 export function account(typed, rules, told, standard) {
-  const lost = [], added = []; if (!rules.length) return { lost, added, grave: false };
-  const T = tokens(typed); if (!T?.length) return { lost, added, grave: false };
+  const lost = [], added = []; if (!rules.length) return { lost, added, share: 0, grave: false };
+  const T = tokens(typed); if (!T?.length) return { lost, added, share: 0, grave: false };
   const text = String(typed), J = JSON.stringify(rules), has = new Set(all(rules)), said = new Set(list(told).flatMap((w) => [w, stem(w)])), scopes = rules.flatMap((r) => [r, ...(r.unless ?? [])]);
   for (const r of rules) for (const k of ['that', 'act']) if (r[k]) has.add(r[k]); for (const s of scopes) for (const c of s.if ?? []) { has.add(c.k); if (c.obj) has.add(c.obj); }
   const timed = scopes.some((s) => s.when?.hours), dayed = scopes.some((s) => s.when?.days), season = scopes.some((s) => s.when?.season || s.when?.weather), paced = rules.some((r) => r.amt?.per || r.weeks || ['time', 'day', 'hour'].includes(r.amt?.unit)),
     guarded = scopes.some((s) => s.if || s.after || s.is) || rules.some((r) => r.unless || r.that || r.weeks || r.do === 'schedule' || r.do === 'license'), punished = rules.some((r) => r.pen) && !standard;
+  for (const r of rules) { for (const p of [].concat(r.pen ?? [])) { has.add(p.kind); if (p.to) has.add(p.to); } if (r.amt?.each) has.add(r.amt.each); } const summed = rules.some((r) => r.amt || [].concat(r.pen ?? []).some((p) => p.unit === 'pct')), jailed = /"kind":"(?:jail|labour|close)","n"/.test(J);
   const inText = (t) => said.has(t.w) || said.has(stem(t.w)) || list(text.slice(t.a, t.b)).some((w) => said.has(w) || said.has(stem(w)));
   const got = (key) => has.has(key) || [...has].some((x) => (OBJ[key] || OBJ[x] ? met(key, x) : false)) || [...(near.get(key) ?? [])].some((x) => has.has(x)), bad = T.map(() => null);
   const mark = (i, j, kind) => { for (let k = i; k < j; k++) if (T[k] && !T[k].stop) bad[k] ??= kind; };
   // one word after another
   for (let i = 0; i < T.length; i++) { const t = T[i], w = t.w; if (t.stop || w[0] === '#') continue;
     const name = (FIRST.get(w) ?? []).find((n) => n.w.every((x, k) => T[i + k]?.w === x) && n.key !== 'magistrate');
-    if (name) { const l = T.slice(i, i + name.w.length); if (!got(name.key) && !l.some(inText) && !(name.key === 'coin' || name.key === 'goods')) mark(i, i + name.w.length, name.kind); i += name.w.length - 1; continue; }
-    if (inText(t)) continue;
+    if (name) { const l = T.slice(i, i + name.w.length); if (!got(name.key) && !l.some(inText) && !SYNONYMS.get(name.key).some((x) => x.length > 2 && said.has(x)) && !(name.key === 'coin' || name.key === 'goods')) mark(i, i + name.w.length, name.kind); i += name.w.length - 1; continue; }
+    if (inText(t) || OTHER.get(w)?.some((x) => has.has(x)) || (FRACTION.has(w) && summed)) continue;
+    // "twelve years of age", "for one night"
+    if (/^years?$/.test(w) && /^(?:of|old)$/.test(T[i + 1]?.w ?? '')) { i += T[i + 1].w === 'of' ? 2 : 1; continue; } if (jailed && T[i - 1]?.w === '#' && (SPANS.test(w) || PARTS.has(w))) continue;
     if (PARTS.has(w)) { if (!timed) mark(i, i + 1, 'time'); } else if (DAYS.has(w)) { if (!dayed) mark(i, i + 1, 'time'); } else if (SEASON.has(w)) { if (!season) mark(i, i + 1, 'condition'); }
-    else if (OFTEN.has(w)) { if (!paced) mark(i, i + 1, 'often'); } else if (SPANS.test(w)) { if (!paced && !dayed && !timed && !/"kind":"(?:jail|labour|close)","n"/.test(J)) mark(EACH.has(T[i - 1]?.w) ? i - 1 : i, i + 1, 'often'); }
+    else if (OFTEN.has(w)) { if (!paced) mark(i, i + 1, 'often'); } else if (SPANS.test(w)) { if (!paced && !dayed && !timed && !jailed) mark(EACH.has(T[i - 1]?.w) ? i - 1 : i, i + 1, 'often'); }
     else if (MEALS.has(w)) { if (!timed) mark(i, i + 1, 'time'); } else if (FEELS.has(w)) { if (!rules.some((r) => r.is || r.who || r.to || r.if) && !has.has(w)) mark(i, i + 1, 'condition'); }
     else if (!FRAME.has(w) && !isKnown(w) && w.length > 1) mark(i, i + 1, 'word'); }
   // a condition, an exception and a penalty are clauses: is there anything in the law that holds them?
-  const end = (i) => { let j = i + 1; while (j < T.length && !T[j].stop && !(j > i + 2 && /^(?:must|shall|nobody|everyone|then)$/.test(T[j].w))) j++; return j; };
+  const end = (i) => { let j = i + 1; while (j < T.length && !T[j].stop && !(j > i + 2 && /^(?:must|shall|nobody|everyone|then|you|they|he|she)$/.test(T[j].w))) j++; return j; };
   T.forEach((t, i) => { const w = t.w; if (t.stop) return; const j = end(i), rest = T.slice(i + 1, j).filter((x) => !FRAME.has(x.w) && !x.stop), there = rest.length > 0 && rest.every((x) => inText(x) || (x.w[0] === '#' && said.has(String(x.n ?? x.p / 12))));
     if (IF.has(w) && !(w === 'once' && (EACH.has(T[i + 1]?.w) || !T[i + 1])) && !there && !guarded && !timed && !dayed && !season && !(punished || rules.some((r) => ['bounty', 'subsidise', 'tax'].includes(r.do)))) mark(i, j, w === 'unless' ? 'exception' : 'condition');
     if ((BUT.has(w) || (w === 'apart' && T[i + 1]?.w === 'from') || (w === 'other' && T[i + 1]?.w === 'than')) && !there && !guarded && !timed && !dayed) mark(i, j, 'exception');
@@ -68,7 +76,7 @@ export function account(typed, rules, told, standard) {
     if (w === 'on' && T[i + 1]?.w === 'pain' && !punished) mark(i, j, 'penalty'); });
   // the words as they were typed, a phrase at a time
   for (let i = 0; i < T.length; i++) { if (!bad[i]) continue; let j = i, a = i; while (j < T.length && (bad[j] || (bad[j + 1] && !T[j].stop && FRAME.has(T[j].w)))) j++;
-    while (a > 0 && !T[a - 1].stop && !bad[a - 1] && (/^(?:a|an|the|their|his|her|your|my|our|some|any|every|each|all|own)$/.test(T[a - 1].w) || LEAD.has(T[a - 1].w))) { a--; if (LEAD.has(T[a].w)) break; }
+    while (a > 0 && !T[a - 1].stop && !bad[a - 1] && (text[T[a].a - 1] === '-' || /^(?:a|an|the|their|his|her|your|my|our|some|any|every|each|all|own)$/.test(T[a - 1].w) || LEAD.has(T[a - 1].w))) { a--; if (LEAD.has(T[a].w)) break; }
     // "for the person they robbed": the little words between belong to it
     if (!LEAD.has(T[a].w)) for (let b = a - 1; b >= Math.max(0, a - 4) && !T[b].stop && !bad[b] && FRAME.has(T[b].w) && !/^(?:must|may|shall|should|can|will|not|no|is|are|be|nobody|everyone|anyone|and|or|but|have|has)$/.test(T[b].w); b--) if (LEAD.has(T[b].w)) { a = b; break; }
     const kinds = bad.slice(i, j).filter(Boolean); lost.push({ kind: ['penalty', 'person', 'condition', 'exception'].find((k) => kinds.includes(k)) ?? kinds[0], words: text.slice(T[a].a, T[j - 1].b).replace(/\s+/g, ' ').trim() }); i = j; }
@@ -76,7 +84,8 @@ export function account(typed, rules, told, standard) {
   const span = T.some((t) => SPANS.test(t.w) || OFTEN.has(t.w) || PARTS.has(t.w) || DAYS.has(t.w)), pay = rules.find((r) => r.amt?.per && ['day', 'week', 'month', 'year'].includes(r.amt.per) && !span);
   if (pay && !/how often/.test(told)) added.push(`You did not say how often. I have made it every ${pay.amt.per}.`);
   if (scopes.some((s) => s.when?.hours) && !T.some((t) => t.w[0] === '#' || PARTS.has(t.w) || MEALS.has(t.w) || /^(?:day|allday|light|hours?|sleep|night\w*|sun\w*|noon|while)$/.test(t.w))) added.push('You gave no hours. I have put them.');
-  return { lost, added, grave: lost.some((x) => ['penalty', 'person', 'condition', 'exception'].includes(x.kind)) };
+  const meant = T.filter((t) => !t.stop && !FRAME.has(t.w)).length;
+  return { lost, added, share: meant ? bad.filter((k, i) => k && !FRAME.has(T[i].w)).length / meant : 0, grave: lost.some((x) => ['penalty', 'person', 'condition', 'exception'].includes(x.kind)) };
 }
 /** "I have left out “for breakfast” and “giant”." */
 export const leftOut = (l) => { const q = l.map((x) => `“${x}”`); return q.length ? `I have left out ${q.length < 2 ? q[0] : `${q.slice(0, -1).join(', ')} and ${q.at(-1)}`}.` : ''; };

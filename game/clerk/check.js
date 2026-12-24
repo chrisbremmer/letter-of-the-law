@@ -31,7 +31,7 @@ const TURNED = { loiter: HOME, leave: HOME, enter: re(`stay\\w*|home|out|off|awa
   re(`stay\\w*|remain\\w*|kept|keep`), open: SHUT, noise: QUIET, music: QUIET, release: PENNED,
   work: re(`off|holiday|rest|resting|free`) };
 /** A penalty named with no order in front of it: whoever does this pays, goes to jail, loses it. */
-const PENALTY = re(`fined?|jail\\w*|prison|banish\\w*|exiled?|stocks|stitches|punish\\w*|costs? you|or else|pays?|loses?|or #money|or (?:a|an)`);
+const PENALTY = re(`fined?|jail\\w*|prison|banish\\w*|exiled?|stocks|stitches|punish\\w*|costs? you|or else|pays?|repays?|refunds?|compensates?|loses?|or #money|or (?:a|an)`);
 const REFUSE = re(`refuse|abstain|avoid|refrain|stop|leave alone`);
 const PAID = re(`pay|pays|paid|paying|payment|reward|rewards|bounty|bounties|prize|earn|earns|give|gives|given|gets?|receives?|free
   subsid\\w+|grant|bonus|half price|help\\w*|cheap\\w*|fund|funds|allowance|costs?`);

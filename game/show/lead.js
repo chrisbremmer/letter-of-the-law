@@ -107,29 +107,49 @@ export function createLead({ phone = () => false } = {}) {
    * Whoever stands idle between the lens and the subject goes a step to the side, and comes back afterwards.
    * Whoever walks by goes round the picture: along the same street, a little further over.
    */
+  /** The nearest free ground outside the picture that j can walk straight to, or null. */
+  function beside(p, j, e, wide, reach) {
+    const sx = Math.sin(e.az), sz = Math.cos(e.az), x = p.x[j], z = p.z[j], y = ground(x, z),
+      side = Math.sign((x - e.x) * sz - (z - e.z) * sx) || 1;
+    let best = null, cost = Infinity;
+    for (let r = 0.4; r < 3.3; r += 0.35) { if (r >= cost) break; for (let i = 0; i < 16; i++) {
+      const X = x + Math.sin(i * Math.PI / 8) * r, Z = z + Math.cos(i * Math.PI / 8) * r, dx = X - e.x, dz = Z - e.z, t = dx * sx + dz * sz,
+        off = dx * sz - dz * sx, c = r + (off * side < 0 ? 0.5 : 0);
+      if (c >= cost || (t > -0.5 && t < reach && Math.abs(off) < wide + 0.1) || Math.hypot(dx, dz) < 0.7) continue;
+      if (Math.abs(ground(X, Z) - y) > 0.4 || !straight(x, z, X, Z)) continue;
+      let free = true; for (let q = 0; q < p.n && free; q++) if (q !== j && !(p.marks[q] & HIDDEN)) { const o = aside.get(q),
+        k = o && (q < j || !o.way) ? 1 : 0; // moved already in this picture, or not yet
+        if (Math.hypot(p.x[q] + (o ? o.tx - k * o.x : 0) - X, p.z[q] + (o ? o.tz - k * o.z : 0) - Z) < 0.5) free = false; }
+      if (free) { cost = c; best = { x: X, z: Z }; } } }
+    return best;
+  }
   function room(snap, crew, e, wide0, skip, dt, sweep, cut) {
+    const close = e === EYE.hero;
     const wide1 = Math.max(wide0, space), p = snap.people, sx = Math.sin(e.az), sz = Math.cos(e.az), cut0 = e.d * Math.cos(e.el);
     for (let j = 0; j < p.n; j++) {
-      const a = aside.get(j); if (p.marks[j] & HIDDEN) { if (a?.way) aside.delete(j); continue; } if (skip.has(j) || (a &&
-        !a.way)) continue;
+      const a = aside.get(j); if (p.marks[j] & HIDDEN) { if (a?.way) aside.delete(j); continue; } if (skip.has(j) ||
+        (a && !a.way && !close)) continue;
       const dx = p.x[j] - e.x, dz = p.z[j] - e.z, t = dx * sx + dz * sz, off = dx * sz - dz * sx,
         wide = wide1 + (brolly(snap, j) ? 0.5 : 0), idle = p.speed[j] < 0.2;
-      if (!idle) { const near = t > -0.7 && t < cut0 && Math.abs(off) < wide + 0.1; if (!near && !a) continue; const b = a ?? entry(j);
+      if (!idle) { if (a && !a.way) continue; const near = t > -0.7 && t < cut0 && Math.abs(off) < wide + 0.1; if (!near && !a) continue;
+        const b = a ?? entry(j);
         b.way = true; b.bx = b.bz = NaN; b.tx = b.tz = 0; if (!near) b.side = 0;
         else { b.side ||= Math.sign(off) || 1; for (const side of [b.side, -b.side]) { const go = side * (wide + 0.1) - off,
           X = p.x[j] + sz * go,
           Z = p.z[j] - sx * go; if (!routes.walkable(X, Z) || Math.abs(ground(X, Z) - ground(p.x[j], p.z[j])) > 0.4) continue;
           b.tx = X - p.x[j]; b.tz = Z - p.z[j]; b.side = side; break; } }
         if (walk(snap, crew, j, true, dt, sweep ? 6 : 2.6, cut) < 0.01 && !near) aside.delete(j); continue; }
-      const inWay = t > 0.35 && t < cut0 && Math.abs(off) < wide - t * 0.02;
+      // in front of them, or in the very same place
+      const inWay = (t > 0.35 && t < cut0 && Math.abs(off) < wide - t * 0.02) || (close && dx * dx + dz * dz < 0.36);
+      // somebody else who did the same has been given a place already: another one, then
+      if (a && !a.way) { if (close && inWay && !(Math.hypot(a.tx - a.x, a.tz - a.z) > 0.05)) { const q = beside(p, j, e, wide, cut0);
+        if (q) { a.tx = a.x + q.x - p.x[j]; a.tz = a.z + q.z - p.z[j]; } } continue; }
       if (inWay && !(a && Math.hypot(p.x[j] - a.bx, p.z[j] - a.bz) < 0.4)) {
-        const b = entry(j); b.way = true; b.bx = p.x[j]; b.bz = p.z[j]; b.tx = b.tz = 0; let done = false;
-        for (const more of [0.12, 0.6, 1.1, 1.7]) { for (const s of [Math.sign(off) || 1, -(Math.sign(off) || 1)]) {
-          const go = s * (wide + more) - off, X = p.x[j] + sz * go, Z = p.z[j] - sx * go;
-          if (!straight(p.x[j], p.z[j], X, Z) || Math.abs(ground(X, Z) - ground(p.x[j], p.z[j])) > 0.4) continue;
-          let free = true; for (let q = 0; q < p.n && free; q++) if (q !== j && !(p.marks[q] & HIDDEN)) { const o = aside.get(q);
-            if (Math.hypot(p.x[q] + (o?.way ? o.tx : 0) - X, p.z[q] + (o?.way ? o.tz : 0) - Z) < 0.5) free = false; }
-          if (free) { b.tx = X - p.x[j]; b.tz = Z - p.z[j]; done = true; break; } } if (done) break; }
+        const b = entry(j), q = beside(p, j, e, wide, cut0); b.way = true; b.bx = p.x[j]; b.bz = p.z[j]; b.stuck = !q;
+        b.tx = q ? q.x - p.x[j] : 0; b.tz = q ? q.z - p.z[j] : 0; }
+      if (inWay) { const b = aside.get(j);
+        // wedged in a crowd, and between the lens and a face: left out of this one picture
+        if (b.stuck && close && Math.abs(off) < 0.5) p.marks[j] |= HIDDEN;
         walk(snap, crew, j, true, dt, sweep ? 6 : 1.8, cut); }
       else if (a) { const near = Math.hypot(p.x[j] - a.bx, p.z[j] - a.bz) < 0.4; if (!near || !inWay) a.tx = a.tz = 0;
         if (walk(snap, crew, j, true, dt, sweep ? 6 : 1.8, cut) < 0.01 && !a.tx && !a.tz) aside.delete(j); } }
@@ -150,17 +170,18 @@ export function createLead({ phone = () => false } = {}) {
       a.tx = a.tz = 0; if (walk(snap, crew, j, false, dt, sweep ? 6 : 1.4, cut) < 0.01) aside.delete(j); } }
 
   /** Aims one of the two free shots at x, z. */
-  function aim(name, x, z, snap, { who = -1 } = {}) {
+  function aim(name, x, z, snap, { who = -1, keep = false } = {}) {
     const e = EYE[name], k = who >= 0 ? ROSTER[who]?.look?.scale ?? 1 : 1, p = snap?.people,
       small = phone();
     posts.length = soft.length = 0; if (snap) wood(snap, posts);
     if (p) for (let j = 0; j < p.n; j++) if (j !== who && !(p.marks[j] & HIDDEN) && p.speed[j] < 0.2 && Math.hypot(p.x[j] - x,
       p.z[j] - z) < 9) {
       const y = ground(p.x[j], p.z[j]), wet = brolly(snap, j); soft.push([p.x[j], p.z[j], wet ? 0.75 : 0.3, y, y + (wet ? 2 : 1.4)]); }
-    const set = Object.values(CHOSEN).find((c) => Math.hypot(c.x - x, c.z - z) < 0.6), from = set ?? ( name === 'hero' ? {
+    const set = Object.values(CHOSEN).find((c) => Math.hypot(c.x - x, c.z - z) < 0.6), from = set ?? (keep ? { az: e.az,
+      el: e.el } : name === 'hero' ? {
       az: EYE.act.az, el: Math.min(0.34, EYE.act.el) } : { az: -0.16, el: 0.24 });
     let best = null; for (const [i, d] of (set && name === 'act' ? set.far : FAR[name]).entries()) {
-      const c = choose(x, z, { d, fov: LENS[name], from, wide: small ? 0.24 : 0.62, posts, soft, scale: k,
+      const c = choose(x, z, { d, fov: LENS[name], from, wide: small ? 0.24 : 0.62, posts, soft, scale: k, hold: keep && !set ? 6 : 1,
         brim: who >= 0 && snap && brolly(snap, who) }); c.cost += i * 0.9;
         c.d = d;
       if (!best || c.cost < best.cost) best = c; }
@@ -192,7 +213,7 @@ export function createLead({ phone = () => false } = {}) {
   /** While the shot is on: keeps up with whoever it is about, and looks for another place if they end up elsewhere. */
   function follow(snap, name, x, z, dt, opt) {
     wait += dt; const e = EYE[name], far = Math.hypot(x - solved.x, z - solved.z);
-    if (opt.cut || (far > 0.7 && wait > 1.4)) return aim(name, x, z, snap, opt);
+    if (opt.cut || (far > 0.7 && wait > 2.4)) return aim(name, x, z, snap, { ...opt, keep: !opt.cut });
     e.x = x; e.z = z; return null; }
   return { star, room, home, crowd, aim, street, along, depart, follow, aside, wood: (snap) => wood(snap, []), get result() { return spot;
     }, get about() { return about; },

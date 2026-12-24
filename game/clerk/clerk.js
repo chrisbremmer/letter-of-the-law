@@ -241,7 +241,8 @@ const contrary = (c, said) => { const f = faults(c, said); return f.way > 1 || f
 const TRADE = { open: { shop: 'shopkeeper', '': 'shopkeeper' }, make: { bread: 'baker', cake: 'baker', ale: 'tavernkeeper', cloth: 'weaver', bucket: 'smith' }, sell: { bread: 'baker', cake: 'baker', fish: 'fisher', ale: 'tavernkeeper', gin: 'tavernkeeper' }, fish: { fish: 'fisher', '': 'fisher' }, catch: { fish: 'fisher' } };
 const ANYBODY = /\b(?:every ?(?:one|body|man|woman|person|citizen|resident|household|house|family)|each (?:person|household|family)|people|citizens|all of (?:you|us)|you|we|they|households|families|any ?one|any ?body|whoever)\b/i;
 /** A loss as he owns up to it. The grammar and the reader hand over bare words. */
-const owned = (l) => { const bare = l.filter((x) => !/^[A-Z“~].*[.”]$/.test(x)); return [...l.filter((x) => !bare.includes(x)), ...(bare.length ? [leftOut(bare)] : [])]; };
+const owned = (l) => { const mine = (x) => /^I have left out “/.test(x), bare = l.flatMap((x) => (mine(x) ? [...x.matchAll(/“([^”]*)”/g)].map((m) => m[1]) : /^[A-Z“~].*[.”]$/.test(x) ? [] : [x]));
+  return [...l.filter((x) => !mine(x) && /^[A-Z“~].*[.”]$/.test(x)), ...(bare.length ? [leftOut(uniq(bare).filter((x, i, all) => !all.some((y) => y !== x && y.includes(x))))] : [])]; };
 /** The kind of law a player wants rid of, when the book has none of it. He is not offered a new one. */
 const undone = (said) => (/\btax/i.test(said) ? new Set(['tax']) : /\b(?:pay|bount|reward|money)/i.test(said) ? PAYS : /\b(?:ban|forbid)/i.test(said) ? FINED : new Set());
 /** An order to do somebody harm. What is done to rats is the pocket book's business. */
@@ -295,7 +296,7 @@ export function createClerk({ runs, translate, facts, trouble = () => {} }) {
       return q;
     }
     /** What the law on the sheet has lost of the text, or added to it. */
-    const audit = (m, text) => account(text, m.runs, [...m.parts.flatMap((x) => Object.values(x)), ...m.left, ...m.guesses].join(' '), m.guesses.some((g) => /names no fine/.test(g)));
+    const audit = (m, text) => account(text, [...m.runs, ...m.rules], [...m.parts.flatMap((x) => Object.values(x)), ...m.left, ...m.guesses].join(' '), m.guesses.some((g) => /names no fine/.test(g)));
     /** What the engine would run for this rule, or null. */
     function enact(rule) {
       if (validateRule(rule).length || !runs(rule).ok) return null;
@@ -355,6 +356,7 @@ export function createClerk({ runs, translate, facts, trouble = () => {} }) {
         if (!f) { m.left.push(`I have left this out: “${parts(s.rule).law}”`); m.dropped = true; continue; }
         if (m.rules.some((q) => J(q) === J(f.rule))) continue;
         m.rules.push(f.rule); m.runs.push(f.t.rule);
+        if (f.rule.who?.includes('docker') && !f.t.rule.who?.includes('docker')) m.guesses.push('Dockers stand in my register as labourers.');
         if (r1.do === 'bounty' && r1.act === 'kill' && f.t.rule.act === 'surrender') m.guesses.push('I pay for what is handed in. I do not ask how it died.');
         m.guesses.push(...s.guesses.filter((g) => f.rule.pen || !/fine/.test(g)));
         m.left.push(...f.notes.filter((x) => x[0] !== '~'), ...f.t.left);
@@ -382,7 +384,7 @@ export function createClerk({ runs, translate, facts, trouble = () => {} }) {
       const status = !m.rules.length ? 'change' : m.left.length ? 'most' : 'law', near = status === 'most' && via !== 'ticket' &&
         via !== 'mend' && via !== 'builder';
       return { status, typed, sheet: sheetOf(m, typed, via, near || via === 'offer' || via === 'did'), parts: m.parts,
-        figures: uniq(m.figures.filter(Boolean)), guesses: uniq(m.guesses), left: uniq(m.left), gap: m.gap,
+        figures: uniq(m.figures.filter(Boolean)), guesses: uniq(m.guesses), left: uniq(owned(m.left)), gap: m.gap,
         absent: m.absent.find(Boolean) ?? '', pictures: pictures(m.runs, m.struck), say: m.say, offers: [], did, same: m.same, source };
     }
     /** How many times the chest could pay for one of these. Only when the town says what is in it. */
@@ -524,7 +526,7 @@ export function createClerk({ runs, translate, facts, trouble = () => {} }) {
       let mine = null; const more = () => (mine ??= guess(p.text, { book, facts: F }) ?? { list: [] }), turned = (c) => contrary(c, said) || against(c, p.text, keys), own = (n = 1) => more().list.slice(0, n);
       // The careful grammar: one reading is the law, several are a question, and when it is not certain of every word it says nothing.
       const sound = (c) => { const f = faults(c, c.rest ?? p.text, true);
-        return f.way < 2 && !c.rules.some((r) => r.do === 'require' && r.act === 'surrender' && r.obj === 'coin') && !astray(c, p.text) && !(c.guess && /\btax/i.test(p.text) && !c.rules.some((r) => r.do === 'tax')) && (!f.sums || c.soft) && !(!c.known && c.rules.some((r) => r.act === 'custom') && wish(said)) && !c.rules.some((r) => (r.act === 'custom' && fated(r.words)) || (r.act === 'make' && /\bmake\b.*\b(?:il)?legal\b/i.test(p.text))); }; let ways = apart((sayings?.options ?? []).filter(sound)).map((c) => ({ ...c, read: true }));
+        return f.way < 2 && !c.rules.some((r) => r.do === 'require' && r.act === 'surrender' && r.obj === 'coin') && !astray(c, p.text) && !c.rules.some((r, i) => i && r.act === 'give' && r.obj === 'coin' && !r.who && c.rules[0].do === 'tax') && !(c.guess && /\btax/i.test(p.text) && !c.rules.some((r) => r.do === 'tax')) && (!f.sums || c.soft) && !(!c.known && c.rules.some((r) => r.act === 'custom') && wish(said)) && !c.rules.some((r) => (r.act === 'custom' && fated(r.words)) || (r.act === 'make' && /\bmake\b.*\b(?:il)?legal\b/i.test(p.text))); }; let ways = apart((sayings?.options ?? []).filter(sound)).map((c) => ({ ...c, read: true }));
       const ask = (say, list, n) => { const how = { n, apart: true, keep: (c) => (c.read ? true : c.rest ? about(about1(c.rest))(c) : on(c)), whole: true }, l = offers(list, typed, 'offer', how);
         return choose(typed, lead || say, l.length ? l : offers(list, typed, 'offer', { ...how, whole: false }), 'reader'); };
       const shelved = (l = keys) => fromShelf(l).filter((c) => !turned(c)), kindly = (l = keys) => fromShelf(l).filter((c) => !against(c, p.text, keys));

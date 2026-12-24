@@ -9,7 +9,7 @@ import { open } from './shelf.js';
 import { validateRule } from './rules.js';
 import { BEASTS } from './plain-verbs.js';
 
-const law = (l) => { const [short, left] = l.split(' >> '); return { ...open(short), left: left ? [left] : [], guesses: [], read: true }; };
+const law = (l) => { const [short, left] = l.split(' >> '); return { ...open(short), left: left ? [left] : [], guesses: [], read: true, shelved: true }; };
 const FINED = new Set(['ban', 'require', 'cap', 'floor', 'ration', 'schedule', 'license']);
 
 // ---- which way it points -------------------------------------------------------------------------------------------------------

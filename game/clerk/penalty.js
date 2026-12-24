@@ -31,6 +31,7 @@ function penaltyOf(text, facts, book) {
   const n = span(s); if (CELL.test(s)) return { pen: { kind: 'jail', ...(n && { n }) } };
   if (STOCKS.test(s)) return { pen: { kind: 'shame' }, ...(!/stocks|pillory/.test(s) && { note: `For ${named} I have put the stocks.` }) }; if (GONE.test(s)) return { pen: { kind: 'banish' } };
   if (JOB.test(s)) return { pen: { kind: 'dismiss' } }; if (SHUT.test(s)) return { pen: { kind: 'close' } }; if (TAKEN.test(s)) return { pen: { kind: 'seize' } }; if (/\b(?:warned|warning|told off)\b/.test(s)) return { pen: { kind: 'warn' } };
+  const wronged = /^work(?:ing)? (?:\w+ )*?for (?:the |his |her |their )?(?:victims?|owners?|(?:person|people|man|woman|one|house|family)s? (?:(?:that |who |whom )?(?:they|he|she|you) )?(?:robbed|wronged|hurt|stole from|cheated))\b/.test(s); if (wronged) return { pen: { kind: 'labour', n: n ?? 3, to: 'victim' }, toil: true };
   const deed = /^\w+ing\b/.test(s) ? doing(s) ?? s : s, days = n ?? 3; if (TOIL.test(deed)) return { pen: { kind: 'labour', n: days }, toil: true, note: `For “${deed}” I have put ${days === 1 ? 'a day' : `${Object.keys(FIGURE).find((k) => FIGURE[k] === days && days > 1) ?? days} days`} of town work. I choose the broom.` };
   return isVerb(deed.split(' ')[0]) || /^(?:be|get|have|a|an|the|your|their)\b/.test(deed) ? { pen: { kind: 'shame' }, near: `The town has no such penalty as ${named}. I have put the stocks.` } : null;
 }
@@ -40,8 +41,8 @@ function penaltyOf(text, facts, book) {
  */
 export function toll(text, { facts = null, book = [] } = {}) {
   const s = String(text).replace(/\s+/g, ' ').replace(/^please /i, '').replace(/[\s.!]+$/, ''); let m = OR.exec(s);
-  if (m) { const [, rest, or, pain, you, , what] = m, bare = /^or$/i.test(or ?? '') && !you; if (rest.split(' ').length > 1 && !(bare && !/^(?:jail|prison|the stocks|a fine|banish\w*|exile)\b/i.test(what))) {
-    const p = penaltyOf(what, facts, book); if (p) return { ...p, rest, said: s.slice(rest.length).replace(/^[,. ]+/, ''), pain: Boolean(pain) }; } }
+  if (m) { const [, rest0, or, pain, you, , what] = m, rest = rest0.replace(/ (?:is|are|shall be|will be)$/i, ' is forbidden'), bare = /^or$/i.test(or ?? '') && !you; if (rest.split(' ').length > 1 && !(bare && !/^(?:jail|prison|the stocks|a fine|banish\w*|exile|lose|forfeit|face|be \w+ed)\b/i.test(what))) {
+    const p = penaltyOf(what, facts, book); if (p) return { ...p, rest, said: s.slice(rest0.length).replace(/^[,. ]+/, ''), pain: Boolean(pain) }; } }
   m = IF.exec(s); let deed = m?.[1], what = m?.[3]; if (!m && (m = WHO.exec(s))) { deed = m[1]; what = /^(?:will|shall|must|should|has|have|gets? to|is|are)/i.test(m[2]) ? m[3] : `${m[2].replace(/^goes$/i, 'go').replace(/^does$/i, 'do').replace(/^(get|lose|spend|face)s$/i, '$1')} ${m[3]}`; }
   if (!deed || !what || /\b(?:it|them|that|this)\b(?! (?:to|away)\b)/i.test(what) && !/^los|^forfeit/i.test(what)) return null;
   const p = penaltyOf(what, facts, book), base = plural(deed.toLowerCase()).replace(/^(?:are|is) /, 'be ').replace(/^(?:do not|don't|dont|not) /, 'not '); if (!p || p.near || !(CLEAR.has(p.pen.kind) || p.toil) || p.pen.kind === 'warn') return null;

@@ -608,12 +608,18 @@ function effects(t) {
 }
 
 // ---- all of it together ----------------------------------------------------------------------------------------------------------------
+/** "Every house pays 5 shillings": once for the house, whoever wrote it, and not once for everybody who sleeps there. */
+function byHouse(r) {
+  if ((r.do === 'tax' || r.do === 'subsidise') && (!r.act || r.act === 'live') && !r.obj && r.who?.join() === 'household' && isMoney(r.amt ?? {}) && !r.amt.each && r.amt.per !== 'person')
+    { delete r.who; r.amt = { ...r.amt, each: 'household' }; }
+}
 function build(t) {
-  const { r } = t; if (childless(r)) nobody('There are no children in the register.'); plainer(t); actAndThing(t);
+  const { r } = t; if (childless(r)) nobody('There are no children in the register.'); plainer(t); byHouse(r); actAndThing(t);
   const pays = r.do === 'subsidise' || r.do === 'bounty';
   if (pays && r.reward !== undefined) { delete r.reward; t.drop(NOTE.reward); }
-  const sham = pays && t.on?.wild === true, turned = r.do === 'cap' && t.verbs.join() === 'surrender';
+  const oath = pays && t.verbs.join() === 'report' && [].concat(r.pen ?? []).map((p) => p.kind).join() === 'fine', sham = oath || (pays && t.on?.wild === true), turned = r.do === 'cap' && t.verbs.join() === 'surrender';
   if (turned && r.who?.join() === 'household') { delete r.who; r.amt = { ...r.amt, each: 'household' }; }
+  if (oath) { t.on = { ...t.on, sworn: true }; t.figure('the fine is for a false report'); }
   if (turned) { delete r.pen; delete r.reward; t.figure('the counter stops there, so nobody is fined'); }
   if (pays && !sham && r.pen) { delete r.pen; t.drop('Nobody can break this law, so I have left out the penalty.'); }
   const fine = turned || (pays && !(sham && r.pen)) ? {} : { ...penaltyOf(t), ...rewardOf(t) }, by = r.amt?.each;

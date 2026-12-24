@@ -45,7 +45,7 @@ test('every gap leads to the next: wild, a fine, how many, per house, and no wor
   for (const act of ['proxy', 'resell']) assert.equal(gap('Two shillings a wild rat, at most five each.', FIVE, act), 'per house');
   // the clerk once wrote this sentence down as a plain reward and a ban on breeding, and two cards said "did not say wild"
   for (const act of ['breed', 'resell']) assert.notEqual(gap('Two shillings for every wild rat.', `${PLAIN};ban breed rat`, act), 'wild');
-  assert.equal(gap('Four shillings for every bucket.', 'bounty surrender bucket amt=4c', 'resell', 'bucket'), 'sell'); assert.equal(gap('Sixpence for every loaf sold.', 'bounty sell bread amt=1s', 'circle', 'bread'), 'by bakers');
+  assert.equal(gap('Four shillings for every bucket.', 'bounty surrender bucket amt=4c', 'resell', 'bucket'), 'buy'); assert.equal(gap('Sixpence for every loaf sold.', 'bounty sell bread amt=1s', 'circle', 'bread'), 'by bakers');
   for (const act of ['gather', 'surrender', 'passoff', 'relabel']) assert.equal(guilty(why(act, 'rat'), { ...record('x', FIVE, t), rules: fromShort('cap surrender rat amt=5i/week') }), null);
 });
 test('a mend runs as it is offered, and the limit goes on the sheet together with its reward', () => {

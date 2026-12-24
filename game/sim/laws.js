@@ -80,7 +80,7 @@ export function validate(l, data) {
   if (!EFFECTS.includes(l.effect)) bad.push('effect');
   if (!plain(l.on) || !some(l.on.verb, v => VERBS.includes(v))) bad.push('verb');
   else {
-    for (const k of Object.keys(l.on)) if (!['verb', 'good', 'noise', 'covert', 'alias', 'above', 'below', 'about', 'wild'].includes(k)) bad.push('unknown on.' + k.slice(0, 20));
+    for (const k of Object.keys(l.on)) if (!['verb', 'good', 'noise', 'covert', 'alias', 'above', 'below', 'about', 'wild', 'sworn'].includes(k)) bad.push('unknown on.' + k.slice(0, 20));
     if (l.on.good !== undefined && !isGoods(l.on.good)) bad.push('good');
     if (l.on.noise !== undefined && !(Number.isFinite(l.on.noise) && l.on.noise >= 0 && l.on.noise <= 10)) bad.push('noise');
     if ((l.habit !== undefined) !== l.on.verb.some(v => HABITS.includes(v)) || (l.habit !== undefined && !(typeof l.habit === 'string' && l.habit.length < 81 && l.on.verb.length === 1)) || (l.door !== undefined && l.door !== true)) bad.push('habit');
@@ -88,6 +88,7 @@ export function validate(l, data) {
     if (l.on.covert !== undefined && l.on.covert !== true) bad.push('covert');
     if (l.on.alias !== undefined && !(l.on.alias === true && l.on.verb.every(v => v === 'sell' || v === 'swap'))) bad.push('alias');
     if (l.on.wild !== undefined && !(l.on.wild === true && l.effect === 'subsidy' && l.on.verb.join() === 'surrender')) bad.push('wild');                      // paid only for what was caught out of doors
+    if (l.on.sworn !== undefined && !(l.on.sworn === true && l.effect === 'subsidy' && l.on.verb.join() === 'report')) bad.push('sworn');                     // a false report costs the fine
     for (const k of ['above', 'below']) if (l.on[k] !== undefined && !(Number.isFinite(l.on[k]) && l.on[k] >= 0)) bad.push(k);
     if (l.each !== undefined && !(l.each === 'household' && (l.on.verb.every(v => v === 'hold') || (l.effect === 'ration' && l.on.verb.join() === 'surrender')))) bad.push('each');          // built for what a house holds, and what it may hand in
   }

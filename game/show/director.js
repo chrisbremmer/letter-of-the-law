@@ -319,7 +319,7 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     const other = s.look?.who ?? -1; if (other >= 0 && !(p.marks[other] & HIDDEN) && (held.has(other) || !s.look.stays))
       place = { x: p.x[other], z: p.z[other] };
     if (row) lead.along(k); else if (place) lead.follow(snap, s.shot, place.x, place.z, dt, { who: s.focus?.who ?? -1, cut });
-    skip.clear(); for (const w of held) skip.add(w); for (const w of open) skip.add(w); if (one >= 0) skip.add(one);
+    skip.clear(); for (const w of held) skip.add(w); if (s.shot !== 'hero') for (const w of open) skip.add(w); if (one >= 0) skip.add(one);
     if (sweep) lead.home(snap, crew, dt, sweep, cut, skip); else lead.room(snap, crew, EYE[s.shot], s.shot === 'hero' ? 0.62 : 0.75, skip,
       dt, sweep, cut);
   }
