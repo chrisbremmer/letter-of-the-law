@@ -7,6 +7,10 @@
 //   rec.when('dawn') at the top of dawn(), rec.when() at its end.   In between, slot 0 is stamped 3; an hour set for one deal is kept.
 //   rec.when('dusk') before endWeek(), rec.when() after it.         In between, slot 0 of a day is stamped as slot 11 of the day before.
 //   if (rec.on) ...                             Around anything that costs work only to describe.
+//   rec.listen(hear)                            hear(kind, fields, ref, d, s) after every write: the fields as the log keeps them, and
+//                                               the day and slot they were stamped with. Where records add up, fields is what this call
+//                                               added.
+//                                               One listener at a time: sim/playback.js, during the week. rec.listen(null) ends it.
 //   rec.set(id, { backDay, backSlot })          Completes an event later in the same week. After the week has been read it returns 0.
 // A call returns the event's id (its ref is 'E' + id), or the whole ref of a table row ('SALE:4:1200'). 0: nothing was written.
 // Goods may be names or the engine's numbers. The engine's own stranger ids (-10 and below) become 203 to 262.
@@ -82,7 +86,7 @@ const person = (x) => {
 
 /** The recorder that does nothing. Same calls, no work, no memory. */
 export function nullRecorder() {
-  const rec = { on: false, when() {}, set: () => 0, week: (w) => ({ week: w, events: [], tables: {} }) };
+  const rec = { on: false, when() {}, set: () => 0, listen() {}, week: (w) => ({ week: w, events: [], tables: {} }) };
   for (const k of KINDS) rec[k.toLowerCase()] = () => 0;
   return rec;
 }
@@ -94,7 +98,7 @@ export function nullRecorder() {
 export function createRecords(town, { base = 21, strict = false } = {}) {
   const weeks = new Map();                                  // week -> { events, tables, open: Map of records still adding up, read }
   const doing = new Map();                                  // law -> the kinds of rule it was last said to hold
-  let nextId = 1, part = null;
+  let nextId = 1, part = null, hear = null;
   const weekOf = (d) => Math.floor((d - base) / 7) + 1;
   const at = (w) => {
     let x = weeks.get(w); if (x) return x;
@@ -134,8 +138,12 @@ export function createRecords(town, { base = 21, strict = false } = {}) {
     if (k === 'TRUST' && f.new === undefined) {
       if (!f.delta) return 0;
       if (Math.abs(f.delta) < 1) { m = MOOD; f.who = -1; delete f.other; hour = 11; } }
-    const w = weekOf(d), x = at(w);
-    if (!m) return add(x, w, k, d, hour, f);
+    const id = keep(k, f, m, d, s, hour); if (hear !== null) hear(k, f, COLUMNS[k] ? id : `E${id}`, d, hour);
+    return id;
+  }
+  /** m: what makes two calls the same record, or nothing. */
+  function keep(k, f, m, d, s, hour) {
+    const w = weekOf(d), x = at(w); if (!m) return add(x, w, k, d, hour, f);
     const key = `${k}|${d}|${m.key.map((c) => (c === 's' ? s : f[c] ?? '')).join('|')}`, old = x.open.get(key);
     if (old === undefined) { const id = add(x, w, k, d, hour, f); x.open.set(key, COLUMNS[k] ? id : x.events.at(-1)); return id; }
     if (COLUMNS[k]) {
@@ -156,6 +164,7 @@ export function createRecords(town, { base = 21, strict = false } = {}) {
 
   const rec = { on: true,
     when(name = null) { part = name; },
+    listen(fn) { hear = fn; },
     set(id, fields) {
       for (const x of weeks.values()) {
         const e = !x.read && x.events.findLast((y) => y.id === id); if (e) { Object.assign(e, clean(e.k, fields)); return id; } }

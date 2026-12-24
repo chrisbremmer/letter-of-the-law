@@ -7,6 +7,7 @@
 |---|---|---|
 | `wf_e4393a0e-abe` | Wave 1, the playable week: 22 builders, joiner, up to three rounds of testers and fixes | Review, commit, start wave 2 |
 | `lotl-film-foes-finish` | Early wave 2: opening film, constable, schemer, motion, light, then speed and an art critic | Commit; pass the plug-in notes to the wave 2 joiner |
+| `lotl-records-gags-thread` | Remaining records, more gags (`stage/sets-more.js`), the thread, a critic | Commit; wave 2 joiner adds the import and the director's calls |
 | `wf_418f131f-c09` | Last step: `clerk:fix` in `lab/clerk` | Copy newer reader, rules and prompt into `game/clerk`, run `tests/clerk`, mend the read-back faults of CONTRACTS 5.2 |
 | `wf_6662ea49-329` | Real instruments into `lab/audio/best`, tunes locked | Move the new instruments into `game/sound`, but keep that folder's own `audio.js` change (a sleeping context holds only the newest sound) and `cues.js`. Update the private listening page `b9208711-d9e6-4a28-bc5b-29c59f0a7d80` from `lab/audio/listen` |
 
@@ -36,6 +37,9 @@ Start no new round after 90% of the weekly allowance, or after 18:00 on 24 Decem
 
 ## Notes from the newsroom, for the wave 2 joiner
 490 of 591 script lines ship, each bound to log records and signed by a second reader; six more are bound but held (`HELD`). Nobody calls `compose` yet: `await ready()` first, then `compose` with `code`, `weeks` (from the real stops) and `seen`. Pieces may be null and `ads` may hold fewer than two. `liveAsk(paper)` and `liveLead(paper, reply, log)` are for live Claude. `renamed-goods-gossip-04` took 2 to 4.6 s and must be made fast or held. INSPECT had no rows in one term with a must-keep law: check. `paper.js` (873 lines) wants splitting. Best pages so far: `tests/tale/PAPERS.md`.
+
+## Notes on the constable, for the wave 2 joiner
+`sim/constable.js` is done but off. To switch it on: `eye: null,` in `H` (`features.js`); in `laws.js`, `this.at = 0;` in the constructor after `this.telling = false;`, `this.at = place;` in `assess()` after `let out = null;`, and `* (H.eye === null ? 1 : H.eye(this, l, who, brain, slot, this.at))` at the end of `p` in `breach()`. The exact strings are in `tests/town/eye.mjs`. Then `walk(true)` before `makeTown`. Wait until `w1:features` has finished with those files. Balance over whole terms is untested. `tests/town/hooks.test.mjs` has one failure: it replaces `H.duty`, which now exists.
 
 ## Known weak spots
 Ten-week terms are too hard (careful play survived 0 of 5). The clerk without Claude misses its target. Phone start-up (5.4 s against 5) and night rain (16.6 ms) need a quiet machine. Motion has hardly been watched. Live Claude, real phones and the final sound need the owner.
