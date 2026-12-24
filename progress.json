@@ -1,6 +1,6 @@
 {
  "repo": "https://github.com/chrisbremmer/letter-of-the-law",
- "headline": "Joining the playable week. Then fresh testers play it",
+ "headline": "The first week runs in the browser. The joiner is on its last checks, then fresh testers play it",
  "runAgents": 233,
  "steps": [
   {
@@ -36,6 +36,11 @@
  ],
  "gallery": [
   {
+   "id": "first-week",
+   "name": "First week on a phone",
+   "single": true
+  },
+  {
    "id": "opening-film",
    "name": "Opening film",
    "single": true
@@ -70,7 +75,7 @@
    "score": "6.9"
   }
  ],
- "galleryTitle": "The opening film and the final look",
+ "galleryTitle": "The real game: one week, from law to consequences",
  "gates": [
   {
    "name": "Same town and laws always give the same result",

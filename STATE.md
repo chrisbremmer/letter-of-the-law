@@ -13,14 +13,16 @@
 | `lotl-records-gags-thread` | Remaining records, more gags (`stage/sets-more.js`), the thread, a critic | Commit; wave 2 joiner adds the import and the director's calls |
 | `wf_6662ea49-329` | Real instruments into `lab/audio/best`, tunes locked | Move the new instruments into `game/sound`, but keep that folder's own `audio.js` change (a sleeping context holds only the newest sound) and `cues.js`. Update the private listening page `b9208711-d9e6-4a28-bc5b-29c59f0a7d80` from `lab/audio/listen` |
 
-## Order of work until morning
-1. **Playable week** (wave 1) through its testers.
-2. **Wave 2** (CONTRACTS section 3), as one workflow that passes work on piece by piece. Start each part when its input exists, not when all of wave 1 ends. Once `w1:records` is done: remaining records. Once `w1:term` is done: five weeks, letters, mercy, winning and losing. Once `w1:join` is done: opening film, thread, more gags, plugging in paper, book, menu, tiles, sound, live Claude and the built page. Specialist artists with hostile critics (SWARM_PROMPT phase 3).
-3. **Test and balance** (phase 4): bots, loophole families, unseen laws, friends on phones, three browsers, reload, access, performance. `lab/laws/held-final` is used once, after the clerk is frozen.
-4. **Polish** (phase 5): blind panel, the three lowest scores fixed by competing agents. Stop after two rounds without measured gain.
-5. **Ship** (phase 6): create the artifact PRIVATELY from `game/`, declare `sample`, `tts`, `ui` only, verify the live page, fill in `QUALITY.md`, update `making-of/`. Never change sharing.
+## Order of work until morning (updated 03:15, allowance at 50%)
+1. **`w1:join` ends:** look at the game myself on desktop and phone, commit all of `game/`, then create the game PRIVATELY as an artifact (`publish_files`, every file under `game/`, title "Letter of the Law", then `declare_capabilities` with `sample`, `tts`, `ui` only, after reading `describe_capabilities`). Open the live page and check it. Update it after each check step. Put the link in this file.
+2. **While testers play:** `w2:plug` connects the pieces; `w2:term` and `w2:balance` finish five weeks; `w2:customs` and `w2:any-law-critic` widen the laws; `w2:plain`, two typists and `w2:plain-2` finish the clerk; `w2:speed` and `w2:art-critic` finish the stage; `w2:see-critic` the gags; `instruments:best` and `instruments:check` the band (then into `game/sound`, and update the listening page `b9208711-d9e6-4a28-bc5b-29c59f0a7d80`).
+3. **Then a town agent** for the engine gaps in CONTRACTS Appendix A (Records) and unwritten requests in `tmp/requests/`.
+4. **Then phase 4:** hundreds of bot terms, unseen laws (`lab/laws/held-final` once, after the clerk is frozen), friends on phones, three browsers, reload, access, performance on a quiet machine. Fill in `QUALITY.md`.
+5. **Phase 5:** blind panel, the three lowest scores fixed by competing agents, at most two rounds without gain. Ten-week terms if time allows.
+6. **Phase 6:** final version, "How Claude built this" brought up to date, final report to the owner.
 
-Start no new round after 90% of the weekly allowance, or after 18:00 on 24 December (it resets at 20:00). At 23:00 it stood at 39%.
+Start no new round after 90% of the weekly allowance, or after 18:00 on 24 December (it resets at 20:00).
+Handy: `node tmp/reports.mjs <minutes>` prints the reports of agents that finished lately.
 
 ## Rules that are easy to forget
 - Two heavy jobs at once at most: `tools/heavy.mjs`, which puts the playable week first. Extend its `FIRST` pattern when wave 2 becomes the critical path.
