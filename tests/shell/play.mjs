@@ -10,7 +10,7 @@ const dir = `tmp/w2-plug/${name}`; rmSync(dir, { recursive: true, force: true })
 const srv = await server(), b = await launch(o.browser), t0 = Date.now(); let n = 0, page;
 const log = (...x) => console.log(((Date.now() - t0) / 1000).toFixed(1), ...x);
 const shot = async (w) => { await page.screenshot({ path: `${dir}/${String(++n).padStart(2, '0')}-${w}.png` }); log('shot', n, w); };
-const url = `${srv.url}/game/index.html#town-${o.code}-test${o.opt === true ? '' : o.opt}`;
+const url = `${srv.url}/${o.at || "game"}/index.html#town-${o.code}-test${o.opt === true ? '' : o.opt}`;
 try {
   page = await visit(b, o.browser, url, { size: o.size, phone: Boolean(o.phone), claude: o.claude });
   if (o.patch) { const [file, old, fresh] = o.patch.split('|||'), body = readFileSync(file, 'utf8'); if (!body.includes(old)) throw new Error('nothing to patch');
