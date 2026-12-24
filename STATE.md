@@ -16,7 +16,7 @@
 | `wf_6662ea49-329` | Real instruments into `lab/audio/best`, tunes locked | Move the new instruments into `game/sound`, but keep that folder's own `audio.js` change (a sleeping context holds only the newest sound) and `cues.js`. Update the private listening page `b9208711-d9e6-4a28-bc5b-29c59f0a7d80` from `lab/audio/listen` |
 
 ## The Mac's lid (24 December)
-Closed at 06:42; since then the machine sleeps and wakes for seconds at a time, and a keep-awake hold cannot prevent that. Running times and time-outs from 06:42 on mean nothing until it is open again; a test that "took" eight minutes slept. The owner was told by notification at 07:05. All agents' work up to 07:03 is pushed.
+Closed at 06:42; since then the machine sleeps and wakes for seconds at a time, and a keep-awake hold cannot prevent that. Running times and time-outs from 06:42 on mean nothing until it is open again; a test that "took" eight minutes slept. A phone notification could not be sent (Remote Control is off), so the owner reads it in the session. All agents' work up to 07:01 is pushed.
 
 ## Round one of repairs
 `w1-fix-view-1` and `w1-fix-shell-1` are done (05:38, 06:04): newspaper with a picture to keep, why you lost, text that fits on phones, a "Faster" button, live Claude offered where the clerk refuses, `PAGE` filled in. `w1-fix-sim-1` still works; it also has the last freeze (`patches` in `sim/`, about 1 s twice after week 1). Then `w1-check-1`. Known: `NAIL.x` cut on phones and two empty cards in town 3333, both with `w3-camera`.
