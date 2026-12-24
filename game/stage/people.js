@@ -330,17 +330,48 @@ export function dress(P, hat, wet, face) {
   return P.item.changed = true;
 }
 
-// ---- gestures. Angles in radians: b body, h head, aL/aR upper arm, eL/eR forearm as [x, y, z]; y lift, dy seat height.
+// ---- how somebody moves, for good. Age, build and trade say most of it, chance the rest; nobody walks quite like anybody else
+const lim = (v, a, b) => (v < a ? a : v > b ? b : v);
+/**
+ * tempo of small movements; stiff and give: speed and damping of the springs that carry one gesture into the next; stride, lift, waddle,
+ * bounce, swing (arms), toe (feet turned out) for walking; stoop of the back; heft: how far the weight carries on when the feet stop.
+ */
+export function manner(look = {}, age = 35, trade = '', seed = 0) {
+  const r = rng(seed * 977 + 5), stout = Math.max(0, (look.stout ?? 1) - 1), thin = Math.max(0, 1 - (look.stout ?? 1)),
+    old = lim((age - 48) / 26, 0, 1), young = lim((30 - age) / 11, 0, 1), sea = trade === 'sailor' || trade === 'fisher' ? 1 : 0,
+    proud = look.face === 'proud' ? 1 : 0;
+  return { tempo: (1 - 0.2 * old + 0.12 * young) * r.r(0.87, 1.13), stiff: 13 * (1 - 0.14 * old + 0.1 * young - 0.3 * stout) * r.r(0.92,
+    1.08),
+    give: 0.6 - 0.1 * young + 0.16 * old - 0.2 * thin + r.r(-0.06, 0.06), stride: (1 - 0.2 * old + 0.04 * young) * r.r(0.92, 1.05),
+    lift: (1 - 0.4 * old + 0.3 * young) * r.r(0.85, 1.2), waddle: (0.75 + 2 * stout + 0.75 * sea + 0.35 * old) * r.r(0.8, 1.2),
+    bounce: (0.8 + 0.8 * young - 0.35 * old + stout) * r.r(0.8, 1.2), swing: (1 - 0.35 * old + 0.25 * young - 0.3 * proud) * r.r(0.8, 1.2),
+    toe: 0.08 + 0.5 * stout + 0.1 * sea + r() * 0.1, stoop: 0.15 * old - 0.05 * proud - 0.18 * stout + r.r(-0.015, 0.03),
+    heft: (0.8 + 1.1 * stout + 0.25 * young) * r.r(0.85, 1.15) };
+}
+
+// ---- gestures. Angles in radians: b body, h head, aL/aR upper arm, eL/eR forearm as [x, y, z]; y lift, dy seat height, hop: off the
+// ground, feet and all; sx: weight on the left foot or the right.
 // legs: 0 they stand and walk by themselves (cast.js), 1 seated on something, 2 seated on the ground. split: one foot before the other.
 // A pose gets (o, q, p): o to fill in, q this person's own clock, p { v: habit 0..4, phase: 0..1 for what has a beginning and an end,
-// side: 'L' 'R' 'B' or '', where the thing they hold is }. Nothing here makes garbage: it runs for everybody on every frame.
+// side: 'L' 'R' 'B' or '', where the thing they hold is, n: a number of their own }. Nothing here makes garbage: it runs for everybody on
+// every frame. Every number is a wish: springs in cast.js carry the limbs there, late, a little too far, and back. So a gesture may jump.
 const S = Math.sin, M = Math.max; const pulse = (q, w, n = 3) => M(0, S(q * w)) ** n, ease = (t) => t * t * (3 - 2 * t);
+const chance = (n) => { const s = S(n * 12.9898) * 43758.5453; return (s - Math.floor(s)) * 2 - 1; };
+/** People do not sway like reeds: they take up an attitude, keep it, and change it. -1..1, a new one each time q passes a whole number. */
+export const beat = (q, n, go = 0.3) => { const i = Math.floor(q), f = (q - i) / go, z = chance(i + 1 + n); if (f >= 1) return z;
+  const a = chance(i + n); return a + (z - a) * ease(f); };
+/** From 0 to 1, first a little the wrong way: whoever is about to reach out draws back. */
+const wind = (t) => (t >= 1 ? 1 : ease(t) - (t < 0.4 ? S(t / 0.4 * Math.PI) * 0.17 : 0));
 export const at3 = (a, x, y, z) => { a[0] = x; a[1] = y; a[2] = z; };
 export const gesture = () => ({ b: [0, 0, 0], h: [0, 0, 0], aL: [0, 0, 0], eL: [0, 0, 0], aR: [0, 0, 0], eR: [0, 0, 0], y: 0, dy: 0,
-  legs: 0, split: 0, reach: 0, up: 0 });
-export const rest = (o, q) => { at3(o.b, 0, 0, S(q * 0.6) * 0.035); at3(o.h, S(q * 0.8) * 0.04, S(q * 0.37) * 0.3, S(q * 0.5) * 0.05);
-  at3(o.aL, 0.05, 0, 0.17); at3(o.eL, -0.3, 0, 0); at3(o.aR, 0.05, 0, -0.17); at3(o.eR, -0.3, 0, 0);
-  o.y = S(q * 1.5) * 0.005; o.dy = o.legs = o.split = o.reach = o.up = 0; };
+  legs: 0, split: 0, reach: 0, up: 0, hop: 0, sx: 0 });
+const NOBODY = { v: 0, phase: 0, side: '', n: 0 };
+export const rest = (o, q, p = NOBODY) => { const n = p.n ?? 0, w = beat(q * 0.16, n + 0.5, 0.16), l = q * 0.37 + n;
+  at3(o.b, 0, beat(q * 0.19, n + 0.7, 0.2) * 0.1, -w * 0.05);
+  at3(o.h, beat(l, n + 0.3, 0.16) * 0.1, beat(l, n + 0.1, 0.16) * 0.55, beat(q * 0.27, n + 0.9, 0.2) * 0.08);
+  at3(o.aL, 0.05 - w * 0.05, 0, 0.16 + M(0, w) * 0.05); at3(o.eL, -0.3, 0, 0); at3(o.aR, 0.05 + w * 0.05, 0, -0.16 + Math.min(0, w) * 0.05);
+  at3(o.eR, -0.3, 0, 0); o.y = S(q * 1.6) * 0.006; o.sx = w * 0.03; o.split = w > 0.45 ? 0.045 : w < -0.45 ? -0.045 : 0;
+  o.dy = o.legs = o.reach = o.up = o.hop = 0; };
 // both arms the same, mirrored
 const arms = (o, ax, ay, az, ex, ey, ez) => { at3(o.aL, ax, ay, az); at3(o.eL, ex, ey, ez); at3(o.aR, ax, -ay, -az);
   at3(o.eR, ex, -ey, -ez); };
@@ -352,66 +383,109 @@ const LISTEN = [
   (o) => arms(o, 0.1, 0, 0.72, -0.35, 0, -1.55), // hands on hips
   (o, q) => { arms(o, 0.35, 0, 0.12, -0.1, 0, -0.6); o.b[0] = 0.1 + S(q * 0.7) * 0.03; }, // hands behind back, leaning in
 ];
+/** A blow: up slowly, a moment at the top, down at once, a bounce. 0 down .. 1 up */
+const blow = (f) => (f < 0.5 ? ease(f * 2) * 1.05 : f < 0.62 ? 1.1 : f < 0.7 ? 1.1 - (f - 0.62) * 16 : f < 0.8 ? -0.18 + (f - 0.7) * 3.2 :
+  0.14 - (f - 0.8) * 0.7);
 export const POSES = {
-  stand: () => {}, listen: (o, q, p) => { LISTEN[p.v](o, q); o.h[1] *= 0.5; o.h[0] += pulse(q, 1.1, 6) * 0.16; },
-  crier: (o, q) => { const ring = pulse(q, 0.5); at3(o.b, -0.08, S(q * 0.6) * 0.12, 0);
-    at3(o.h, -0.06 + S(q * 3.1) * 0.05, 0.1 + S(q * 0.8) * 0.35, S(q * 1.3) * 0.05); at3(o.aL, -0.75, 0.1, 0.16);
-    at3(o.eL, -0.95, 0, -0.1); at3(o.aR, -0.55 - ring * 1.7, 0, -0.45 + S(q * 15) * 0.3 * ring); at3(o.eR, -0.9 + ring * 0.5, 0, 0);
+  stand: () => {}, listen: (o, q, p) => { LISTEN[p.v](o, q); o.h[1] *= 0.4; const nod = pulse(q, 1.1, 6);
+    o.h[0] += nod * (0.12 + 0.12 * S(q * 9)); },
+  crier: (o, q) => { const ring = pulse(q, 0.5), l = beat(q * 0.45, 1.3, 0.25); at3(o.b, -0.08 - ring * 0.06, l * 0.2, 0);
+    at3(o.h, -0.08 + S(q * 3.1) * 0.06, 0.1 + l * 0.4, S(q * 1.3) * 0.05); at3(o.aL, -0.75, 0.1, 0.16);
+    at3(o.eL, -0.95, 0, -0.1); at3(o.aR, -0.55 - ring * 1.7, 0, -0.45 + S(q * 13) * 0.35 * ring); at3(o.eR, -0.9 + ring * 0.5, 0, 0);
     o.y = Math.abs(S(q * 3.1)) * 0.012; },
-  talk: (o, q) => { const g = 0.5 + 0.5 * S(q * 0.7); at3(o.b, 0.05, S(q * 0.8) * 0.12, S(q * 0.9) * 0.05); o.h[0] = S(q * 2.9) * 0.09;
-    at3(o.aR, -0.6 - 0.35 * g * S(q * 2.3), 0, -0.25); at3(o.eR, -1.15 + 0.35 * S(q * 2.6), 0, -0.2 * g);
-    at3(o.aL, -0.45 + 0.25 * S(q * 1.9 + 1), 0, 0.25); at3(o.eL, -1.0, 0, 0.1); },
-  point: (o, q) => { at3(o.b, 0.1, 0.15, 0); at3(o.h, 0.02 + S(q * 3) * 0.05, 0.05, 0); at3(o.aR, -1.5 + S(q * 2.4) * 0.05, 0.1, -0.05);
-    at3(o.eR, -0.08, 0, 0); at3(o.aL, 0.1, 0, 0.72); at3(o.eL, -0.35, 0, -1.5); },
-  shrug: (o, q) => { const k = 0.35 + 0.65 * pulse(q, 0.9, 2); at3(o.h, 0.06, 0, 0.16 * k);
-    arms(o, -0.25, 0, 0.45 * k + 0.1, -1.3, 0, 0.75 * k); o.y = 0.012 * k; },
-  laugh: (o, q) => { const j = S(q * 9) * 0.03; at3(o.b, -0.16 + j, 0, 0.03); at3(o.h, -0.28 - j, 0, 0);
-    arms(o, -0.55, 0, 0.12, -1.0, 0, -1.0); o.y = Math.abs(j) * 0.4; },
-  whisper: (o, q, p) => { const e = p.v % 2 ? 1 : -1; at3(o.b, 0.1, e * 0.25, -e * 0.2); at3(o.h, 0.05, e * 0.55, -e * 0.12);
+  // each beat is one remark: the hands take up a place with it, one a little after the other, and the head comes down on the word
+  talk: (o, q, p) => { const n = p.n ?? 0, t = q * 1.45, a = beat(t, n + 2, 0.4), c = beat(t, n + 3, 0.4), d = beat(t - 0.22, n + 4, 0.4),
+      e = beat(q * 0.36, n + 5, 0.3), f = t - Math.floor(t), word = f < 0.45 ? S(f / 0.45 * Math.PI) : 0;
+    at3(o.b, 0.07 + a * 0.07, c * 0.16, -e * 0.07); o.h[0] = 0.13 * word - 0.05 - d * 0.05; o.h[2] = d * 0.12; o.sx = e * 0.03;
+    at3(o.aR, -0.72 - 0.42 * a, 0, -0.26 + 0.16 * c); at3(o.eR, -1.1 + 0.55 * d, 0, -0.35 * M(0, c)); o.y += word * 0.008;
+    if (e > 0.1) { at3(o.aL, -0.6 - 0.35 * d, 0, 0.26 + 0.14 * a); at3(o.eL, -1.05 + 0.4 * c, 0, 0.2); } else {
+      at3(o.aL, -0.3, 0, 0.3); at3(o.eL, -1.15, 0, -0.5); } },
+  // the finger is shaken two or three times, then held out
+  point: (o, q, p) => { const j = beat(q * 0.5, p.n ?? 0, 0.1) > -0.2 ? M(0, S(q * 7.5)) : 0; at3(o.b, 0.12 + 0.05 * j, 0.15, 0);
+    at3(o.h, 0.02 + j * 0.09, 0.05, 0); at3(o.aR, -1.55 + j * 0.3, 0.1, -0.05);
+    at3(o.eR, -0.08 - j * 0.35, 0, 0); at3(o.aL, 0.1, 0, 0.72); at3(o.eL, -0.35, 0, -1.5); },
+  shrug: (o, q) => { const k = 0.2 + 0.8 * lim(S(q * 1.1) * 2.2, 0, 1); at3(o.h, 0.06, 0, 0.2 * k);
+    arms(o, -0.25, 0, 0.45 * k + 0.1, -1.3, 0, 0.75 * k); o.y = 0.03 * k; },
+  // it comes in fits, with a breath in between
+  laugh: (o, q, p) => { const fit = lim(S(q * 1.15) * 1.8 + 0.5, 0, 1), j = S(q * 11) * 0.055 * fit, up = p.v % 2 ? 1 : -0.7;
+    at3(o.b, -0.05 - 0.13 * fit * up + j, 0, 0.03 + beat(q * 0.4, p.n ?? 0) * 0.06); at3(o.h, -0.05 - 0.24 * fit * up - j, 0, 0.05 * up);
+    arms(o, -0.55 + j, 0, 0.12, -1.0 - j * 2, 0, -1.0); o.y = Math.abs(j) * 0.5; },
+  whisper: (o, q, p) => { const e = p.v % 2 ? 1 : -1, l = beat(q * 0.6, p.n ?? 0, 0.2); at3(o.b, 0.12, e * 0.25, -e * 0.2);
+    at3(o.h, 0.05 + S(q * 5) * 0.03, l > 0.55 ? -e * 0.7 : e * 0.55, -e * 0.12);
     at3(e > 0 ? o.aR : o.aL, -0.95, 0, 0); at3(e > 0 ? o.eR : o.eL, -2.0 + S(q * 4) * 0.04, 0, 0); },
-  cheer: (o, q) => { const j = Math.abs(S(q * 4)); o.y = j * 0.07; at3(o.h, -0.22, 0, 0); at3(o.aL, -2.6, 0, 0.35 + S(q * 8) * 0.2);
-    at3(o.eL, -0.3, 0, 0); at3(o.aR, -2.6, 0, -0.35 - S(q * 8 + 1) * 0.2); at3(o.eR, -0.3, 0, 0); },
-  wave: (o, q) => { at3(o.aL, -2.7, 0, 0.3); at3(o.eL, 0, 0, S(q * 7) * 0.45); o.h[0] = -0.15; },
-  aghast: (o, q) => { at3(o.b, -0.14, 0, 0); at3(o.h, -0.05, S(q * 5) * 0.06, 0); arms(o, -0.9, 0, 0.5, -2.15, 0, -0.35); },
-  hawk: (o, q) => { const h = M(0, S(q * 0.8)); at3(o.aL, -0.5 - h * 1.7, 0, 0.3); at3(o.eL, -0.7 + h * 0.4, 0, S(q * 6) * 0.3 * h);
-    at3(o.aR, -0.7, 0, -0.1); at3(o.eR, -0.8, 0, 0.3); o.h[1] = S(q * 0.8) * 0.45; at3(o.b, 0.08, S(q * 0.8) * 0.15, 0); },
-  sit: (o, q) => { const d = pulse(q, 0.55, 4); o.legs = 1; o.dy = -0.02; at3(o.b, 0.1 - d * 0.2, 0, S(q * 0.7) * 0.05);
-    o.h[0] = -d * 0.3 + S(q * 2.2) * 0.05; at3(o.aR, -0.55 - d * 0.35, 0, -0.1); at3(o.eR, -1.1 - d * 0.9, 0, 0.25 * d);
-    at3(o.aL, -0.75, 0, 0.1); at3(o.eL, -0.85, 0, -0.4); },
-  sweep: (o, q) => { const w = S(q * 2.2); at3(o.b, 0.2, w * 0.3, 0); at3(o.h, 0.2, 0, 0); at3(o.aR, -0.55 + w * 0.2, 0, 0);
-    at3(o.eR, -0.7, 0, 0.4); at3(o.aL, -0.75 + w * 0.2, 0, -0.1); at3(o.eL, -0.8, 0, -0.7); },
-  fish: (o, q) => { at3(o.aR, -0.6 + S(q * 0.8) * 0.06, 0, 0); at3(o.eR, -0.75, 0, 0.1); at3(o.aL, -0.6, 0, 0); at3(o.eL, -0.8, 0, -0.5);
-    o.h[0] = 0.12; },
-  queue: (o, q, p) => { at3(o.b, 0, S(q * 0.4) * 0.12, S(q * 0.5) * 0.06); at3(o.h, S(q * 0.7) * 0.08, S(q * 0.31 + 1) * 0.4, 0.05);
+  // down first, then up with both feet; not every time, and never two people together
+  cheer: (o, q, p) => { const t = q * 1.25, f = t - Math.floor(t), up = chance(Math.floor(t) + (p.n ?? 0)) > -0.35 ? 1 : 0.15;
+    if (f < 0.28) o.dy = -0.045 * S(f / 0.28 * Math.PI) * up; else if (f < 0.72) o.hop = 0.13 * S((f - 0.28) / 0.44 * Math.PI) * up;
+    else o.dy = -0.03 * S((f - 0.72) / 0.28 * Math.PI) * up; o.b[0] = o.dy * -3; at3(o.h, -0.22 - o.hop, 0, S(q * 2.1) * 0.1);
+    at3(o.aL, -2.6 + o.dy * 9, 0, 0.35 + S(q * 8) * 0.22); at3(o.eL, -0.3 + S(q * 8 + 1) * 0.2, 0, 0); at3(o.aR, -2.6 + o.dy * 9, 0,
+      -0.35 - S(q * 7.3 + 1) * 0.22); at3(o.eR, -0.3 + S(q * 7.3) * 0.2, 0, 0); },
+  wave: (o, q) => { const w = S(q * 7); at3(o.b, -0.03, 0, -0.08); at3(o.aL, -2.7, 0, 0.3 + w * 0.1); at3(o.eL, 0, 0, w * 0.5);
+    o.h[0] = -0.15; o.h[2] = 0.1; o.sx = -0.02; },
+  aghast: (o, q) => { const w = S(q * 13) * pulse(q, 0.9, 2); at3(o.b, -0.17, 0, w * 0.015); at3(o.h, -0.05, S(q * 5) * 0.08 + w * 0.05, 0);
+    arms(o, -0.9, 0, 0.5, -2.15 + w * 0.06, 0, -0.35); o.split = -0.1; },
+  hawk: (o, q, p) => { const h = lim(S(q * 0.8) * 2, 0, 1), l = beat(q * 0.45, p.n ?? 0, 0.25); at3(o.aL, -0.5 - h * 1.7, 0, 0.3);
+    at3(o.eL, -0.7 + h * 0.4, 0, S(q * 6) * 0.35 * h); at3(o.aR, -0.7 - 0.15 * l, 0, -0.1); at3(o.eR, -0.8, 0, 0.3);
+    at3(o.h, -0.1 * h + S(q * 6) * 0.03 * h, l * 0.55, 0.05 * l); at3(o.b, 0.08 - 0.1 * h, l * 0.2, -l * 0.05); o.sx = l * 0.03;
+    o.y += h * 0.01; },
+  sit: (o, q, p) => { const n = p.n ?? 0, d = lim(S(q * 0.55) * 4 - 2.4, 0, 1), l = beat(q * 0.3, n, 0.2); o.legs = 1; o.dy = -0.02;
+    o.split = 0;
+    at3(o.b, 0.1 - d * 0.2 + 0.05 * beat(q * 0.21, n + 1), l * 0.12, beat(q * 0.17, n + 2) * 0.08);
+    o.h[0] = -d * 0.3 + o.h[0] * 0.8; o.sx = 0; at3(o.aR, -0.55 - d * 0.35, 0, -0.1); at3(o.eR, -1.1 - d * 0.9, 0, 0.25 * d);
+    at3(o.aL, -0.75 - 0.06 * l, 0, 0.1); at3(o.eL, -0.85, 0, -0.4); },
+  // a long pull and a short way back, the whole body behind it
+  sweep: (o, q) => { const t = q * 2.2, w = S(t + 0.55 * S(t)); at3(o.b, 0.2 + 0.05 * w, w * 0.38, w * 0.04); at3(o.h, 0.2, -w * 0.25, 0);
+    at3(o.aR, -0.55 + w * 0.26, 0, 0); at3(o.eR, -0.7 - w * 0.1, 0, 0.4); at3(o.aL, -0.75 + w * 0.26, 0, -0.1); at3(o.eL, -0.8, 0, -0.7);
+    o.sx = w * 0.03; o.split = 0.06; },
+  // now and then something bites, or seems to
+  fish: (o, q, p) => { const k = beat(q * 0.35, p.n ?? 0, 0.05) > 0.5 ? pulse(q, 3.4, 2) : 0; o.b[0] = 0.04 - 0.16 * k;
+    at3(o.aR, -0.6 + S(q * 0.8) * 0.06 - 0.45 * k, 0, 0); at3(o.eR, -0.75 - 0.3 * k, 0, 0.1); at3(o.aL, -0.6 - 0.3 * k, 0, 0);
+    at3(o.eL, -0.8, 0, -0.5); o.h[0] = 0.12; o.h[1] *= 0.4; },
+  // patience: weight from one foot to the other, a look past whoever is in front, a sigh
+  queue: (o, q, p) => { const n = p.n ?? 0, c = beat(q * 0.23, n + 6, 0.2), peer = c > 0.35 ? 1 : c < -0.6 ? -1 : 0, sigh = pulse(q,
+    0.31, 8);
+    at3(o.b, -0.05 * sigh, 0.1 * peer, -0.16 * peer + o.b[2]); o.h[0] += 0.1 * sigh; if (peer) { o.h[1] *= 0.3; o.h[2] = 0.1 * peer; }
+    o.y += 0.014 * sigh;
     if (p.side === 'L') { at3(o.aL, -1.35 + S(q * 1.2) * 0.05, 0, 0.35); at3(o.eL, -0.55, 0, 0); }
     if (p.v > 2 && p.side !== 'R') { at3(o.aR, 0.1, 0, -0.72); at3(o.eR, -0.35, 0, 1.5); } },
-  hammer: (o, q) => { const k = pulse(q, 4.2, 1); at3(o.b, 0.3, 0, 0); at3(o.h, 0.15, 0, 0); at3(o.aR, -0.7 - k * 1.1, 0, -0.1);
-    at3(o.eR, -0.7 - k * 0.6, 0, 0); at3(o.aL, -0.9, 0, 0.1); at3(o.eL, -0.5, 0, -0.3); },
-  sneak: (o, q) => { at3(o.b, 0.38, S(q * 1.3) * 0.12, 0); at3(o.h, -0.28, S(q * 1.3) * 0.75, 0); arms(o, -0.75, 0, 0.1, -1.35, 0, -0.2); },
+  hammer: (o, q) => { const t = q * 0.72, k = blow(t - Math.floor(t)); at3(o.b, 0.3 - 0.14 * k, -0.1 * k, 0);
+    at3(o.h, 0.15 + 0.06 * k, 0, 0);
+    at3(o.aR, -0.7 - k * 1.25, 0, -0.1); at3(o.eR, -0.7 - k * 0.7, 0, 0); at3(o.aL, -0.9, 0, 0.1); at3(o.eL, -0.5, 0, -0.3);
+      o.split = 0.07; },
+  sneak: (o, q, p) => { const l = beat(q * 0.8, p.n ?? 0, 0.16); at3(o.b, 0.38, l * 0.15, 0); at3(o.h, -0.28, l * 0.95, 0);
+    arms(o, -0.75, 0, 0.1, -1.35, 0, -0.2); },
   // ---- new in the game. New ones go at the end: a pose is known by its number
-  handover: (o, q, p) => { const k = ease(Math.min(1, p.phase * 2.2)), n = S(M(0, p.phase - 0.45) * 5.7); at3(o.b, 0.05 + 0.17 * k, 0, 0);
-    at3(o.h, -0.05 + 0.12 * n, 0, 0.04); arms(o, -0.55 - 0.65 * k, 0, 0.02, -0.75 + 0.35 * k, 0, -0.14); o.reach = 0.17 * k;
+  handover: (o, q, p) => { const k = wind(Math.min(1, p.phase * 2.2)), n = S(M(0, p.phase - 0.45) * 5.7); at3(o.b, 0.05 + 0.19 * k, 0, 0);
+    at3(o.h, -0.05 + 0.14 * n, 0, 0.04); arms(o, -0.55 - 0.65 * k, 0, 0.02, -0.75 + 0.35 * k, 0, -0.14); o.reach = 0.17 * k;
     o.split = 0.05 * k; },
-  carry: (o, q) => { o.b[0] = -0.06; at3(o.h, 0.02, S(q * 0.5) * 0.18, 0); },
-  run: (o) => { o.b[0] = 0.2; at3(o.h, -0.1, 0, 0); arms(o, 0.05, 0, 0.16, -1.35, 0, 0); },
-  crouch: (o, q) => { const g = pulse(q, 0.9, 2); o.split = 0.2; o.dy = -0.03; at3(o.b, 0.72 + 0.1 * g, S(q * 0.5) * 0.2, 0);
-    at3(o.h, -0.35, S(q * 0.7) * 0.4, 0); at3(o.aL, -1.15 - 0.35 * g, 0, 0.12); at3(o.eL, -0.3, 0, -0.1); at3(o.aR, -1.0, 0, -0.16);
-    at3(o.eR, -0.45, 0, 0.1); },
-  feed: (o, q) => { const w = S(q * 2.4), g = 0.5 + 0.5 * w; o.split = 0.1; at3(o.b, 0.34, w * 0.14, 0); at3(o.h, 0.12, w * 0.2, 0.06);
-    at3(o.aL, -0.75 - 0.35 * g, 0, 0.1 + 0.4 * w); at3(o.eL, -0.55 + 0.35 * g, 0, 0); at3(o.aR, -0.35, 0, -0.3); at3(o.eR, -0.9, 0, 0); },
-  open: (o, q, p) => { const k = ease(Math.min(1, p.phase * 1.4)); o.split = 0.07; at3(o.b, 0.16 - 0.16 * k, 0.4 - 0.75 * k, 0);
+  carry: (o, q) => { o.b[0] = -0.06; at3(o.h, 0.02, S(q * 0.5) * 0.18, 0); o.b[1] = o.b[2] = o.split = 0; },
+  run: (o) => { at3(o.b, 0.2, 0, 0); at3(o.h, -0.1, 0, 0); arms(o, 0.05, 0, 0.16, -1.35, 0, 0); },
+  crouch: (o, q, p) => { const g = lim(S(q * 0.9) * 2.4, 0, 1), l = beat(q * 0.5, p.n ?? 0, 0.25); o.split = 0.2; o.dy = -0.03 - 0.015 * g;
+    at3(o.b, 0.72 + 0.12 * g, l * 0.22, 0); at3(o.h, -0.35, l * 0.4, 0); at3(o.aL, -1.15 - 0.4 * g, 0, 0.12 + l * 0.1);
+      at3(o.eL, -0.3, 0, -0.1);
+    at3(o.aR, -1.0 + 0.15 * g, 0, -0.16); at3(o.eR, -0.45, 0, 0.1); },
+  // a throw: the arm back, then out wide
+  feed: (o, q) => { const t = q * 2.1, w = S(t + 0.6 * S(t)), g = 0.5 + 0.5 * w; o.split = 0.1; at3(o.b, 0.34 + 0.06 * w, w * 0.2, 0);
+    at3(o.h, 0.12, w * 0.24, 0.06); at3(o.aL, -0.7 - 0.45 * g, 0, 0.1 + 0.5 * w); at3(o.eL, -0.65 + 0.5 * g, 0, 0);
+      at3(o.aR, -0.35, 0, -0.3);
+    at3(o.eR, -0.9, 0, 0); },
+  open: (o, q, p) => { const k = wind(Math.min(1, p.phase * 1.4)); o.split = 0.07; at3(o.b, 0.16 - 0.16 * k, 0.4 - 0.75 * k, 0);
     at3(o.h, 0.18, -0.1 + 0.3 * k, 0.05); at3(o.aL, -1.25, 0, -0.1 + 1.15 * k); at3(o.eL, -0.25, 0, 0.1); },
-  holdup: (o, q, p) => { const k = ease(Math.min(1, p.phase * 1.8)), w = S(q * 3.2) * 0.05 * k; at3(o.b, -0.1 * k, 0, 0);
+  holdup: (o, q, p) => { const k = wind(Math.min(1, p.phase * 1.8)), w = S(q * 3.2) * 0.07 * k; at3(o.b, -0.1 * k, w * 0.6, 0);
     at3(o.h, -0.14 * k, 0, 0.05);
     if (p.side === 'B') { arms(o, -0.62 - 1.35 * k + w, 0, 0.06, -0.85 + 0.45 * k, 0, -0.12); o.up = 0.4 * k; } else if (p.side === 'R') {
       at3(o.aR, -0.4 - 1.9 * k + w, 0, -0.12); at3(o.eR, -0.6 + 0.25 * k, 0, 0); } else {
       at3(o.aL, -0.4 - 1.9 * k + w, 0, 0.12); at3(o.eL, -0.6 + 0.25 * k, 0, 0); } },
-  paint: (o, q) => { const w = S(q * 2.6); at3(o.b, 0.04, w * 0.12, 0); at3(o.h, -0.12, w * 0.1, 0);
-    at3(o.aR, -1.75 + w * 0.22, 0, -0.1 + S(q * 1.3) * 0.25); at3(o.eR, -0.35, 0, 0); at3(o.aL, -0.35, 0, 0.22); at3(o.eL, -0.95, 0, 0);
-    },
-  push: (o, q) => { o.b[0] = 0.12; at3(o.h, -0.06, S(q * 0.5) * 0.2, 0); arms(o, -0.62, 0, 0.06, -0.75, 0, -0.12); },
-  row: (o, q) => { const w = S(q * 1.9); o.legs = 1; o.dy = -0.05; at3(o.b, 0.12 - w * 0.28, 0, 0); at3(o.h, 0.02, S(q * 0.6) * 0.5, 0);
-    arms(o, -1.0 - w * 0.12, 0, 0.12, -0.75 - w * 0.6, 0, -0.1); },
-  shove: (o, q) => { const k = pulse(q, 2.7, 2); o.split = 0.12; at3(o.b, 0.12 + 0.24 * k, 0, 0); at3(o.h, 0.1, 0, S(q * 5) * 0.08);
+  // strokes down, dabs in the pot, and the head back to look at it
+  paint: (o, q, p) => { const t = q * 2.6, w = S(t + 0.5 * S(t)), l = beat(q * 0.4, p.n ?? 0, 0.2), far = l > 0.3 ? 1 : 0;
+    at3(o.b, 0.05 - 0.1 * far, w * 0.1 * (1 - far), 0); at3(o.h, -0.12, w * 0.1, 0.2 * far);
+    at3(o.aR, -1.75 + w * 0.26 * (1 - far) + 0.4 * far, 0, -0.1 + l * 0.28); at3(o.eR, -0.35 - 0.5 * far, 0, 0); at3(o.aL, -0.35, 0, 0.22);
+    at3(o.eL, -0.95, 0, 0); },
+  push: (o, q) => { at3(o.b, 0.14, 0, 0); at3(o.h, -0.06, S(q * 0.5) * 0.2, 0); arms(o, -0.62, 0, 0.06, -0.75, 0, -0.12); o.split = 0; },
+  // the pull is quick, the way forward slow
+  row: (o, q) => { const t = q * 1.9, w = S(t + 0.5 * Math.cos(t)); o.legs = 1; o.dy = -0.05; at3(o.b, 0.12 - w * 0.3, 0, 0);
+    at3(o.h, 0.02 + w * 0.1, S(q * 0.6) * 0.5, 0); arms(o, -1.0 - w * 0.12, 0, 0.12, -0.75 - w * 0.6, 0, -0.1); },
+  shove: (o, q) => { const t = q * 0.85, f = t - Math.floor(t), k = f < 0.3 ? -0.3 * S(f / 0.3 * Math.PI) : f < 0.55 ? 1 : M(0,
+    1 - (f - 0.55) * 4);
+    o.split = 0.12; at3(o.b, 0.12 + 0.28 * k, 0, 0); at3(o.h, 0.1 - 0.1 * k, 0, S(q * 5) * 0.08);
     arms(o, -0.9 - 0.45 * k, 0, 0.14, -1.35 + 1.15 * k, 0, 0); },
 };

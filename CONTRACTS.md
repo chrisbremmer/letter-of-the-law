@@ -1782,6 +1782,12 @@ Each piece works on its bench page and has passed a critic. None is in the game 
 
 **All of them** were tested in browsers without a real simulated week, a real phone or a real screen reader. Test the first of those here.
 
+**The opening film** (`show/opening.js`, `data/prologue.json`). `const facts = await loadFacts()`; if that fails, go straight to writing. Pass `first: firstOf(facts)` to `createStage`, and `opening: true` to `createGame`. On screen `opening`, call `createOpening({ stage, facts, root, reduced, sheet, onCover, onEnd })`, then `film.frame(dt)` in place of the director's until `covered`; keep calling it until `over`. `onCover`: report `ended`, `director.rest()`, `stage.shot('arch', { cut: true })`. `sheet` returns the `.leaf.main` box, already at rest. Unlock sound on the same tap. Importing it re-dresses visitor 218 as the former magistrate: give him a roster entry of his own. After any change to the simulation run `tools/bake-prologue.mjs`. Seed 302 is funnier than 136 (33 imitators and a line of 12, against 21 and 5): `term` decides. Show it to somebody fresh: only its maker has judged it.
+
+**Ottilie's schemes** (`sim/schemes.js`), wired in by `w2-term`; a working example is in `tmp/w2-schemes/term-wired.mjs`. In `sealing`, after slot 12: `yield* study(town, { week, sold, proposals })`, then `sell(town, deal)`. Save the whole deal in `history[].schemes`, and on replay only `sell`. `letters()`: `letter(deal, log, book, days)`. Worker `scheme`: `hear(town, { week, sold, pairs, laws })`. Copies for patches and RERUN must `sell` on that Tuesday too, and so must the copies of `thrice()` in `tests/gates/runs.mjs`. `stops.js` ignores her: use IDEA with `who: 11, from: -1`, so that cards name her and not a client.
+
+**Movement** needs no plugging in. `sets-more.js` wraps `sets.js`: check that they agree. `staging.js`: `settle` could ease speed to zero. The gag-names test expects four names and there are 17.
+
 ---
 
 ## Appendix B. Who edits what while the week is being joined (from 01:05 on 24 December)

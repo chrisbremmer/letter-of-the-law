@@ -1,12 +1,13 @@
 // Set pieces: the wood around a sight gag. show/gags.js decides that there is one, where, and how far it has got; this file holds the
 // shapes and puts them there. createSets() is called by stage.js (CONTRACTS 10.7). Wave 1: hutches, queue, single file, lend.
 // People and animals of a gag come through the snapshot like all others. The animals behind these bars are part of the wood, one lot for
-// each hutch, and a hutch stands only while the log has the animals for it.
+// each hutch, and a hutch stands only while the log has the animals for it. Wood does not swell out of the ground: it is set down, lands
+// with a knock and stands still, except when whatever is inside throws itself about.
 import { L, rng, vary } from './builder.js';
 import { ground } from './layout.js';
 import { SITES } from '../data/sites.js';
 import { catShape, coat, gooseShape, henShape, pigShape, ratShape } from './beasts.js';
-import { round } from './people.js';
+import { beat, round } from './people.js';
 import { cageShape, pramShape } from './props.js';
 
 const HUTCHES = 0, QUEUE = 1, FILE = 2, LEND = 3;         // rows of GAG_IDS in show/gags.js
@@ -68,7 +69,7 @@ export function createSets(b, rig, opt = {}) {
     for (let i = 0; i < 24; i++) for (const [what, n] of plan) if (i < n) todo.push(what);
   function carve(what) {
     const n = pool[what].length, o = rig.add(), keep = b.r,
-      q = { what, n, o, row: -1, site: -1, j: 0, k: 0, kind: -1, used: false, more: null }; o.sleep = true; b.bone = o.idx;
+      q = { what, n, o, row: -1, site: -1, j: 0, k: 0, kind: -1, used: false, more: null, knock: 0 }; o.sleep = true; b.bone = o.idx;
       pool[what].push(q); if (what === 'way') { b.bone = 0; return; }
     const cut = (f) => { const a = b.ni, seed = n * 13 + what.length * 101; b.r = rng(seed); round(b, () => f(rng(seed + 5)));
       return [a, b.ni - a]; };
@@ -80,6 +81,7 @@ export function createSets(b, rig, opt = {}) {
         return [...main, 0, 0]; });
     b.q = 1; b.r = keep; b.bone = 0; q.item = { root: o, lods, hidden: true, changed: false }; items.push(q.item);
   }
+  let clock = 0;
   /** The piece that stood here a moment ago, else a free one. j tells the hutches of one stack apart. */
   function take(what, site, j) {
     let spare = null; for (const q of pool[what]) { if (q.site === site && q.j === j && !q.used) { q.used = true; return q; }
@@ -91,9 +93,14 @@ export function createSets(b, rig, opt = {}) {
   /** Stands a piece beside a door: x along the wall, z out into the street. grow: 0 away, 1 there. */
   function stand(q, site, x, y, z, turn, grow, dt) {
     const d = SITES[site].door, c = Math.cos(d.yaw), s = Math.sin(d.yaw), o = q.o; q.k += Math.max(-dt * 4, Math.min(dt * 4, grow - q.k));
-      const k = q.k, pop = k <= 0 ? TINY : k * (1 + 0.9 * (1 - k) * k * 1.4);
-    const X = d.x + x * c + z * s, Z = d.z - x * s + z * c; o.position.set(X, ground(d.x, d.z) + y - 0.05, Z);
-      o.rotation.y = d.yaw + turn; o.scale.setScalar(pop);
+      const k = q.k, up = k <= 0 || k >= 1 ? 0 : (1 - k) * (1 - k) * 0.7, pop = k <= 0 ? TINY : Math.min(1, 0.5 + k * 1.4);
+    const X = d.x + x * c + z * s, Z = d.z - x * s + z * c; o.position.set(X, ground(d.x, d.z) + y - 0.05 + up, Z);
+      // knock: 1 as it lands, gone in half a second
+      if (k >= 1 && q.knock > 0) q.knock = Math.max(0, q.knock - dt * 2.2); else if (k < 1) q.knock = 1;
+      const t = clock * 0.45 + q.n * 5.3, stir = q.more ? Math.max(0, beat(t, q.n, 0.05) - 0.45) *
+        Math.max(0, 1 - (t - Math.floor(t)) * 2.5) : 0,
+        n = q.knock * q.knock * Math.sin((1 - q.knock) * 26) * 0.07 * (k >= 1 ? 1 : 0) + Math.sin(clock * 31 + q.n) * stir * 0.045;
+      o.rotation.set(n * 0.5, d.yaw + turn + stir * Math.sin(clock * 23) * 0.03, n); o.scale.setScalar(pop);
   }
   function hutches(i, site, b0, k, dt) {
     // at the arch upwards first, or the stalls hide them
@@ -128,7 +135,7 @@ export function createSets(b, rig, opt = {}) {
   return {
     items, build(n) { while (n-- > 0 && todo.length) carve(todo.shift()); return todo.length; },
     apply(snap, dt, env) {
-      const s = snap.sets, most = Math.min(s.n, phone || (env.load ?? 0) > 2 ? 12 : 24); rows.fill(null);
+      const s = snap.sets, most = Math.min(s.n, phone || (env.load ?? 0) > 2 ? 12 : 24); rows.fill(null); clock = env.t;
         for (const l of lists) for (const q of l) q.used = false;
       for (let i = 0; i < most; i++) { const site = s.a[i], k = s.k[i]; if (!SITES[site]) continue; switch (s.gag[i]) {
         case HUTCHES: hutches(i, site, s.b[i], k, dt); break; case QUEUE: queue(i, site, k, dt); break;

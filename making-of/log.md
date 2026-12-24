@@ -15,3 +15,4 @@ Facts only. One entry per phase or round.
 - **2026-12-23, 23:40, the town lives.** The simulation moved from the lab into the game: 203 residents, a week in about 0.3 seconds, and the same week every time for the same town code.
 - **2026-12-24, 00:15, first editions.** Ten reporters tied 591 jokes to real events and ten fact-checkers tried to prove them false. 490 survived. The first real headline worth keeping: "Finn Weatherby, fined four times, turns informer."
 - **2026-12-24, 00:55, the clerk who opened the shops.** Told "Every shop must close on Sunday", the offline clerk ordered every shop to open on Sunday. It had been 17% sure. The doubt was lost on the way to the player.
+- **2026-12-24, 01:10, the lawyer reads your law.** Ottilie Marsh now searches the player's own statute book for gaps, tries each idea in a copy of the town and sells what pays. Best line so far: "Your law pays for a report. It does not ask for a true one."

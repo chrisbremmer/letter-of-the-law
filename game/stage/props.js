@@ -55,6 +55,7 @@ const stool = (b) => { b.walnut(0x6d4526); b.at(0, 0.31, 0, () => b.cyl(0.18, 0.
   b.beam([c * 0.08, 0.32, s * 0.08], [c * 0.15, 0, s * 0.15], 0.034, 0.034, { b: 0 }); } };
 
 // where: R or L hand, B body, H head, F the feet. n: how many there are. hang: 1 stays upright whatever the arm does
+// kg: how heavy, 1 is a full crate. swing: how fast it swings from the hand, if not 7.5. stick: walked with, so it does not swing
 // arms(o): how it is held; not asked of poses that move both arms themselves. alt: a second look, see cage
 const BOTH = (o, bend = -0.85) => { at3(o.aL, -0.62, 0, 0.06); at3(o.eL, bend, 0, -0.12); at3(o.aR, -0.62, 0, -0.06);
   at3(o.eR, bend, 0, 0.12); o.b[0] = -0.09; };
@@ -76,14 +77,14 @@ export const DEFS = {
     make: (b) => { b.brass(0xb98a4a, 0.35); b.at(0, -0.07, 0.05,
     () => { b.cyl(0.062, 0.13, 12); b.tube([[0.055, 0.1, 0], [0.105, 0.085, 0], [0.105, 0.04, 0], [0.055, 0.025, 0]], 0.012, 5);
     b.felt(0xfaf4e4); b.at(0, 0.125, 0, () => b.ball(0.06, 8, 5, { sy: 0.5 })); }); } },
-  lantern: { n: 24, where: 'R', hang: 1, arms: right(-0.7, -0.1, -0.75, 0),
+  lantern: { n: 24, where: 'R', hang: 1, swing: 8, arms: right(-0.7, -0.1, -0.75, 0),
     make: (b) => { b.iron(); handleTop(b); b.at(0, -0.29, 0,
     () => { b.lathe([[0.075, 0], [0.075, 0.025], [0, 0.025]], 8);
     for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.78, c = Math.cos(a) * 0.066, s = Math.sin(a) * 0.066;
     b.beam([c, 0.02, s], [c, 0.19, s], 0.01, 0.01, { b: 0 }); } b.at(0, 0.18, 0, () => b.lathe([[0.082, 0], [0.03, 0.05], [0, 0.07]], 8));
     b.site = -1; b.mt([1, 0.6, 0.25], L.LAMP, 0.2, 0, 0); b.newGrain();
     b.lathe([[0, 0.025], [0.045, 0.03], [0.056, 0.09], [0.042, 0.17], [0, 0.175]], 8); }); } },
-  sack: { n: 16, where: 'B', arms: SHOULDER, make: (b, fine, r) => {
+  sack: { n: 16, where: 'B', kg: 1, arms: SHOULDER, make: (b, fine, r) => {
     b.linen(vary(0xc4a878, r, 0.1)); b.at(-0.06, 0.12, -0.25, 0, -0.35, 0.25, 1,
     () => b.lathe([[0, 0], [0.17, 0.03], [0.22, 0.16], [0.16, 0.34], [0.06, 0.42], [0.09, 0.48], [0, 0.46]], 12, { flute: 0.05, fn: 4 }));
     } },
@@ -96,35 +97,35 @@ export const DEFS = {
     make: (b) => { b.felt(0x8c2f22); b.at(0, -0.17, 0,
     () => b.lathe([[0, 0], [0.075, 0.015], [0.09, 0.07], [0.035, 0.13], [0.055, 0.17], [0, 0.16]], 11, { flute: 0.06, fn: 5 }));
     b.brass(); b.at(0, -0.045, 0, () => b.lathe([[0.034, 0], [0.044, 0.01], [0.034, 0.02]], 10)); } },
-  crate: { n: 16, where: 'B', arms: BOTH, make: (b) => b.at(0, 0.02, 0.36,
+  crate: { n: 16, where: 'B', kg: 1, arms: BOTH, make: (b) => b.at(0, 0.02, 0.36,
     () => { b.raw(0xbb8c55); b.box(0.42, 0.24, 0.28, { b: 0.012 }); b.walnut(0x8a6238);
     for (const z of [-0.142, 0.142]) for (const y of [0.02, 0.16]) b.at(0, y, z, () => b.box(0.44, 0.05, 0.014, { b: 0 }));
     b.linen(0xd8c69a); b.at(0, 0.236, 0, () => b.box(0.05, 0.014, 0.3, { b: 0 })); }) },
-  barrel: { n: 12, where: 'B', arms: BOTH, make: (b) => b.at(0, 0.2, 0.36, 0, 0, Math.PI / 2, 1,
+  barrel: { n: 12, where: 'B', kg: 1.3, arms: BOTH, make: (b) => b.at(0, 0.2, 0.36, 0, 0, Math.PI / 2, 1,
     () => { b.walnut(0x8a5a32); b.at(0, -0.21, 0, () => {
     b.lathe([[0, 0], [0.12, 0], [0.155, 0.21], [0.12, 0.42], [0, 0.42]], 14); b.iron(0x55524e);
     for (const y of [0.06, 0.33]) b.at(0, y, 0, () => b.lathe([[0.13, 0], [0.142, 0.005], [0.145, 0.03], [0.13, 0.035]], 14)); }); }) },
-  bundle: { n: 16, where: 'B', arms: BOTH, make: (b, fine, r) => {
+  bundle: { n: 16, where: 'B', kg: 0.3, arms: BOTH, make: (b, fine, r) => {
     b.felt(vary(r.pick([0x7a63b0, 0x1f7f86, 0xc23a2c, 0xe0a326]), r, 0.1));
     b.at(0, 0.02, 0.34, () => { b.lathe([[0, 0], [0.16, 0.02], [0.2, 0.12], [0.13, 0.23], [0.035, 0.27], [0, 0.27]], 14,
     { flute: 0.05, fn: 5 }); for (const e of [-1, 1]) b.at(e * 0.055, 0.29, 0, 0, 0, e * -0.7, 1,
     () => b.ball(0.055, 8, 5, { sy: 1.4, sq: 0.6 })); }); } },
-  log: { n: 12, where: 'B', arms: SHOULDER, make: (b, fine, r) => {
+  log: { n: 12, where: 'B', kg: 0.9, arms: SHOULDER, make: (b, fine, r) => {
     b.walnut(vary(0x8a6238, r, 0.15), 0.6); b.at(-0.21, 0.44, 0.12, 0.05, Math.PI / 2, 0, 1,
     () => { b.at(0, -0.45, 0, () => b.cyl(0.085, 0.9, 11)); b.raw(0xd9b480);
     for (const y of [-0.462, 0.45]) b.at(0, y, 0, () => b.cyl(0.07, 0.012, 11, { b: 0 })); }); } },
-  cloth: { n: 10, where: 'B', arms: BOTH, make: (b, fine, r) => {
+  cloth: { n: 10, where: 'B', kg: 0.4, arms: BOTH, make: (b, fine, r) => {
     const c = r.pick([0x1f7f86, 0xc23a2c, 0xe0a326, 0x7a63b0]);
     b.at(0, 0.2, 0.34, 0, 0, Math.PI / 2, 1, () => {
     b.linen(c); b.at(0, -0.28, 0, () => b.lathe([[0, 0], [0.085, 0], [0.09, 0.01], [0.09, 0.55], [0.085, 0.56], [0, 0.56]], 14,
     { flute: 0.03, fn: 2 })); b.raw(); b.at(0, -0.32, 0, () => b.cyl(0.025, 0.64, 7, { b: 0 })); }); b.linen(c);
     b.at(0, 0.08, 0.425, () => b.box(0.54, 0.13, 0.016, { b: 0 })); } },
-  bucket: { n: 12, where: 'R', hang: 1, arms: right(-0.15, -0.28, -0.5, 0),
+  bucket: { n: 12, where: 'R', hang: 1, kg: 0.8, swing: 7, arms: right(-0.15, -0.28, -0.5, 0),
     make: (b) => { b.walnut(0x9a6a3a); b.at(0, -0.31, 0,
     () => { b.lathe([[0, 0.01], [0.095, 0], [0.13, 0.19], [0.118, 0.19], [0.1, 0.13], [0, 0.13]], 14); b.iron(0x55524e);
     for (const [y, R] of [[0.03, 0.104], [0.145, 0.125]]) b.at(0, y, 0,
     () => b.lathe([[R, 0], [R + 0.006, 0.004], [R + 0.008, 0.024], [R + 0.003, 0.028]], 14)); handle(b, 0.12, 0.31, 0.13); }); } },
-  cage: { n: 12, where: 'B', arms: BOTH, make: (b, fine) => b.at(0, -0.02, 0.36, () => cageShape(b, fine)),
+  cage: { n: 12, where: 'B', kg: 0.5, arms: BOTH, make: (b, fine) => b.at(0, -0.02, 0.36, () => cageShape(b, fine)),
     // door shut, door up
     alt: [(b, fine) => b.at(0, -0.02, 0.52, () => bars(b, fine)),
       (b, fine) => b.at(0, 0.34, 0.53, 0, -1.75, 0, 1, () => bars(b, fine))] },
@@ -144,7 +145,7 @@ export const DEFS = {
   broom: { n: 8, where: 'R', arms: right(-0.5, -0.22, -0.75, 0),
     make: (b) => { b.walnut(0x9a6a3a); b.beam([0, 0.5, 0.0], [0, -0.42, 0.1], 0.03, 0.03); b.linen(0xd2a850);
     b.at(0, -0.64, 0.12, () => b.lathe([[0.12, 0], [0.06, 0.18], [0.026, 0.26], [0, 0.26]], 12, { sq: 0.5, flute: 0.08, fn: 6 })); } },
-  hoe: { n: 8, where: 'R', hang: 0.9, arms: right(-0.5, -0.22, -0.75, 0),
+  hoe: { n: 8, where: 'R', hang: 0.9, stick: 1, arms: right(-0.5, -0.22, -0.75, 0),
     make: (b) => { b.walnut(0x9a6a3a); b.beam([0, 0.55, 0.0], [0, -0.48, 0.05], 0.03, 0.03); b.iron();
     b.at(0, -0.5, 0.1, 0, 0.5, 0, 1, () => b.box(0.2, 0.03, 0.13, { b: 0.006, c: 1 })); } },
   brush: { n: 4, where: 'R', with: 'pot', arms: right(-0.5, -0.2, -0.9, 0),
@@ -155,7 +156,7 @@ export const DEFS = {
     make: (b) => { b.iron(0x55524e); b.at(0, -0.24, 0,
     () => { b.lathe([[0, 0], [0.085, 0], [0.09, 0.14], [0.08, 0.14], [0.078, 0.11], [0, 0.11]], 12); handle(b, 0.085, 0.24, 0.11);
     b.mt(0x9c2a1d, L.SKIN, 0.25, 0, 0); b.at(0, 0.112, 0, () => b.cyl(0.076, 0.006, 12, { b: 0 })); }); } },
-  signboard: { n: 4, where: 'B', arms: BOTH, make: (b) => b.at(0, 0.02, 0.36, 0, -0.16, 0, 1,
+  signboard: { n: 4, where: 'B', kg: 0.8, arms: BOTH, make: (b) => b.at(0, 0.02, 0.36, 0, -0.16, 0, 1,
     () => { b.walnut(0x3b2c26); b.box(1.0, 0.36, 0.05, { b: 0.015 }); b.paint(0xe8dabb, 0.4);
     b.at(0, 0.035, 0.028, () => b.box(0.9, 0.29, 0.012, { b: 0.004 })); b.iron();
     for (const e of [-1, 1]) b.at(e * 0.36, 0.36, 0, () => handleRing(b)); }) },
@@ -176,7 +177,7 @@ export const DEFS = {
     (t) => 0.105 * (1 - t * 0.72), 9); b.linen(0xf6efe0);
     b.lathe([[0.216, -0.022], [0.256, -0.01], [0.26, 0.03], [0.244, 0.04]], 24, { flute: 0.03, fn: 11 });
     b.at(0.255, 0.1, -0.13, () => b.ball(0.05, 9, 6, { flute: 0.1, fn: 5 })); }); } },
-  staff: { n: 20, where: 'R', hang: 0.92, arms: right(-0.5, -0.22, -0.75, 0),
+  staff: { n: 20, where: 'R', hang: 0.92, stick: 1, arms: right(-0.5, -0.22, -0.75, 0),
     make: (b) => { b.walnut(0x5a3826, 0.3); b.beam([0, 0.3, 0.02], [0, -0.5, 0.03], 0.036, 0.036); b.brass();
     b.at(0, 0.32, 0.02, () => b.ball(0.055, 10, 8)); } },
   book: { n: 8, where: 'R', arms: right(-0.2, 0, -1.45, 0.5),

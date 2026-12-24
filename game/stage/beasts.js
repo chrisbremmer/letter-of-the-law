@@ -1,9 +1,10 @@
 // Animals: rats, cats, hens, pigs and geese, as many as snapshot.beasts says and never one more. createBeasts() is called by stage.js
 // (CONTRACTS 10.7). Rows of the snapshot are not animals but places for them: match() keeps each animal with its own row while the list
-// shifts, so nobody swaps coats in the middle of a street. An animal that is held goes under an arm, or into the cage or pram in hand.
+// shifts, so nobody swaps coats or places in the middle of a street. An animal that is held goes under an arm, or into the cage or pram in
+// hand. Each has its own clock, turns and stops on springs like the people, and moves as its kind does: see move().
 import { L, rng, vary } from './builder.js';
 import { ground } from './layout.js';
-import { round } from './people.js';
+import { beat, round } from './people.js';
 
 const KIND = ['rat', 'cat', 'hen', 'pig', 'goose'], MOST = [96, 24, 24, 12, 64], S = Math.sin, HELD_Y = [0, 0.02, 0.02, 0, 0.02];
 // ---- shapes: nose to +z, standing on y = 0
@@ -88,7 +89,8 @@ export function createBeasts(b, rig, opt = {}) {
   const on = (o, f) => { b.bone = o.idx; round(b, f); };
   function carve(k) {
     const n = byKind[k].length, r = rng(k * 991 + n * 37), o = rig.add(),
-      a = { k, n, o, row: -1, x: 0, z: 0, y: 0, ph: r() * 9, d: 0, v: 0, peck: 0, sit: 0, size: SIZE[k] * r.r(0.93, 1.07) }, keep = b.r,
+      a = { k, n, o, row: -1, x: 0, z: 0, y: 0, g: 0, ph: r() * 9, d: 0, v: 0, had: 0, peck: 0, who: -1,
+        tempo: 0.8 + ((n * 7 + k * 3) % 11) * 0.042, m: new Float64Array(8), size: SIZE[k] * r.r(0.93, 1.07) }, keep = b.r,
       c = k ? vary(coat(k, n), r, 0.06) : 0; o.sleep = true;
     if (k) { a.head = rig.add(o); if (k === 1) a.tail = rig.add(o); a.f0 = rig.add(o); a.f1 = rig.add(o); }
     if (k === 1) { a.head.position.set(0, 0.42 * HK, 0.26 * HK); a.tail.position.set(0, 0.36 * HK, -0.24 * HK); }
@@ -107,11 +109,15 @@ export function createBeasts(b, rig, opt = {}) {
       return [s, b.ni - s]; }); b.q = 1; b.r = keep; b.bone = 0;
     a.item = { root: o, lods, hidden: true, changed: false }; items.push(a.item); byKind[k].push(all.length); all.push(a);
   }
-  /** Gives every row an animal of its kind: the one it had, else the free one that was last seen nearest. */
-  function match(B, n) {
-    for (const a of all) a.row = -1; let lost = 0;
+  /**
+   * Gives every row an animal of its kind: the one it had, if that could have walked there since, else the free one last seen nearest.
+   * Rows move up whenever a rat goes in at a door, and the goose of the next row stands only a step away: a goose must not become her.
+   */
+  function match(B, n, dt) {
+    for (const a of all) a.row = -1;
+    let lost = 0; const reach = 0.04 + dt * 11;
     for (let i = 0; i < n; i++) { const a = all[row[i]];
-      if (a && a.k === B.kind[i] && a.row < 0 && Math.abs(a.x - B.x[i]) + Math.abs(a.z - B.z[i]) < 0.7) a.row = i;
+      if (a && a.k === B.kind[i] && a.row < 0 && a.who === B.held[i] && Math.abs(a.x - B.x[i]) + Math.abs(a.z - B.z[i]) < reach) a.row = i;
       else { row[i] = -1; lost++; } }
     if (lost) for (let i = 0; i < n; i++) if (row[i] < 0) {
       let best = -1, d0 = Infinity; for (const id of byKind[B.kind[i]]) {
@@ -120,32 +126,68 @@ export function createBeasts(b, rig, opt = {}) {
       if (best >= 0) { all[best].row = i; row[i] = best; if (d0 > 0.7) all[best].v = -1; } } // v -1: it starts afresh, no step in between
     for (let i = n; i < row.length; i++) row[i] = -1;
   }
+  /** A damped spring in a pair of numbers of the animal: value at at[j], speed after it. */
+  const spring = (at, j, to, w, z, dt) => { const h = w * dt, v = (at[j + 1] + h * w * (to - at[j])) / (1 + 2 * z * h + h * h);
+    at[j + 1] = v;
+    return at[j] += v * dt; };
+  /** The feet of whoever walks on two legs stay flat, whatever the body does. */
+  const upright = (a) => { a.f0.rotation.x = a.f1.rotation.x = -a.o.rotation.x; a.f0.rotation.z = a.f1.rotation.z = -a.o.rotation.z; };
+  // which way it faces, how far it pitches on stopping, how far it has sat down, the head
+  const TAU = Math.PI * 2, TURN = 0, TIP = 2, SIT = 4, HEAD = 6;
   function move(a, B, dt, t) {
-    const i = a.row, o = a.o, k = a.k, who = B.held[i], P = who >= 0 ? opt.cast?.people[who] : null, q = t + a.ph;
-      let x = B.x[i], z = B.z[i];
+    const i = a.row, o = a.o, k = a.k, who = B.held[i], P = who >= 0 ? opt.cast?.people[who] : null, q = t * a.tempo + a.ph, m = a.m;
+      const x = B.x[i], z = B.z[i]; a.who = who;
     if (P && !P.item.hidden) { carried(a, P, who, q); a.x = x; a.z = z; return; }
-    const g = ground(x, z), dx = x - a.x, dz = z - a.z, d = a.v < 0 ? 0 : Math.sqrt(dx * dx + dz * dz);
-      if (a.v < 0) { a.y = g; a.v = 0; } a.y += Math.max(-dt * 3 - d, Math.min(dt * 3 + d, g - a.y));
+    const dx = x - a.x, dz = z - a.z, new1 = a.v < 0, d = new1 ? 0 : Math.sqrt(dx * dx + dz * dz);
+      if (d || new1) a.g = ground(x, z); const g = a.g; if (new1) { a.y = g; a.v = a.had = 0; m.fill(0); m[TURN] = B.yaw[i];
+        } a.y += Math.max(-dt * 3 - d, Math.min(dt * 3 + d, g - a.y));
       if (dt) a.v += (Math.min(9, d / dt) - a.v) * Math.min(1, dt * 12); a.d += d; a.x = x; a.z = z;
-    const go = Math.min(1, a.v * 5), pose = B.pose[i], ease = Math.min(1, dt * 6), down = pose === 1 ? 1 : 0;
-      a.sit += ((pose === 2 ? 1 : 0) - a.sit) * ease;
-      a.peck += (down * (0.55 + 0.45 * Math.sign(S(q * 5.5))) - a.peck) * Math.min(1, dt * 14);
-    o.rotation.set(0, B.yaw[i], 0); let lift = 0;
-    if (k === 0) { lift = Math.abs(S(a.d * 11 + a.ph)) * 0.025 * go; o.rotation.y += S(a.d * 7 + a.ph) * 0.14 * go;
-      o.rotation.x = a.peck * 0.12 - (1 - go) * Math.max(0, S(q * 0.8)) ** 4 * 0.45; }
-    else feet(a, d, go);
-    if (k === 4) { o.rotation.z = S(a.ph2 ?? 0) * 0.07 * go; o.rotation.x = a.peck * 0.22;
-      a.f0.rotation.x = a.f1.rotation.x = a.peck * -0.22; const n = a.peck * 1.7, cn = Math.cos(n), sn = S(n); a.head.rotation.x = n;
-      a.head.position.set(0, 0.26 - 0.26 * cn + 0.13 * sn, 0.13 - 0.26 * sn - 0.13 * cn);
-      a.head.rotation.y = S(q * 0.6) * 0.35 * (1 - a.peck); }
-    else if (k === 2) { o.rotation.z = S(a.ph2 ?? 0) * 0.05 * go; o.rotation.x = a.peck * 0.45; a.head.rotation.x = a.peck * 0.9;
-      a.head.position.z = 0.1 + S((a.ph2 ?? 0) * 2) * 0.022 * go;
-      a.head.rotation.y = Math.round(S(q * 0.9) * 2) * 0.3 * (1 - a.peck) * (1 - go); }
-    else if (k === 1) { o.rotation.x = -a.sit * 0.62; lift -= a.sit * 0.035; a.f0.rotation.x = a.f1.rotation.x = a.sit * 0.62;
-      a.head.rotation.x = a.sit * 0.55 + a.peck * 0.6 + S(q * 0.8) * 0.1; a.head.rotation.y = S(q * 0.5) * 0.7 * (1 - go);
-      a.tail.rotation.z = S(q * 1.6) * 0.45; a.tail.rotation.x = a.sit * -0.9; }
-    else if (k === 3) { lift += Math.abs(S(a.ph2 ?? 0)) * 0.008 * go; a.head.rotation.x = 0.1 + a.peck * 0.55;
-      a.head.position.y = 0.3 - a.peck * 0.09; a.head.rotation.y = S(q * 0.7) * 0.3 * (1 - go); }
+    const go = Math.min(1, a.v * 5), pose = B.pose[i], down = pose === 1 ? 1 : 0, turn = B.yaw[i] - m[TURN];
+      const yaw = spring(m, TURN, m[TURN] + turn - Math.round(turn / TAU) * TAU, 13 + a.v * 6, 0.75, dt);
+    m[TIP + 1] -= (a.v - a.had) * 2.2; a.had = a.v; const tip = Math.max(-0.22, Math.min(0.22, spring(m, TIP, 0, 11, 0.32, dt))),
+      sit = k === 1 ? spring(m, SIT, pose === 2 ? 1 : 0, 9, 0.62, dt) : 0, idle = 1 - go, f = a.ph2 ?? 0;
+    // pecking comes in fits: three or four quick ones, then a look round
+    if (down || a.peck > 0.001) { const fit = down && S(q * 1.3) > -0.55 ? (S(q * 5.5) > 0 ? 1 : 0.1) : 0;
+      a.peck += (fit - a.peck) * Math.min(1, dt * 16); }
+    const look = idle > 0.05 || k === 4 ? beat(q * 0.55, a.ph, 0.12) : 0, peck = a.peck, H = a.head; o.rotation.set(tip, yaw, 0);
+      let lift = 0;
+    if (k === 0) { // a rat bounds, nose down as it lands, and stops to sniff: up on its haunches, quick jerks of the head
+      const b = a.d * 11 + a.ph; lift = Math.abs(S(b)) * 0.03 * go; o.rotation.y += S(a.d * 7 + a.ph) * 0.16 * go + look * 0.3 * idle;
+      const up = idle > 0.05 ? idle * Math.max(0, beat(q * 0.45, a.ph + 3, 0.1)) : 0;
+      o.rotation.x += S(b * 2) * 0.16 * go + peck * 0.14 - up * 0.55 + S(q * 19) * 0.035 * idle;
+      o.rotation.z = S(a.d * 7 + a.ph + 1) * 0.08 * go; lift += up * 0.045; }
+    else if (d || a.v > 0.003 || new1 || k === 1) feet(a, d, go);
+    if (k === 4) { // a goose rolls from foot to foot, neck out in front; standing, she stretches up to see who is coming
+      const tall = idle > 0.05 && !down ? idle * Math.max(0, beat(q * 0.3, a.ph + 5, 0.15)) : 0;
+      o.rotation.z = S(f) * 0.12 * go; o.rotation.y += S(f + 0.6) * 0.09 * go;
+      o.rotation.x += peck * 0.22 - tall * 0.13; upright(a);
+      const n = spring(m, HEAD, peck * 1.7 + 0.16 * go + S(f * 2) * 0.07 * go - tall * 0.1, 24, 0.55, dt), cn = Math.cos(n), sn = S(n);
+      H.rotation.x = n; H.position.set(0, 0.26 - 0.26 * cn + 0.13 * sn, 0.13 - 0.26 * sn - 0.13 * cn);
+      H.rotation.y = look * 0.6 * (1 - peck) * (0.35 + 0.65 * idle);
+      H.rotation.z = -o.rotation.z * 0.8; }
+    else if (k === 2) { // a hen's head stays where it is while she walks out from under it, then darts ahead: twice in each round of steps
+      const w = (f / Math.PI) % 1, dart = w < 0.7 ? 1 - w / 0.7 * 2 : (w - 0.7) / 0.3 * 2 - 1; o.rotation.z = S(f) * 0.08 * go;
+      o.rotation.x += peck * 0.45; H.rotation.x = peck * 0.9;
+      H.position.z = 0.1 + spring(m, HEAD, dart * 0.045 * go, 40, 0.8, dt);
+      H.rotation.y = beat(q * 1.3, a.ph + 1, 0.06) * 0.75 * (1 - peck) * (1 - go * 0.8);
+      H.rotation.z = beat(q * 0.8, a.ph + 2, 0.06) * 0.3 * idle * (1 - peck);
+      upright(a); }
+    else if (k === 1) { // a cat keeps its head level, pours its back along and says the rest with its tail
+      o.rotation.x += S(f * 2) * 0.035 * go; o.rotation.y += S(f) * 0.05 * go; o.rotation.x -= sit * 0.62; lift -= sit * 0.02;
+      H.rotation.x = sit * 0.55 + peck * 0.6 - tip * 0.8 - S(f * 2) * 0.03 * go + beat(q * 0.4, a.ph + 3, 0.15) * 0.14 * idle;
+      H.rotation.y = look * 0.85 * idle; H.rotation.z = beat(q * 0.35, a.ph + 4, 0.1) * 0.18 * idle;
+      const flick = S(q * 4.6) * (0.12 + 0.5 * Math.max(0, beat(q * 0.5, a.ph + 6, 0.15)));
+      a.tail.rotation.z = flick * idle + S(f - 1) * 0.22 * go;
+      a.tail.rotation.x = sit * -0.9 + S(q * 1.1) * 0.08; a.tail.rotation.y = S(f - 0.5) * 0.15 * go;
+      // the paws stay upright under a body that leans back over them. Each bone holds one front paw and the hind paw across from it
+      const n = sit * 0.62, cn = Math.cos(n), sn = S(n); for (let j = 0; j < 2; j++) { const w = j ? a.f1 : a.f0;
+        w.rotation.x = -o.rotation.x;
+        w.position.y += sit * (0.122 * sn + 0.02); w.position.z -= sit * 0.122 * cn; } }
+    else if (k === 3) { // a pig trots stiffly, belly swinging a little after, nose always at work
+      lift += Math.abs(S(f)) * 0.014 * go; o.rotation.z = S(f - 0.5) * 0.06 * go; o.rotation.x += S(f * 2 + 0.7) * 0.035 * go;
+      const n = spring(m, HEAD, peck * 0.55 - S(f * 2) * 0.09 * go, 18, 0.5, dt); H.rotation.x = 0.1 + n + S(q * 9) * 0.03 * down;
+      H.position.y = 0.3 - n * 0.16;
+      H.rotation.y = look * 0.5 * idle + S(q * 2.3) * 0.18 * down; a.f0.rotation.z = a.f1.rotation.z = -o.rotation.z; }
     o.position.set(x, a.y - 0.02 + lift, z); o.scale.setScalar(a.size);
   }
   /** Two sets of feet, one down and going back under the body as fast as the body goes forward, one in the air on its way to the front. */
@@ -165,17 +207,20 @@ export function createBeasts(b, rig, opt = {}) {
       const X = (e[0] * M.x + e[4] * M.y + e[8] * M.z + e[12]) * s, Y = (e[1] * M.x + e[5] * M.y + e[9] * M.z + e[13]) * s,
       Z = (e[2] * M.x + e[6] * M.y + e[10] * M.z + e[14]) * s, w = P.root.rotation.y, cw = Math.cos(w), sw = S(w), p = P.root.position;
     o.position.set(p.x + X * cw + Z * sw, p.y + Y, p.z - X * sw + Z * cw);
-      o.rotation.set(P.body.rotation.x + S(q * 3) * 0.04, w + P.body.rotation.y + turn, P.body.rotation.z - 0.12);
+      const kick = S(q * 17) * Math.max(0, beat(q * 0.6, a.ph + 8, 0.1) - 0.2); // now and then it has had enough
+      o.rotation.set(P.body.rotation.x + S(q * 3) * 0.04 + kick * 0.07, w + P.body.rotation.y + turn + kick * 0.05,
+        P.body.rotation.z - 0.12);
       o.scale.setScalar(a.size * (a.k === 3 ? 0.62 : 0.9)); a.v = -1; a.y = p.y;
-    if (a.f0) { a.f0.position.set(0, 0.03, 0.02 + S(q * 7) * 0.03); a.f1.position.set(0, 0.03, 0.02 - S(q * 7) * 0.03);
-      a.f0.rotation.x = a.f1.rotation.x = 0; } if (a.head) {
-      if (a.k === 4) a.head.position.set(0, 0, 0); a.head.rotation.set(S(q * 0.9) * 0.15, 0.5 + S(q * 0.6) * 0.5, 0); }
+    if (a.f0) { a.f0.position.set(0, 0.03, 0.02 + S(q * 4) * 0.02 + kick * 0.07); a.f1.position.set(0, 0.03,
+      0.02 - S(q * 4) * 0.02 - kick * 0.07);
+      a.f0.rotation.set(0, 0, 0); a.f1.rotation.set(0, 0, 0); } if (a.head) {
+      if (a.k === 4) a.head.position.set(0, 0, 0); a.head.rotation.set(S(q * 0.9) * 0.15, 0.4 + beat(q * 0.5, a.ph, 0.12) * 0.8, 0); }
       if (a.tail) a.tail.rotation.set(-0.7, 0, S(q * 1.8) * 0.4);
   }
   return {
     items, build(n) { while (n-- > 0 && todo.length) { carve(todo.shift()); } return todo.length; },
     apply(snap, dt, env) {
-      const B = snap.beasts, n = Math.min(B.n, 220), less = env.load ?? 0; match(B, n); shown.fill(0);
+      const B = snap.beasts, n = Math.min(B.n, 220), less = env.load ?? 0; match(B, n, dt); shown.fill(0);
       for (const a of all) { const out = a.row < 0 || (less > 1 && B.held[a.row] < 0 && a.k === 0 && a.n % 4 < less - 1);
         if (out !== a.item.hidden) { a.item.hidden = out; a.item.changed = true; a.o.sleep = out; if (!out) { a.v = -1; } }
         if (!out) { move(a, B, dt, env.t); shown[a.k]++; } }

@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- Bench: the opening film on the real stage, stopped at any second. tests/show/film.mjs makes contact sheets with it. After ?: phone, still (reduced motion), mute (all words hidden) -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bench: the opening film</title>
+<style>html,body{margin:0;height:100%;background:#0a0807;overflow:hidden}#s{position:fixed;inset:0;width:100%;height:100%;display:block}.mute .words,.mute #film p,.mute #film button{opacity:0}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Holtwood+One+SC&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script></head>
+<body><canvas id="s"></canvas>
+<script type="module">
+import { createOpening, firstOf, loadFacts } from '../../game/show/opening.js';
+import { createStage } from '../../game/stage/stage.js';
+const q = new URLSearchParams(location.search), facts = await loadFacts(); document.documentElement.classList.toggle('mute', q.has('mute'));
+const stage = await createStage(document.getElementById('s'), { tier: q.has('phone') ? 'phone' : 'high', first: firstOf(facts) }); window.stage = stage; await stage.whole; await document.fonts.ready;
+const calls = window.calls = [], wide = innerWidth / innerHeight > 0.9; let cpu = 0, n = 0;
+const film = window.film = createOpening({ stage, facts, reduced: q.has('still'), onCover: () => calls.push(['cover', film.t]), onEnd: () => calls.push(['end', film.t]),
+  sheet: () => (wide ? { left: innerWidth - 386, top: 22, width: 360, height: 520 } : { left: 8, top: innerHeight - 440, width: innerWidth - 16, height: 430 }) });
+/** Plays on to second T, thirty steps a second, and draws the last one. Rows of what it cost the page script. */
+window.go = async (T) => { while (film.t < T - 1e-6 && !film.over) { const a = performance.now(); film.frame(Math.min(1 / 30, T - film.t)); cpu += performance.now() - a; stage.render(1 / 30); if (++n % 10 === 0) await new Promise((r) => setTimeout(r)); }
+  stage.render(0); return { t: +film.t.toFixed(2), shot: film.shot, ms: +(cpu / Math.max(1, n)).toFixed(2), calls: calls.map((c) => c.join(' ')) }; };
+/** For timing: the film in real time, frame by frame. */
+window.live = () => new Promise((done) => { let last = 0; const gaps = []; const f = (t) => { if (last) { gaps.push(t - last); film.frame(Math.min(0.05, (t - last) / 1000)); if (!film.covered) stage.render((t - last) / 1000); } last = t;
+  if (film.over) { gaps.sort((a, b) => a - b); done({ frames: gaps.length, median: gaps[gaps.length >> 1], p95: gaps[Math.floor(gaps.length * 0.95)] }); } else requestAnimationFrame(f); }; requestAnimationFrame(f); });
+window.__ready = true;
+</script></body></html>

@@ -27,6 +27,10 @@ test('one word more in the law, and the scheme she would have sold is not there'
 test('a law she got round last week is left alone this week', () => {
   const x = finish(study(at('noDrink'), { week: 3, sold: [{ week: 2, pairs: [['relabel', 'ale']], laws: ['L1'], to: [4], fee: 1 }] })); assert.equal(x.deal, null);
 });
+test('she never sells the town what it knows already', () => {
+  const t = at('noDrink'), { deal } = finish(study(t, { week: 2 })); sell(t, deal); t.run(1); const again = finish(study(t, { week: 5, sold: [deal] })), told = new Set(deal.pairs.map(String));
+  assert.ok(!again.deal || !again.deal.pairs.some((p) => told.has(String(p))), JSON.stringify(again.deal));
+});
 test('it takes the same time everywhere: a fixed number of days, and it gives way after each', () => {
   let n = 0; for (const steps = study(at('labour'), { week: 2 }); ;) { const x = steps.next(); if (x.done) break; if (x.value) n++; } assert.ok(n > 0 && n <= LIMITS.look + 6 + 6 * LIMITS.tries, `${n}`);
 });
