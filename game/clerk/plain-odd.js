@@ -32,8 +32,9 @@ export const ODD = [
   ['(nobody|{folk}) (may|must|can|shall|should) (not)? sell {thing} under (a|the)? (false|wrong|another) (name|names)', ({ folk: f, thing: t }, i, j, T) => (T[i].w !== 'nobody' && !T.slice(i, j).some((x) => x.w === 'not') ? null : { mode: 'ban', rules: [{ act: 'mislabel', obj: t.obj, ...clean(f) }] })],
   [`(all)? (the)? (market (sellers|traders)|(sellers|traders|people selling|stalls|stallholders|everyone selling) (in|at) the market) ${TOLL} (pay|pays) ({money}|{pct}) (tax)? (for|of|on)? (everything|anything|all|each thing|what|whatever)? (that)? (they)? (sell)?`, ({ money, pct }) => (money || pct ? fix({ do: 'tax', act: 'sell', obj: 'goods', at: ['market'], amt: money ? { m: money } : { n: pct, unit: 'pct' } }, { subject: true }) : null)],
   // "bakers must give leftover bread to the hungry": what is left over he cannot see
-  [`({folk}|everyone|people)? ${MUST}? (give|gives|share|shares) (their|the|any|all)? (leftover|leftovers|spare|extra|unsold|old)? {thing} (to|with) (the|people who are)? hungry (people)?`, ({ folk: f, thing: t }) => (all(t.obj, GOODS) ?
-    fix({ do: 'require', act: 'give', obj: t.obj, ...clean(f), to: ['hungry'] }, { subject: true }) : null)],
+  [`({folk}|everyone|people)? ${MUST}? (give|gives|share|shares) (their|the|any|all)? (leftover|leftovers|spare|extra|unsold|old)? {thing} (to|with) (the|people who are)? hungry (people)?`, ({ folk: f, thing: t }, i, j, T) => {
+    if (!all(t.obj, GOODS)) return null; const spare = T.slice(i, j).find((x) => /^(?:leftovers?|spare|extra|unsold|old)$/.test(x.w))?.w;
+    return noted(fix({ do: 'require', act: 'give', obj: t.obj, ...clean(f), to: ['hungry'] }, { subject: true }), ...(spare ? [`I cannot tell what is ${spare}. It may be any of it.`] : [])); }],
   // "anyone who owns a rat must also own a cat"
   [`(anyone|everyone|people|those|whoever|every house|every household) (who|that|with)? (owns|own|has|have|keeps|keep)? {it:a} ${MUST} (also)? (own|have|keep) (also)? {it:b} (as well|too)?`, ({ a, b }) => (all(a.obj, OWNED) && all(b.obj, OWNED) && a.obj !== b.obj && !Array.isArray(a.obj) ?
     fix({ do: 'require', act: 'own', obj: b.obj, if: [{ k: 'owns', obj: a.obj }] }, { subject: true }) : null)],

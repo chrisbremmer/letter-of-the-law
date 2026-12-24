@@ -10,7 +10,7 @@ nobody pays more than 5 shillings rent | cap rent house amt=5c
 Half price bread | cap sell bread amt=50%@now || subsidise buy bread amt=50%
 the price of gin must double | floor sell gin amt=200%@now || cap sell gin amt=200%@now ; floor sell gin amt=200%@now
 Pay 3 shillings for each dead rat | bounty kill rat amt=3c
-two bob for every rat | bounty surrender rat amt=2c || amend obj=rat set.amt=2c
+two bob for every rat | ?
 Anyone who brings in a goose gets a shilling | bounty surrender goose amt=1c
 We don't pay for rats any more | repeal obj=rat
 cut the rat reward to sixpence | amend obj=rat set.amt=1s

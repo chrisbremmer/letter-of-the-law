@@ -67,7 +67,9 @@ display displayed clearly show shown | show
 rest holiday off sabbath | sunday|work
 neighbours neighbour neighbors neighbor one another each other | each other|neighbour|everyone|reporting
 evict evictions evicted eviction evicting thrown | tenant
-loans loan lending lent lend interest credit borrow borrowing | lend
+loans loan lending lent lend interest credit borrow borrowing borrowed borrows | lend
+back exactly | lend at more than 0
+universal basic | pays everyone
 knife knives sword swords weapon weapons dagger daggers armed gun guns | weapon
 silver gold cash money penny pennies farthing pence sixpence | shilling|sixpence|money
 receive receives handed hand hands over surrender surrendered | hand|give|pays
@@ -180,7 +182,7 @@ export function unbound(text, r) {
   // "if you steal you go to jail": the condition is the offence, once a penalty stands there that is not his own usual fine
   const pen = (r.parts ?? []).some((p) => p.fine && !/^fine: six shillings/i.test(p.fine));
   const low = String(text).toLowerCase().replace(/[’‘]/g, "'"), shown = told(r).toLowerCase(), out = [];
-  if (/\b(?:unless|except|excluding|apart from|other than|but not|without)\b/.test(low) && !/cost of|\b(?:unless|except|left out|leaves? out|without|licence|only|not cover|all but|no )\b/.test(shown)) out.push('exception');
+  if (/\b(?:unless|except|excluding|apart from|other than|but not|without)\b/.test(low) && !/cost of|\b(?:unless|except|left out|leaves? out|without|licence|only|not cover|all but|(?:have|has|keep|own) no)\b/.test(shown)) out.push('exception');
   if (!pen && /\b(?:if|when|whenever|while|until|after|before|as long as|once (?!a\b|every))\b/.test(low) && !/\b(?:if|when|whenever|while|until|till|after|before|from .+ to|left out|leaves? out|for (?:each|every)|who|weeks?|during|on (?:mon|tues|wednes|thurs|fri|satur|sun)|stealing|drunk|owe|more than|at .+ o|on sundays|charge|cost)\b/.test(shown)) out.push('condition');
   return out;
 }

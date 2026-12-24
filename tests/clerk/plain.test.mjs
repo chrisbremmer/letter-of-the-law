@@ -24,7 +24,7 @@ test('the five that were read backwards, in the whole language and in the town a
 Every shop must close on Sunday | ban open d=sun
 A shilling for every fish | bounty surrender fish amt=1c
 Stop paying for rats | repeal obj=rat
-Pay two shillings for every rat | amend obj=rat set.amt=2c || bounty surrender rat amt=2c
+Pay three shillings for every rat | amend obj=rat set.amt=3c || bounty surrender rat amt=3c
 A loaf may not cost more than a shilling | cap sell bread amt=1c`)) for (const c of [clerk, town]) {
     const r = c.read(text, ctx); sound(r, text, c === town ? runs : all);
       assert.ok(right(r.sheet, gold(want), ctx.book), `${text}: ${JSON.stringify(r.sheet?.rules)}`); }

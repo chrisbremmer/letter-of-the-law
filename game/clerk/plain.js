@@ -512,6 +512,8 @@ function parse(text, t, { book = [], down = false }, most = 6) {
   // "jail for a week": the week is the prisoner's, not the law's
   const days = (r) => [].concat(r.pen ?? []).some((p) => (p.kind === 'jail' || p.kind === 'shame') && p.n), open = (r) => r.weeks && [].concat(r.pen ?? []).some((p) => (p.kind === 'jail' || p.kind === 'shame') && !p.n);
   if (options.some((o) => o.rules.some(days))) for (let k = options.length; k--;) if (options[k].rules.some(open)) options.splice(k, 1);
+  // the town keeps nobody in the stocks for a set time; account.js names what was asked
+  for (const o of options) for (const r of o.rules) for (const p of [].concat(r.pen ?? [])) if (p.kind === 'shame') delete p.n;
   // what he would swear to goes before what he only offers
   if (options.every((o) => o.guess || (stands && o.soft)) && (allow.length || stands || say)) options.length = 0;
   if (options.some((o) => !o.soft)) for (let k = options.length; k--;) if (options[k].soft) options.splice(k, 1);

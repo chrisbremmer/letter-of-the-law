@@ -114,6 +114,7 @@ bringing _ in by (sea|ship|boat) > importing $1
 [may|must|not|never|to] let (out)? [house|houses|rooms|homes] > $1 rent out $2
 letting (out)? [house|houses|rooms|homes] > renting out $1
 ^ the town gives > give
+^ the town [must|shall|will|should] give > give
 [making|make|makes] a noise > $1 noise
 [people|those|anyone] without work > unemployed
 [may|must|shall] (not)? charge for [bread|fish|ale|gin|beer|food|water|wine|meat|cake|wood|cloth] > $1 not take money for $2

@@ -1,9 +1,9 @@
 # 210 everyday laws, written on 24 December before clerk/plain.js existed. One a line: what somebody types | readings that are right, split by ||.
-# Shorthand as in rules.js. ? means that no single law may be shown as sure. The book holds one law: two shillings for every rat handed in.
+# Shorthand as in rules.js. ? means that no single law may be shown as sure. The book holds one law: two shillings for every rat handed in, so asking for that again changes nothing.
 Every shop must close on Sunday | ban open shop d=sun || ban open d=sun
 A shilling for every fish | bounty catch fish amt=1c || bounty sell fish amt=1c || bounty surrender fish amt=1c || bounty fish fish amt=1c
 Stop paying for rats | repeal obj=rat
-Pay two shillings for every rat | bounty surrender rat amt=2c || amend obj=rat set.amt=2c || bounty kill rat amt=2c || bounty catch rat amt=2c
+Pay two shillings for every rat | ?
 A loaf may not cost more than a shilling | cap sell bread amt=1c
 Nobody may own a goose | ban own goose
 no geese allowed | ban own goose

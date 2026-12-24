@@ -116,6 +116,6 @@ test('with the real engine’s features and translator', () => { const c = clerk
 test('what ships names no local path and no exam', () => {
   // every file there is, so that a new one cannot be forgotten: tools/release.mjs sends the whole folder
   const files = readdirSync(new URL('../../game/clerk/', import.meta.url), { recursive: true }).filter((f) => f.endsWith('.js')); assert.ok(files.length > 30);
-  for (const f of ['account.js', 'penalty.js', 'plain-frame.js']) assert.ok(files.includes(f), f);
+  for (const f of ['account.js', 'goals.js', 'mends.js', 'penalty.js', 'plain-frame.js']) assert.ok(files.includes(f), f);
   for (const f of files) assert.ok(!/\/Users\/|from 'node:|held-final|STUB\(/.test(readFileSync(new URL(`../../game/clerk/${f}`, import.meta.url), 'utf8')), f);
 });

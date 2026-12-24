@@ -6,8 +6,19 @@ import { serve } from '../../../tools/serve.mjs';
 import { lufs, momentary, bands, truePeak, wav } from './measure.mjs';
 const which = process.argv[2] ?? 'chrome', dir = process.argv[3], SR = 48000, fails = [], errors = [], out = { browser: which };
 const must = (name, ok, got) => { if (!ok) fails.push(`${name}: ${JSON.stringify(got)}`); console.log(ok ? 'ok  ' : 'FAIL', name, got === undefined ? '' : JSON.stringify(got)); };
-const launch = { chrome: () => chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio'] }), webkit: () => webkit.launch(), firefox: () => firefox.launch({ firefoxUserPrefs: { 'media.autoplay.default': 0, 'media.volume_scale': '0.0' } }) };
-const srv = await serve('.'), browser = await launch[which](), page = await browser.newPage(); page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+// OUT=none: run the live part without the machine's sound output, for a computer whose output is stuck. Chrome and Firefox use their own silent output. WebKit has none, so there an offline context is stepped along by the clock and stands in for the live one.
+const none = process.env.OUT === 'none', launch = { chrome: () => chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required', none ? '--disable-audio-output' : '--mute-audio'] }), webkit: () => webkit.launch(), firefox: () => firefox.launch({ firefoxUserPrefs: { 'media.autoplay.default': 0, ...(none ? { 'media.cubeb.force_null_context': true } : { 'media.volume_scale': '0.0' }) } }) };
+const srv = await serve('.'), browser = await launch[which](), page = await browser.newPage();
+if (none && which === 'webkit') await page.addInitScript(() => {
+  const Off = window.OfflineAudioContext, P = Off.prototype;
+  window.AudioContext = function () {
+    const c = new Off(2, 48000 * 400, 48000), start = c.startRendering.bind(c), stop = (t) => P.suspend.call(c, t), go = () => P.resume.call(c), Q = 128 / 48000; let state = 'running', ran = 0, since = performance.now(), dead = false;
+    const due = () => ran + (state === 'running' ? (performance.now() - since) / 1000 : 0), to = (s) => { if (state === s || dead) return; ran = due(); since = performance.now(); state = s; c.dispatchEvent(new Event('statechange')); };
+    (async () => { let at = 4, hit = stop(at * Q); start(); await hit; ran = 0; since = performance.now(); while (!dead) { if (state !== 'running' || due() < at * Q) { await new Promise((r) => setTimeout(r, 4)); continue; } at += Math.max(4, Math.min(64, Math.floor(due() / Q) - at)); hit = stop(at * Q); go(); await hit; } })();
+    Object.defineProperties(c, { startRendering: { value: undefined }, state: { get: () => state }, suspend: { value: async () => to('suspended') }, resume: { value: async () => to('running') }, close: { value: async () => { to('closed'); dead = true; } } });
+    return c;
+  };
+}); page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 await page.goto(`${srv.url}/lab/audio/best/listen.html`); await page.mouse.click(5, 5); if (dir) await mkdir(dir, { recursive: true });
 
 // ---- Offline. steps: [seconds, name or state or ['duck', on] or ['hold', name]]

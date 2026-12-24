@@ -38,7 +38,7 @@ const fined = (m) => ({ pen: { kind: 'fine', m } }), exempt = (kinds, who) => ({
 const undo = (d, kinds) => (d.length > 1 ? null : strike({ do: kinds, ...(d[0].act === 'kill' && d[0].obj ? {} : { act: d[0].act }), ...(d[0].obj && { obj: d[0].obj }) }));
 const PAYING = ['bounty', 'subsidise'], stands = (find) => ({ change: { op: 'stands', find } });
 
-const beastAt = (it, where) => (all(it.obj, new Set([...HELD, 'cart'])) ? { mode: 'ban', rules: [{ act: 'own', obj: it.obj, at: where }] } : null);
+const beastAt = (it, where) => (all(it.obj, new Set([...HELD, 'cart'])) ? { mode: 'ban', rules: [{ act: 'own', obj: it.obj, at: where }], ...(all(it.obj, BEASTS) && { notes: ['A beast pays no fine. Whoever keeps it there does.'] }) } : null);
 const noted = (d, note) => d && (note ? { ...d, notes: [...(d.notes ?? []), note] } : d);
 export const MORE = [
   // ---- what is allowed ------------------------------------------------------------------------------------------------------------
@@ -366,9 +366,9 @@ export const MORE = [
   ['(do not|never) {habit}', ({ habit: h }) => custom(h, 'ban')], ['{habit}', ({ habit: h }) => (h.known ? custom(h, 'must', {}, { alone: true }) : null)],
   ['{habit}', ({ habit: h }) => ({ bare: true, follows: (d) => (d.said && !d.alone && h.known && !(d.said.who?.only) ? custom(h, d.said.mode, d.said.who) : null) })],
   ['{subj} (now)? {habits}', ({ subj: s, habits: h }) => (s.no ? custom(h, 'ban', s) : s.every ? custom(h, 'must', s) : null)],
-  // "give the poor a loaf every day", "bakers must give one bread to poor people each morning"
+  // what stands before a bare "give" was "the town". "Give the poor a loaf every day", "bakers must give one bread to poor people each morning"
   ...['give {folk:to} (a|an|one|{n}) {thing}', 'give (a|an|one|{n}) {thing} (away|free|for free|for nothing)? to {folk:to}'].map((p) => [`({subj} {mode})? ${p} (each|every|a|per) (day|morning|evening|afternoon|week)`,
-    ({ subj: s, mode: m, to, n, thing: t }, i, j, T) => (!to.who || !all(t.obj, WARES) || (s && (s.no || s.only || m.m !== 'must')) ? null :
+    ({ subj: s, mode: m, to, n, thing: t }, i, j, T) => (!to.who || (!s && T[i].b - T[i].a > 5) || !all(t.obj, WARES) || (s && (s.no || s.only || m.m !== 'must')) ? null :
       noted({ mode: 'must', rules: [{ do: 'require', act: 'give', obj: t.obj, ...omit(s ?? {}, 'every', 'each', 'shop', 'age'), to: to.who, amt: { n: n ?? 1, unit: 'item', per: T[j - 1].w === 'week' ? 'week' : 'day' } }], subject: true },
         /^(?:morning|evening|afternoon)$/.test(T[j - 1].w) ? `I count by the day, and not by the ${T[j - 1].w}.` : ''))]),
   // no ware of the town's: the buckets are not meant

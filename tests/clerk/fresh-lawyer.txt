@@ -105,7 +105,7 @@ No shop need open on Sunday, but any that wishes to may. | ?
 Whosoever catches a fish shall throw back the second. | ?
 The tavern shall never close. | require open who=tavernkeeper h=6-18 ; require open who=tavernkeeper h=18-6
 The more a man earns, the more he shall pay. | ?
-Two shillings a rat, but nothing for mice. | bounty surrender rat amt=2c || bounty kill rat amt=2c || bounty catch rat amt=2c
+Two shillings a rat, but nothing for mice. | ?
 Let the fine for lying be a shilling a lie. | ban custom words="lie" pen=fine:1 || ban custom words="tell lies" pen=fine:1
 Killing rats is no longer rewarded, though it is still encouraged. | repeal do=bounty obj=rat
 Tax nobody on Sunday. | ?

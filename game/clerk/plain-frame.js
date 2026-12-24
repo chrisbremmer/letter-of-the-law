@@ -4,6 +4,7 @@
 // compares it with the law, so that nothing is lost here in silence. A line may only change how a thing is said, and never what.
 import { doing, plural, undo } from './literal.js';
 
+const OBJ_WORDS = /^(?:bread|cake|ale|gin|beer|fish|cloth|wood|water|milk|cheese|medicine|food|goose|rat|cat|gull)s?$/i;
 const FOLK = '(?:any ?one|any ?body|every ?one|every ?body|people|all persons|persons?|those|citizens?)', MODAL = '(?:must|shall|should|will|has to|have to|is to|are to)', MAY = '(?:may|can|could)';
 const SPAN = '(day|week|month|year)', PART = { half: 50, third: 33, quarter: 25, fifth: 20, tenth: 10, twentieth: 5, hundredth: 1 }, TIMES = { one: 'once', two: 'twice', 1: 'once', 2: 'twice' };
 /** Before an order, and none of its business. */
@@ -34,6 +35,7 @@ const FRAMES = [
   [/^((?:on \w+ )?)((?:the |all |every )?\w+) no (open|sell|work|drink|eat|fish|buy|sing|dance|shout|smoke|gamble|fight|play|enter|pay|sleep|talk)\b(.*)$/i, (a, on, who, v, rest) => `${who} may not ${v}${rest}${on ? ` ${on.trim()}` : ''}`],
   // so many each morning are so many a day
   [/\b(one|two|three|four|five|a|an|\d+) ([a-z]+)( .+?)? (?:each|every) (morning|evening|afternoon)$/i, '$1 $2$3 a day in the $4'],
+  [/^(?:any ?one|any ?body|every ?one|people|those|whoever|if you)(?: who)? borrows?\b.*\b(?:(?:no|zero|without(?: any)?) interest|same amount|exactly what|only what|nothing (?:more|extra)|not a (?:penny|coin) more)\b.*$/i, 'nobody may lend at more than 0 percent'],
   [/^(?:at |with |for )?no interest(?: (?:of any kind|whatsoever|at all|on (?:any )?loans?|may be (?:charged|asked)|is (?:charged|allowed)))*$/i, 'nobody may lend at more than 0 percent'],
   // a nap is a noun as often as a verb
   [/^(?:it is )?(?:nap|siesta)[- ]?time[a-z :]*? (\d+) ?(?:pm)?(?: ?- ?| to | and | till? )(\d+) ?(?:pm)?$/i, 'everyone must sleep from $1pm to $2pm'],
@@ -52,6 +54,11 @@ const FRAMES = [
   [/\bto the (?:crown|state|king|queen)\b/i, 'to the town'],
   [/^(?:work|the work(?:ing)? week|a work(?:ing)? week|the week) (?:is|has|shall be|lasts|should be|must be) (?:only |at most |just )?(\w+) (?:work(?:ing)? )?days(?: (?:a|per) week| long)?$/i, 'nobody may work more than $1 days a week'], [/^(?:a |the )?(\w+)[- ]day (?:work(?:ing)? )?week(?: for (?:all|everyone))?$/i, 'nobody may work more than $1 days a week'],
   [/^(?:if|when(?:ever)?) (?:you|u) ?(?:'re|’re|re|are) (.+?),? (?:you|u) owe (.+)$/i, 'anyone who is $1 must buy $2'], [/^(?:if|when(?:ever)?) (?:you|u) (.+?),? (?:you|u) owe (?=every|me |the )(.+)$/i, (_, deed, what) => `anyone who ${third(deed)} must buy ${what}`],
+  // a false name is what he can see of a lie about goods
+  [/^(nobody|no ?one|\w+) (may|may not|must not|can not|cannot|can|shall|shall not) (?:call|sell|pass off|label|name) (?:any |a |an )?(\w+) (?:as )?(?:a |an )?(bread|cake|ale|gin|beer|fish|cloth|wood|water|milk|cheese|medicine)$/i, (all, who, may, a, b) => (OBJ_WORDS.test(a) && a.toLowerCase() !== b.toLowerCase() ? `${who} ${may} sell ${a} under a false name` : all)],
+  [/^(nobody|no ?one|\w+) (may|may not|must not|can not|cannot|can|shall|shall not) (?:lie|tell lies|cheat|mislead (?:anyone|people|customers)) about (?:what (?:they|he|she|you) (?:sells?|are selling|is selling)|(?:their|the|his|her|your) (?:goods|wares))$/i, '$1 $2 sell goods under a false name'],
+  [/\blet (?:a |an |any |the |their )?(rat|goose|geese|dog|cat|pig|hen|chicken|rats|dogs|cats|pigs|hens|chickens)s? go(?: free)?$/i, 'let $1 loose'],
+  [/^no (?:hitting|punching|slapping|brawling)(?: (?:people|anyone|anybody|each other|one another|others))?$/i, 'no fighting'],
   // the magistrate's own purse is the town's
   [/^(every ?one|every ?body|people|you|you all|all|each person) (?:(?:must|has to|have to|should|shall|will|got to) )?(?:give|gives|pay|pays|owe|owes|hand|hands) (?:me|us) (.*(?:coins?|shillings?|pence|bob|quid).*)$/i, 'everyone must pay $2'],
   [/\b((?:(?:must|has to|have to|should|shall|will) )?(?:gives?|pays?|owes?)) me (?=(?:\d|an? |one |two |three |five |ten |half )(?:\S+ )?(?:coins?|shillings?|pence|percent|bob|quid)\b)/gi, (a, v) => `${/s$/.test(v) ? 'pays' : 'must pay'} the town `],

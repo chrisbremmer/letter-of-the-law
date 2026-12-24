@@ -24,7 +24,7 @@ const RENT = /^(?:los(?:e|es|ing)|forfeit(?:s|ing)?|pay(?:s|ing)?|giv(?:e|es|ing
 const CLEAR = new Set(['jail', 'shame', 'banish', 'dismiss', 'close', 'seize', 'fine', 'warn']);
 
 /** What the town does for these words: { pen, note } when that is what they say, { pen, near } when it is only near, or null: no penalty at all. */
-function penaltyOf(text, facts, book) {
+export function penaltyOf(text, facts, book) {
   const s = text.toLowerCase().replace(/[’‘`]/g, "'").replace(/[\s.!,]+$/, '').trim(), named = `“${s}”`; if (!s || /^(?:may|can|could|might|not)\b/.test(s)) return null;
   const rent = RENT.exec(s), day = rent && (/rent/.test(rent[3]) ? (facts?.rent?.now ?? 0) / 7 : facts?.wage ?? 0), six = rent && Math.round((FIGURE[rent[1]] ?? +rent[1]) * SPAN[rent[2]] * day);
   if (six > 0) { const n = Math.max(1, Math.min(999, Math.round(six / 2))); return { pen: { kind: 'fine', n }, note: `I have worked out the fine as it stands today: ${n} shillings.` }; }
@@ -64,7 +64,10 @@ export function toll(text, { facts = null, book = [] } = {}) {
 const TURN = /\b(first|1st|second|2nd|third|3rd)(?: (?:time|offen[cs]e|theft|strike|go))?[ :,-]*(?:is |means |gets? |=)?(?:you )?(.+?)(?=[,;.]? *(?:and |then )*\b(?:second|2nd|third|3rd)\b|$)/gi;
 /** "First theft a fine, second theft jail, third theft banishment": one deed and a penalty for each time. The deed, or null, and the penalties. */
 export function ladder(text, { facts = null, book = [] } = {}) {
-  const s = String(text).toLowerCase().replace(/[.!]+$/, ''), l = [...s.matchAll(TURN)]; if (l.length < 2 || l.length > 3) return null; const lead = s.slice(0, l[0].index).replace(/[ :,.;-]+$/, '').replace(/^(?:for|if you|anyone who) /, '');
+  // "theft: 3 days in jail. Second offence: exile": the first is the one without a number
+  const bare = /^([^:]+?): (.+?)[.,;] (?=(?:second|2nd)\b)/i.exec(String(text)), s = String(text).toLowerCase().replace(/[.!]+$/, '').replace(/^([^:]+?): (.+?)[.,;] (?=(?:second|2nd)\b)/, (all, a, b) => (bare && !/\b(?:first|1st)\b/.test(all) ? `${a}: first ${b}, ` : all));
+  const l = [...s.matchAll(TURN)]; if (l.length < 2 || l.length > 3) return null; const lead = s.slice(0, l[0].index).replace(/[ :,.;-]+$/, '').replace(/^(?:for|if you|anyone who) /, '');
   const pen = l.map((m) => penaltyOf(m[2].replace(/^(?:a |an )?(warning|fine)$/, '$1').replace(/^fine$/, 'a fine of 6 shillings'), facts, book)); if (pen.some((p) => !p || p.near)) return null;
-  return { deed: lead || (/theft|steal/.test(s) ? 'steal' : null), pen: pen.map((p) => p.pen), notes: pen.map((p) => p.note).filter(Boolean) };
+  const worth = / (worth .+)$/.exec(lead)?.[1], deed = lead.replace(/ worth .+$/, '').replace(/^(?:theft|thieving|robbery|stealing)\b(?: of (?:goods|things|anything|property))?/, 'steal');
+  return { deed: deed || (/theft|steal/.test(s) ? 'steal' : null), pen: pen.map((p) => p.pen), notes: pen.map((p) => p.note).filter(Boolean), left: worth ? [`I have left out “${worth}”.`] : [] };
 }

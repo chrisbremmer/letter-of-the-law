@@ -64,7 +64,7 @@ only the mayor can wear a hat | ban wear hat un.who=magistrate
 no shoes in the house | ban custom words="wear shoes in the house"
 everyone wears pants on their head | require custom words="wear pants on their head"
 mandatory nap at 2pm | require sleep h=14-16 || require sleep h=14-15
-4 day work week | ban work d=fri,sat,sun
+4 day work week | ban work d=fri,sat,sun || cap work amt=4t/week
 nobody works more than 8 hrs a day | cap work amt=8h/day
 minimum wage 5 shillings | floor pay amt=5c || floor pay amt=5c/day || floor pay amt=5c/week
 no kids working | ban work who=child

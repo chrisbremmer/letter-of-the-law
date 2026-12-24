@@ -67,6 +67,14 @@ function conditioned(text, book) {
   return [];
 }
 
+/** "Unless they are ill or older than 65": the half the town can see, and the other half named. */
+function either(text, book) {
+  const m = /^(.+?),? (unless|except if|except when|if|when) (they|you|he|she|people|someone)(?: are| is|'re|’re|re) ([^,]+?),? or (?:(?:they|you|he|she|people|someone)(?: are| is|'re|’re|re) )?([^,]+)$/i.exec(text); if (!m) return [];
+  for (const [x, y] of [[m[5], m[4]], [m[4], m[5]]]) for (const by of [' are', '']) { const r = reading(`${m[1]} ${m[2]} ${m[3]}${by} ${x}`, book);
+    if (r && !r.left.length && r.rules.some((q) => q.unless || q.if || q.is || q.un)) return [{ rules: r.rules, changes: [], left: [`I have left out “${y}”.`], guesses: r.guesses, read: true }]; }
+  return [];
+}
+
 // ---- two orders in one sentence ------------------------------------------------------------------------------------------------------
 const SPLIT = /\s*(?:[,;.]\s*(?:and|but|then|also|plus)?|\s(?:and|but|then|plus|while)(?: also)?)\s+/gi;
 /** "Nor anyone buying for them", "and spit in the street": the second clause shares the verb, or the ban, of the first. It never becomes an order. */
@@ -126,7 +134,7 @@ const AGAIN = [
   [/\btax (\w+) at (?=\d|a |one |two )/gi, 'tax $1 '], [/\b(shillings?|coins?|pence) (?:each|apiece|a head|per head)$/i, '$1'],
   [/^(\w+ing)\b(.*?) (?:costs?|is|will cost|shall cost) (?=(?:a |an |\d|one |two |three |five |ten |half )(?:\w+ )?(?:shillings?|coins?|pence|penny|bob|quid|sixpence|fine)\b)/i, 'anyone caught $1$2 pays '],
   [/\bexports? of\b/gi, 'exporting'], [/\bimports? of\b/gi, 'importing'], [/\b(?:the )?sales? of\b/gi, 'selling'], [/\b(?:the )?theft of\b/gi, 'stealing'], [/\b(?:the )?([a-z]+ing) of (?=[a-z])/gi, '$1 '],
-  [/\b(?:in (?:the )?(?:winter|summer|spring|autumn)|throughout (?:the )?\w+)\b/gi, ''], [/,? (?:but not|even if|even when|not counting|not including) .+$/gi, ''], [/\b(?:goose|duck|hens?|chicken)['’]?s? eggs?\b/gi, 'eggs'], [/\b(?:half|twice) there\b/gi, 'half their'], [/\b(per|a|every) (?:mug|tankard|cup|jug)\b/gi, 'per pint'],
+  [/\b(?:in (?:the )?(?:winter|summer|spring|autumn)|throughout (?:the )?\w+)\b/gi, ''], [/,? (?:but not|even if|even when|not counting|not including|including (?:those|the ones|any|anyone|people|every\w*)) .+$/gi, ''], [/\b(?:goose|duck|hens?|chicken)['’]?s? eggs?\b/gi, 'eggs'], [/\b(?:half|twice) there\b/gi, 'half their'], [/\b(per|a|every) (?:mug|tankard|cup|jug)\b/gi, 'per pint'],
 ];
 /** The same again with a word or two of the town's: [reading]. A season is left out, and he says so. */
 function again(text, book) {
@@ -146,7 +154,7 @@ const KIND = new RegExp(`^(?:the town (?:will |shall |must )?(?:gives?|pays?|han
   + '([a-z]+(?: of [a-z]+)?),? (?:for|to|in return for) (.+)$', 'i');
 export function inKind(text, book) {
   const steps = ladder(text, { book }), deed = steps?.deed && plain(`nobody may ${steps.deed.replace(/^(?:no|nobody may|do not|don't) /, '').replace(/^\w+/, (w) => doing(w) ?? w)}`, { book })?.options;
-  if (deed?.length === 1 && deed[0].rules.length === 1 && deed[0].rules[0].do === 'ban') { const rules = [{ ...deed[0].rules[0], pen: steps.pen }]; if (!validateRule(rules[0]).length) return { ...deed[0], rules, guesses: [...deed[0].guesses, ...steps.notes], read: true, steps: true }; }
+  if (deed?.length === 1 && deed[0].rules.length === 1 && deed[0].rules[0].do === 'ban') { const rules = [{ ...deed[0].rules[0], pen: steps.pen }]; if (!validateRule(rules[0]).length) return { ...deed[0], rules, left: [...deed[0].left, ...steps.left], guesses: [...deed[0].guesses, ...steps.notes], read: true, steps: true }; }
   const m = KIND.exec(bareOf(text)); if (!m || /\b(?:coins?|shillings?|pence|sixpences?|penny|bob|quid|tax|fine|licen[cs]e|day|week|percent)\b/.test(m[2])) return null;
   const good = PAID_IN[m[2]] ?? nounsIn(m[2]).at(-1)?.key; if (!OBJ[good]?.goods || BEASTS.has(good)) return null;
   const to = m[3].replace(/^(?:every ?one|any ?one|every ?body|any ?body|whoever|people|those|the person|each person)(?: who| that)? /, 'anyone who ');
@@ -211,9 +219,11 @@ export function guess(text, { book = [], facts = null } = {}) {
   // "anyone who owns more than one house must give one away": the deed may be one of the town's own, but what is to be done about it comes first
   const late = []; for (const w of words) if (w.deed) { const r = reading(`nobody may ${w.words}`, book); if (r && !r.rules.some(WORDY)) (words.some((y) => !y.deed) ? late : near).push({ ...r, left: [...r.left, 'It forbids it. What you would have them do about it is not in it.'], read: true }); }
   near.push(...[inKind(text, book)].filter(Boolean), ...dear(text), ...cheap(text), ...rested(text));
-  const rent = rentless(text, book); near.push(...rent, ...forfeit(text, facts, book), ...conditioned(text, book), ...again(text, book), ...(rent.length ? [] : halves(text, book))); if (!near.length) near.push(...deeds(text));
+  const rent = rentless(text, book); near.push(...rent, ...forfeit(text, facts, book), ...either(text, book), ...conditioned(text, book), ...again(text, book), ...(rent.length ? [] : halves(text, book))); if (!near.length) near.push(...deeds(text));
   // an order too long for one line, in two that share the deed
-  const long = words[0]; if (long && !long.may && long.left.some((x) => /leaves out/.test(x))) { const two = twain(long.said); if (two) words.unshift({ ...long, rules: two.map((w) => ({ ...long.rules[0], words: w })), left: long.left.filter((x) => !/leaves out/.test(x)), both: true, words: two.join(' ') }); }
+  // an order in two halves is two orders; a ban in two halves would forbid far more
+  const long = words[0];
+  if (long && !long.may && long.rules[0].do !== 'ban' && long.left.some((x) => /leaves out/.test(x))) { const two = twain(long.said); if (two) words.unshift({ ...long, rules: two.map((w) => ({ ...long.rules[0], words: w })), left: long.left.filter((x) => !/leaves out/.test(x)), both: true, words: two.join(' ') }); }
   if (!near.length) near.push(...late);
   if (fun) {
     const everyone = fun.everyone ? literal(text.replace(/\b(?:i|me|myself|the (?:magistrate|mayor))\b/i, 'everyone')) : [];

@@ -53,7 +53,7 @@ Employers shall give every worker Saturday off. | ban work d=sat || ban work who
 No dog may enter the market. | ban own dog at=market || ban custom at=market words="bring a dog"
 The town shall buy no more rats. | repeal do=bounty obj=rat
 Eggs are to cost no more than two shillings a dozen. | ?
-No ship may leave the harbour on a Sunday. | ban leave d=sun || ban custom d=sun words="leave the harbour"
+No ship may leave the harbour on a Sunday. | ban leave d=sun || ban custom d=sun words="leave the harbour" || ban custom d=sun words="let a ship leave the harbour"
 Whoever insults the magistrate shall pay twenty shillings. | ban insult to=magistrate pen=fine:20
 Nobody is to be paid less than two shillings a day. | floor pay amt=2c/day
 Newcomers pay no tax for their first month. | ?

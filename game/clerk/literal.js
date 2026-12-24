@@ -81,7 +81,7 @@ const SHORTER = [
   // "hit, kick, push or otherwise hurt": the last has the others in it
   [/^(?:\w+, )+\w+,? or (?:otherwise |in any (?:other )?way )(?=\w+ )/, ''], [/\b(\w+), (\w+),? or \w+ (?=in any way)/g, '$1 '],
 ];
-const JOINT = /^(?:at|in|on|to|for|from|with|by|of|so|until|till|because|and|or|nor|without|during|as|like|that|which|who|whose|except|unless|if|when|whenever|but|while|after|before|within|near|over|under|into|including|between)$/, OPEN = /^(?:a|an|the|any|every|each|no|not|their|his|her|its|your|my|our|some|then|be|is|are|there|has|have|it|they|he|she|you)$/;
+const JOINT = /^(?:at|in|on|to|for|from|with|by|of|so|until|till|because|and|or|nor|without|during|as|like|that|which|who|whose|except|unless|if|when|whenever|but|while|after|before|within|near|over|under|into|including|between)$/, OPEN = /^(?:a|an|the|any|every|each|no|not|their|his|her|its|your|my|our|some|then|be|is|are|there|has|have|it|they|he|she|you|those|these)$/;
 /** Where a phrase may be cut off, and what stands before it still be English: never inside "between ten and noon", nor after "except". */
 function seams(w) {
   const o = []; let span = false; for (let i = 0; i < w.length; i++) { const x = w[i].replace(/,$/, ''), was = (w[i - 1] ?? '').replace(/,$/, ''), and = span && x === 'and'; if (x === 'between') span = true; else if (and) span = false;

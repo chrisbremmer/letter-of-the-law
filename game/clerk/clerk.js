@@ -13,6 +13,7 @@ import { toll } from './penalty.js';
 import { account, leftOut } from './account.js';
 import { skim } from './plain-skim.js';
 import { against, astray, fated, guess, inKind } from './guess.js';
+import { mended } from './mends.js';
 import { goal, safe } from './goals.js';
 import { clean, faults, slippery } from './check.js';
 import { isVerb } from './literal.js';
@@ -205,7 +206,7 @@ const SAY = {
     cannot: 'I cannot enforce that. I can enforce these.', words: 'I have no law for that. I can write down your own words, and count.',
   // more than one reading, or none he would swear to: the player is asked
   two: 'This can be read more than one way. I would rather ask.', doubt: 'I am not certain of this one. Which of these did you mean?',
-    near: 'I cannot enforce that to the letter. This is as near as I can come.',
+    near: 'I cannot enforce that to the letter. This is as near as I can come.', already: 'That is the law already. I can change it.',
   missing: 'I cannot put all of this in the law, and what is missing matters. Is this what you meant?', penalty: 'The town has no such penalty. I can offer the nearest.',
   half: 'I can enforce only a part of this. The rest I have written beside it.',
   change: 'I found the law. I cannot make that change to it.', noLaw: 'I find no law like that in the book. I can strike out one that is in it.',
@@ -302,7 +303,7 @@ export function createClerk({ runs, translate, facts, trouble = () => {} }) {
       return q;
     }
     /** What the law on the sheet has lost of the text, or added to it. */
-    const audit = (m, text) => account(text, [...m.runs, ...m.rules], [...m.parts.flatMap((x) => Object.values(x)), ...m.left, ...m.guesses].join(' '), m.guesses.some((g) => /names no fine/.test(g)));
+    const audit = (m, text) => account(text, [...m.runs, ...m.rules], [...m.parts.flatMap((x) => Object.values(x)), ...m.left, ...m.guesses, ...m.changes.flatMap((c) => findLaws(c.find ?? {}, book).map((l) => l.text))].join(' '), m.guesses.some((g) => /names no fine/.test(g)));
     /** What the engine would run for this rule, or null. */
     function enact(rule) {
       if (validateRule(rule).length || !runs(rule).ok) return null;
@@ -453,6 +454,13 @@ export function createClerk({ runs, translate, facts, trouble = () => {} }) {
         [...o, ...offers(HOUSE.map(open), typed, 'offer', { not: o.map((x) => x.text), n: 3 - o.length })];
       return { status: 'nothing', typed, ...NOTHING, say, offers: o, source: 'shelf' };
     }
+    /** The law that says this already, or null. */
+    const already = (m) => { const same = (l) => !l.asleep && l.rules.length === m.rules.length && m.rules.every((r) => l.rules.some((q) => J(canon(q)) === J(canon(r))));
+      if (m.rules.length) return m.changes.length ? null : book.find(same) ?? null; const [c] = m.changes; return m.changes.length === 1 && c.op === 'amend' && !m.runs.length ? findLaws(c.find, book)[0] ?? null : null; };
+    /** What else could be done with a law that stands. */
+    const changed = (l) => { const r = l.rules[0], a = r.amt, id = { id: l.id }, half = a && (a.unit === 'coin' || a.unit === 'sixpence') && !(a.unit === 'sixpence' && a.n < 2) && (a.unit === 'coin' && a.n % 2 ? { ...a, unit: 'sixpence' } : { ...a, n: a.n / 2 });
+      return [...(half && Number.isInteger(half.n) ? [{ changes: [{ op: 'amend', find: id, set: { amt: half } }] }] : []),
+        ...(r.do === 'bounty' && r.act === 'surrender' && !r.that ? [{ rules: [{ ...r, that: 'loose' }], changes: [{ op: 'repeal', find: id }], left: ['I judge a wild one by looking.'] }] : []), { changes: [{ op: 'repeal', find: id }] }]; };
     /** Laws to choose from, each about something the player named. */
     const choose = (typed, said, o, source = 'shelf', say = (said === SAY.cannot || said === SAY.doubt) && o[0]?.sheet?.rules?.length && o[0].sheet.rules.every((r) => r.act === 'custom') ? SAY.words : said) => (o.length ? { status: 'wish', typed, ...NOTHING, say, offers: o, source } : null);
 
@@ -537,12 +545,20 @@ export function createClerk({ runs, translate, facts, trouble = () => {} }) {
         // nothing is lost here in silence. Without the penalty, the person or the condition it is another law, and he asks
         if (spoken && m.rules.length) { const { lost, added, grave } = audit(m, heardAs); m.guesses.push(...added); if (lost.length) m.left.push(leftOut(lost.map((x) => x.words)));
           if (grave || owed?.near) { const o = ask(owed?.near && !grave ? SAY.penalty : SAY.missing, [{ rules: m.rules, changes: m.changes, left: m.left, guesses: m.guesses, read: true, whole: true }, ...own(2), ...others().map((x) => ({ ...x, left: x.lost }))]); if (o) return o; } }
+        // what is on the wall already would change nothing, and cost the week
+        const wall = already(m); if (wall) { const o = choose(typed, SAY.already, offers([...changed(wall), ...fromShelf(keys)], typed, 'offer'), source); if (o) return o; }
         // "every1 gets 100 coins": every week, or only this once?
         const gift = m.rules.length === 1 && m.rules[0].do === 'subsidise' && !m.rules[0].weeks && m.guesses.some((g) => /how often/.test(g));
         if (!m.say) m.say = lead; const law = textOf(m), more =
           [...(gift ? [{ rules: [{ ...m.rules[0], weeks: 1 }], once: true, read: true }] : []), ...others().map((x) => ({ ...x, left: x.lost })), ...fromShelf(keys), ...tickets()];
         return lay(m, typed, source, 'typed', offers(more, typed, 'did', { not: [law], keep: on }));
       };
+      // a reward with a rider, a word about the reward that stands, two whole laws: read whole, before anything reads a part of it
+      const ride = p.foreign || p.drawn ? null : mended(p0.text, { book, facts: F }); if (ride) { const was = [owed, heardAs]; owed = null; heardAs = spoken; const m = make(ride, true);
+        if (m && (!m.dropped || (ride.some && m.rules.length > 1)) && !m.missed) return finish(m, 'reader', () => []); [owed, heardAs] = was; }
+      // the words of a ticket on his desk mean what the ticket means
+      const flat = (x) => wordsIn(x ?? '').join(' '), slip = !ride && (problem.tickets ?? []).findIndex((t) => t.text && flat(t.text) === flat(p0.text)), note = slip >= 0 && slip !== false ? make({ ...tickets()[slip], say: '' }, true) : null;
+      if (note && !note.dropped && !note.missed && !note.left.length) return finish(note, 'pocket', () => []);
       const known = pocket(said, problem.id, book);
       for (const c of [known, known?.or]) { const m = c && make({ ...c, left: known.left, say: known.say });
         if (m && !m.dropped) return finish(m, 'pocket', () => []); }
