@@ -90,7 +90,13 @@ try {
         if (penned.some((x) => x !== 'Stop paying for rats.')) bad('idle: the pen wrote', JSON.stringify(penned));
     await idle.page.click('#read'); await idle.page.waitForTimeout(400);
         const via = await idle.page.evaluate(() => __sheet.game.state.reading?.source); if (via !== 'ticket') bad('idle: read as', via);
-        await idle.ctx.close(); }
+        await idle.ctx.close();
+    // whoever goes to write after the pen has written gets a clean line, by a click and by the keys alone
+    for (const way of ['click', 'keys']) { const late = await open([1280, 800], 'go=writing'); await late.page.waitForTimeout(16000);
+      const had = await late.page.inputValue('#draft'); if (had !== 'Stop paying for rats.') bad('late: the pen wrote', had);
+      if (way === 'click') await late.page.click('#draft'); else await late.page.focus('#draft');
+      await late.page.keyboard.type('No one may sell cake.'); const got = await late.page.evaluate(() => [document.querySelector('#draft').value, __sheet.game.state.draft]);
+      if (got.some((x) => x !== 'No one may sell cake.')) bad(`late: written after the pen, by ${way}`, JSON.stringify(got)); await late.ctx.close(); } }
 } catch (e) { bad('stopped:', String(e)); } finally { await browser.close(); await srv.close(); }
 console.log(faults.length ? [...new Set(faults)].join('\n') : 'clean'); console.log(`SHEET ${kind} ${faults.length} faults`);
     process.exitCode = faults.length ? 1 : 0;

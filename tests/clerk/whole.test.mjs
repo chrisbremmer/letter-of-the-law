@@ -25,11 +25,24 @@ All dogs must be on a lead, including those without an owner | keep dogs on a le
 nobody may drink ale if they are ill | ale.*ill
 Nobody may take anything that belongs to another person without asking first and getting a yes | without asking first”.*leaves out “and getting a yes” ! “take anything that belongs to another person”
 Let no loaf go for under three pence nor over six. | bread for more than sixpence ! over 6
+nobody may drink in the street unless it is a festival | drink in the street, except on festival days
+sailors can only drink if they pay first | Sailors may not do this: “drink unless they pay first”
+no gambling except on fridays, and never with children | gamble, except on Fridays.*“gamble with children”
+no dogs in the bakery unless they are on a lead | have dogs in the bakery unless on lead
+everyone must say please, and thank you too | say please.*left out “thank you”
+you can't fire someone for being ill | fire someone for being ill ! light
+nobody may own more than they can carry | . ! figure of one
+no more than two drinks each, and none for sailors | more than two drinks.*Sailors may not buy drink
+if the harbour is closed fishers get 3 shillings a day | three shillings a day.*left out “if the harbour is closed”
+No boat may leave the harbour after dark unless it carries a lantern | after dark unless it carries lantern
+no one under 16 may buy ale, except with a parent | under 16.*left out “except with a parent” ! “buy ale except with a parent”
+A master may not beat his apprentice, whatever he has done | beat his apprentice if a master”.*leaves out “whatever he has done”
 Bread is illegal. Toast is fine. | sell bread.*left out “Toast is fine”
 Laughing at a funeral is compulsory but only at the good bits. | funeral”.*left out “at the good bits”
 Wages are doubled! Prices are tripled! | wages.*left out “Prices are tripled”`);
 check('the act before a threat is banned, and the threat is the penalty', `
 no hitting | No one may fight
+litter once and you clean the street for a week | dump rubbish.*seven days of town work ! once
 steal and you go to jail | No one may steal.*jail
 kick a dog and you pay 5 shillings | No one may.*kick a dog.*five shillings
 if you lie you have to pay a shilling | lie.*one shilling
@@ -42,10 +55,15 @@ nobody goes hungry | must give food away
 rent is illegal | charge any rent
 no more poor people | town pays the poor
 no landlords | let houses
-double all fines | No one may steal. Fine: 40`);
+double all fines | No one may steal. Fine: 40
+abolish the police | Constables may not live here
+everyone should be equal | pays the poor a tenth`);
 check('what is only allowed is not ordered or forbidden', `
 people can stay up late | . ! ^No one may be awake
 nobody has to work | forc|make|may ! ^Everyone must work
+people who are ill do not have to work, but must stay at home | home when sick.*Nobody has to work as it is ! No one may do this: “work
+if it rains nobody has to work | make anyone work if it rains ! “work if it rains”
+those who are old need not work | make those who are old work
 nobody needs to wear shoes | shoes ! ^No one may do this: “wear shoes”`);
 check('ordinary measures', `
 people may work at most 4 days a week | No one may work more than four times a week

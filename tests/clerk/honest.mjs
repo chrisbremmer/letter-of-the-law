@@ -182,7 +182,8 @@ export function unbound(text, r) {
   // "if you steal you go to jail": the condition is the offence, once a penalty stands there that is not his own usual fine
   const pen = (r.parts ?? []).some((p) => p.fine && !/^fine: six shillings/i.test(p.fine));
   const low = String(text).toLowerCase().replace(/[’‘]/g, "'"), shown = told(r).toLowerCase(), out = [];
-  if (/\b(?:unless|except|excluding|apart from|other than|but not|without)\b/.test(low) && !/cost of|\b(?:unless|except|left out|leaves? out|without|licence|only|not cover|all but|(?:have|has|keep|own) no)\b/.test(shown)) out.push('exception');
+  // "fish, but not in the harbour" is held by a ban
+  if (/\b(?:unless|except|excluding|apart from|other than|but not|without)\b/.test(/\bno one may\b/.test(shown) ? low.replace(/\bbut not\b/g, ' ') : low) && !/cost of|\b(?:unless|except|left out|leaves? out|without|licence|only|not cover|all but|(?:have|has|keep|own) no)\b/.test(shown)) out.push('exception');
   if (!pen && /\b(?:if|when|whenever|while|until|after|before|as long as|once (?!a\b|every))\b/.test(low) && !/\b(?:if|when|whenever|while|until|till|after|before|from .+ to|left out|leaves? out|for (?:each|every)|who|weeks?|during|on (?:mon|tues|wednes|thurs|fri|satur|sun)|stealing|drunk|owe|more than|at .+ o|on sundays|charge|cost)\b/.test(shown)) out.push('condition');
   return out;
 }

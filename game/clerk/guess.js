@@ -81,6 +81,9 @@ const SPLIT = /\s*(?:[,;.]\s*(?:and|but|then|also|plus)?|\s(?:and|but|then|plus|
 function shared(a, b0, how, x) {
   const m = /^(.+?) (?:(?:must|may|can|shall|should|will|do|does) not|cannot|can't|won't|don't|mustn't|cant|dont|may never|must never) (?:be )?(\S+)/i.exec(a) ?? /^(nobody|no ?one|no \w+) (?:may|can|must|shall|should|will) (\S+)/i.exec(a);
   const no = /^(?:nobody|no\b)/i.test(m?.[1] ?? 'nobody') ? 'nobody may' : `${m[1]} may not`, ban = x.rules.length > 0 && x.rules.every((r) => r.do === 'ban'), nor = /^(?:nor|neither|or)\b/i.test(b0) || /nor$/i.test(how.trim()), b = b0.replace(/^(?:nor|neither|or) /i, '');
+  // "no gambling except on Fridays, and never with children"
+  const deed = /^(?:no|ban|stop) (\w+ing)\b/i.exec(a)?.[1] ?? (m && m[2]), never = /^(?:never|not) ((?:with|in|on|at|near|after|before|for|to|from|during) .+)$/i.exec(b0); if (ban && never && deed) return /ing$/i.test(deed) ? `no ${deed} ${never[1]}` : `${no} ${deed} ${never[1]}`;
+  const none = /^none (?:for|to) (?:the |any )?([a-z ]+)$/i.exec(b0), thing = none && OBJ[[].concat(x.rules[0]?.obj ?? [])[0]]; if (thing) return `${none[1]} may not buy ${thing.many ?? thing.one}`;
   if (!ban && !nor) return null; if (/^(?:no|ban|stop) \w+ing\b/i.test(a) && /^\w+ing\b/i.test(b)) return `no ${b}`; if (isVerb(b.split(' ')[0].toLowerCase())) return /[.;]|but|then/i.test(how) || /\b(?:must|has to|have to|should|shall)\b/i.test(b) ? null : `${no} ${b}`;
   return nor && m && !/\b(?:must|may|can|shall|should|is|are)\b/i.test(b) ? `${no} ${m[2]} ${b}` : null;
 }
@@ -91,6 +94,9 @@ function row(text, book) {
   return [{ rules: o.map((x) => x.rules[0]), changes: [], left: o.flatMap((x) => x.left.filter((y) => !/^I count who/.test(y))), guesses: o.flatMap((x) => x.guesses), read: true, both: true }];
 }
 function halves(text, book) {
+  // what nobody has to do is no law: "the ill do not have to work, but must stay at home"
+  const eased = /^(.+?) (?:(?:do|does)(?: not|n't|nt) (?:have|need) to|need not) ([^,.;]+)[,.;]? (?:but|and) (?:they )?((?:must|have to|has to|should|may not|cannot) .+)$/i.exec(text), rest1 = eased && `${eased[1]} ${eased[3]}`;
+  if (eased) { const x = reading(rest1, book), l = x && !x.left.length ? x : literal(rest1, hoursOf(book))[0]; return l ? [{ ...l, left: [...l.left, `Nobody has to ${eased[2]} as it is.`], read: true, both: true, rest: rest1 }] : []; }
   const all = row(text, book); if (all.length) return all;
   const out = []; for (const m of text.matchAll(SPLIT)) { const a = text.slice(0, m.index).trim(), b0 = text.slice(m.index + m[0].length).trim(); if (a.split(' ').length < 2 || b0.split(' ').length < 2) continue;
     // "no one goes hungry. If you have extra food give it away": the aim gets a law that serves it

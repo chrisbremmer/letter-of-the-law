@@ -2,13 +2,13 @@
 // bread", and he says that he has left out "stale". It is only ever offered, never sealed. A word that turns a law round, a sum and an
 // exception are never covered: then he has not understood it.
 import { plain } from './plain.js';
-import { tokens } from './plain-words.js';
+import { PEOPLE, tokens } from './plain-words.js';
 import { isKnown } from './plain-spelling.js';
 
 const KEEP = new Set(`not no nobody never none only unless except without but nor neither if until every each all more less than least most free compulsory
   forbidden illegal allowed banned repealed and or may must shall should can will do need stop end ban forbid`.split(/\s+/));
 const LITTLE = new Set('a an the of in on at to for by with from into their his her your our my its this that these those some any'.split(' '));
-const MOST = 30;
+const MOST = 30, WHO1 = new Set([...PEOPLE.flatMap(([, l]) => l), 'everyone', 'nobody', 'town']);
 /** Readings of a text with one stretch of it left out, the shortest stretch first: { rules, changes, left, guesses }. */
 export function skim(text, { book = [], halves = false } = {}) {
   const T = tokens(text); if (!T || T.length < 3 || T.length > 30) return []; const spans = [];
@@ -17,6 +17,8 @@ export function skim(text, { book = [], halves = false } = {}) {
   T.forEach((t, i) => { if (!/^(?:that|which|unless|except|if|when|while|though|although|in|with|without|for|to|on|from|by|of|as|like|so|again)$/.test(t.w)) return;
     for (let j = i + 2; j <= T.length; j++) { const end = j === T.length || T[j].stop; if (!end && !END.test(T[j].w)) continue; const l = T.slice(i, j); if (T.length - l.length < 2 || l.some((x) => x.w[0] === '#' && !/^(?:that|which|unless|if|when)$/.test(t.w)) ||
       (/^(?:in|with|for|to|on|from|by|of|as|like)$/.test(t.w) && l.some((x) => KEEP.has(x.w)))) break; spans.push({ a: l[0].a, b: l.at(-1).b, n: 0.5 + l.length / 20 + (/^(?:unless|except|without)$/.test(t.w) ? 0.5 : 0) }); if (end) break; } });
+  // "if the harbour is closed fishers get 3 shillings": the condition ends where somebody else begins
+  if (/^(?:if|when|while|whenever)$/.test(T[0].w)) for (let j = 3; j < T.length - 1; j++) if (WHO1.has(T[j].w)) { spans.push({ a: T[0].a, b: T[j - 1].b, n: 0.4 }); break; }
   // one of two orders: "stop paying for rats and make the sea quiet"
   T.forEach((t, i) => { if (i < 2 || i > T.length - 3 || !(t.stop || t.w === 'and' || t.w === 'but')) return; const k = T[i + 1].w === 'and' || T[i + 1].w === 'but' ? i + 2 : i + 1;
     if (!T.slice(i, i + 3).some((x) => /^(?:not|unless|except)$/.test(x.w))) spans.push({ a: t.a, b: T.at(-1).b, n: 2 }); spans.push({ a: T[0].a, b: T[k - 1].b, n: 2.1 }); });

@@ -33,7 +33,7 @@ const KIN = [['landlord', 'rent', 'house', 'evict', 'raise'], ['tenant', 'rent',
   ['tavernkeeper', 'tavern'], ['tavern', 'tavernkeeper'], ['bakery', 'baker', 'bread'], ['shop', 'shopkeeper', 'open'], ['market', 'open'], ['street', 'loiter', 'enter'], ['harbour', 'docks', 'import', 'export'], ['docks', 'harbour', 'import', 'export'], ['guard', 'patrol'], ['musician', 'music'], ['beggar', 'beg'], ['house', 'home', 'household', 'loiter', 'live', 'sleep', 'rent'],
   ['boat', 'import', 'export', 'moor'], ['rubbish', 'dump', 'clean'], ['fire', 'light'], ['water', 'bucket'], ['coin'], ['unemployed', 'idle'], ['weapon', 'fight'], ['drink', 'tavern', 'tavernkeeper'], ['net', 'fish'], ['child', 'age'], ['adult', 'child'], ['elder', 'age'], ['goods', 'sell', 'buy', 'steal', 'open', 'shopkeeper'], ['square', 'market']].map(([k, ...l]) => [k, new Set(l)]);
 /** The same said by a lawyer, or by somebody whose first language is another: what the law must hold for it to be there. */
-const ALIAS = Object.entries({ hitting: 'fight', punching: 'fight', slapping: 'fight', brawling: 'fight', exile: 'banish', exiled: 'banish', intoxicated: 'drunk', inebriated: 'drunk', dwelling: 'house', dwellings: 'house', residence: 'house', income: 'rent pay earn', earnings: 'earn pay', impounded: 'catch', seized: 'catch', wandering: 'loose stray', roaming: 'loose', loose: 'loose', strikes: 'fight', strike: 'fight',
+const ALIAS = Object.entries({ hitting: 'fight', punching: 'fight', slapping: 'fight', brawling: 'fight', ill: 'sick', sick: 'ill', exile: 'banish', exiled: 'banish', intoxicated: 'drunk', inebriated: 'drunk', dwelling: 'house', dwellings: 'house', residence: 'house', income: 'rent pay earn', earnings: 'earn pay', impounded: 'catch', seized: 'catch', wandering: 'loose stray', roaming: 'loose', loose: 'loose', strikes: 'fight', strike: 'fight',
   householder: 'household', householders: 'household', family: 'household poor rich', families: 'household poor rich', familys: 'household poor rich everyone', household: 'household', households: 'household', drunk: 'drink', drunken: 'drink', sober: 'drink', confined: 'jail', detained: 'jail', expense: 'landlord employer', labour: 'work', trade: 'work sell', employed: 'work hire', land: 'fish', landed: 'fish', theft: 'steal', robbed: 'victim', repay: 'steal', asleep: 'sleep', awake: 'sleep', sea: 'harbour docks', ocean: 'harbour docks', breads: 'bread loaf loaves', childrens: 'child children', leave: 'live', stray: 'loose wild', wild: 'loose' })
   .map(([k, v]) => [k, v.split(' ')]), OTHER = new Map(ALIAS), FRACTION = set('half third quarter fifth tenth twentieth hundredth thirds quarters double twice triple');
 const SYNONYMS = new Map(); for (const n of NAMES) SYNONYMS.set(n.key, [...(SYNONYMS.get(n.key) ?? []), ...n.w]);
@@ -60,6 +60,8 @@ export function account(typed, rules, told, standard) {
   for (let i = 0; i < T.length; i++) { const t = T[i], w = t.w; if (t.stop || w[0] === '#') continue;
     const name = (FIRST.get(w) ?? []).find((n) => n.w.every((x, k) => T[i + k]?.w === x) && n.key !== 'magistrate');
     if (name) { const l = T.slice(i, i + name.w.length); if (!got(name.key) && !l.some(inText) && !SYNONYMS.get(name.key).some((x) => x.length > 2 && said.has(x)) && !(name.key === 'coin' || name.key === 'goods')) mark(i, i + name.w.length, name.kind); i += name.w.length - 1; continue; }
+    // "say please, and thank you too"
+    if (/^thanks?$/.test(w) && /^(?:and|or|say)$/.test(T[i - 1]?.w ?? '') && !inText(t)) { mark(i, i + 1, 'word'); continue; }
     if (inText(t) || OTHER.get(w)?.some((x) => has.has(x) || said.has(x)) || (FRACTION.has(w) && summed)) continue;
     // "twelve years of age", "for one night"
     if (/^years?$/.test(w) && /^(?:of|old)$/.test(T[i + 1]?.w ?? '')) { i += T[i + 1].w === 'of' ? 2 : 1; continue; } if (jailed && T[i - 1]?.w === '#' && (SPANS.test(w) || PARTS.has(w))) continue;
@@ -73,6 +75,8 @@ export function account(typed, rules, told, standard) {
     if (IF.has(w) && !(w === 'once' && (EACH.has(T[i + 1]?.w) || !T[i + 1])) && !there && !guarded && !timed && !dayed && !season && !(punished || rules.some((r) => ['bounty', 'subsidise', 'tax'].includes(r.do)))) mark(i, j, w === 'unless' ? 'exception' : 'condition');
     if ((BUT.has(w) || (w === 'apart' && T[i + 1]?.w === 'from') || (w === 'other' && T[i + 1]?.w === 'than')) && !there && !guarded && !timed && !dayed) mark(i, j, 'exception');
     if (w === 'or' && !punished && (T[i + 1]?.w === 'else' ? j > i + 2 : /^(?:you|they|he|she)$/.test(T[i + 1]?.w)) && !there) mark(i, j, 'penalty');
+    // "two each, and none for sailors"
+    if (/^(?:none|never|not)$/.test(w) && /^(?:and|but)$/.test(T[i - 1]?.w ?? '') && i > 2 && !there && !rules.some((r) => r.do === 'ban' || r.unless)) mark(i, j, 'exception');
     if (w === 'on' && T[i + 1]?.w === 'pain' && !punished) mark(i, j, 'penalty'); });
   // "twice a year" is once a week in his books, and he says so. A shilling for a cat that is kept is paid by the week
   const per = rules.find((r) => ['day', 'week'].includes(r.amt?.per))?.amt.per, seldom = T.find((t, i) => /^(?:months?|years?|fortnights?|hours?|minutes?)$/.test(t.w) && (EACH.has(T[i - 1]?.w) || OFTEN.has(T[i - 2]?.w)))?.w ?? T.find((t) => /^(?:monthly|yearly|annually|hourly)$/.test(t.w))?.w;
@@ -94,6 +98,7 @@ export function account(typed, rules, told, standard) {
     else if (i > 0 && !scopes.some((s) => s.if) && !rules.some((r) => r.unless) && rules.every((r) => r.do === 'ban') && /^[^,]+ (?:is|are) (?:still )?(?:fine|ok|okay|allowed|permitted|all right|alright)$/i.test(text.slice(T[i]?.a ?? 0, T[j - 1]?.b ?? 0).trim())) mark(i, j, 'exception'); }
   // the words as they were typed, a phrase at a time
   for (let i = 0; i < T.length; i++) { if (!bad[i]) continue; let j = i, a = i; while (j < T.length && (bad[j] || plainly(j) || (bad[j + 1] && !T[j].stop && FRAME.has(T[j].w)))) j++;
+    while (/^(?:person|people|man|men|woman|women|ones?|folk|persons|you)$/.test(T[j]?.w ?? '') && !T[j].stop) j++;
     while (a > 0 && !T[a - 1].stop && !bad[a - 1] && (plainly(a - 1) || text[T[a].a - 1] === '-' || /^(?:a|an|the|their|his|her|your|my|our|some|any|every|each|all|own)$/.test(T[a - 1].w) || LEAD.has(T[a - 1].w))) { a--; if (LEAD.has(T[a].w)) break; }
     // "for the person they robbed": the little words between belong to it
     if (!LEAD.has(T[a].w)) for (let b = a - 1; b >= Math.max(0, a - 4) && !T[b].stop && !bad[b] && FRAME.has(T[b].w) && !/^(?:must|may|shall|should|can|will|not|no|is|are|be|nobody|everyone|anyone|and|or|but|have|has)$/.test(T[b].w); b--) if (LEAD.has(T[b].w)) { a = b; break; }

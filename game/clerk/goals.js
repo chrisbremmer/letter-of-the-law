@@ -19,6 +19,9 @@ export const GOALS = [
     'ban evict >> Nobody is put out for owing it. It is still owed.'),
   G(`${noun('poor people|the poor|poor (?:families|folk|person|persons)')}`, 'I can make them richer, or I can make them leave. The words allow both.', 'subsidise who=poor amt=10c/week >> The poor get money until they are not poor. The chest loses it.',
     'tax own coin amt=10% if=wealth>100 to=poor >> A tenth of every purse above a hundred shillings goes to the poor.', 'ban live who=poor >> They go. It does not say where.'),
+  G(`${noun('inequality')}|(?:every ?one|every ?body|all(?: people| men)?|people|we) (?:(?:must|should|shall|will|is|are|to) )*(?:be |are |is )?(?:treated )?(?:equal|the same|equally|equally rich)${TO}|equality(?: for all)?`, 'I cannot weigh people. I can weigh purses.',
+    'tax own coin amt=10% if=wealth>100 to=poor >> A tenth of every purse above a hundred shillings goes to the poor.', 'cap own coin amt=200i >> Nobody keeps more than two hundred shillings. The figure is mine.', 'floor pay amt=10c/day >> Nobody in work is paid less than ten. It does not level the top.'),
+  G(`${noun('police|the police|police force|constables?|guards?|the watch')}`, 'I have one constable. I can send him away, or tell him less.', 'ban live who=guard >> He goes. The laws stay, and nobody walks round with them.', 'ban report >> Nobody tells him anything. He may still see it for himself.'),
   G(`${noun('poverty|being poor')}|${NOBODY} (?:be|is|are|stay|get) (?:poor|broke|in poverty|penniless)${TO}|(?:make )?every ?(?:one|body) (?:must be |should be |shall be |is |will be |gets? |has to be )?(?:rich|wealthy|a millionaire)${TO}|(?:make|let) (?:the poor|poor people) (?:be )?rich(?:er)?${TO}|help the poor${TO}`,
     'I cannot forbid being poor. I can move money.', 'subsidise who=poor amt=10c/week >> The poor get money. The chest loses it.', 'tax own coin amt=10% if=wealth>100 to=poor >> It takes a tenth of every purse above a hundred shillings, and shares it out.',
     'floor pay amt=10c/day >> Those in work are paid more. Those without work are not in it.'),
@@ -58,6 +61,7 @@ const FREED = [
 /** What somebody may do, or need not do, made safe: "make sick people work", "forbid weavers to go on strike". Or null. */
 export function safe(text) {
   const s = String(text).toLowerCase().replace(/[’‘`]/g, "'").replace(/[.!]+$/, '').replace(/\s+/g, ' ').trim();
+  const when = /^((?:if|when|whenever|while) .+?),? ((?:nobody|no ?one|every ?one|people|you|we|they) .+)$/.exec(s); if (when) { const w = safe(when[2]); return w && `${w} ${when[1]}`; }
   const opt = /^(.+?) (?:is|are|should be|shall be|will be)(?: now)? (?:optional|voluntary|not (?:compulsory|mandatory|required))$/.exec(s);
   if (opt) return `make anyone ${opt[1] === 'school' ? 'go to school' : doing(opt[1]) ?? (/^(?:work|sleep|help|vote|study)$/.test(opt[1]) ? opt[1] : `do ${opt[1]}`)}`;
   for (const [cue, how] of FREED) { const m = cue.exec(s); if (!m || /[,;]| and | but | if | unless /.test(s)) continue; const who = ANY.test(m[1]) ? 'anyone' : m[1].replace(/^(?:all|every|each|any) /, ''); return `${how} ${who} ${how === 'forbid' ? 'to ' : ''}${YOURS(m[2])}`; }

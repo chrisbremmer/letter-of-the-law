@@ -59,6 +59,12 @@ const FRAMES = [
   [/^(nobody|no ?one|\w+) (may|may not|must not|can not|cannot|can|shall|shall not) (?:lie|tell lies|cheat|mislead (?:anyone|people|customers)) about (?:what (?:they|he|she|you) (?:sells?|are selling|is selling)|(?:their|the|his|her|your) (?:goods|wares))$/i, '$1 $2 sell goods under a false name'],
   [/\blet (?:a |an |any |the |their )?(rat|goose|geese|dog|cat|pig|hen|chicken|rats|dogs|cats|pigs|hens|chickens)s? go(?: free)?$/i, 'let $1 loose'],
   [/^no (?:hitting|punching|slapping|brawling)(?: (?:people|anyone|anybody|each other|one another|others))?$/i, 'no fighting'],
+  // "sailors can only drink if they pay first" keeps nobody else from it
+  [/^(?!nobody|no )(.+?) (?:can|may) only (.+?) (?:if|when|once|after) (.+)$/i, '$1 may not $2 unless $3'],
+  [/\bunless it(?:'s| is) (?:a |the )?(festival|holiday)s?(?: day)?$/i, 'except on festival days'],
+  // "and anyone who does not must pay double" is a penalty
+  [/,? and (?:any ?one|whoever|those|he) who (?:does not|doesn't|do not|don't|fails?(?: to)?|refuses?|disobeys?)(?: do (?:so|it|this))? (?:must |shall |will |has to |have to )?(?=pays?|goes?|is|be|loses?)/i, ' or '],
+  [/^(?:please )?(sell|buy|eat|drink|catch|kill|steal|make|take|keep) nothing\b/i, 'nobody may $1 anything'], [/^(?:pay )?(?:a )?tax of (.+?) (?:on|for) (each|every|a|all) /i, 'tax of $1 on $2 '],
   // the magistrate's own purse is the town's
   [/^(every ?one|every ?body|people|you|you all|all|each person) (?:(?:must|has to|have to|should|shall|will|got to) )?(?:give|gives|pay|pays|owe|owes|hand|hands) (?:me|us) (.*(?:coins?|shillings?|pence|bob|quid).*)$/i, 'everyone must pay $2'],
   [/\b((?:(?:must|has to|have to|should|shall|will) )?(?:gives?|pays?|owes?)) me (?=(?:\d|an? |one |two |three |five |ten |half )(?:\S+ )?(?:coins?|shillings?|pence|percent|bob|quid)\b)/gi, (a, v) => `${/s$/.test(v) ? 'pays' : 'must pay'} the town `],
@@ -105,7 +111,7 @@ const FRAMES = [
   [/\b(may|shall|must|can|will)( not)? exceed\b/gi, (a, m, no) => (no || /^(?:may|can)$/i.test(m) ? `may${no ? ' not' : ''} be more than` : `${m} be more than`)], [/\b(?:strikes?|assaults?|hits) (another|another person|any other person|others)\b/gi, 'fights'],
   [/\b(fisher(?:s|man|men)?|person|nobody|no ?one|anyone|boat|sailors?) (may|shall|must|can)( not)? land (?=(?:more|any|at|over|[a-z]+ )*\w* ?fish\b)/gi, '$1 $2$3 catch '],
   [/\b(?:be )?(?:confined|detained|held|imprisoned|locked up) for (one|a|two|three|four|five|six|\d+) (?:day and )?night(s?)\b/gi, (a, n, many) => `go to jail for ${n} day${many}`],
-  [/^(whoever|any ?one who|those who|people who|he who) ((?:does not |do not )?\w+(?: \w+){0,3}?) (?:do(?:es)?(?:n'?t| not)|shall not|must not) (?=[a-z]+)/i, '$1 $2 may not '],
+  [/^(whoever|any ?one who|those who|people who|he who) ((?:does not |do not )?\w+(?: \w+){0,3}?) (?:do(?:es)?(?:n'?t| not)|shall not|must not) (?!(?:have|need) to)(?=[a-z]+)/i, '$1 $2 may not '],
   // "to under 18s"
   [/\b(?:the )?under[- ]?(\d+)(?:'?s)\b/gi, 'anyone under $1'],
   // "the rats have to leave town"

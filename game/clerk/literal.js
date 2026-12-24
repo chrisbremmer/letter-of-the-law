@@ -78,6 +78,7 @@ const SHORTER = [
   [/\b(?:any|some)?things? (?:that |which )?(?:belongs?|belonging) to (?:another|any other|some other|other) (?:person|people|man|citizen)\b|\b(?:any|some)thing (?:that |which )?(?:belongs?|belonging) to (?:someone|somebody|anyone) else\b/g, "another person's things"],
   [/\bsome(?:one|body) who (?:has (?:none|nothing|no \w+)|does(?:n't| not)(?: have (?:any|one|it))?)\b/g, 'someone without'], [/\b(?:each and every|every single)\b/g, 'every'], [/\bin order to\b/g, 'to'],
   [/\bat all times\b/g, 'always'], [/\bin the event of\b/g, 'during'], [/\bat least one\b/g, 'one'], [/\bdo not have\b/g, 'have no'], [/\bwho (?:is|are) (?=\w+ing\b)/g, ''], [/\b(?:any|some)(one|body) else's\b/g, "someone's"],
+  [/\b(unless|except if|if|when|while) (?:they|he|she|it|you) (?:are|is) (?=(?:on|in|at|with|under|over|without|\w+ing)\b)/g, '$1 '],
   // "hit, kick, push or otherwise hurt": the last has the others in it
   [/^(?:\w+, )+\w+,? or (?:otherwise |in any (?:other )?way )(?=\w+ )/, ''], [/\b(\w+), (\w+),? or \w+ (?=in any way)/g, '$1 '],
 ];
@@ -85,7 +86,7 @@ const JOINT = /^(?:at|in|on|to|for|from|with|by|of|so|until|till|because|and|or|
 /** Where a phrase may be cut off, and what stands before it still be English: never inside "between ten and noon", nor after "except". */
 function seams(w) {
   const o = []; let span = false; for (let i = 0; i < w.length; i++) { const x = w[i].replace(/,$/, ''), was = (w[i - 1] ?? '').replace(/,$/, ''), and = span && x === 'and'; if (x === 'between') span = true; else if (and) span = false;
-    if (i > 1 && (JOINT.test(x) || (x === 'not' && /,$/.test(w[i - 1]))) && !and && !JOINT.test(was) && !OPEN.test(was)) o.push(i); }
+    if (i > 1 && ((JOINT.test(x) && x !== 'of') || (x === 'not' && /,$/.test(w[i - 1]))) && !and && !JOINT.test(was) && !OPEN.test(was)) o.push(i); }
   return o;
 }
 /** At most eight words and sixty letters: said shorter, then without the little words, then without a phrase, which he owns up to in full. */
@@ -98,6 +99,7 @@ export function squeeze(words, cond = '', left = []) {
     for (const l of [c, w]) for (let i = l.length - 1; i > 0; i--) if (small(l, i, l === w)) { l.splice(i, 1); if (habitOk(now())) return now(); } return null; };
   const all = (a, b) => tidy(`${a} ${b}`), raw = [words, cond]; if (habitOk(all(...raw))) return { words: all(...raw), left };
   // "whether by door, window or any other way" takes nothing away, and says so
+  const what = /,? (whatever [^]*?)(?=, |$)/.exec(words); if (what && what.index > 5) { const q = squeeze(words.replace(what[0], '').trim(), cond, left); return q && { words: q.words, left: [...q.left, `It leaves out “${what[1]}”.`] }; }
   const way = /,? (whether \w[^]*?\bor \w[^]*?)(?=, |$)/.exec(words);
   if (way) { const q = squeeze(words.replace(way[0], '').trim(), cond, left); return q && { words: q.words, left: [...q.left, `It leaves out “${way[1]}”.`] }; }
   for (const [cue, to] of SHORTER) { words = words.replace(cue, to); cond = cond.replace(cue, to); if (habitOk(all(words, cond))) return { words: all(words, cond), left }; }
@@ -234,9 +236,11 @@ function heardIn(s) {
  * Up to three habits in the player's words: [{ rules, changes, left, literal, words }]. hours(tail, no): asked for the rule that a tail such as "on
  * Fridays", "after nine or pay a shilling" makes, or null: plain.js knows how.
  */
+const UNASKED = /\b(?:do|does|did)(?: not|n't|nt) (?:have|need) to\b|\bneed not\b|\b(?:nobody|no one) (?:has|have|needs?) to\b|\bno longer (?:have|has|need|needs) to\b/;
 export function literal(text, hours = () => null) {
-  const s = bareOf(text); if (!s || s.split(' ').length > 26) return []; const got = heardIn(s.split(/\. /)[0]), list = [...got, ...(got.after ? [got.after] : [])], out = [];
-  for (const x of list) { if (fated(x.words) || SILLY.test(x.words)) continue; let words = x.words, rule = {};
+  // "nobody has to" is neither a ban nor an order
+  const s = bareOf(text).replace(/^(?:no ?one|nobody|no person) ((?:under|over|below|above|younger than|older than|aged) \d+(?: years old)?) (?:may|can|shall|must|should) (?!not )/, 'people $1 may not '); if (!s || s.split(' ').length > 26 || UNASKED.test(s)) return []; const got = heardIn(s.split(/\. /)[0]), list = [...got, ...(got.after ? [got.after] : [])], out = [];
+  for (const x of list) { if (fated(x.words) || SILLY.test(x.words) || /^(?:have|be|be a|let) (?:more )?than\b/.test(x.words)) continue; let words = x.words, rule = {};
     // the hours, the days and the fine go where the clerk can keep them
     const at = [...words.matchAll(/ (?=(?:on|every|each|after|before|at|from|between|until|by|once|twice|three|or|during|in|for|unless|except) )/g)].map((m) => m.index);
     if (!x.cond || x.who) for (const i of at) { const r = hours(words.slice(i + 1), x.do === 'ban'); if (r) { rule = r; words = words.slice(0, i); break; } }
@@ -251,7 +255,8 @@ export function literal(text, hours = () => null) {
       if (key === 'boat' && !p) list.splice(list.indexOf(x) + 1, 0, { do: x.do, words: x.words, cond: x.cond }); words = p && PAST.has(p[1]) ? `${PAST.get(p[1])} ${t}${p[2]}` : p ? (no ? `let ${t} be ${p[1]}${p[2]}` : `keep ${t} ${p[1]}${p[2]}`) : no ? `let ${t} ${words}` : /^(?:everyone|everybody|people)$/.test(t) ? words : `see that ${t} ${words}`; }
     const q = squeeze(words, x.cond ?? ''); if (!q || fated(q.words)) continue; const r = { ...rule, do: x.do, act: 'custom', words: q.words, ...more, ...(x.pen && { pen: x.pen }), ...(x.but && { unless: [{ who: x.but }] }) };
     if (!out.some((y) => y.words === q.words)) out.push({ rules: [r], changes: [], left: [...q.left, ...(x.may ? ['It makes them do it. You said only that they may.'] : []), COUNTED], guesses: [], literal: true, may: Boolean(x.may), plainly: !q.left.length && !x.may && !x.thing && !x.beast && !x.cond && !x.deed && MODALS.test(s), words: q.words, said: x.cond ? '' : words, ...(x.deed && { deed: true }) }); }
-  return out.slice(0, 3);
+  // the one that keeps the most of what was typed
+  const gone = (r) => r.left.filter((l) => /leaves out/.test(l)).join('').length; return out.sort((a, b) => a.may - b.may || gone(a) - gone(b)).slice(0, 3);
 }
 export { does, doing, plural, undo };
 export const isVerb = (w) => VERB.has(w);
