@@ -1464,6 +1464,7 @@ Each exports `mount(root, game, stage) -> { update(state), dispose() }`, and wri
 - `cards.js`: case, resident, goose and claim cards; the culprits' rail; stamps PERFECTLY LEGAL and AGAINST THE LAW.
 - `counters.js`: Purse, Bread, Trust and their three causes. Shows `monday.counters`; moves only when a cue on stage arrives.
 - `menu.js`: also places the platform's Share button, `<claude-share>`, here and on the ending. `index.html` declares nothing; the page is published with `ui: { claims: 'all' }`, so that the platform draws no row of its own over our counters. The tag hides itself where sharing is not offered, and Copy always works.
+- Wave 2 modules (`tiles`, `book`, `paper-view`, `menu`, `built`) each keep their styles in their own `ui/<module>.css`, with prefixed class names. `index.html` links them in wave 2.
 - `access.js`: focus order, live region, captions, reduced motion, the Residents list of 203.
 
 ### 12.3 Live Claude

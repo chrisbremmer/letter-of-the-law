@@ -5,6 +5,7 @@
   - `wf_418f131f-c09`: the offline clerk is being tuned in `lab/clerk/offline`, then six tests and a fix. When it ends, copy the newer files into `game/clerk/`.
   - `wf_57f8f708-f9f`: second round of loophole hunters. Stop it when they finish: its last step edits `lab/economy`, which has already been ported. Their reports go to the owners of `game/sim`.
   - `wf_179c9c57-ce3`: merging the soundtracks into `lab/audio/final`. No agent can hear it, so a person must listen before release.
+  - `lotl-early-pieces`: five wave 2 pieces that need only the contract (built, newspaper view, statute book and menu, tiles, script packer), each with a critic.
 - **Next:** wave 2 (section 3 of `CONTRACTS.md`): five weeks, more kinds of law, newspaper, opening, sound, statute book, "How Claude built this". Start the parts that do not depend on the join as soon as their inputs exist.
 - **Known weak spots:** terms are too hard; the offline clerk misses its target; phone start-up and night rain need measuring on a quiet machine; motion has never been watched.
 - **Port base:** `game/sim` was ported from `lab/economy` at commit c3ca6ba.
