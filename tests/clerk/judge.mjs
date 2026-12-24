@@ -32,6 +32,7 @@ function form(r0) {
   if (r.act === 'enter' && r.at?.join() === 'street') r.act = 'loiter';
   if (r.act === 'own' && r.amt?.unit === 'item') { if (r.do === 'require' && r.amt.n === 1) delete r.amt; else delete r.amt.each; }
   if (r.do === 'require' && r.amt?.per === 'day' && r.amt.unit === 'time') r.amt.unit = 'item';
+  if (r.act === 'report' && r.about) r.about = { smuggler: 'smuggle', thief: 'steal' }[r.about] ?? r.about;
   if (r.act === 'rent') { r.obj ??= 'house'; if (r.amt?.per === 'week') delete r.amt.per; }
   if (r.who?.join() === 'rich' && r.do === 'tax' && r.act === 'earn') delete r.act;
   if (r.who?.join() === 'landlord' && ['rent', 'raise', 'evict'].includes(r.act)) delete r.who;

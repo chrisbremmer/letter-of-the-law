@@ -104,7 +104,7 @@ u cant sell gin | ban sell gin`).filter(([t]) => plain(t, ctx)));
   assert.deepEqual(tokens("can't").map((t) => t.w), ['can', 'not']); assert.deepEqual(tokens('won’t').map((t) => t.w), ['will', 'not']);
 });
 const lists = [...load('everyday.txt'), ...load('everyday-2.txt'), ...load('everyday-3.txt'), ...load('everyday-4.txt'), ...load('everyday-5.txt'),
-  ...load('everyday-6.txt'), ...load('fresh-phone.txt'), ...load('fresh-lawyer.txt')];
+  ...load('everyday-6.txt'), ...load('everyday-7.txt'), ...load('everyday-8.txt'), ...load('fresh-phone.txt'), ...load('fresh-lawyer.txt')];
 test('a law turned round, or with its sum taken out, is noticed whoever wrote it', () => {
   const OTHER = { ban: 'require', require: 'ban', tax: 'bounty', bounty: 'tax', cap: 'floor', floor: 'cap', subsidise: 'tax' };
     let n = 0, caught = 0, sums = 0, missed = 0, right0 = 0, alarm = 0;
@@ -177,4 +177,19 @@ test('what he leaves out he says, and a sum never changes in silence', () => {
   const r = town.read('no selling stale bread', ctx); assert.equal(r.sheet, null); assert.match(r.offers[0].left.join(), /stale/);
   for (const t of ['fish cant cost more than 2 pence', 'The price of bread shall not exceed four pence a loaf.']) { const q = town.read(t, ctx); assert.equal(q.sheet, null, t); assert.match(q.say, /sixpences/, t); }
   const cat = town.read('Get rid of the cat law', ctx); assert.ok(cat.offers.every((o) => o.sheet.changes[0]?.op === 'repeal'));
+});
+test('his own sentences, typed back to him, are the same law', () => {
+  for (const t of ['No one may do this: “throw stuff” in the harbour.', 'Everyone must do this once a day: “hug someone”.', 'No one may let houses for more than ten shillings.', 'No one may charge for bread on Sundays.',
+    'The town pays the poor two shillings a week.', 'The town pays one shilling for every meal given.', 'Visitors may not come in from eight in the evening to six in the morning.', 'The town gives fishers ten fish a week.',
+    'Landlords letting houses pay the town 20 percent.', 'Anyone fishing pays the town 20 percent.', 'The town pays two shillings for each act of reporting.']) {
+    const r = town.read(t, ctx); assert.equal(r.parts?.map((p) => p.law).join(' '), t); assert.equal(r.status, 'law', t); }
+});
+test('the check does not turn away what the grammar read right: days off, tolls, the tenth fish, a penalty and no order', () => {
+  for (const t of ['workers get Sundays off', 'hoarders pay 20 shillings', 'Each fisherman must hand over one fish in every ten to the town.', 'All must close on Sunday, bar the tavern, which must not.',
+    'thieves go to jail for a week', 'if ur caught with gin u lose it', 'Smuggling gin costs you 50 shillings']) assert.equal(town.read(t, ctx).status, 'law', t);
+  assert.equal(town.read('thieves go to jail for a week', ctx).sheet.rules[0].pen.n, 7);
+});
+test('who is fined, or paid, or how often, is not changed without asking', () => {
+  assert.equal(town.read('Landlords may not raise rents more than once a year.', ctx).sheet, null);
+  for (const t of ['no selling gin to kids', 'give every widow 2 shillings a week', 'Give the homeless 2 shillings a week']) { const r = town.read(t, ctx); assert.equal(r.sheet, null, t); assert.ok(r.offers[0].left.length, t); }
 });

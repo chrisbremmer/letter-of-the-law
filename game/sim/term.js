@@ -19,7 +19,7 @@ import { gift, warningsOf, wordsThen } from './letters.js';
 import { stops as tell } from '../story/stops.js';
 
 /** Changes whenever the same laws could give another town. tests/term/version.mjs says if it is out of date, and writes it. */
-export const SIM_VERSION = '30cbe76e';
+export const SIM_VERSION = '542560c9';
 const SLOTS = 84, PEN = { chest: 1600, bread: 5 }, WIN = { purse: 0, bread: 2, trust: 40 }, TOLERATED = 46, MISSED = 52, RUNOUT = 25;
 /** What Dorcas lends, and what she takes for it each Monday if there is no law she would rather be let off. The ship: loaves. */
 const LOAN = 600, INTEREST = 40, RELIEF = 600;
@@ -28,7 +28,10 @@ const LOAN = 600, INTEREST = 40, RELIEF = 600;
  * luck, differs in a street by 146 coins and 12 hours of sleep in the middle case, and by more than this in one case of ten.
  */
 const CHANCE = { coin: 500, sleep: 40, purse: 40 };
-/** What everybody thinks the less of a magistrate who hears the week's petition and writes nothing: in five weeks, and in ten. */
+/**
+ * What everybody thinks the less of a magistrate who hears the week's petition and writes nothing: in the town of the film, where the rats
+ * do the rest, and in others. Each silent Monday straight after another costs a point more. One alone is forgiven.
+ */
 const UNHEARD = [2.5, 4];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const clean = (l) => { const { untils, asLongAs, ...r } = l; return structuredClone(r); };
@@ -342,7 +345,7 @@ export function createTerm({ code, history = [], without = [], trials = true }) 
       // a ready-made law was written for whoever stood at the desk, so it is an answer to them
       if (sheet.via === 'ticket') rec.set(desk.petition, { answeredBy: sheet.rules?.length ? `L${next - 1}` : p.changed[0].law }); }
     const changed = [...pending.splice(0), ...(p ? p.changed : [])], stood = told(book, changed); enact(changed); lived = standing();
-    if (!p) unheard(town);
+    if (!p) unheard(town, week);
     const tape = createPlayback(town), daily = { purse: new Float32Array(7), bread: new Float32Array(7), trust: new Float32Array(7) };
     for (let s = 1; s <= SLOTS; s++) { tape.step();
       if (s % 12 === 0) { const i = s / 12 - 1; daily.purse[i] = town.treasury; daily.bread[i] = breadDays(town);
@@ -356,7 +359,7 @@ export function createTerm({ code, history = [], without = [], trials = true }) 
     if (how) rec.end({ how, week, breadDays: daily.bread[6], trust: town.trust(), purse: town.treasury });
     let slice = rec.week(week); log.add(slice); now = counters(days); const after = structuredClone(now); mail = [];
     if (how) over = { how, week, counters: after };
-    const cards = tell({ log, week, book, play, guilt: guilty, seen: results.flatMap((r) => r.stops.map((s) => s.dodge)) });
+    const cards = tell({ log, week, book, play, guilt: guilty, seen: results.flatMap((r) => r.stops) });
     for (const s of cards) if (s.guilt) book.find((l) => l.id === s.law).guilty.push({ stop: s.id, ...s.guilt, text: sheet?.typed ?? '',
       week });
     const were = book.map(clean); if (!over) slice = sunday(days, start, were, !!p, desk.who) ?? slice;
@@ -373,10 +376,13 @@ export function createTerm({ code, history = [], without = [], trials = true }) 
   /** The laws whose cards want an UP and a PAID FOR BY: three at most, each with whoever is first on a card because of it. */
   const aside = (cards, stood) => [...new Set(cards.filter((s) => s.law && !s.change).map((s) => s.law))].filter((id) => stood.some((l) =>
     l.id === id && l.laws.length && l.via !== 'crown')).slice(0, 3).map((law) => ({ law, who: cards.find((s) => s.law === law).who }));
-  const unheard = (t) => { for (const r of t.R) t.feel(r, -UNHEARD[short ? 0 : 1], 'unheard'); };
+  function unheard(t, w) {
+    let n = 0; while (results.some((r) => r.week === w - 1 - n && !r.sheet)) n++;
+    for (const r of t.R) t.feel(r, -UNHEARD[first ? 0 : 1] - n, 'unheard');
+  }
   /** What was done to the town from outside in that week, for a copy that is to live it: Ottilie's calls, and a Monday without a word. */
   const visits = (w) => { const all = deals.filter((d) => d.week === w), idle = !results.find((r) => r.week === w)?.sheet;
-    return (copy, day) => { if (day === 1 && idle) unheard(copy); if (day === TUESDAY + 1) for (const d of all) sell(copy, d); }; };
+    return (copy, day) => { if (day === 1 && idle) unheard(copy, w); if (day === TUESDAY + 1) for (const d of all) sell(copy, d); }; };
   /** Lives last week once more without the next law on the list, writes what differed, and returns the cards that can now say more. */
   function* trying() {
     const x = again, job = x?.due[0]; if (!job) return [];

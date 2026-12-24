@@ -11,11 +11,11 @@ import { EYE, FREE } from '../stage/eye.js';
 import { choose, climbOver } from './sight.js';
 
 const { HIDDEN } = MARKS, REACH = 4;
-// how far each shot stands off, best first; the last is for a street full of doors
-const FAR = { act: [10.5, 8.5, 12.5], hero: [6.5, 7], street: [15, 13, 17.5] };
+// how far each shot stands off, best first
+const FAR = { act: [10.5, 8.5, 12.5], hero: [6.5, 7] };
 // places that have been chosen by eye: by site, where to stand, and from where it looks best. The arch: beside the way the animals take
 const CHOSEN = { 39: { x: 16.9, z: -1, az: -0.48, el: 0.24, far: [8.5, 9.5, 7.5], room: 1.15 } };
-const LENS = { act: 30, hero: 28, street: 30 };
+const LENS = { act: 30, hero: 28 };
 const turnTo = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 /** The set pieces of a door stand beside it and along the wall: two posts, one on either hand. */
 function wood(snapshot, out) {
@@ -64,7 +64,7 @@ export function createLead({ phone = () => false } = {}) {
     p.x[who] += a.x; p.z[who] += a.z; if (crew.led && who < crew.led.length) crew.led[who] = 1;
     if (still && far > 0.05 && !cut) { p.yaw[who] = Math.atan2(dx, dz); p.speed[who] = pace; } return far; };
   const entry = (who) => { let a = aside.get(who); if (!a) aside.set(who, a = { x: 0, z: 0, tx: 0, tz: 0, bx: NaN, bz: NaN, turn: 0,
-    way: false });
+    way: false, side: 0 });
     return a; };
 
   /**
@@ -93,14 +93,25 @@ export function createLead({ phone = () => false } = {}) {
     return held ? { x: p.x[who], z: p.z[who] } : { x: x + a.tx, z: z + a.tz };
   }
 
-  /** Whoever stands idle between the lens and the subject goes a step to the side, and comes back afterwards. */
+  /**
+   * Whoever stands idle between the lens and the subject goes a step to the side, and comes back afterwards.
+   * Whoever walks by goes round the picture: along the same street, a little further over.
+   */
   function room(snap, crew, e, wide0, skip, dt, sweep, cut) {
     const wide1 = Math.max(wide0, space), p = snap.people, sx = Math.sin(e.az), sz = Math.cos(e.az), cut0 = e.d * Math.cos(e.el);
     for (let j = 0; j < p.n; j++) {
-      if (skip.has(j) || p.marks[j] & HIDDEN) continue; const a = aside.get(j); if (a && !a.way) continue;
-      const dx = p.x[j] - e.x, dz = p.z[j] - e.z, t = dx * sx + dz * sz, off = dx * sz - dz * sx, wide = wide1 + (brolly(snap,
-        j) ? 0.5 : 0);
-      const inWay = p.speed[j] < 0.2 && t > 0.35 && t < cut0 && Math.abs(off) < wide - t * 0.02;
+      const a = aside.get(j); if (p.marks[j] & HIDDEN) { if (a?.way) aside.delete(j); continue; } if (skip.has(j) || (a &&
+        !a.way)) continue;
+      const dx = p.x[j] - e.x, dz = p.z[j] - e.z, t = dx * sx + dz * sz, off = dx * sz - dz * sx,
+        wide = wide1 + (brolly(snap, j) ? 0.5 : 0), idle = p.speed[j] < 0.2;
+      if (!idle) { const near = t > -0.7 && t < cut0 && Math.abs(off) < wide + 0.1; if (!near && !a) continue; const b = a ?? entry(j);
+        b.way = true; b.bx = b.bz = NaN; b.tx = b.tz = 0; if (!near) b.side = 0;
+        else { b.side ||= Math.sign(off) || 1; for (const side of [b.side, -b.side]) { const go = side * (wide + 0.1) - off,
+          X = p.x[j] + sz * go,
+          Z = p.z[j] - sx * go; if (!routes.walkable(X, Z) || Math.abs(ground(X, Z) - ground(p.x[j], p.z[j])) > 0.4) continue;
+          b.tx = X - p.x[j]; b.tz = Z - p.z[j]; b.side = side; break; } }
+        if (walk(snap, crew, j, true, dt, sweep ? 6 : 2.6, cut) < 0.01 && !near) aside.delete(j); continue; }
+      const inWay = t > 0.35 && t < cut0 && Math.abs(off) < wide - t * 0.02;
       if (inWay && !(a && Math.hypot(p.x[j] - a.bx, p.z[j] - a.bz) < 0.4)) {
         const b = entry(j); b.way = true; b.bx = p.x[j]; b.bz = p.z[j]; b.tx = b.tz = 0; let done = false;
         for (const more of [0.12, 0.6, 1.1, 1.7]) { for (const s of [Math.sign(off) || 1, -(Math.sign(off) || 1)]) {
@@ -128,24 +139,41 @@ export function createLead({ phone = () => false } = {}) {
     for (const [j, a] of aside) { if (!a.way || skip.has(j)) continue; if (snap.people.marks[j] & HIDDEN) { aside.delete(j); continue; }
       a.tx = a.tz = 0; if (walk(snap, crew, j, false, dt, sweep ? 6 : 1.4, cut) < 0.01) aside.delete(j); } }
 
-  /** Aims one of the two free shots at x, z. also: others who ought to be in it. */
-  function aim(name, x, z, snap, { also = [], who = -1, street = false } = {}) {
-    const kind = street ? 'street' : name, e = EYE[name], k = who >= 0 ? ROSTER[who]?.look?.scale ?? 1 : 1, p = snap?.people,
+  /** Aims one of the two free shots at x, z. */
+  function aim(name, x, z, snap, { who = -1 } = {}) {
+    const e = EYE[name], k = who >= 0 ? ROSTER[who]?.look?.scale ?? 1 : 1, p = snap?.people,
       small = phone();
     posts.length = soft.length = 0; if (snap) wood(snap, posts);
     if (p) for (let j = 0; j < p.n; j++) if (j !== who && !(p.marks[j] & HIDDEN) && p.speed[j] < 0.2 && Math.hypot(p.x[j] - x,
       p.z[j] - z) < 9) {
       const y = ground(p.x[j], p.z[j]), wet = brolly(snap, j); soft.push([p.x[j], p.z[j], wet ? 0.75 : 0.3, y, y + (wet ? 2 : 1.4)]); }
-    const set = Object.values(CHOSEN).find((c) => Math.hypot(c.x - x, c.z - z) < 0.6), from = set && !street ? set : name === 'hero' ? {
-      az: EYE.act.az, el: Math.min(0.34, EYE.act.el) } : { az: -0.16, el: street ? 0.4 : 0.24 };
-    let best = null; for (const [i, d] of (set && name === 'act' ? set.far : FAR[kind]).entries()) {
-      const c = choose(x, z, { d, fov: LENS[kind], from, wide: small ? 0.24 : 0.62, posts, soft, also, scale: k }); c.cost += i * 0.9;
+    const set = Object.values(CHOSEN).find((c) => Math.hypot(c.x - x, c.z - z) < 0.6), from = set ?? ( name === 'hero' ? {
+      az: EYE.act.az, el: Math.min(0.34, EYE.act.el) } : { az: -0.16, el: 0.24 });
+    let best = null; for (const [i, d] of (set && name === 'act' ? set.far : FAR[name]).entries()) {
+      const c = choose(x, z, { d, fov: LENS[name], from, wide: small ? 0.24 : 0.62, posts, soft, scale: k }); c.cost += i * 0.9;
         c.d = d;
       if (!best || c.cost < best.cost) best = c; }
-    Object.assign(e, { x, z, y: ground(x, z) + (name === 'hero' ? 0.74 * k : street ? 1.1 : 0.95), az: best.az, el: best.el, d: best.d,
-      fov: LENS[kind], ap: name === 'hero' ? 0.3 : 0.2 });
+    Object.assign(e, { x, z, y: ground(x, z) + (name === 'hero' ? 0.74 * k : 0.95), az: best.az, el: best.el, d: best.d,
+      fov: LENS[name], ap: name === 'hero' ? 0.3 : 0.2 });
     solved = { x, z }; shot = name; space = set?.room ?? 0; about = who; spot = best; wait = 0; return best;
   }
+  /**
+   * A street that has caught on: the camera goes along it from door to door, on a track. doors: { x, z, yaw }, one for each person, in
+   * order.
+   * along(k) puts it k doors down the street; between two of them it is on its way.
+   */
+  let track = []; function street(doors, snap) {
+    let from = { az: -0.2, el: 0.26 }; posts.length = 0; if (snap) wood(snap, posts);
+    track = doors.map((o) => { const m = mark(o.x, o.z, posts), x = m?.x ?? o.x, z = m?.z ?? o.z; let best = null;
+      for (const [i, d] of [9.5, 8, 11.5].entries()) { const c = choose(x, z, { d, from, wide: phone() ? 0.24 : 0.62, posts });
+        c.cost += i * 0.9; if (!best || c.cost < best.cost) best = { ...c, x, z, d, y: ground(x, z) + 0.95 }; }
+      if (best.hidden) Object.assign(best, from); from = { az: (best.az - 0.2) / 2, el: (best.el + 0.26) / 2 }; return best; }); along(0); }
+  function along(k) {
+    if (!track.length) return; const i = Math.min(track.length - 1, Math.floor(k)), a = track[i], b = track[Math.min(track.length - 1,
+      i + 1)],
+      u = Math.min(1, k - i), e = u * u * (3 - 2 * u); for (const n of ['x', 'y', 'z', 'az', 'el',
+        'd']) EYE.act[n] = a[n] + (b[n] - a[n]) * e;
+    EYE.act.fov = LENS.act; EYE.act.ap = 0.2; solved = { x: EYE.act.x, z: EYE.act.z }; shot = 'act'; space = 0; }
   /** Before the camera leaves: how high it has to climb on the way. */
   function depart(name) {
     const n = EYE.now, e = EYE[name]; EYE.climb = n.at && FREE.has(name) ? climbOver({ x: n.tx, y: n.ty, z: n.tz, az: n.az, el: n.el,
@@ -154,7 +182,7 @@ export function createLead({ phone = () => false } = {}) {
   function follow(snap, name, x, z, dt, opt) {
     wait += dt; const e = EYE[name], far = Math.hypot(x - solved.x, z - solved.z);
     if (opt.cut || (far > 0.7 && wait > 1.4)) return aim(name, x, z, snap, opt);
-    if (!opt.street) { e.x = x; e.z = z; } return null; }
-  return { star, room, home, crowd, aim, depart, follow, aside, get result() { return spot; }, get about() { return about; },
+    e.x = x; e.z = z; return null; }
+  return { star, room, home, crowd, aim, street, along, depart, follow, aside, get result() { return spot; }, get about() { return about; },
     forget() { aside.clear(); solved = { x: NaN, z: NaN }; shot = ''; } };
 }

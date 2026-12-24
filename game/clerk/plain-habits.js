@@ -57,7 +57,7 @@ export function habitSlots(at, ours, verbs, doings, own = new Set()) {
   const run = (i, head, more, least = 0) => { const T = at(), o = []; let mine = false;
     const words = [head]; if (!least) o.push([i + 1, { words: head, ...more, ours: false }]);
     for (let j = i + 1; j < T.length && words.length < 8 && !T[j].stop; j++) { const w = T[j].w;
-      if (/^#(?:money|pct|hour)/.test(w) || STOPS.has(w)) break; words.push(write(T[j])); if (ours.has(w) && !own.has(w)) mine = true;
+      if (/^#(?:money|pct|hour)/.test(w) || (STOPS.has(w) && !(w === 'everyone' && /^(?:to|at|with|for|of|by)$/.test(T[j - 1].w)))) break; words.push(write(T[j])); if (ours.has(w) && !own.has(w)) mine = true;
       if (!LIGHT.has(w) || (/^(?:by|up|down|in|on|over|off|out|your|her|them)$/.test(w) && (!T[j + 1] || T[j + 1].stop))) o.push([j + 1, { words: words.join(' '), ...more, ours: mine }]); }
     return o; };
   const bare = (i) => { const T = at(), w = T[i]?.w; if (!w || !/^[a-z]/.test(w) || LIGHT.has(w) || STOPS.has(w) || /^(?:stop|start|keep|continue|begin|cease|refuse|try|need|want|fail|have|has|had|do|does|be|being|are|is|own|sell|buy)$|^(?:ban|forbid|outlaw|prohibit|tax|fine|punish|jail|arrest|allow|permit|legali[sz]e|repeal|abolish|enforce|unban|spend)(?:ning|ding|ing|e?s)?$|^(?:taxing|fining|legali[sz]ing|enforcing)$/.test(w) || ['shall', 'must', 'may', 'can', 'will', 'should'].includes(w)) return []; return w; };

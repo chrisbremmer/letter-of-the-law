@@ -44,10 +44,10 @@ const NEAR = 2.85;                                                              
 /**
  * Where to look from, so that somebody at x, z is seen. d: distance. from: { az, el }, the turn and height that would be liked best.
  * wide: half the width of the picture as a share of its height. posts: things in the way. soft: people, who can be asked to make room.
- * also: others who ought to be seen. scale: how tall they are, 1 for a grown-up.
+ * scale: how tall they are, 1 for a grown-up.
  * Returns { az, el, cost, hidden }: hidden if no place inside the limits shows the whole face.
  */
-export function choose(x, z, { d = 6.5, fov = 30, from = { az: -0.14, el: 0.22 }, wide = 0.6, posts = [], soft = [], also = [], scale = 1,
+export function choose(x, z, { d = 6.5, fov = 30, from = { az: -0.14, el: 0.22 }, wide = 0.6, posts = [], soft = [], scale = 1,
   quick = false } = {}) {
   const y = ground(x, z), tall = 2 * d * Math.tan(fov * Math.PI / 360), reach = d - NEAR, best = { az: from.az, el: from.el, cost: 1e9,
     hidden: true };
@@ -69,8 +69,6 @@ export function choose(x, z, { d = 6.5, fov = 30, from = { az: -0.14, el: 0.22 }
     if (!quick) for (const q of soft) { const t = (q[0] - x) * Math.sin(az) + (q[1] - z) * Math.cos(az),
       off = (q[0] - x) * ca - (q[1] - z) * sa;
       if (t > 0.35 && t * ce < reach && Math.abs(off) < q[2] + 0.2 && q[4] - y - 0.6 > t * dy / ce) c += 0.6; }
-    for (const o of also) { if (c >= best.cost) break; const oy = ground(o.x, o.z);
-      for (const up of [0.6, 1.05]) if (!free(o.x, oy + up, o.z, 0.3)) c += 0.9; }
     if (!quick) for (const [s, up] of ROUND) { if (c >= best.cost) break; if (Math.abs(s) > wide) continue;
       // a wall behind them is a background; only what stands between counts, so begin well in front
       if (!free(x + ca * s * tall, y + up * tall, z - sa * s * tall, 0.9)) c += 0.6; }
@@ -84,7 +82,8 @@ const seen = new Map();
 /** Can the face and chest of somebody here be seen from anywhere inside the limits? Worked out once for each quarter of a step. */
 export function visible(x, z) {
   const k = Math.round(x * 5) * 1000 + Math.round(z * 5); let v = seen.get(k);
-  if (v === undefined) { const c = choose(x, z, { quick: true, d: 10.5 }); seen.set(k, v = c.hidden || c.cost > 6 ? 9 : c.cost); } return v < 9;
+  if (v === undefined) { const c = choose(x, z, { quick: true, d: 10.5 }); seen.set(k, v = c.hidden || c.cost > 6 ? 9 : c.cost);
+    } return v < 9;
 }
 /**
  * How much a journey of the camera has to climb so as not to go through a roof: 0 to 1. a, b: { x, y, z, az, el, d }, x to z the target.

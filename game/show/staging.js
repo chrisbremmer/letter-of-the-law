@@ -282,13 +282,16 @@ export function createStaging({ play, log = null, routes = ROUTES, look = ROSTER
         dodge[i] = (s > 0 ? -1 : 1) * Math.min(0.26, 0.44 - Math.abs(s));
           if (state[j] !== HERE && f < 0.45 && Math.cos(yaw[i] - yaw[j]) > 0.5) wide[i] = 1; } }
   }
+  /** Strolls and errands are only there to fill the streets, so they keep away from whatever the camera is looking at. */
+  const busyAt = (x, z) => lens !== null && Math.hypot(x - lens.x - Math.sin(lens.az) * 2, z - lens.z - Math.cos(lens.az) * 2) < 4.6;
   /** Idle people do not stand about all day: now and then one strolls to another corner of the same street. */
   function stroll(i) {
     if (ROWS[kind[i]].place !== 'idle' && i !== WILF || since[i] < 2 + hash(i, 11) * 9 || hash(i, 12) > 0.45 && i !== WILF) return;
-      since[i] = 0; const l = L.stand[PLACES.spot[goal[i]]]; if (!l?.length || left < 3) return;
+      since[i] = 0; const l = L.stand[PLACES.spot[goal[i]]]; if (!l?.length || left < 3 || busyAt(X[i], Z[i])) return;
     for (let k = 0; k < 6; k++) { const p = l[Math.floor(hash(i, clock * 10 + k) * l.length)],
       d = Math.hypot(PLACES.x[p] - X[i], PLACES.z[p] - Z[i]);
-      if (owner[p] < 0 && d > 1.2 && d < natural(i) * (left - 1) * 0.7) { take(i, p); fresh[i] = 2; wait[i] = 0; return; } } }
+      if (owner[p] < 0 && !busyAt(PLACES.x[p], PLACES.z[p]) && d > 1.2 && d < natural(i) * (left - 1) * 0.7) { take(i, p); fresh[i] = 2;
+        wait[i] = 0; return; } } }
 
   /**
    * Those at work indoors fetch and carry for the firm, or a working day would leave the streets empty: out of a door with a load, a rest
@@ -299,14 +302,17 @@ export function createStaging({ play, log = null, routes = ROUTES, look = ROSTER
    */
   function errand(i, seat) {
     const s = now, h = s % 12; if (play.act[s * P + i] !== AT.work || goal[i] >= 0 || h < 3 || h > 9 || out >= MOST_OUT ||
-      cues.get(s)?.includes(i)) return;
+      cues.get(s)?.includes(i) || busyAt(EX[exit[i]].x, EX[exit[i]].z)) return;
     if (seat ? hash(i, s >> 1) > 0.36 : since[i] < 1 + hash(i, 15) * 9 || hash(i, 16) > 0.8 || left < 3.5) return;
     since[i] = 0; const u = hash(i, Math.floor(clock * 7) + s), list = L.stand[u < 0.5 ? 8 : u < 0.65 ? 14 : u < 0.86 ? 1 : 3],
       from = u < 0.5 ? 0 : Math.floor(hash(i, s + 5) * list.length); let p = -1;                 // the square fills company by company
-    for (let k = 0; k < list.length && p < 0; k++) { const q = list[(from + k) % list.length]; if (owner[q] < 0) p = q; } if (p < 0) return;
+    for (let k = 0; k < list.length && p < 0; k++) { const q = list[(from + k) % list.length]; if (owner[q] < 0 && !busyAt(PLACES.x[q],
+      PLACES.z[q])) p = q; }
+    if (p < 0) return;
     take(i, p); fresh[i] = 2; wait[i] = seat ? hash(i, 17) * 0.8 : 0; load[i] = LOADS[Math.floor(hash(i, s) * LOADS.length)] ?? 0; out++; }
   /** Back to the firm: by its own door if there is time, by the nearest if not. */
-  function back(i) { if (since[i] < 2.5 + hash(i, 18) * 6 || left < 3) return; take(i, -1); fresh[i] = 2; wait[i] = 0; }
+  function back(i) { if (since[i] < 2.5 + hash(i, 18) * 6 || left < 3 || busyAt(X[i], Z[i]) || busyAt(EX[goalExit[i]].x,
+    EX[goalExit[i]].z)) return; take(i, -1); fresh[i] = 2; wait[i] = 0; }
   const LOADS = [prop.sack, prop.crate, prop.basket, prop.bundle, prop.basket, 0, prop.barrel, prop.log], load = i16(-1), MOST_OUT = 52;
     let out = 0;
 
@@ -337,6 +343,17 @@ export function createStaging({ play, log = null, routes = ROUTES, look = ROSTER
     addBeast(sn, k, x, z, Math.atan2(o.back ? -dx : dx, o.back ? -dz : dz) + (still && !o.cat ? Math.sin(clock * 5 + o.j) * 0.4 : 0), v,
       still ? (o.cat ? 2 : 1) : 0); }
   /** A flock goes round in step, each on their own share of the ring, so that nobody walks through anybody. of: how many share it. */
+  /** A flock in front of the lens hides whoever the picture is about, so it moves over, all together, and comes back afterwards. */
+  const shy = new Map(), over = { x: 0, z: 0 }; let lens = null, hasty = false, tick = 0;
+  function moveOver(id, x, z) {
+    let a = shy.get(id); if (!a) shy.set(id, a = { x: 0, z: 0, at: -1 }); if (a.at !== clock) { let X = 0, Z = 0; a.at = clock;
+      if (lens) { const c = Math.cos(lens.az), s = Math.sin(lens.az), dx = x - lens.x, dz = z - lens.z, t = dx * s + dz * c,
+        off = dx * c - dz * s;
+        if (t > -1.2 && t < lens.far && Math.abs(off) < 1.7) for (const side of off < 0 ? [-1, 1] : [1, -1]) { const go = side * 1.8 - off;
+          if (!routes.walkable(x + c * go, z - s * go)) continue; X = c * go; Z = -s * go; break; } }
+      const dx = X - a.x, dz = Z - a.z, d = Math.hypot(dx, dz), k = hasty || d < 0.01 ? 1 : Math.min(1, tick * 1.6 / d);
+      a.x += dx * k; a.z += dz * k; }
+    over.x = x + a.x; over.z = z + a.z; return over; }
   function round(sn, k, j, of, cx, cz, R) { const q = clock * (k === 3 ? 0.1 : 0.14) + j * TAU / of + k * 2,
     r = R * (0.78 + 0.22 * Math.sin(j * 2.1 + clock * 0.21)), peck = Math.sin(clock * 0.7 + j * 1.9) > 0.45 ? 1 : 0;
     addBeast(sn, k, cx + Math.sin(q) * r, cz + Math.cos(q) * r * 0.85, Math.atan2(Math.cos(q), -Math.sin(q) * 0.85), 0.14, peck); }
@@ -349,9 +366,12 @@ export function createStaging({ play, log = null, routes = ROUTES, look = ROSTER
       o.go = hash(o.j, 52) - 0.3; } }
     for (const o of beasts) scurry(o, mode === 'cut' ? 0 : dt, fast, sn, o.cat ? o.j - 56 < shown[1] : o.j < shown[0]);
     const H = L.herd; for (let j = 0; j < shown[4]; j++) { const g = H[j % H.length], of = Math.ceil((shown[4] - j % H.length) / H.length);
-      round(sn, 4, Math.floor(j / H.length), of, g.x, g.z, of < 3 ? 0.55 : 0.4 + of * 0.09); }
+      const at = moveOver(j % H.length, g.x, g.z);
+      round(sn, 4, Math.floor(j / H.length), of, at.x, at.z, of < 3 ? 0.55 : 0.4 + of * 0.09); }
     for (const [k, sites] of [[2, [46, 47, 48]], [3, [47, 48, 46]]]) for (let j = 0; j < shown[k]; j++) {
-      const p = L.work[sites[j % 3]], q = p[1 + (Math.floor(j / 3) % (p.length - 1))]; round(sn, k, j, 5, PLACES.x[q], PLACES.z[q], 0.42); }
+      const p = L.work[sites[j % 3]], q = p[1 + (Math.floor(j / 3) % (p.length - 1))]; const at = moveOver(100 + q, PLACES.x[q],
+        PLACES.z[q]);
+        round(sn, k, j, 5, at.x, at.z, 0.42); }
   }
 
   // ---- houses and boats ----------------------------------------------------------------------------------------------------------
@@ -501,7 +521,8 @@ export function createStaging({ play, log = null, routes = ROUTES, look = ROSTER
       if (r.act === 'shift' && hourAt(now) < 11) m |= MARKS.NIGHTCAP;
     p.yaw[i] = yaw[i]; p.pose[i] = ps; p.prop[i] = h; p.marks[i] = m;
   }
-  let nightNow = 0; const run = (sn, slot, dt, mode, plan) => { nightNow = sn.night; fill(sn, slot, dt, mode, plan); };
+  let nightNow = 0; const run = (sn, slot, dt, mode, plan) => { nightNow = sn.night; lens = plan?.lens ?? null; hasty = mode === 'cut';
+    tick = dt; fill(sn, slot, dt, mode, plan); };
   return { fill: run, home: (who) => (who < N ? home[who] : -1), led,
     /** Where somebody is, and the place they are on their way to, if they have one. */
     at: (who) => { const g = who < N ? goal[who] : -1; return { x: X[who], z: Z[who], hidden: state[who] === IN,

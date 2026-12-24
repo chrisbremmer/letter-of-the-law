@@ -7,6 +7,12 @@
 //   everyday-3.txt   91 laws  first: sure 79.1%  taps 91.2%  wrong 1                         last, real engine: sure 87.9%  taps 93.4%  wrong 0
 //   everyday-4.txt   96 laws  first: sure 67.7%  taps 83.3%  wrong 2 (1 was right by eye)    last, real engine: sure 76.0%  taps 85.4%  wrong 0
 //   everyday-5.txt   56 laws  first: sure 76.8%  taps 87.5%  wrong 0                         last, real engine: sure 78.6%  taps 89.3%  wrong 0
+//   fresh-phone.txt  92 laws  two fresh typists' laws, 240 in all; by their own count     last, real engine: sure 83.7%  taps 95.7%  wrong 0
+//   fresh-lawyer.txt 76 laws    the clerk before got 52 right and sure, and 14 wrong       last, real engine: sure 77.6%  taps 93.4%  wrong 0
+// First runs of the next three are on the real engine, each written after the clerk was mended with everything above it:
+//   everyday-6.txt   54 laws  first: sure 53.7%  taps 68.5%  wrong 1 (right by eye)        last, real engine: sure 85.2%  taps 92.6%  wrong 0
+//   everyday-7.txt   49 laws  first: sure 57.1%  taps 73.5%  wrong 1 (right by eye)        last, real engine: sure 87.8%  taps 91.8%  wrong 0
+//   everyday-8.txt   31 laws  first: sure 67.7%  taps 74.2%  wrong 2                       last, real engine: sure 90.3%  taps 96.8%  wrong 0
 // The other laws in each file have no single answer (?), and only count as shown sure or asked. lab:dev is mostly such laws, and jokes.
 import { runs } from '../../game/sim/features.js';
 import { translate } from '../../game/sim/translate.js';

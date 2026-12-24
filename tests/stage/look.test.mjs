@@ -50,3 +50,15 @@ test('shadows have no grain that crawls when the camera moves', () => {
   const s = readFileSync(new URL('../../game/stage/material.js', import.meta.url), 'utf8'), f = s.slice(s.indexOf('float shadow('), s.indexOf('struct Vol'));
   assert.ok(f.length > 400); assert.doesNotMatch(f, /gl_FragCoord|ign\(/);
 });
+
+test('no shader function declares one of its own parameters again: the card refuses it and the town is not drawn', () => {
+  const s = readFileSync(new URL('../../game/stage/material.js', import.meta.url), 'utf8'), bad = [];
+  for (const m of s.matchAll(/^(?:float|vec[234]|Vol)\s+(\w+)\(([^)]*)\)\{/gm)) { let depth = 1, i = m.index + m[0].length; const from = i;
+    for (; depth && i < s.length; i++) depth += s[i] === '{' ? 1 : s[i] === '}' ? -1 : 0;
+    // only the outermost block: inside a loop or an if a name may be used afresh
+    let top = '', d = 0; for (const c of s.slice(from, i - 1)) { if (c === '{') d++; if (!d) top += c; if (c === '}') d--; }
+    const flat = top.replace(/\/\/.*$/gm, '').replace(/\([^()]*\)/g, '').replace(/\([^()]*\)/g, '').replace(/\([^()]*\)/g, '');
+    const own = [...flat.matchAll(/(?:^|[;}\s])(?:float|int|bool|vec[234])\s+([^;]+);/g)].flatMap((d2) => d2[1].split(',').map((x) => x.trim().split(/[=\s]/)[0]));
+    for (const p of m[2].split(',').map((x) => x.trim().split(/\s+/).at(-1))) if (own.includes(p)) bad.push(`${m[1]}: ${p}`); }
+  assert.deepEqual(bad, []);
+});

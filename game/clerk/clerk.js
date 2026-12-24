@@ -80,7 +80,7 @@ function easier(r, facts) {
       `~I have worked out the sum as it stands today: ${money(Math.max(1, Math.round(known[a.of] * a.n / 100)))}.`);
   }
   if (a?.of && one === 'goods') put({ ...r, obj: 'bread' }, '!I can hold one price at a time. I have put bread.');
-  if (r.act === 'raise') { swap(one === 'house' ? 'rent' : 'sell', '', { do: 'cap', amt: { n: 100, unit: 'pct', of: 'now' } }); }
+  if (r.act === 'raise') { swap(one === 'house' ? 'rent' : 'sell', a?.unit === 'time' ? 'I cannot count how often. I have held it where it stands today.' : '', { do: 'cap', amt: { n: 100, unit: 'pct', of: 'now' } }); }
   if (a?.each) put({ ...r, amt: without(a, 'each') }, 'I count each person, not each house.');
   if (r.when?.season || r.when?.weather) { const w = without(without(r.when, 'season'), 'weather');
     put(Object.keys(w).length ? { ...r, when: w } : without(r, 'when'), '!I cannot wait for the weather. It holds every day.'); }
@@ -96,15 +96,15 @@ function easier(r, facts) {
   if (r.if) put(without(r, 'if'), '!I have had to leave out the condition.');
   if (r.after) put(without(r, 'after'), '!It holds at all times, not only afterwards.');
   // whoever has nothing is the nearest he has to the homeless, the hungry and the widow
-  if (r.do === 'subsidise' && !r.who && r.is?.some((x) => /homeless|hungry|ragged/.test(x))) put({ ...without(r, 'is'), who: ['poor'] }, 'I cannot see that from here. I can see who is poor.');
-  if (r.do === 'subsidise' && r.who?.some((x) => /widow|orphan|elder/.test(x))) put({ ...r, who: ['poor'] }, `I cannot pick out ${r.who.map((x) => WHO[x].many).join(' or ')}. I can see who is poor.`);
+  if (r.do === 'subsidise' && !r.who && r.is?.some((x) => /homeless|hungry|ragged/.test(x))) put({ ...without(r, 'is'), who: ['poor'] }, '!I cannot see that from here. I can see who is poor.');
+  if (r.do === 'subsidise' && r.who?.some((x) => /widow|orphan|elder/.test(x))) put({ ...r, who: ['poor'] }, `!I cannot pick out ${r.who.map((x) => WHO[x].many).join(' or ')}. I can see who is poor.`);
   if (r.act === 'leave' && !r.obj && ['ban', 'require'].includes(r.do)) put({ ...without(without(r, 'at'), 'obj'), act: 'custom', words: `leave ${r.at ? (PLACE[r.at[0]]?.say ?? 'town').replace(/^(?:in|on|at) /, '') : 'town'}` },
     'It is a habit. I count who does it, and it changes nothing else.');
   if (r.is) put(without(r, 'is'), '!It covers everybody, whatever state they are in.');
   // a sale has two sides: "nobody may sell gin to children" is "children may not buy gin"
   if (r.do === 'ban' && r.act === 'sell' && r.to && !r.for) { const who = r.to.filter((x) => WHO[x]), is = r.to.filter((x) => STATE[x]);
     if (!who.length !== !is.length) put({ ...without(without(without(r, 'to'), 'who'), 'is'), act: 'buy', ...(who.length ? { who } : { is }) },
-      '~I can only see who buys. The fine is for them.'); }
+      '!I can only see who buys. The fine is for them.'); }
   if (r.act === 'report' && CRIME[r.about]) put({ ...r, about: CRIME[r.about] }, '');
   if (r.act === 'moor') put({ ...without(r, 'obj'), act: 'enter', at: ['docks'] }, 'I cannot see a boat tie up. It covers whoever comes onto the docks.');
   if (r.that) put(without(r, 'that'), '!It covers all of them.');
@@ -326,7 +326,9 @@ export function createClerk({ runs, translate, facts }) {
         const s = settle(r1), f = fit(s.rule, strict);
         if (!f) { m.left.push(`I have left this out: “${parts(s.rule).law}”`); m.dropped = true; continue; }
         if (m.rules.some((q) => J(q) === J(f.rule))) continue;
-        m.rules.push(f.rule); m.runs.push(f.t.rule); m.guesses.push(...s.guesses.filter((g) => f.rule.pen || !/fine/.test(g)));
+        m.rules.push(f.rule); m.runs.push(f.t.rule);
+        if (r1.do === 'bounty' && r1.act === 'kill' && f.t.rule.act === 'surrender') m.guesses.push('I pay for what is handed in. I do not ask how it died.');
+        m.guesses.push(...s.guesses.filter((g) => f.rule.pen || !/fine/.test(g)));
         m.left.push(...f.notes.filter((x) => x[0] !== '~'), ...f.t.left);
         m.guesses.push(...f.notes.filter((x) => x[0] === '~').map((x) => x.slice(1))); m.figures.push(...f.t.figures);
         m.absent.push(f.t.absent);
@@ -374,7 +376,7 @@ export function createClerk({ runs, translate, facts }) {
         // "no one may work" is not what "children may not work" says
         if (whole && (rules ?? []).some((r, i) => FINED.has(r.do) && (r.who ?? r.is ?? r.if) && m.rules[i] && !(m.rules[i].who ?? m.rules[i].is ?? m.rules[i].if))) continue;
         const law = textOf(m), text = c.via === 'ticket' ? c.typed : law; if (told.has(law)) continue; told.add(law);
-        if (apart) { const k = gist(m); if (kinds.has(k)) continue; kinds.add(k); }
+        if (apart && !c.read) { const k = gist(m); if (kinds.has(k)) continue; kinds.add(k); }
         out.push({ text, sheet: sheetOf(m, c.typed ?? typed, c.via ?? via, c.typed === undefined), left: uniq(m.left), ...covers(m) });
       }
       return out;
@@ -502,7 +504,9 @@ export function createClerk({ runs, translate, facts }) {
         const near = make(ways[0]); const o = near && !near.missed ?
           ask(near.dropped ? SAY.half : near.left.find((x) => /^I cannot (?!make anybody)/.test(x)) ?? SAY.near, [{ ...ways[0], partial: true }, ...fromShelf(keys).filter((c) => kin(c) && !contrary(c, said))], 2) : null; if (o) return o;
       }
-      if (ways.length > 1) { const o = ask(SAY.two, ways); if (o?.offers.length > 1) return o; }
+      if (ways.length > 1) { const o = ask(SAY.two, ways); if (o?.offers.length > 1) return o;
+        // the town does not tell them apart: they are one law
+        const l = ways.map((c) => make(c, true)), m = l.every(Boolean) && new Set(l.map(textOf)).size === 1 && l[0]; if (m && !m.dropped && !m.missed) return finish(m, 'reader', () => []); if (o) return o; }
 
       const beast = toBeast(said), owner = beast && `A ${OBJ[beast].one} has no purse. I can fine whoever owns it.`;
       if (beast) { const r = choose(typed, owner, offers(fromShelf([beast]), typed, 'offer', { week: true })); if (r) return r; }

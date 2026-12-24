@@ -7,7 +7,7 @@
 import * as routes from './routes.js';
 import * as snapshots from './snapshot.js';
 import { createStaging as makeStaging, ordinary } from './staging.js';
-import { createGags, shares, slotOf, GAG_IDS } from './gags.js';
+import { createGags, shares, slotOf } from './gags.js';
 import { createLead } from './lead.js';
 import { choose, visible } from './sight.js';
 import * as DATA from '../sim/data.js';
@@ -41,7 +41,7 @@ export function hourIn(seg, k) {
 // The old magistrate cries the law from the box on the square, as in the opening film (opening.js says who lends him a body).
 const CRIER = [ROSTER.findIndex((r) => r.role === 'former magistrate'), ROSTER.findIndex((r) => r.role === 'visitor' &&
   r.pro === 'he')].find((i) => i >= 0),
-  BOX = { x: 14.4, z: 7 }, NAIL = { at: 3, x: 12.4, y: 2.76, z: -2.76, az: -0.64, el: 0.4 }, READ_MS = 1500;
+  BOX = { x: 14.4, z: 7 }, NAIL = { at: 4, x: -17.75, y: 2.42, z: -3.8, az: -0.1, el: 0.2 }, READ_MS = 1800;
 const POSE = Object.keys(POSES).findIndex((n) => /^crier$/i.test(n)), SCROLL = PROPS.indexOf('scroll');
 /** Can somebody who stands here be seen from the front, from anywhere the camera may go? */
 export const inView = visible;
@@ -219,39 +219,42 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
   function aim(name, focus, time, now) {
     const key = `${name} ${focus?.who} ${focus?.spot}`; if (key === shown && !now) return;
     shown = key; const calm = now || ask(reduced);
-    if (FREE.has(name) && real) { const at = whereabouts(focus); lead.aim(name, at.x, at.z, snap, framing(name, focus));
-      if (!calm) lead.depart(name); }
-    stage.shot(name, { focus, ms: time, cut: calm }); }
+    // from the street that caught on to the one who began it: a cut, they may live at the other end of town
+    const list = doorsNow(name), leap = calm || (name === 'hero' && real && segs[at - 1]?.street && copies().length > 0);
+    if (FREE.has(name) && real) { const to = whereabouts(focus);
+      if (list) lead.street(list.map((c) => c.door), snap); else lead.aim(name, to.x, to.z, snap, { who: focus?.who ?? -1 });
+      if (!leap) lead.depart(name); }
+    stage.shot(name, { focus, ms: time, cut: leap }); }
+  /** The doors this part of the stop goes along, or null. */
+  function doorsNow(name) { const s = seg(); if (!s?.street || name !== 'act') return null; const l = copies(); return l.length ? l : null;
+    }
   /** Where the one to look at is, or will be when they come out of the door. */
   function whereabouts(f) {
-    if (seg()?.street) { const l = copies(); if (l.length) return { x: l.reduce((n, c) => n + c.door.x, 0) / l.length, z: l.reduce((n,
-      c) => n + c.door.z, 0) / l.length + 0.8 }; }
     const p = snap.people, who = f?.who ?? -1; if (who >= 0 && who < p.n && !(p.marks[who] & HIDDEN) && seg()?.kind !== 'sweep') return {
       x: p.x[who], z: p.z[who] };
     const d = f?.x !== undefined ? f : (SITES.find((s) => s.spot === f?.spot &&
       s.kind === 'landmark') ?? SITES.find((s) => s.spot === f?.spot) ?? SITES[35]).door;
     return { x: d.x, z: d.z }; }
-  /** Who else belongs in the picture: at the stop about the spread, those behind the doors of the street where most of them live. */
-  function framing(name, focus) {
-    const s = seg(); if (!s?.street || name !== 'act') return { who: focus?.who ?? -1 }; const doors = copies().map((c) => c.door);
-    return { who: focus?.who ?? -1, street: doors.length > 0, also: doors }; }
   /** Those who did the same thing in the same slot as the one this stop is about, and live in one street. */
   function copies() {
     const stop = segs.slice(at).find((x) => x.kind === 'card')?.stop; if (street.of === stop) return street.list; street.of = stop;
       street.list = [];
     if (!stop?.others?.length) return street.list; const when = Math.floor(slotOf(stop, play)), mine = siteAt(play, when, stop.who),
       home = SITES[mine]?.door; if (!home) return street.list;
-    const others = new Set(stop.others), list = [], far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) + Math.abs(ground(a.x,
-      a.z) - ground(b.x, b.z)) * 3;
+    const others = new Set(stop.others), list = [];
     for (const f of gags.at(when)) { const w = f.who[0], door = SITES[f.site]?.door;
-      if (!others.has(w) || !door || f.site === mine || list.some((c) => c.site === f.site)) continue;
-      if (visible(door.x + Math.sin(door.yaw) * 0.7, door.z + Math.cos(door.yaw) * 0.7)) list.push({ who: w, site: f.site,
-        no: GAG_IDS.indexOf(f.gag), door }); }
-    // the street where most of them live, or the one this stop is about if it has as many
-    let best = [], most = 0; for (const d of [home, ...list.map((c) => c.door)]) { const l = list.filter((c) => far(c.door, d) < 6),
-      n = l.length + (d === home ? 0.5 : 0);
-      if (n > most) { most = n; best = l; } }
-    return street.list = best.length > 1 ? best.slice(0, 7) : []; }
+      if (!others.has(w) || !door || f.site === mine || f.site === 39 || list.some((c) => c.who === w)
+        || list.filter((c) => c.site === f.site).length > 2 || !visible(door.x + Math.sin(door.yaw) * 0.7,
+          door.z + Math.cos(door.yaw) * 0.7)) continue;
+      const c = choose(door.x + Math.sin(door.yaw) * 0.7, door.z + Math.cos(door.yaw) * 0.7, { d: 9.5, from: { az: -0.2, el: 0.26 } });
+      list.push({ who: w, site: f.site, door, y: ground(door.x, door.z), cost: Math.min(12, c.cost) }); }
+    // the street with most of them, and the most doors: that is what "it has caught on" looks like
+    let best = [], most = 0; for (const d of list) { const l = list.filter((c) => Math.abs(c.y - d.y) < 0.5 &&
+      Math.abs(c.door.z - d.door.z) < 2.5
+      && Math.abs(c.door.x - d.door.x) < 8.5), n = Math.min(7, l.length) + new Set(l.map((c) => c.site)).size * 1.5 - l.reduce((t,
+        c) => t + c.cost, 0) / l.length * 0.5;
+      if (n > most && l.length > 1) { most = n; best = l; } }
+    return street.list = best.slice(0, 7).sort((a, b) => a.door.x - b.door.x || a.who - b.who); }
   function begin(i) {
     at = i; ms = 0; const s = seg(); if (!s) { finish(); return; }
     if (s.cut) cut = true;
@@ -292,10 +295,13 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     if (who >= 0 && gags.at(hour).some((f) => f.gag === 'hutches' && f.site === 39 && f.who.includes(who))) snap.sites.shutters[39] = 1;
     if (playing) for (const x of stops) if (x.who >= 0 && x.who < p.n && shownYet(x)) p.marks[x.who] |= CULPRIT;
     // the doors of a street that has caught on: whoever has opened theirs steps out, with the same mark
-    const near = playing && who >= 0 && about?.others?.length ? copies() : [];
+    const near = playing && who >= 0 && about?.others?.length ? copies() : [], row = playing ? doorsNow(s.shot) : null;
     if (!near.length) open.clear();
-    for (const c of near) { for (let i = 0; i < snap.sets.n; i++) if (snap.sets.a[i] === c.site &&
-      snap.sets.gag[i] === c.no) open.add(c.who);
+    // one after another, as the camera comes by: the record has them all doing it within these two hours
+    const acting = s?.kind === 'hold' && s.still, k = row && acting ? Math.min(1, ms / s.ms / 0.86) * (near.length - 0.7) : 0;
+    if (near.length && (acting || state === 'card' || s?.shot === 'hero')) near.forEach((c, i) => { if (!row ||
+      k >= i - 0.25) open.add(c.who); });
+    for (const c of near) {
       if (!open.has(c.who)) continue; lead.star(snap, crew, c.who, { on: true, site: c.site, held: held.has(c.who), sweep, cut,
         extra: true }, dt);
       p.marks[c.who] |= CULPRIT; }
@@ -310,18 +316,17 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     if (!free || !real) { lead.home(snap, crew, dt, sweep, cut, open); return; }
     // the camera keeps up, and whoever stands in between makes room
     const other = s.look?.who ?? -1; if (other >= 0 && held.has(other)) place = { x: p.x[other], z: p.z[other] };
-    if (s.street && copies().length) place = null;                                // the picture is of the street
-    if (place) lead.follow(snap, s.shot, place.x, place.z, dt, { ...framing(s.shot, s.focus), cut });
+    if (row) lead.along(k); else if (place) lead.follow(snap, s.shot, place.x, place.z, dt, { who: s.focus?.who ?? -1, cut });
     skip.clear(); for (const w of held) skip.add(w); for (const w of open) skip.add(w); if (one >= 0) skip.add(one);
     if (sweep) lead.home(snap, crew, dt, sweep, cut, skip); else lead.room(snap, crew, EYE[s.shot], s.shot === 'hero' ? 0.62 : 0.75, skip,
       dt, sweep, cut);
   }
   /**
-   * The sealing: he reads it out, whoever is near turns to him, then the words themselves, on the wall by the square. Nothing else
+   * The sealing: he reads it out, whoever is near turns to him, then the words themselves, on the Granary wall. Nothing else
    * happens in the town.
    */
   function crying(dt) {
-    const p = snap.people, was = cried.ms, calm = ask(reduced); cried.ms += dt * 1000;
+    const p = snap.people, was = cried.ms; cried.ms += dt * 1000;
     if (CRIER !== undefined) { p.x[CRIER] = BOX.x; p.z[CRIER] = BOX.z; p.yaw[CRIER] = -0.12; p.speed[CRIER] = 0; p.marks[CRIER] = 0;
       p.look[CRIER] = -1;
       if (POSE >= 0) p.pose[CRIER] = POSE; if (SCROLL >= 0) p.prop[CRIER] = SCROLL;
@@ -331,8 +336,8 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     if (!real) return;
     if (was < 0) { const a = Object.assign(EYE.act, { x: BOX.x, y: ground(BOX.x, BOX.z) + 1.25, z: BOX.z + 0.3, d: 8.5, fov: 30, ap: 0.24,
       az: -0.2, el: 0.22 });
-      const c = choose(a.x, a.z, { d: a.d, from: a, wide: ask(phone) ? 0.24 : 0.62 }); a.az = c.az; a.el = c.el; lead.depart('act');
-      stage.shot('act', { ms: 1100, cut: calm }); }
+      const c = choose(a.x, a.z, { d: a.d, from: a, wide: ask(phone) ? 0.24 : 0.62 }); a.az = c.az; a.el = c.el; stage.shot('act', {
+        ms: 900, cut: true }); }
     if (was < READ_MS && cried.ms >= READ_MS) { Object.assign(EYE.hero, { x: NAIL.x, y: NAIL.y, z: NAIL.z, d: 6.5,
       fov: ask(phone) ? 16 : 12, ap: 0.1,
       az: NAIL.az, el: NAIL.el }); stage.shot('hero', { ms: 900, cut: true }); } }
@@ -343,6 +348,11 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     for (let i = 0; i <= at && i < segs.length; i++) if (segs[i].kind === 'card' && segs[i].stop === stop) return true;
     return false; };
 
+  /** What the flocks keep out of: the ground between the camera and the one it looks at. */
+  const cone = { x: 0, z: 0, az: 0, far: 0 }, lens = (s) => { if (!real || !(state === 'play' || state === 'card') ||
+    !FREE.has(s?.shot)) return null;
+    const e = EYE[s.shot]; cone.x = e.x; cone.z = e.z; cone.az = e.az; cone.far = e.d; return cone; };
+
   function frame(dt) {
     if (state === 'dark') return;
     if (state === 'play') advance(dt); else fresh = false;
@@ -351,7 +361,8 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     // no flash, even at a cut
     snap.t += dt; snap.slot = slot; snap.hour = hour; light = light < 0 ? want : light + clamp(want - light, -1.7 * dt, 1.7 * dt);
     snap.night = light;
-    ahead.to = slot; ahead.left = undefined; ahead.quiet = state === 'card' || (state === 'play' && s.shot === 'hero');
+    ahead.to = slot; ahead.left = undefined; ahead.lens = lens(s); ahead.quiet = state === 'card' || (state === 'play' &&
+      s.shot === 'hero');
     if (state === 'play') { let j = at, time = s.ms - ms;
       if (s.kind === 'hold') while (segs[j + 1]?.kind === 'hold' && segs[j + 1].from === segs[j].to) time += segs[++j].ms;
       ahead.to = segs[j].to; ahead.left = time / quick; }
@@ -374,8 +385,10 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
       && f.who.includes(who))?.ref ?? null,
     /** Plays a WeekResult from Monday, before dawn. */
     play(result, list) {
-      const cold = state === 'dark'; load(result.play, result.book, result.week, list, result.play.firstDay);
+      const cold = state === 'dark', read = cried?.ms >= READ_MS; load(result.play, result.book, result.week, list, result.play.firstDay);
       segs = plan(result, list, { reduced: ask(reduced), phone: ask(phone), gags });
+      // from the notice on the wall straight to Monday morning: a cut, not a flight
+      if (read && segs[0]?.kind === 'sweep') segs[0] = { ...segs[0], cut: true, ms: Math.min(900, segs[0].ms) };
       state = 'play'; day = -1; shown = ''; quick = 1; cut = cold || ask(reduced); if (cold) light = -1; slot = segs[0].from; begin(0); },
     frame,
     /** The law is sealed: words is what the player wrote. Only between the weeks, and until the week is played. */

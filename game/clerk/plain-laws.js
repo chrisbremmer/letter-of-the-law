@@ -82,7 +82,7 @@ export function banned(t) {
 /** "For every sack they bring in", when they pay: it comes in by sea. */
 const landed = (t) => (all(t.obj, BEASTS) ? 'none' : 'import');
 /** What is taxed when a thing is taxed: having it, or selling it. */
-export const taxed = (t, how) => (how === 'none' ? null : how ? { act: how, obj: t.obj } : all(t.obj, new Set([...HELD, 'boat', 'house'])) ?
+export const taxed = (t, how) => (how === 'none' ? null : how ? { act: how, obj: t.obj } : all(t.obj, new Set([...HELD, 'boat', 'house', 'cart'])) ?
   { act: 'own', obj: t.obj } : all(t.obj, WARES) || t.obj === 'goods' || t.obj === 'fire' ?
   { act: 'sell', obj: t.obj === 'fire' ? 'wood' : t.obj } : null);
 export const tax = (what, a, who = {}, more = {}) => (what && (!a.m || a.m.p > 0) ?

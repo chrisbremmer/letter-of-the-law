@@ -73,7 +73,7 @@ keep sailors out of the church | ban enter who=sailor at=church
 The market is closed on Fridays | ban open at=market d=fri || ban sell goods at=market d=fri
 the granary must be guarded at night | ?
 Constables must patrol the docks at night | require patrol who=guard at=docks h=20-6
-Nobody may leave town | ban leave
+Nobody may leave town | ban leave || ban custom words="leave town"
 no visitors | ban enter who=visitor
 Ban foreigners from the market | ban enter who=visitor at=market
 no raising rents for a year | ban raise house exp=52

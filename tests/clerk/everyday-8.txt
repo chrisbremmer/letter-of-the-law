@@ -1,0 +1,42 @@
+# 40 more laws with their readings, written when the clerk was done with everyday-7 and before he had seen one.
+# ?: no single answer. The first run is noted at the head of everyday.mjs.
+no more gambling in the pub | ban gamble at=tavern || ban gamble who=tavernkeeper
+u have to keep ur dog inside at night | ?
+ppl cant throw rubbish in the harbour | ban dump rubbish at=harbour
+give 5 shillings to whoever catches a thief | ?
+shops have to be open on saturdays | require open shop d=sat
+no beer on sundays | ban sell ale d=sun || ban drink ale d=sun || ban buy ale d=sun
+rich ppl pay 5 shillings a week | tax live who=rich amt=5c/week
+nobody over 60 has to work | ?
+everyone sleeps by 10 | require sleep h=22-6 || ban loiter at=street h=22-6
+bread cant go up in price | ban raise bread || cap sell bread amt=100%@now
+teachers get paid 5 shillings a day | ?
+if u fight in the tavern u go to jail | ban fight at=tavern pen=jail
+no geese after dark | ?
+ban cheese | ban sell cheese || ban own cheese
+only 2 fish per person per day | ration - fish amt=2i/day || cap catch fish amt=2i/day
+free bread on mondays | subsidise - bread amt=1i d=mon || subsidise buy bread amt=100% d=mon || cap sell bread amt=0c d=mon
+stop people from begging | ban beg
+pay kids sixpence for every rat they kill | bounty kill rat who=child amt=1s
+no one leaves their house before 6 | ban loiter at=street h=0-6 || ban loiter at=street h=20-6 || ban leave at=home h=0-6 || ban leave at=home h=20-6
+dont kill the geese | ban kill goose
+Every shop must shut for the whole of Sunday. | ban open shop d=sun
+Gin shall be taxed at two shillings a glass. | tax sell gin amt=2c
+A baker who sells stale bread shall lose his licence. | ?
+No person shall own more than one house. | cap own house amt=1i
+Rents are to be cut by a quarter. | cap rent house amt=75%@now
+The sale of gin is limited to one glass a day for each person. | ration - gin amt=1i/day || cap buy gin amt=1i/day || cap sell gin amt=1i/day
+Merchants may not import cloth. | ban import cloth who=merchant
+All fishing boats must be in the harbour by nightfall. | ?
+Nobody may be employed for less than three shillings a day. | floor pay amt=3c/day
+Constables shall search every ship for gin. | ?
+A person who strikes another shall be fined ten shillings. | ban fight pen=fine:10
+The street shall be swept each morning. | require clean street h=6-12 || require clean at=street h=6-12 || require custom words="sweep the street" h=6-12
+No wood shall be sent off the island. | ban export wood
+Whoever reports a theft shall have two shillings. | bounty report about=steal amt=2c
+Tenants may not be turned out at night. | ban evict h=20-6
+The tavern may open only from noon to ten. | ban open who=tavernkeeper h=22-12 || schedule open who=tavernkeeper h=12-22
+Goats are not to be kept in houses. | ?
+Every household shall own a bucket. | require own bucket amt=1i#household
+No gifts may be given to the magistrate. | ban give to=magistrate || ban give goods to=magistrate
+The town will buy cats at three shillings each. | bounty surrender cat amt=3c

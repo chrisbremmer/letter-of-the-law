@@ -36,7 +36,7 @@ export default async function tour(page, { h, log, shot, o }) {
     await S(() => __game.do('close')); await S(() => __game.do({ do: 'set', key: 'text', value: 1 })); await click('Put it back', '.sb').catch(() => log('no Put it back')); await wait(700);
     log('put back', await text('.sb-line')); await click('Reword', '.leaf.main'); await h.on('writing'); await page.fill('#draft', ''); });
   const cards = async (first) => { let n = 0; for (;;) { const s = await h.on('playing', 'card', 'sunday'); if (s.screen === 'sunday') return; if (s.screen === 'playing') { await h.on('card', 'sunday'); continue; }
-    n++; await wait(1500); if (first) await shot(`card-${n}`);
+    n++; await wait(1500); log('card', n, JSON.stringify((await text('.case .facts')).split('\n').filter(Boolean).slice(0, 2))); if (first) await shot(`card-${n}`);
     if (first && await page.locator('.asks-back').count()) await part('thread', async () => {
       log('asks', await text('.asks-back')); await h.press('.asks-back'); await wait(3600); await shot('thread-1');
       for (let i = 2; i < 7; i++) { const last = await text('.thread .act'); await h.press('.thread .act'); await wait(last.includes('Back to') ? 800 : 3600); await shot(`thread-${i}`); if (/back to/i.test(last)) break; } });

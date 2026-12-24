@@ -173,7 +173,7 @@ export const TIMES = {
     ['(until|till)? late (at night)?', at(20, 0)], ['allday', () => ({ time: { all: true } })], ['at all times', () => ({ time: { all: true } })], ['(when|if|while|whenever) (it is|there is|it)? (rains|raining|rain|wet)', () => ({ weather: 'rain' })],
     ['(in|during) (the)? (rain|storm|snow)', (c, i, j, T) => ({ weather: T[j - 1].w })],
     ['(when|if|while|whenever) (there is|it is|it)? (a)? (storm|stormy|snows|snowing|snow)', (c, i, j, T) => ({ weather: /^sn/.test(T[j - 1].w) ? 'snow' : 'storm' })],
-    ['(all|through|throughout) (the)? night (long)?', at(18, 6)],
+    ['(all|through|throughout) (the)? night long', at(20, 6)],
     ['(after|from|past|beyond) {hour}', ({ hour }) => ({ time: { from: hour } })],
       ['from {hour} (on|onwards)', ({ hour }) => ({ time: { from: hour } })],
       ['(before|until|earlier than) {hour}', ({ hour }) => ({ time: { to: hour } })],

@@ -111,6 +111,7 @@ export function createRecords(town, { base = 21, strict = false } = {}) {
   const weeks = new Map();                                  // week -> { events, tables, open: Map of records still adding up, read }
   const doing = new Map();                                  // law -> the kinds of rule it was last said to hold
   let nextId = 1, part = null, hear = null, bill = null, counters = { d: -1, sales: [] };        // counters: what the shops sold today
+  const served = new WeakMap();                                              // how many customers of a counter have been written down
   const weekOf = (d) => Math.floor((d - base) / 7) + 1;
   const at = (w) => {
     let x = weeks.get(w); if (x) return x;
@@ -148,7 +149,8 @@ export function createRecords(town, { base = 21, strict = false } = {}) {
     if (k === 'SHIP' && f.good === undefined) {                                // no query can look into a cargo
       const [good, brought] = Object.entries(f.cargo ?? {})[0] ?? []; if (good !== undefined) Object.assign(f, { good, brought }); }
     if (k === 'SALE') { bill = basket(f) ? { who: f.buyer, sum: -f.n * f.price } : null;
-      if (part !== 'dawn' && f.seller >= 0) { if (counters.d !== d) counters = { d, sales: [] }; counters.sales.push([s, f]); } }
+      counter(d, s, f.seller, f.buyer, f.made, f.n); }
+    if (k === 'SWAP') counter(d, s, f.a, f.b, f.gaveGood, f.gaveN);
     if (k === 'INCOME') {
       if (f.source === 'cost' && bill !== null && bill.who === f.who && bill.sum === f.sum) f.source = 'shopping';
       if (f.sum < 0) bill = null; }
@@ -170,16 +172,24 @@ export function createRecords(town, { base = 21, strict = false } = {}) {
     const way = town.F?.[firm]?.mine.find((c) => town.names[c.out] === good); if (!way) return;
     for (const [i, k] of way.ins) if (town.G[i].food) write('LARDER', { food: i, used: n * k }); }
   /**
+   * Which counter was it? A SALE names the owner, and one owner may have two shops in one street, or a shop in somebody else's name. But the
+   * town counts the customers of each counter, so it is the one that has just served one more.
+   */
+  function counter(d, s, seller, buyer, made, n) {
+    if (part === 'dawn' || !(seller >= 0) || !town.offers) return;
+    const o = town.offers.find((x) => x.f && x.served > (served.get(x) ?? 0) && town.names[x.g] === made && person(x.by.id) === seller);
+    if (!o) return; served.set(o, o.served); if (counters.d !== d) counters = { d, sales: [] };
+    counters.sales.push([s, { firm: o.f.id, buyer, n }]);
+  }
+  /**
    * The town tells a shop's whole day at midnight: who found no place at the counter, when first, and what they got in the end. The day's
    * sales say when that was. So each record is one line as it stood in two hours: those served, in that order, and then those who were not.
    * since is earlier than the hour only for who was turned away in the two hours before. Nobody knows where the others had been meanwhile.
    */
   function queue(fields) {
-    const { firm, spot, order } = fields, f = town.F?.[firm]; if (!f || fields.s !== undefined) return write('QUEUE', fields);
-    const seller = person(f.paper), goods = new Set(f.mine.map((c) => town.names[c.out]));
+    const { firm, spot, order } = fields; if (!town.F?.[firm] || fields.s !== undefined) return write('QUEUE', fields);
     const came = new Map(order.map((x) => [person(x.who), x.since]));
-    const sold = counters.d !== town.day ? []
-      : counters.sales.filter(([, x]) => x.seller === seller && x.spot === spot && goods.has(x.made));
+    const sold = counters.d !== town.day ? [] : counters.sales.filter(([, x]) => x.firm === firm);
     const waited = (who, s) => came.get(who) === s - 1, hours = new Set(came.values()); let id = 0;
     for (const [s, x] of sold) if (waited(x.buyer, s)) hours.add(s);
     for (const s of [...hours].sort((a, b) => a - b)) {

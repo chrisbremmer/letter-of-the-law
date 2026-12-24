@@ -6,6 +6,8 @@
 const MAY = '(must|shall|should|may|will|can|is to|are to)', REFUSE = '(refuse|fail|neglect|forget|omit|decline|hesitate|avoid)',
   ILL = '(forbidden|illegal|a crime|an offence|against the law|against the rules)';
 const TURNS = `
+^ its [illegal|legal|forbidden|against|a|an|not|ok|okay|fine|allowed|compulsory|now|banned] > it is $1
+[if|when|whenever|because|while|unless] your [caught|found|seen|late|drunk|rude|poor|rich|a|an|under|over|not|in|out|sick|ill|hungry|asleep|loud|noisy|lazy] > $1 you are $2
 ^ (do|does) not ${REFUSE} to > everyone must
 nobody (is|shall be|will be) (allowed|permitted) not to > everyone must
 (is|are) (no|not a|not an|never a|hardly a) (crime|offence|sin) > is allowed
@@ -82,10 +84,30 @@ those out of work > unemployed
 (just|only) (the once|once) > once
 [open|close|shut|opens|closes|shuts] (its|their|his|her|the) (door|doors|gate|gates|shutters) > $1
 [be|is|are] abroad > $1 out
+(close|closes|closing|shut|shuts|shutting) late > open late
 [must|shall|should|will|may] not go unpunished > must be punished
 one another > eachother
 for (each|every|an|any) (act|acts|case|instance) of > for
 be present at > be at
+[go|goes|going|come|comes|rise|rises|be|increase] [up|down] in price > $1 $2
+[rise|rises|increase|increases] in price > $1
+for (the whole|all|the entirety) of [the|monday|tuesday|wednesday|thursday|friday|saturday|sunday] > on $1
+(be)? (employed|hired|taken on) for [less|more] than > be paid $1 than
+[strike|strikes|hit|hits|punch|punches|beat|beats|slap|slaps] (another|another person|somebody|someone|anyone|others) > fight
+[reports|report|reporting] (a|any|every|the)? (theft|thefts|robbery) > $1 a thief
+sent (off|out of|away from) (the|this|our) (island|town) > shipped out
+(the|all|any)? sale of > selling
+(the|all|any)? purchase of > buying
+^ all [dancing|singing|shouting|gambling|fighting|fishing|smoking|swearing|begging|selling|trading|hunting|working|sleeping|whistling|drinking|noise|music|work|trade] > $1
+^ let [every|each|all] _ be > $1 $2 shall be
+licence costing > licence which costs
+[is|are|be] (fixed|set|held|pegged) at > $1
+at (once|a time|the same time|any one time) > together
+(be|stay) (up|awake) by > be awake by
+(if|when|whenever)? you are caught with _ you lose it > anyone caught with $1 loses it
+if (you|anyone|someone|they) (are|is|get) caught with > anyone caught with
+sell short (weight|weights|measure|measures) > cheat
+give short (weight|measure|change) > cheat
 bringing _ in by (sea|ship|boat) > importing $1
 [may|must|not|never|can] come (in|into|to) (the|this|our)? town > $1 enter the town
 [may|must|not|never] come in > $1 enter the town

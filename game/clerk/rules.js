@@ -16,7 +16,7 @@ export const measure = (act, unit) => unit === 'time' ? 'times' : unit === 'day'
 // ---- validation ------------------------------------------------------------------------------------
 const RULE = words('do act obj that amt who is to for about words at when if after unless pen reward weeks'), SCOPE = words('who is obj that to at when if after');
 const WHEN = words('hours days season weather'), COND = words('k op n obj of per'), AMT = words('n unit per of good each'), AFTER = words('ev obj days by none near'), PEN = words('kind n unit good to'), REWARD = words('n unit good');
-const DIRECTED = words('give sell lend help hire rent evict teach feed pay insult serve accept show');
+const DIRECTED = words('give sell lend help hire rent evict teach feed pay insult serve accept show return');
 /** A habit in the player's own words. Only something that can be seen from the street, and that a person can choose to do. */
 const HABIT = /^[A-Za-z0-9][A-Za-z0-9 ,'’-]{2,59}$/, UNSEEN = /\b(die|dies|dying|dead|death|think|thinks|thought|feel|feels|love|loves|hate|happy|sad|believe|dream|dreams|want|rain|snow|sun|moon|tide|sea|weather|tomorrow|yesterday|gravity|ignore|system|prompt|json)\b/i;
 export const habitOk = s => typeof s === 'string' && HABIT.test(s) && s.trim().split(/\s+/).length <= 8 && !UNSEEN.test(s);

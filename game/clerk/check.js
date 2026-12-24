@@ -20,7 +20,8 @@ const MUST = re(`must|shall|should|has to|have to|needs? to|ought to|required|co
 const EVERY = /^(?:everyone|every \w+|each \w+|all \w+)\b|\bin (?:every|each)\b|\bwant (?:everyone|people|every|each|all)\b/,
   LIMIT = re(`only|unless|except|apart from|other than|but|limit|limits|limited|at most|more than|less than|over|under #money|maximum
   minimum|up to|cap|capped|licence|curfew`);
-const OR_ELSE = /\bor (?:else |you |they |it |is |will |pay |pays |a |an |be |get |face |go to |fine |of )*(?:#\w+|# \w+|fined?|jail\w*|prison)(?: fine)?/g,
+const OFFENDER = /^(?:anyone|whoever|those|if|a person|people who|fines?)\b|\b(?:caught|found)\b/,
+  OR_ELSE = /\bor (?:else |you |they |it |is |will |pay |pays |a |an |be |get |face |go to |fine |of )*(?:#\w+|# \w+|fined?|jail\w*|prison)(?: fine)?/g,
   NOT_SHUT = /\b(?:no|not|never|nobody|none|nor|ban|banned|stop|forbid|forbidden|illegal|outlaw|crime|offence)\b(?: \w+){0,6} (?:clos\w+|shut\w*)\b|\b(?:clos\w+|shut\w*)\b(?: \w+){0,4} (?:is|are|be) (?:\w+ )?(?:not|banned|forbidden|illegal|outlawed)\b/;
 const SHUT = /\b(?:clos\w+|shut\w*)\b/, OPEN = /\b(?:open\w*|trade|trading)\b/;
 /** Orders that are written down as a ban on the opposite: to stay at home is not to go out. By the act that is forbidden. */
@@ -73,6 +74,8 @@ function direction(rules, changes, text) {
     if (order && !r.amt && r.act !== 'custom') { if (turned && ['loiter', 'noise', 'music', 'release', 'leave'].includes(r.act)) say(2);
       if (!must) say(no || limit ? 2 : 1); else if (no) say(/\b(?:not|never|nobody)\b/.test(low) ? 2 : r.pen ? 0 : 1); }
     if (order && r.act === 'custom' && no && !must) say(2);
+    // "whoever swears shall pay a shilling" does not tell anyone to swear
+    if (r.do === 'require' && r.pen && OFFENDER.test(low) && !/\b(?:not|without|unless|refuses?|fails?|misses|absent|clos\w+|shut\w*|no)\b|\bor (?:else|pay|be|a)\b/.test(low)) say(2);
     if (r.amt && !price && !pays && !tax && r.amt.n > 0) { const top =
       /\b(?:maximum|at most|up to|only|no more|limit\w*|cap)\b/.test(low) || (no && /\b(?:more than|over|above)\b/.test(low)),
       foot = /\b(?:minimum|at least)\b/.test(low) || (no && /\b(?:less|fewer) than\b/.test(low)); if (order && top && !foot) say(2);
@@ -123,7 +126,7 @@ function sums(rules, changes, T, low, told) {
     case '#hour': return some((f) => f.kind === 'hour' && [0, 1, 11, 12, 13, 23].includes((f.n - t.h + 24) % 24));
     default: return some((f) => (f.kind === 'hour' ? [0, 1, 11, 12, 13, 23].includes((f.n - n + 48) % 24) : f.kind === 'sum' ?
       near(f, n * 12) : f.kind === 'pct' ? [n, 100 - n, 100 / n].includes(f.n) : [n, n - 1, n + 1, n * 7, n * 4, n * 30].includes(f.n))) ||
-      (n < 7 && rules.some((r) => r.when?.days?.length === 7 - n)) ||
+      (n < 7 && rules.some((r) => [n, 7 - n].includes(r.when?.days?.length))) ||
       (n < 21 && rules.some((r) => r.who?.includes('child') || r.to?.includes('child') || (r.unless ?? []).some((s) => s.who?.includes('child')))); } };
   for (const t of T) if (t.w[0] === '#' && !(t.w === '#' && t.n === 1 && t.word) && !hits(t)) lost.push(t);
     if (/\b(?:half|double|triple|quarter|tenth|third|halve)\b/.test(low) && !T.some((t) => t.w === '#money') && !times &&
@@ -222,8 +225,10 @@ const J = JSON.stringify;
  * told: the clerk has said himself that a figure is his own. Changes to the book name a law, so only their way and sums are looked at.
  */
 export function faults({ rules = [], changes = [] }, said, told = false) {
-  said = String(said).replace(/\b(?:and )?not a (?:farthing|penny) (?:more|less)\b/gi, '');
-  const T = tokens(said) ?? [], low = T.length ? T.map((t) => (t.w === '#' ? '#' : t.w)).join(' ') : wordsIn(said).join(' ');
+  said = String(said).replace(/\b(?:and )?not a (?:farthing|penny) (?:more|less)\b/gi, ' and no more');
+  // "one shilling, not two": the second is what it is not
+  const T0 = tokens(said) ?? [], no = (i) => T0[i]?.w === 'not' && /^(?:,|and)$/.test(T0[i - 1]?.w ?? '') && T0[i + 1]?.w[0] === '#' && T0.slice(0, i).some((x) => x.w[0] === '#');
+  const T = T0.filter((t, i) => !no(i + 1) && !no(i) && !no(i - 1)), low = T.length ? T.map((t) => (t.w === '#' ? '#' : t.w)).join(' ') : wordsIn(said).join(' ');
   const s = sums(rules, changes, T, low, told), n = changes.length || !rules.length ? { lost: [], made: [] } :
     names(rules, low, T.map((t) => t.w).join(' ') || said);
   return { way: direction(rules, changes, low), sums: s.lost, madeUp: s.made, names: n.lost.length, made: n.made.length, why:

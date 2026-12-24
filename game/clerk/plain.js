@@ -518,6 +518,7 @@ function tidy(r0) {
   const r = { ...r0 }; for (const k of Object.keys(r)) if (r[k] === undefined || (Array.isArray(r[k]) && !r[k].length)) delete r[k];
   if (r.do === 'cap' && r.amt?.unit === 'item' && r.amt.per && ['buy', 'own', 'drink'].includes(r.act) && r.obj &&
     r.amt.per !== 'item') { if (r.act !== 'drink') { r.do = 'ration'; delete r.act; } }
+  if (r.act === 'custom' && r.words === 'play' && r.who?.join() === 'musician') { r.act = 'music'; delete r.words; }
   if (r.at?.join() === 'town') delete r.at; if (r.who?.join() === 'everyone') delete r.who; return r;
 }
 /** The law in the book that this speaks of: "scrap the tax on gin", "double the bounty". missing: there is none. */

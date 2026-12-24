@@ -27,6 +27,8 @@ export const PEN = [
   ['(be|is|are|get|gets|will be|shall be|must be) banished', () => ({ pen: { kind: 'banish' } })],
     ['(go|goes|be put|is put|are put) in the stocks', () => ({ pen: { kind: 'shame' } })],
   ['(lose|loses|will lose) (their|his|the) job', () => ({ pen: { kind: 'dismiss' } })],
+  [', (you|they|he)? (lose|loses|forfeit|forfeits) (it|them|the lot|everything)', () => ({ pen: { kind: 'seize' } })],
+  ['(,)? (loses|lose|forfeits|forfeit) (it|them|the lot|everything)', () => ({ pen: { kind: 'seize' } })],
 ];
 const FREE = [['(a|the|any)? licence', () => ({ free: {} })],
   ['(a|the|any)? licence ,? (costing|which costs|that costs|for|at|of|price|cost)? {money}', ({ money }) => ({ free: money })],

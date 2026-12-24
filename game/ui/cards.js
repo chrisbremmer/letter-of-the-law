@@ -200,8 +200,9 @@ export function mount(root, game, stage, { thread = () => null } = {}) {
         law = lawOf(state, stop.law);
     const offered = law?.toWit && w.text === law.toWit, last = state.stop + 1 >= state.stops.length, stamp = ['inventor', 'spread',
         'oddity'].includes(stop.kind) || !stop.legal;
-    const whose = offered ? 'The clerk’s words' : law?.via === 'inherited' ? 'The old law' : law?.via === 'crown' ? 'The Crown’s words'
-      : 'Your words';
+    // a law from elsewhere is quoted as theirs only while it is their wording: what repealed or changed it is the player's own
+    const theirs = law && w.text === law.typed ? law.via : null;
+    const whose = offered ? 'The clerk’s words' : theirs === 'inherited' ? 'The old law' : theirs === 'crown' ? 'The Crown’s words' : 'Your words';
     const [name, role] = who.text.split(/, (.*)/s), chain = thread()?.offer(stop);
     card.el.classList.toggle('still', reduced());
     card.down({ label: `Case: ${who.text}`, body: [

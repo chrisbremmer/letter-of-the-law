@@ -35,16 +35,23 @@ float shadow(vec3 wp, vec3 n){
   float z=s.z-.00045, tx=1./uShadowRes, b=textureLod(tBlock,s.xy,0.).r, pr=clamp((z-b)*.05*uPen,1.6*tx,6.*tx*uPen); if(b>z) pr=1.6*tx;
   // the wider the edge and the steeper the light, the further a tap may dip under its own surface
   z-=pr*.68*min(sqrt(max(0.,1.-nl*nl))/max(abs(nl),.1),3.5);
-  // four taps are enough round a crisp edge. In a soft one a slit of light or the shade of a pole can stand between them, so there are four
-  // more inside, which then count towards the answer; a phone makes do with those eight
-  bool soft=pr>1.8*tx, few=soft&&TAPS<8; vec2 g=vec2(.8,.6), h=g*pr*(few?1.:1.42), k=vec2(-h.y,h.x); float w=0.;
+  // four taps decide round a crisp edge. In a soft one a slit of light or the shade of a pole can stand between them, so four more, further in,
+  // must agree. Those count towards the answer, and a phone makes do with the eight. (A loop whose length is worked out here costs double.)
+  bool soft=pr>1.8*tx; vec2 g=vec2(.8,.6), h=g*pr*1.42, k=vec2(-h.y,h.x);
+#if TAPS<8
+  if(soft){ h*=.7; k*=.7; }
+#endif
   float v=textureLod(tShadow,vec3(s.xy+h,z),0.)+textureLod(tShadow,vec3(s.xy-h,z),0.)+textureLod(tShadow,vec3(s.xy+k,z),0.)
-    +textureLod(tShadow,vec3(s.xy-k,z),0.);
-  if(soft){ h=vec2(g.x-g.y,g.x+g.y)*pr*.4; k=vec2(-h.y,h.x); w=textureLod(tShadow,vec3(s.xy+h,z),0.)+textureLod(tShadow,vec3(s.xy-h,z),0.)
-    +textureLod(tShadow,vec3(s.xy+k,z),0.)+textureLod(tShadow,vec3(s.xy-k,z),0.); }
-  float m=soft?8.:4.; if(v+w<.01) return 0.; if(v+w>m-.01) return 1.; if(few) return (v+w)*.125;
-  int rest=soft?TAPS-4:TAPS; v=w; for(int i=0;i<rest;i++){ g=GA*g; v+=textureLod(tShadow,vec3(s.xy+g*(sqrt((float(i)+.5)/float(rest))*pr),z),0.); }
-  return v/float(TAPS); }
+    +textureLod(tShadow,vec3(s.xy-k,z),0.); if(!soft){ if(v<.01) return 0.; if(v>3.99) return 1.; }
+  h=vec2(g.x-g.y,g.x+g.y)*pr*.4; k=vec2(-h.y,h.x); float w=textureLod(tShadow,vec3(s.xy+h,z),0.)+textureLod(tShadow,vec3(s.xy-h,z),0.)
+    +textureLod(tShadow,vec3(s.xy+k,z),0.)+textureLod(tShadow,vec3(s.xy-k,z),0.);
+#if TAPS<8
+  return (v+w)*.125; }
+#else
+  if(v+w<.01) return 0.; if(v+w>7.99) return 1.;
+  for(int i=0;i<TAPS-4;i++){ g=GA*g; w+=textureLod(tShadow,vec3(s.xy+g*(sqrt((float(i)+.5)/float(TAPS-4))*pr),z),0.); }
+  return w/float(TAPS); }
+#endif
 struct Vol{ vec3 e; vec3 d; float sky; };
 Vol vol(vec3 p, vec3 n){ vec3 q=(p+n*uVox*1.05-uVolMin)/uVolSize; vec4 a=vec4(0.),b=vec4(0.); if(uMix<1.){ a+=textureLod(tVA0,q,0.)*(1.-uMix); b+=textureLod(tVB0,q,0.)*(1.-uMix);} if(uMix>0.){ a+=textureLod(tVA1,q,0.)*uMix; b+=textureLod(tVB1,q,0.)*uMix; }
   Vol v; v.d=b.xyz; v.sky=a.a; v.e=a.rgb*max(.08,1.+1.75*dot(b.xyz,n)); if(p.z<-20.) v.e=mix(v.e,uSky*mix(3.4,2.,uMix),smoothstep(-20.,-22.,p.z)); return v; }
