@@ -1,8 +1,8 @@
 // Town codes and test options in the address: "#town-1234-test-phone". Letters, digits and hyphens are all the host page passes through.
 // Called by main.js (once, at the start) and by shell/game.js (new towns). Ported from proto/platform/seed.js.
 
-/** The published page's own address. Empty until the orchestrator has published once; then shareLink gives a full link. */
-export const PAGE = '';
+/** The page's own address, for the links in "Same town, your turn". Others can open it once the owner has shared the page. */
+export const PAGE = 'https://claude.ai/artifact/4yTcee9BAezhYrh43gWYWX';
 
 const SHOTS = 'wide play close arch quay granary stalls court lane face'.split(' ');
 const isTown = (n) => Number.isInteger(n) && n >= 1000 && n <= 9999;

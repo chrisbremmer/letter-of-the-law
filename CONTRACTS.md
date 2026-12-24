@@ -733,7 +733,7 @@ LawRecord { id: 'L3', n: 3, typed, toWit, via, rules, facts, week, start: {day},
 
 ```js
 PROBLEMS: { id, title, crisis, weeks, petitioner(town, log) -> id, line, spot, tickets: { text, short: string[], signer }[3] }[]
-orderFor(code) -> string[]     // 1000-4999: rats noise blaze bread sailors. 5000-9999: all ten, seeded
+orderFor(code) -> string[]     // 1000-2999: rats noise blaze bread sailors. 3000-4999: five, seeded, not opening on rats. 5000-9999: all ten, seeded
 inheritedFor(code) -> { typed, short }
 ```
 
@@ -1591,7 +1591,7 @@ createSaves({ store, hot, keep: 4 }) -> { boot(start), latest(), get(code), put(
 
 `shell/town-code.js`: `parseTown(hash) -> { code: int|null, flags }`, `randomTown(ten) -> int`, `seedOf(code) -> int`, `bindTown(onChange) -> off`, `shareLink(code) -> string`.
 
-- Codes 1000 to 4999 are five-week towns and share the prologue; 5000 to 9999 are ten-week towns. `#built` is not a town and must be left alone. A changed code asks before leaving a run. `shell/game.js` opens the `built` panel when the page starts with that hash.
+- Codes 1000 to 4999 are five-week towns; 1000 to 2999 share the prologue and open on the rats, 3000 to 4999 open on another problem; 5000 to 9999 are ten-week towns. `#built` is not a town and must be left alone. A changed code asks before leaving a run. `shell/game.js` opens the `built` panel when the page starts with that hash.
 - **Only a plain `#name` reaches the published page,** in letters, digits and hyphens: never a query string. So test options are hash suffixes, `#town-1234-test-phone` (section 16.1). They are read once, kept in memory, and stripped before the hash is written back.
 - **`shareLink` uses a constant,** `PAGE`, holding the artifact's claude.ai address. The page runs in a sandboxed frame, so `location.href` is not to be trusted. The orchestrator publishes once, writes the address in, and publishes again. Until then `PAGE` is empty and Copy gives the town code without a link.
 - `index.html` carries `<meta name="claude:search">` after its title: two to four plain sentences, under 600 characters, saying what the game is.

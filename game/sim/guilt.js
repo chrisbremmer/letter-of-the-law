@@ -83,8 +83,7 @@ function* relaxed(r, e, record) {
   if (act && own && !near && r.obj !== undefined) yield ['act', alsoBan(r, act), null];
   if (PAPERS.has(e.act) && r.who) yield ['who', without(r, 'who'), null];
   if (e.act === 'relocate' && r.at) yield ['at', without(r, 'at'), null];
-  // shutting early is obedience; opening at another hour is the way round
-  if (e.act === 'shift' && r.when && e.scheme !== null) yield ['when', without(r, 'when'), null];
+  if (e.act === 'shift' && r.when) yield ['when', without(r, 'when'), null];
 }
 /** What to write beside the caret when the law never named the act: "did not say swap". */
 const unsaid = (field, rule) => (field === 'act' ? rule.act : null);

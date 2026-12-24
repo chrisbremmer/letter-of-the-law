@@ -309,7 +309,7 @@ Tap any claim for its event. Overleaf: the **statute book**, crossings-out inclu
 > Wilf Garrow has inspected it 31 times. I was Tolerated.
 > Same town, your turn: [link]#town-1234
 
-**Town codes.** 1000 to 4999 are five-week towns, sharing the prologue; the code seeds everything after the pen lands. 5000 to 9999 are ten-week towns, seeded from the start. An invited newcomer sees the opening, plays it, and keeps first-term mercy; the paper says "with assistance".
+**Town codes.** 1000 to 4999 are five-week towns: 1000 to 2999 share the prologue and open on the rats, and 3000 to 4999 open on another problem. The code seeds everything after the pen lands. 5000 to 9999 are ten-week towns, seeded from the start. An invited newcomer sees the opening, plays it, and keeps first-term mercy; the paper says "with assistance".
 
 The link is the page's own address, written into the game when it is published. **Buttons:** **Copy** (red), *Share* where the viewer has it, *Same town again*, *New town*, *Ten weeks* (once you finish, win or lose), *How Claude built this*. The hook is the paper's last line: the dodge you never fixed, and how many still do it.
 

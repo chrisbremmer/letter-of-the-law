@@ -16,7 +16,7 @@
 // Judged by eye against what the typist wanted, on the real engine (words only; run them with any loop over clerk.read):
 //   fresh-pub.json   80 laws  first, by its own typist: sure 25.0%  taps 43.8%  wrong 1
 //   fresh-clever.json 80 laws first, by its own typist: sure 32.5%  taps 43.8%  wrong 1
-//   strangers-9.json 80 laws  first: sure 13.8% (11)  taps 63.8% (51)  wrong 1 ("say please" became "say"). Its causes were mended afterwards, so a second run proves nothing.
+//   strangers-9.json 80 laws  first: sure 13.8% (11)  taps 66.3% (53)  wrong 1 ("say please" became "say"). Judged by the clerk's maker, who also wrote them. Its causes were mended afterwards, so a second run proves nothing.
 // The other laws in each file have no single answer (?), and only count as shown sure or asked. lab:dev is mostly such laws, and jokes.
 import { runs } from '../../game/sim/features.js';
 import { translate } from '../../game/sim/translate.js';

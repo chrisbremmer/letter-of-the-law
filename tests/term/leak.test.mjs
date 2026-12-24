@@ -13,7 +13,7 @@ const start = (code) => { const term = createTerm({ code, trials: false }); term
 
 test('the rats are left alone in week one: a letter and a ticket say how to stop the paying, and it saves the town', () => {
   let lived = 0;
-  for (const code of [1234, 2345, 3141]) { const { term, clerk, say, take } = start(code); say('Everyone must dance on Tuesdays.');
+  for (const code of [1234, 2345, 1777]) { const { term, clerk, say, take } = start(code); say('Everyone must dance on Tuesdays.');
     const m = term.monday(), t = m.problem.tickets; assert.equal(t.length, 3); assert.equal(t[0].text, 'Stop paying for rats.');
     assert.ok(term.letters().some((l) => /It pays until you strike it out\./.test(l.text)), JSON.stringify(term.letters().map((l) => l.text)));
     const lost = clerk.read('glorp the wibble', term.ctx()); assert.ok(lost.offers.some((o) => o.text === 'Stop paying for rats.' ||

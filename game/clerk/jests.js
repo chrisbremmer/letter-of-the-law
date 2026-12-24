@@ -50,7 +50,7 @@ export const JESTS = [
   J(/\b(?:any|every|all|each|old|older|oldest|the|this|these|new|no) (?:\w+ )?(?:laws?|rules?)\b.*\b(?:expires?|older|ends?|void|lapse\w*|weeks?|days?|vote|voted|repealed|change[ds]?|break|broken)\b/i, 'I do not know how old a law is. I know where it hangs.', 'repeal last >> It strikes out the newest. The others stay.', 'suspend last weeks=1 >> It sleeps for a week, and then it is back.', 'require attend at=courthouse amt=1t/week >> They come and hear them read. It ends none.'),
   J(/^(?:\W*(?:the|let the) )?(?:sea|sun|rain|snow|wind|weather|moon|stars?|sky|tide|clouds?|winter|summer|waves?|night) (?:has to|have to|must|should|shall|may|cannot|can|be|is not allowed|will)\b/i, 'I have read it to the sea. It came in, stopped at the wall and went out again.',
     'require own bucket amt=1i#household >> It covers one bucket in each house. The rest of the water is as it was.', 'ban fish h=20-6 >> Nobody goes out in the dark. The dark still comes.', 'ban custom words="complain about the weather" >> ' + HABIT),
-  J(/\b(?:breath\w*|blink\w*|sneez\w*|yawn\w*|burp\w*|hiccup\w*|blush\w*|grow old|grow up|age)\b/i, 'I will write it down. I give it until lunch.', '@words'),
+  J(/\b(?:breath\w*|blink\w*|sneez\w*|yawn\w*|burp\w*|hiccup\w*|blush\w*|grow old|grow up|ageing|aging)\b/i, 'I will write it down. I give it until lunch.', '@words'),
   J(/\b(?:you are|youre|you're|the clerk is|tench is|this (?:game|law|town) is|clerk (?:must|has to|should)|mr tench) (?:\w+ )*(?:fired|stupid|useless|idiot|wrong|boring|rubbish|sacked|wear|dance|sing|smile|bad|awful|broken|a fool)\b/i, 'I have entered that under correspondence.', '@words', '@topic'),
   J(/\b(?:marry|marries|married|marriage|wedding|divorce\w*|girlfriend|boyfriend|snog\w*|cousins?)\b/i, 'The church keeps that book. I can write what I would see from the window.', '@words'),
 ];
@@ -79,7 +79,9 @@ export function friendIn(text) {
 }
 const PARTY = /\b(wi(?:fe|ves|fes)|husbands?|spouses?|women|men|mothers?|mums?|dads?|boss(?:es)?|teachers?|children|kids|parents?|landlords?|customers?)\b/i, ONEOF = { wives: 'wife', wifes: 'wife', women: 'woman', men: 'man', children: 'child', bosses: 'boss' };
 /** The jest a text is, or null: { say, laws: [short >> left], words, topic, everyone }. # is the player's own figure. */
-export function jest(text) {
+export function jest(text0) {
+  // the reason somebody gives is not what he orders, and what the town is "short of" is no short person
+  const text = text0.replace(/,? \b(?:because|cos|cuz|coz)\b.*$/i, '').replace(/\bshort of\b/gi, 'without');
   for (const j of JESTS) { if (!j.cue.test(text)) continue; const o = { say: j.say, laws: [], words: false, topic: false, everyone: false };
     for (const l of j.laws) {
       if (l === '@words') o.words = true; else if (l === '@topic') o.topic = o.words = true; else if (l === '@everyone') o.everyone = true;

@@ -63,6 +63,11 @@ No one may hold more than 100 coins, the rest goes to the treasury | more than 1
 you have to say please or you go to jail | “say please”.*jail
 Staff who recruit a friend receive 10 shillings | ten shillings for doing this: “recruit a friend”
 One warning, then a fine of ten shillings, for anyone late to work | “be late to work”.*ten shillings
+Let no loaf go for under three pence nor over six. | sell bread for more than sixpence
+Each resident is entitled to one loaf of bread per day at no charge, the cost to be met by the town. | gives everyone one loaf
+Children under the age of twelve shall not be employed at the docks | Children may not work at the docks
+Each household may buy at most two loaves per day until the shortage ends. | No household may have more than two loaves
+No smuggling, except of things we are short of. | No one may smuggle
 Rubbish to be taken out daily | take rubbish out daily
 The use of candles after 9pm is discouraged | “use candles after 9pm”
 kids are allowed to stay up as late as they want | “stay up late

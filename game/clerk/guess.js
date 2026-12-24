@@ -13,10 +13,10 @@ const law = (l) => { const [short, left] = l.split(' >> '); return { ...open(sho
 const FINED = new Set(['ban', 'require', 'cap', 'floor', 'ration', 'schedule', 'license']);
 
 // ---- which way it points -------------------------------------------------------------------------------------------------------
-const FOR = /\b(?:free|gets?|gives?|given|own (?:house|home|room|bed)|in charge|rules?|vote|love|loves|respect\w*|protect\w*|save|hug|kiss|look after|feed|rights?|holy|sacred|always (?:right|open)|never clos\w+|minimum|at least|more|double|deserves?|king|queen|important|equal|nice to|everyone must|must (?:drink|eat|have|keep|own|buy|get)|has to (?:drink|eat|have|keep|own|buy|get)|have to (?:drink|eat|have|keep|own|buy|get)|legal|allowed|steal from|sober|compulsory|mandatory|hooray|long live)\b/i,
-  AGAINST = /\b(?:no|ban|banned|stop|kill|arrest|fewer|less|never(?! clos)|out|away|rid|fined?|jail|illegal|forbidden|forbid|not (?!enough)|cannot|cant|dont|mustnt|nobody(?! (?:\w+ ){0,4}(?:sober|hungry|without))|no one(?! (?:\w+ ){0,4}(?:sober|hungry|without))|cancel|end|tax|limit|max\w*|at most|too (?:many|much)|hate|against|exterminate|poison|shoot)\b/i;
+const FOR = /\b(?:free|no charge|entitled|gets?|gives?|given|own (?:house|home|room|bed)|in charge|rules?|vote|love|loves|respect\w*|protect\w*|save|hug|kiss|look after|feed|rights?|holy|sacred|always (?:right|open)|never clos\w+|minimum|at least|more|double|deserves?|king|queen|important|equal|nice to|everyone must|must (?:drink|eat|have|keep|own|buy|get)|has to (?:drink|eat|have|keep|own|buy|get)|have to (?:drink|eat|have|keep|own|buy|get)|legal|allowed|steal from|sober|compulsory|mandatory|hooray|long live)\b/i,
+  AGAINST = /\b(?:no(?! (?:charge|cost|fee))|ban|banned|stop|kill|arrest|fewer|less|never(?! clos)|out|away|rid|fined?|jail|illegal|forbidden|forbid|not (?!enough)|cannot|cant|dont|mustnt|nobody(?! (?:\w+ ){0,4}(?:sober|hungry|without))|no one(?! (?:\w+ ){0,4}(?:sober|hungry|without))|cancel|end|tax|limit|max\w*|at most|too (?:many|much)|hate|against|exterminate|poison|shoot)\b/i;
 /** 1: more of it, or kinder. -1: less. 0: he cannot tell. */
-export const lean = (text) => +FOR.test(text) - +AGAINST.test(text);
+export const lean = (text) => /\b(?:for|at) (?:(?:any(?:thing)?|no) )?(?:under|over|above|below|more than|less than|no more than)\b/i.test(text) ? 0 : +FOR.test(text) - +AGAINST.test(text);
 /** Is this rule for the thing, or against it? */
 function side(r) {
   const cruel = ['kill', 'evict', 'dismiss', 'raise', 'export', 'steal', 'insult'].includes(r.act);
@@ -126,6 +126,8 @@ function deeds(text) {
     const r = { do: how, act: 'custom', words: q.words, amt: { n: n ? count(n) || 1 : 1, unit: 'coin' } }; if (validateRule(r).length) continue; return [{ rules: [r], changes: [], left: [...q.left, ...(n ? [] : ['You gave no figure. I have put one shilling.']), 'I count who does it. I believe what I see.'], guesses: [], read: true }]; }
   return [];
 }
+/** "May buy at most two", "can enter only the millers": a limit, and no permission. */
+const LIMIT = /\b(?:at most|only|no more than|not more than|up to|a maximum|max|until|unless|except)\b/i;
 const CALLED = (n) => `I have looked for ${n} in the register. A law is for everybody or for nobody.`;
 
 /**
@@ -154,6 +156,6 @@ export function guess(text, { book = [], facts = null } = {}) {
     const everyone = fun.everyone ? literal(text.replace(/\b(?:i|me|myself|the (?:magistrate|mayor))\b/i, 'everyone')) : [];
     return { say: fun.say, list: [...near, ...everyone.map((x) => ({ ...x, read: true })), ...(fun.words ? words : []), ...fun.laws.map(law), ...(fun.words ? [] : words)], first: near.length === 0, near: near.length, fun: near.length === 0, topic: fun.topic };
   }
-  return near.length || words.length ? { say: words[0]?.may && !near.length ? 'No law in the book forbids that, so it is allowed already. I can go further than that.' : '', list: [...near, ...words], near: near.length, first: false } : null;
+  return near.length || words.length ? { say: words[0]?.may && !near.length && !LIMIT.test(text) ? 'No law in the book forbids that, so it is allowed already. I can go further than that.' : '', list: [...near, ...words.map((x) => (LIMIT.test(text) ? { ...x, may: false } : x))], near: near.length, first: false } : null;
 }
 export { bareOf, fated };

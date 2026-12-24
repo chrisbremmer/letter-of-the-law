@@ -601,6 +601,7 @@ function build(t) {
   const pays = r.do === 'subsidise' || r.do === 'bounty';
   if (pays && r.reward !== undefined) { delete r.reward; t.drop(NOTE.reward); }
   const sham = pays && t.on?.wild === true, turned = r.do === 'cap' && t.verbs.join() === 'surrender';
+  if (turned && r.who?.join() === 'household') { delete r.who; r.amt = { ...r.amt, each: 'household' }; }
   if (turned) { delete r.pen; delete r.reward; t.figure('the counter stops there, so nobody is fined'); }
   if (pays && !sham && r.pen) { delete r.pen; t.drop('Nobody can break this law, so I have left out the penalty.'); }
   const fine = turned || (pays && !(sham && r.pen)) ? {} : { ...penaltyOf(t), ...rewardOf(t) }, by = r.amt?.each;

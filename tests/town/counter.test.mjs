@@ -27,6 +27,7 @@ test('five from each in a week: the counter takes no more, and a friend or a buy
 });
 test('five from each house: the whole house shares one limit', () => {
   const t = forkTown(breeders(1)); t.enact(lawsOf(HOUSE, 'L1', t).laws); const g = t.names.indexOf('rat'), h = t.H.find((x) => x.folk.length > 1), [a, b] = h.folk.map((i) => t.R[i]);
+  assert.deepEqual(lawsOf('cap surrender rat who=household amt=5i/week', 'L1', t).laws, lawsOf('cap surrender rat amt=5i/week#household', 'L1', t).laws);
   assert.equal(t.book.quota(a, g).n, 5); t.book.use('surrender', a, g, 3, 5, t.counter[g], 0); assert.equal(t.book.quota(b, g).n, 2);
 });
 test('the bred are counted: never more than there are, a copy keeps its own, and the honest own up', () => {

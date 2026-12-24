@@ -15,6 +15,9 @@
 | `lotl-records-gags-thread` | Remaining records, more gags (`stage/sets-more.js`), the thread, a critic | Commit; wave 2 joiner adds the import and the director's calls |
 | `wf_6662ea49-329` | Real instruments into `lab/audio/best`, tunes locked | Move the new instruments into `game/sound`, but keep that folder's own `audio.js` change (a sleeping context holds only the newest sound) and `cues.js`. Update the private listening page `b9208711-d9e6-4a28-bc5b-29c59f0a7d80` from `lab/audio/listen` |
 
+## Round one of repairs
+`w1-fix-view-1` and `w1-fix-shell-1` are done (05:38, 06:04): newspaper with a picture to keep, why you lost, text that fits on phones, a "Faster" button, live Claude offered where the clerk refuses, `PAGE` filled in. `w1-fix-sim-1` still works; it also has the last freeze (`patches` in `sim/`, about 1 s twice after week 1). Then `w1-check-1`. Known: `NAIL.x` cut on phones and two empty cards in town 3333, both with `w3-camera`.
+
 ## Patches waiting for their owners (from w1-fix-view-1, 05:38, in `tmp/patches/`)
 `director` and `lead` for `w3-camera`, `layout` (applied by the lead at 06:10, stage and cast tests 59 of 59), `claims` for `w1-fix-sim-1`. When each owner reports, check that its patch was taken or refused with a reason; otherwise `w3-camera-check` applies it. They bring: Sunday within 5 seconds of the last card, a camera that follows a named person with a caption, a crier who stands on his box.
 
