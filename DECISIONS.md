@@ -17,3 +17,4 @@
 - Gaps between two owners' files are settled in `CONTRACTS.md` by the orchestrator, because agents inside a workflow cannot receive messages. First case: section 10.7, how the stage draws people, animals and set pieces.
 - Stopped the last four economy hunters early. The machine was at load 646, mostly from unrelated work, and they were queueing ahead of the game builders to test a version that has been replaced.
 - Sound is now judged against recordings of real instruments. Loudness, peaks and clarity all passed while the band sounded fake to its first human listener.
+- The town could act out only 126 of 304 practice laws when wave 1 was built. Widening that comes before more art.
