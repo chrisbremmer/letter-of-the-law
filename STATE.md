@@ -1,6 +1,7 @@
 # State
 
 - **Now:** `wf_e4393a0e-abe` builds wave 1, one playable week, under `game/` from `CONTRACTS.md`. Then testers and fixes, up to three rounds.
+  - The engine port got its own early agent, `town-port`. `w1-engine` reviews it afterwards (`CONTRACTS.md` section 3).
 - **Also running:**
   - `wf_418f131f-c09`: the offline clerk is being tuned in `lab/clerk/offline`, then six tests and a fix. When it ends, copy the newer files into `game/clerk/`.
   - `wf_57f8f708-f9f`: stopped after 12 of 16 hunters, to free the processor. Findings for the owners of `game/sim` are in `lab/economy/hunt/ROUND2.md` and the folders beside it.

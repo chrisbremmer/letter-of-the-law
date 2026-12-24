@@ -166,6 +166,8 @@ Order inside wave 1. Agents on one row work side by side.
 | 2 | **record**: records and playback. **term**: one real week. **tale**: `stops.js`. **show** and **sheet** on fixtures | 3 |
 | 3 | **shell** joins real parts; **qa** runs the scripted week in three browsers | wave 2 |
 
+**The engine port has two agents, one after the other.** `town-port` started the port early, on its own. While `tmp/town-port/BUSY` exists, only `town-port` edits `game/sim/{data,cast,engine,people,firms,homes,talk}.js`. The agent labelled `w1-engine` must not start a second port. Until the file is gone it reads the code as it lands and writes independent checks in `tests/town/` (one waiting command at a time, at most ten minutes each). When the file is gone it reviews and tests the port against sections 6 and 7, mends what is wrong, and gives the report that later agents rely on. If the file is more than three hours old and nothing in `game/sim/` has changed for 30 minutes, it finishes the port itself.
+
 **Why the hooks come first.** Features and records touch the same dense functions as the engine. So `town` alone edits `engine`, `people`, `firms`, `homes` and `talk`, once, and after step 1b `law` and `record` work only in their own files. A missing hook or call is reported to the orchestrator, and `town` adds it.
 
 `tests/fixtures/` holds one real `WeekResult`, one `Reading` of each status and one `Snapshot`. **qa** makes them as soon as step 1b runs, replacing hand-made ones. No interface work waits for the engine.
