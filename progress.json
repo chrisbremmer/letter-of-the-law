@@ -36,6 +36,16 @@
  ],
  "gallery": [
   {
+   "id": "whole-game",
+   "name": "The whole game",
+   "single": true
+  },
+  {
+   "id": "whole-game-phone",
+   "name": "On a phone",
+   "single": true
+  },
+  {
    "id": "first-week",
    "name": "First week on a phone",
    "single": true
@@ -75,7 +85,7 @@
    "score": "6.9"
   }
  ],
- "galleryTitle": "The real game: one week, from law to consequences",
+ "galleryTitle": "The real game: film, laws, consequences, newspaper",
  "gates": [
   {
    "name": "Same town and laws always give the same result",

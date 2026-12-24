@@ -1,12 +1,12 @@
 // Plays the game in a real browser with real presses, and keeps a picture of every screen in tmp/w2-plug/<name>/.
-// node tools/heavy.mjs node tests/shell/play.mjs <name> [--phone] [--side] [--size WxH] [--code n] [--text "a|b"] [--pick i] [--weeks n] [--browser chrome] [--opt -skip] [--film] [--claude scene] [--quiet] [--rate n] [--do file.mjs]
+// node tools/heavy.mjs node tests/shell/play.mjs <name> [--phone] [--side] [--size WxH] [--code n] [--text "a|b"] [--pick i] [--weeks n] [--browser chrome] [--opt -skip] [--film] [--claude scene] [--quiet] [--rate n] [--do file.mjs] [--dir folder for the pictures]
 // --do: a module whose default(page, tools) runs instead of the plain weeks.
 import { mkdirSync, rmSync } from 'node:fs';
 import { hands, launch, ready, server, visit } from '../../tests/gates/journey.mjs';
 import { readFileSync } from 'node:fs';
 const a = process.argv.slice(2), name = a.shift(), o = { size: '1440x900', code: '1234', weeks: '1', browser: 'chrome', opt: '', claude: 'none' };
 for (let i = 0; i < a.length; i++) { const k = a[i].slice(2); o[k] = a[i + 1] && !a[i + 1].startsWith('--') ? a[++i] : true; }
-const dir = `tmp/w2-plug/${name}`; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
+const dir = `${o.dir ?? "tmp/w2-plug"}/${name}`; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
 const srv = await server(), b = await launch(o.browser), t0 = Date.now(); let n = 0, page;
 const log = (...x) => console.log(((Date.now() - t0) / 1000).toFixed(1), ...x);
 const shot = async (w) => { await page.screenshot({ path: `${dir}/${String(++n).padStart(2, '0')}-${w}.png` }); log('shot', n, w); };
