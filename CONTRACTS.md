@@ -1807,7 +1807,7 @@ Several agents are working in `game/` at the same time as the wave 1 joiner. Thi
 
 | Files | Who |
 |---|---|
-| `clerk/*` except `builder.js` | `w4-plain-3` (the two before it have finished) |
+| `clerk/*` except `builder.js` | `w4-plain-3, now w4-plain-4` (the two before it have finished) |
 | `sim/{engine,people,firms,homes,talk,cast,data}.js` (from 05:05) | `w4-mend`, then `w4-mend-check`; the round 1 fixers ask them |
 | `sim/{features,laws,translate,guilt}.js` | `w2-punishments`, then `w2-customs`, then `w2-any-law-critic` |
 | `sim/{term,problems,worker,schemes}.js` | `w2-term` (`schemes.js` belongs to `w2-schemes` until its report is in) |

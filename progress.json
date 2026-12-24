@@ -1,7 +1,7 @@
 {
  "repo": "https://github.com/chrisbremmer/letter-of-the-law",
- "headline": "The whole game is online, privately. Now the clerk, the camera and the balance",
- "runAgents": 242,
+ "headline": "A stranger got 75% of laws through the clerk, up from 44%. Now he learns to admit what he left out",
+ "runAgents": 246,
  "steps": [
   {
    "name": "Prototypes and contests",

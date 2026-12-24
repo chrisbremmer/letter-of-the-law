@@ -13,6 +13,9 @@ import { createSnapshot } from '../../game/show/snapshot.js';
 import { LIMITS } from '../../game/stage/eye.js';
 import { SITES } from '../../game/data/sites.js';
 import { slotOf } from '../../game/show/gags.js';
+import { createStaging, ordinary } from '../../game/show/staging.js';
+import { ACTIONS } from '../../game/sim/data.js';
+import { PROPS } from '../../game/stage/props.js';
 
 const journey = (s) => s.kind !== 'card';
 const secs = (segs) => segs.reduce((ms, s) => ms + s.ms, 0) / 1000;
@@ -142,4 +145,14 @@ test('at the sealing the crier stands on his box, faces turn to him, and the wor
   d.cry('No cake.'); d.rest({ monday: { week: 1, book: [], facts: { day: 21 } }, weeks: [], log }); run(0.5); d.cry('No cake.'); run(1); const p = told.seen.people, who = [...p.look].find((x) => x >= 0 && Math.hypot(p.x[x] - 14.4, p.z[x] - 7) < 0.1);
   assert.ok(who >= 0, 'somebody looks at whoever is on the box'); assert.equal(p.marks[who] & 1, 0); assert.ok(told.seen.notices.some((n) => n?.text === 'No cake.')); assert.deepEqual(shots.at(-1), ['act', true]); run(1.5); assert.deepEqual(shots.at(-1), ['hero', true]);
   const w = fx.weekResult(); d.play(w, w.stops); assert.equal(d.segments[0].cut, true); assert.equal(d.snapshot.notices.some((n) => n?.text === 'No cake.' && n.law === null), false);
+});
+
+test('who the log has in the stocks holds a board before the courthouse, who is on town work sweeps; nobody else does either there', () => {
+  const play = ordinary(1234), { P } = play, act = (a) => ACTIONS.indexOf(a), put = (i, a, spot) => { for (let s = 0; s < 84; s++) {
+    const c = s * P + i; play.act[c] = act(a); play.spot[c] = spot; play.at[c] = -1; play.flags[c] = 0; } };
+  put(40, 'idle', 13); put(41, 'work', 12); put(42, 'idle', 13);
+  const list = (k, w) => (k === 'SENTENCE' ? [{ who: 40, kind: 'shame' }, { who: 41, kind: 'labour' }].filter((e) => e.kind === w.kind) : []);
+  const st = createStaging({ play, log: { list, ask: () => 0 } }), sn = createSnapshot(), p = sn.people; st.fill(sn, 6, 1 / 60, 'cut');
+  for (let f = 0; f < 60; f++) st.fill(sn, 6 + f / 2000, 1 / 60, 'hold');
+  assert.equal(PROPS[p.prop[40]], 'signboard'); assert.equal(PROPS[p.prop[41]], 'broom'); assert.notEqual(PROPS[p.prop[42]], 'signboard');
 });
