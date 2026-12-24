@@ -8,7 +8,7 @@ import { createLog, createRecords } from '../../game/sim/records.js';
 import { fromShort } from '../../game/clerk/rules.js';
 import { addFrames, binder, check, failed } from '../../game/story/claims.js';
 import { LINES } from '../../game/story/lines.js';
-import binders from '../../game/story/bind/work.js';
+import { EVERY as binders, HELD } from '../../game/story/bind/work.js';
 
 addFrames(LINES);
 const WEEK = [21, 27], ODO = 1, MAGDA = 4, JORY = 10, NED = 12, PEG = 13, LAVINIA = 14, CLEM = 17, HECTOR = 8, NESSA = 0, RUTH = 7,

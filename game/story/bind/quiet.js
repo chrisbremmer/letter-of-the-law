@@ -815,5 +815,13 @@ export const DROPPED = {
 const tidy = (make, aboutLaw) => (c) => (!c.week || (aboutLaw && (!c.law || startOf(c) === null)) ? []
   : [make(c) ?? []].flat().filter(Boolean))
   .map((x) => ({ ...x, when: x.when.flat(Infinity).filter(Boolean) })).filter((x) => x.when.every((w) => c.holds(w)));
-export default Object.fromEntries([[lawful, true], [lawlessLines, false]].flatMap(([lines, aboutLaw]) =>
+// Bound and tested, but not printed: no second reader could sign them, for the reasons given. Taken out of the default export, which is all
+// that the game reads. When the log can prove one, delete its entry here and sign it.
+export const HELD = {
+  'law-obeyed-clerk-02': 'the engine writes no PATROL rows, and what `checked` counts is not laid down',
+};
+const signedOnly = (all) => Object.fromEntries(Object.entries(all).filter(([id]) => !HELD[id]));
+/** Every line, those held back too. For the tests. */
+export const EVERY = Object.fromEntries([[lawful, true], [lawlessLines, false]].flatMap(([lines, aboutLaw]) =>
   Object.entries(lines).map(([id, make]) => [id, tidy(make, aboutLaw)])));
+export default signedOnly(EVERY);

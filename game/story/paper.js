@@ -89,7 +89,9 @@ function setting({ log: raw, book, ending, weeks }) {
   const laws = book ?? [], mine = laws.filter((l) => l.via !== 'inherited' && l.via !== 'crown' && /^L[1-9]/.test(l.id));
   const named = [...new Set(laws.flatMap((l) => (l.laws ?? []).flatMap((x) => x.on?.good ?? [])))].filter((g) => GOODS[g]
       && !GOODS[g].service && g !== 'coin');
-  return { log, c, say, events, term, week, base, last, served, laws, mine, named, missed, ending, how: ending?.how ?? null,
+  // The laws that were ever on the notice board. LEDGER also keeps the head tax, the poor money and the fines for theft, which are none.
+  const board = [...new Set(c.all('LAW').map((e) => e.law))];
+  return { log, c, say, events, term, week, board, base, last, served, laws, mine, named, missed, ending, how: ending?.how ?? null,
     stops: (weeks ?? []).flatMap((w) => w.stops ?? []), hungry: new Set(bad.map((d) => Math.floor((d - base) / 7))),
     famished: ending?.how === 'famine' || bad.some((d) => d >= monday), have: (k) => log.ask({ k, get: 'count' }) > 0 };
 }
@@ -107,14 +109,14 @@ const lawRefs = (t, law, op = 'start') => t.c.all('LAW', { law, op }).slice(-1);
 // law or its end did to them is no story: after the rat bounty went, 159 people sold gin.
 const NEWS = Object.fromEntries(`breed:bred #:breeding #:1.5|release:let # go:letting # go:1.6|lend:lent # out:lending # out:1.4
 hide:hid #:hiding #:1.4|relabel:called # by another name:calling # by another name:1.5|covert:sold # on the quiet:selling # on the quiet:1.4
-resell:bought # to pass on:buying # to pass on:1.2|shift:changed the hours:changing the hours:1|relocate:moved the shop:moving the shop:1.4
-split:made two shops of one:making two shops of one:1.4|front:put the shop in another name:putting shops in other names:1.5
+resell:bought # to pass on:buying # to pass on:1.2|shift:changed the hours:changing their hours:1|relocate:moved the shop:moving the shop:1.4
+split:made two shops of one:making two shops of one:1.4|front:put the shop in another name:putting the shop in another name:1.5
 register:changed trade:changing trade:1.3|swap:swapped #:swapping #:1.1|circle:passed # back and forth:passing # back and forth:1.5
 falseReport:made a false report:making false reports:1.5|nightrun:moved # by night:moving # by night:1.5
 parcel:sent # in small loads:sending # in small loads:1.4|hoard:stored up #:storing up #:1.1|rehouse:moved house:moving house:1.1
 share:shared a house:sharing houses:1.2|permit:bought a licence:buying licences:0.9|surrender:handed in #:handing in #:0.9
 report:reported somebody:reporting somebody:1|vacate:shut a room:shutting rooms:0.9|hire:took somebody on:taking somebody on:0.8
-dismiss:let somebody go:letting somebody go:0.8|gather:gathered #:gathering #:0.5|buy:bought #:buying #:0.6
+dismiss:let somebody go:letting somebody go:0.8|gather:gathered #:gathering #:0.2|buy:bought #:buying #:0.6
 caught:was caught:being caught:0.2`.split(/[|\n]/).map((x) => { const [act, past, ing, weight] = x.split(':'); return [act, { past, ing, weight: Number(weight) }]; }));
 const OWN = new Set(['gather', 'buy', 'surrender', 'hoard']);                 // news only of a good that the law itself names
 const FACES = [5, 6, 8, 7, 3, 2, 11, 9, 4, 1, 0, 10];                         // whom a reader knows, the least expected first
@@ -133,18 +135,22 @@ function dodges(t) {
   return [...by.values()].filter((g) => !g.joint && resident(g.first.who)).map((g) => {
     const freed = g.act === 'release' ? { k: 'RELEASE', where: { good: g.good, d: [g.first.d, g.events.at(-1).d] } } : null;
     // Letting go is counted from the log's own list of it: others may have done it for no reason that we know.
-    const q = freed ?? { k: 'WHY', where: g.where }, first = !c.all('WHY', { ...g.where, d: [0, t.base - 1] }).length;
+    const q = freed ?? { k: 'WHY', where: g.where };
+    // Nobody was first if people were at it before the term began, or if two began in the same hour: ids only say whom the log wrote first.
+    const first = !c.all('WHY', { ...g.where, d: [0, t.base - 1] }).length && g.events.every((e) => e.who === g.first.who || e.d > g.first.d || e.s > g.first.s);
     const face = g.who.has(g.first.who) && first && FACES.includes(g.first.who) ? g.first.who : FACES.find((x) => g.who.has(x)) ?? g.first.who;
-    const { past, ing, weight } = NEWS[g.act], events = [...g.events].sort((a, b) => (b.who === face) - (a.who === face) || a.id - b.id);
+    const { past, ing } = NEWS[g.act], beast = g.act === 'relabel' && GOODS[g.good]?.live && !goodsOf(t, g.law).has(g.good);
+    const weight = beast ? 2.2 : NEWS[g.act].weight, events = [...g.events].sort((a,
+        b) => (b.who === face) - (a.who === face) || a.id - b.id);
     const said = past.replace('#', '{item}');
     return { ...g, n: g.who.size, weight, said, many: said.replace(/^was /, 'were '), doing: ing.replace('#', '{item}'), face, freed,
       when: [c.is({ k: 'WHY', where: { ...g.where, joint: true }, get: 'count' }, '==', 0)],
       refs: [...g.events, ...(freed ? c.all('RELEASE', freed.where) : [])], byFace: events,
       did: c.is({ k: 'WHY', where: { ...g.where, who: face }, get: 'count' }, '>=', 1),
       because: { k: 'WHY', where: g.where, get: 'distinct', of: 'who' }, count: { ...q, get: 'distinct', of: 'who' },
-      // Nobody was first in the term if people were at it before the term began.
-      firstEver: first ? c.is({ k: 'WHY', where: { ...g.where, d: [0, t.base - 1] }, get: 'count' }, '==', 0) : null,
-      item: past.includes('#') ? { item: c.good(g.first, 'good', { many: true }) } : {} }; });
+      firstEver: first ? [c.is({ k: 'WHY', where: { ...g.where, d: [0, t.base - 1] }, get: 'count' }, '==', 0),
+        c.is({ k: 'WHY', where: { ...g.where, d: g.first.d, s: g.first.s }, get: 'distinct', of: 'who' }, '==', 1)] : null,
+      item: past.includes('#') ? { item: c.good(g.first, 'good') } : {} }; });
 }
 /** The goods that one law names. */
 const goodsOf = (t, law) => new Set((t.laws.find((l) => l.id === law)?.laws ?? []).flatMap((x) => x.on?.good ?? []));
@@ -153,13 +159,14 @@ function renamed(t, law) {
   const { c } = t, by = new Map();
   for (const e of c.all('SALE', { law, d: t.term })) {
     if (!e.named || e.named === e.made || !resident(e.seller) || GOODS[e.made]?.service) continue; const key = `${e.made}|${e.named}`;
-    if (!by.has(key)) by.set(key, { made: e.made, named: e.named, who: new Set(), rows: [] }); by.get(key).who.add(e.seller); by.get(key).rows.push(e); }
+    if (!by.has(key)) by.set(key, { made: e.made, named: e.named, who: new Set(), rows: [] }); by.get(key).who.add(e.seller);
+        by.get(key).rows.push(e); }
   return [...by.values()].map((g) => {
     const face = FACES.find((x) => g.who.has(x)) ?? g.rows[0].seller, where = { law, made: g.made, named: g.named, d: t.term };
     const mine = { k: 'SALE', where: { ...where, seller: face }, get: 'count' };
-    return { ...g, face, n: g.who.size, count: { k: 'SALE', where: { ...where, seller: [0, RESIDENTS - 1] }, get: 'distinct', of: 'seller' },
+    return { ...g, face, n: g.who.size, count: { k: 'SALE', where: { ...where, seller: [...g.who] }, get: 'distinct', of: 'seller' },
       when: [c.is(mine, '>=', 1)], refs: [g.rows.find((e) => e.seller === face), g.rows[0]], topic: `${law}|relabel|${g.made}`,
-      fills: { item: c.good(g.rows[0], 'made', { many: true }), alias: c.good(g.rows[0], 'named', { many: true }) } }; })
+      fills: { item: c.good(g.rows[0], 'made'), alias: c.good(g.rows[0], 'named') } }; })
     .sort((a, b) => b.n - a.n || (a.made < b.made ? -1 : 1));
 }
 
@@ -168,9 +175,11 @@ const treasury = (t) => {
   const first = { k: 'TREASURY', where: { d: t.base }, get: 'first', of: 'balance' },
       dawn = { k: 'TREASURY', where: { d: t.term }, get: 'last', of: 'balance' }, end = { k: 'END', get: 'last', of: 'purse' };
   // The last day moves money after its dawn. The verdict gives the sum at the end, and a page may not give two.
-  const over_ = t.how && t.c.ask({ k: 'END', get: 'last', of: 'how' }) === t.how && typeof t.c.ask(end) === 'number', last = over_ ? end : dawn;
+  const over_ = t.how && t.c.ask({ k: 'END', get: 'last', of: 'how' }) === t.how && typeof t.c.ask(end) === 'number',
+      last = over_ ? end : dawn;
   return { first, dawn, last, at: over_ ? 'at the end of it' : 'on the last',
-    refs: [over_ ? t.c.all('END').at(-1) : t.c.all('TREASURY', { d: t.term }).findLast((e) => e.balance !== undefined)].filter(Boolean) }; };
+    refs: [over_ ? t.c.all('END').at(-1) : t.c.all('TREASURY', { d: t.term }).findLast((e) => e.balance !== undefined)].filter(Boolean) };
+        };
 function purseLine(t) {
   const { c } = t, m = treasury(t), owes = c.ask(m.last) < 0;
   return t.say('lead.treasury', { plain: true, topic: 'treasury', refs: m.refs,
@@ -189,10 +198,13 @@ function loose(t, good, from, line, score) {
         when: [c.is(a, '!=', c.ask(b)), c.is(b, '>=', 2)] });
 }
 const ACT = { repeal: 'End of law', expire: 'End of law', suspend: 'Pause in law', amend: 'Change of law' };
+/** Thirteen people are much more than three; a hundred are little more than fifty. */
+const crowd = (n) => Math.min(100, 25 * Math.log2(n)) + n / 10;
 function dodgeStories(t, groups) {
   const { c } = t;
   const told = groups.filter((g) => !t.hungry.has(Math.floor((g.first.d - t.base) / 7))).map((g) => {
-    const several = g.n > 1, base = { when: g.when, refs: g.refs }, score = 100 * g.weight + (several ? Math.min(90, g.n) : -40);
+    const several = g.n > 1, base = { when: g.when, refs: g.refs },
+        score = 100 * g.weight + (several ? crowd(g.n) : -40) - (g.change ? 40 : 0);
     const head = several ? t.say('headline.many', { ...base, most: HEAD, topic: g.topic, score,
       frame: g.freed ? `{count} ${g.many}` : `${ACT[g.change] ?? 'Law'} has {count} ${g.doing}`,
       fills: { count: c.count(g.count, { unit: 'person' }), ...g.item } })
@@ -202,33 +214,46 @@ function dodgeStories(t, groups) {
   const alias = t.laws.flatMap((l) => renamed(t, l.id).slice(0, 1).map((g) => (t.hungry.size || g.n < 2 ? null
     : { head: t.say('headline.alias', { most: HEAD, topic: g.topic, score: 170 + Math.min(90, g.n), frame: '{count} sold {item} as {alias}',
         fills: { count: c.count(g.count, { unit: 'person' }), ...g.fills }, when: [...g.when, c.is(g.count, '>=', 2)], refs: g.refs }),
-      parts: [t.say('lead.alias', { frame: 'One of them was {name}, {trade}.', fills: { name: c.name(g.face), trade: c.role(g.face) }, when: g.when,
-        refs: g.refs.slice(0, 1) }), t.say('lead.law', { frame: 'The law reads “{law}”.', fills: { law: c.typed(l.id) }, refs: lawRefs(t, l.id),
+      parts: [t.say('lead.alias', { frame: 'One of them was {name}, {trade}.', fills: { name: c.name(g.face), trade: c.role(g.face) },
+          when: g.when,
+        refs: g.refs.slice(0, 1) }), t.say('lead.law', { frame: 'The law reads “{law}”.', fills: { law: c.typed(l.id) }, refs: lawRefs(t,
+            l.id),
         when: [c.is(amended(l.id), '==', 0)] })] })));
   return [...told, ...alias.filter(Boolean)];
 }
 /** What there is to tell of one dodge: who began it, who else was at it, why, and what came of it. */
 function storyOf(t, g) {
   const { c } = t, several = g.n > 1, base = { when: g.when, refs: g.refs }, who = g.first.who;
-  const week = { get: 'term', where: { d: g.first.d }, of: 'week' }, own = { k: 'LEDGER', where: { who, law: g.law }, get: 'last', of: 'total' };
+  const week = { get: 'term', where: { d: g.first.d }, of: 'week' }, own = { k: 'LEDGER', where: { who, law: g.law }, get: 'last',
+      of: 'total' };
   const law = c.typed(g.law), freed = g.freed && { ...g.freed, get: 'sum', of: 'n' };
   // The law is quoted as first typed, so by then it may not have been changed, or only by the change that this is about.
   const same = c.is(amended(g.law, Math.max(...g.events.map((e) => e.d))), '==', g.change === 'amend' ? 1 : 0);
   const trade = { name: c.name(who), trade: c.role(who) }, when = { week: c.count(week), day: c.day(g.first, 'd') };
   const why = several && t.say('lead.cause', { ...base, frame: `By our count each of them did so ${CAUSE[g.change]}.`, fills: { law },
     when: [...g.when, same, c.is(minus(g.count, g.because), '==', 0)] });
-  const alone = !several && (t.say('lead.one', { ...base, fills: { ...trade, ...when, law }, when: [...g.when, same],
-    frame: `{name}, {trade}, did so on {day} of week {week}, ${CAUSE[g.change]}.` })
-    ?? t.say('lead.once', { ...base, fills: { ...trade, ...when }, frame: '{name}, {trade}, did so on {day} of week {week}.' }));
-  const [a, b] = FACES.filter((x) => g.who.has(x) && x !== who), at = (x) => c.is({ k: 'WHY', where: { ...g.where, who: x }, get: 'count' }, '>=', 1);
-  return [several && g.firstEver ? t.say('lead.first', { ...base, refs: [g.first], fills: { ...trade, ...when }, when: [...g.when, g.firstEver],
+  // Alone, and the log knows more than the bare act: "registered as a baker". Then the day and the law come second.
+  const known = !several && attempt(() => (g.act === 'shift' ? hoursOf(t, g).find(Boolean) : closer(t, g)));
+  const told = known && known.events.includes(`E${g.first.id}`) && { ...known, topic: null };
+  const did = told ? 'That was' : '{name}, {trade}, did so', whom = told ? {} : trade;
+  const shut = told?.id === 'paper.did.shut', dated = shut ? {} : when;                       // it has the day already
+  const alone = !several && (t.say('lead.one', { ...base, fills: { ...whom, ...dated, law }, when: [...g.when, same],
+    frame: shut ? `That was ${CAUSE[g.change]}.` : `${did} on {day} of week {week}, ${CAUSE[g.change]}.` })
+    ?? (!shut && t.say('lead.once', { ...base, fills: { ...whom, ...when }, frame: `${did} on {day} of week {week}.` })));
+  const [a, b] = FACES.filter((x) => g.who.has(x)), at = (x) => c.is({ k: 'WHY', where: { ...g.where, who: x }, get: 'count' }, '>=', 1);
+  return [told, several && g.firstEver ? t.say('lead.first', { ...base, refs: [g.first], fills: { ...trade, ...when }, when: [...g.when,
+      ...g.firstEver],
       frame: 'The first we know of was {name}, {trade}, on {day} of week {week}.' }) : alone,
     several && !g.firstEver && b !== undefined && t.say('lead.among', { frame: 'Among them were {name}, {trade}, and {friend}, {calling}.',
       fills: { name: c.name(a), trade: c.role(a), friend: c.name(b), calling: c.role(b) }, when: [...g.when, at(a), at(b)],
       refs: [a, b].map((x) => g.events.find((e) => e.who === x)) }),
+    several && !g.firstEver && b === undefined && t.say('lead.face', { frame: 'One of them was {name}, {trade}.', refs: g.byFace.slice(0,
+        1),
+      fills: { name: c.name(g.face), trade: c.role(g.face) }, when: [...g.when, g.did] }),
     freed && t.say('lead.freed', { refs: c.all('RELEASE', freed.where), when: [c.is(freed, '>=', 2)],
       frame: 'In all, {total} {item} were let go.', fills: { total: c.count(freed), ...g.item } }), why,
-    (why || alone?.id === 'paper.lead.one') && g.firstEver && t.say('lead.paid', { frame: 'That law has been worth {gain} to {name} in all.',
+    (why || alone?.id === 'paper.lead.one') && g.firstEver && t.say('lead.paid', {
+        frame: 'That law has been worth {gain} to {name} in all.',
       when: [c.is(own, '>', 0)], refs: c.all('LEDGER', own.where).slice(-1), fills: { name: c.name(who), gain: c.money(own) } }),
     g.good && GOODS[g.good]?.wild && loose(t, g.good, { where: { when: 'dawn', d: t.base },
       frame: 'There were {before} {item} loose on the first morning of the term and {after} on the last.' }, 'lead.loose', 0)];
@@ -246,25 +271,39 @@ function bought(t, law) {
 }
 /** What stands behind a headline of the script: how many people the same law had at it, and one whom the reader knows. */
 function behind(t, x, groups) {
-  const { c } = t, g = groups.filter((y) => y.law === x.law && !y.change && y.n > 2 && y.weight > 1).sort((a, b) => b.weight * b.n - a.weight * a.n)[0];
-  if (!g || x.whole.people?.includes(g.face)) return [];
-  const base = { refs: g.byFace, when: [...g.when, g.did], topic: `behind|${g.topic}` }, fills = { count: c.count(g.count, { unit: 'person' }), ...g.item };
+  const { c } = t, none = t.say('lead.nolaw', { plain: true, frame: 'No law was made or changed this term.',
+      refs: [t.c.all('LAW').at(-1)].filter(Boolean),
+    when: [t.c.is({ k: 'LAW', where: { d: t.term }, get: 'count' }, '==', 0)] });
+  const g = groups.filter((y) => y.law === x.law && !y.change && y.n > 2 && y.weight > 1).sort((a,
+      b) => b.weight * b.n - a.weight * a.n)[0];
+  const reads = !/\{law\}/.test(x.whole.frame) && x.law && t.say('lead.law', { frame: 'The law reads “{law}”.', fills: {
+      law: c.typed(x.law) },
+    refs: lawRefs(t, x.law), when: [c.is(amended(x.law), '==', 0)] });
+  if (!g || x.whole.people?.includes(g.face)) return [reads, none];
+  const base = { refs: g.byFace, when: [...g.when, g.did], topic: g.act === 'relabel' ? `behind|${g.topic}` : g.topic }, fills = {
+      count: c.count(g.count, { unit: 'person' }), ...g.item };
   const who = { name: c.name(g.face), trade: c.role(g.face) }, law = { law: c.typed(g.law) }, same = c.is(amended(g.law), '==', 0);
-  return [t.say('lead.behind', { ...base, frame: `By our count “{law}” has had {count} ${g.doing}, among them {name}, {trade}.`, fills: { ...fills, ...who, ...law },
-    when: [...base.when, same] }) ?? t.say('lead.behind', { ...base, frame: `By our count that law has had {count} ${g.doing}, among them {name}, {trade}.`, fills: { ...fills, ...who } })];
+  return [t.say('lead.behind', { ...base, frame: `By our count “{law}” has had {count} ${g.doing}, among them {name}, {trade}.`, fills: {
+      ...fills, ...who, ...law },
+    when: [...base.when, same] }) ?? (/bounty|law/i.test(x.sub?.frame) && t.say('lead.behind', { ...base,
+        frame: `By our count that law has had {count} ${g.doing}, among them {name}, {trade}.`, fills: { ...fills, ...who } })), none];
 }
 function costStories(t) {
   const { c } = t;
+  const chest = c.ask(treasury(t).first), rich = (b) => (b.sum > chest ? 50 : 0);          // more than the town had: that is news
   return t.laws.map((l) => { const b = bought(t, l.id); if (!b) return null; const big = t.how === 'bankrupt' ? 40 : 0;
-    return { head: t.say('headline.bought', { most: HEAD, topic: `bought|${l.id}`, score: 40 + big + Math.min(170, b.sum / 4),
+    return { head: t.say('headline.bought', { most: HEAD, topic: `bought|${l.id}`, score: 40 + big + Math.min(170, b.sum / 4) + rich(b),
         frame: 'Town pays {cost} for {count} {item}',
       fills: { cost: c.money(b.paid), count: c.count(b.n), item: b.item }, when: b.when, refs: b.list })
-      ?? t.say('headline.paid', { most: HEAD, topic: `bought|${l.id}`, score: 35 + big + Math.min(170, b.sum / 4), frame: 'Town pays {cost} for {item}',
+      ?? t.say('headline.paid', { most: HEAD, topic: `bought|${l.id}`, score: 35 + big + Math.min(170, b.sum / 4) + rich(b),
+          frame: 'Town pays {cost} for {item}',
         fills: { cost: c.money(b.paid), item: b.item }, when: b.when.slice(0, 1), refs: b.list }),
-    parts: [t.say('lead.law', { frame: 'The law reads “{law}”.', fills: { law: c.typed(l.id) }, refs: lawRefs(t, l.id),
-        when: [c.is(amended(l.id), '==', 0)] }), resident(b.top) && t.say('lead.share', { frame: 'Of that, {gain} went to {name}, {trade}.',
-          fills: { gain: c.money(b.share), name: c.name(b.top), trade: c.role(b.top) },
-        when: [b.when[0], c.is(minus(b.paid, b.share), '>', 0)], refs: b.list.filter((e) => e.who === b.top) })] }; });
+    parts: [resident(b.top) && t.say('lead.share', { frame: 'Of that, {gain} went to {name}, {trade}.',
+        refs: b.list.filter((e) => e.who === b.top),
+      fills: { gain: c.money(b.share), name: c.name(b.top), trade: c.role(b.top) }, when: [b.when[0], c.is(minus(b.paid, b.share), '>',
+          0)] }),
+    t.say('lead.law', { frame: 'The law reads “{law}”.', fills: { law: c.typed(l.id) }, refs: lawRefs(t, l.id),
+      when: [c.is(amended(l.id), '==', 0)] })] }; });
 }
 function quietStories(t) {
   const { c } = t, m = treasury(t), weeks = c.weeks({ get: 'term', where: { d: t.last }, of: 'week' });
@@ -296,6 +335,15 @@ function quietStories(t) {
   { head: t.say('headline.treasury', { most: HEAD, score: 1, plain: true, topic: 'treasury', frame: 'Treasury stands at {total}',
       fills: { total: c.money(m.last) }, when: [c.is(m.last, '>=', 0)], refs: m.refs }), parts: [] }];
 }
+/** The laws on food that stood that day, in one sentence. That they were the cause is not said: the log does not know it. */
+function foodLaws(t, d) {
+  const { c } = t, stood = (l) => [c.is(amended(l.id, d), '==', 0), c.is({ k: 'LAW', where: { law: l.id, d: [0, d] }, get: 'last',
+      of: 'op' }, '==', 'start')];
+  const [a, b] = t.laws.filter((l) => [...goodsOf(t, l.id)].some((x) => GOODS[x]?.food && !GOODS[x].live) && stood(l).every((w) => c.holds(w))).slice(-2);
+  return a && t.say('lead.foodlaw', { plain: true, frame: b ? '“{law}” and “{rule}” were in force.' : '“{law}” was in force.',
+    fills: { law: c.typed(a.id), ...(b && { rule: c.typed(b.id) }) }, refs: [a, b].filter(Boolean).flatMap((l) => lawRefs(t, l.id)),
+    when: [a, b].filter(Boolean).flatMap(stood) });
+}
 /** Hunger is told plainly: how many, which night, for how long, and how much bread there was. */
 function hungerStory(t) {
   const { c } = t, nights = [...t.missed].filter(([d]) => d >= t.week[0]).sort((a, b) => b[1].size - a[1].size || b[0] - a[0]);
@@ -312,14 +360,14 @@ function hungerStory(t) {
       t.say('lead.bread', { plain: true, frame: 'The bread made in the town that day came to {count}.',
           fills: { count: c.count(made, { good: 'bread' }) },
         when: [c.is({ k: 'LARDER', where: made.where, get: 'count' }, '>=', 1)], refs: ovens }),
-      ...t.laws.filter((l) => [...goodsOf(t, l.id)].some((x) => GOODS[x]?.food && !GOODS[x].live)).map((l) => t.say('lead.foodlaw', { plain: true,
-        frame: '“{law}” was in force.', fills: { law: c.typed(l.id) }, refs: lawRefs(t, l.id),
-        when: [c.is(amended(l.id, d), '==', 0), c.is({ k: 'LAW', where: { law: l.id, d: [0, d] }, get: 'last', of: 'op' }, '==', 'start')] })).slice(-2)] };
+      foodLaws(t, d)] };
 }
 
 // ---- the script's lines, as true today ------------------------------------------------------------------------------
 const PRINTS = new Set(['headline', 'caption', 'notice']);                    // the Echo's own voices. The rest speak elsewhere
 const ELSEWHERE = new Set(['week-opening', 'first-day']);                     // this is the last page of the term
+// Lines about hunger can run when hunger is news: after a famine, or past the one in twenty of the stops (CONTRACTS 8.5, 8.6).
+const HUNGER = new Set(['hunger', 'famine']);
 const COUNT = 'release-on-repeal-headline-06';                               // a headline that is a correction
 // Captions that say who and what without their picture. "Same offence, same landlord" does not.
 const ALONE = new Set(`breeding-for-bounty-caption-02 breeding-for-bounty-caption-04 release-on-repeal-caption-01 trust-falling-caption-02
@@ -328,14 +376,16 @@ false-caption-04 inform-caption-03 inform-caption-04 renamed-goods-caption-01 re
 circular-sales-caption-04 law-does-nothing-caption-02 amended-caption-01 repealed-caption-01 hoarding-24 hoarding-25 work-paper-firms-caption-02
 work-paper-firms-caption-03 importing-for-bounty-caption-03 hunger-15 hunger-16`.split(/\s+/));
 // Headlines that are true more often than they are interesting. Any other good story goes before them.
-const QUIET = { 'release-on-repeal-headline-03': -80, 'week-opening-headline-02': -90, 'win-headline-02': -60, 'ordinary-life-headline-05': -60,
-  'breeding-for-bounty-headline-05': -10, 'law-does-nothing-headline-01': -60, 'work-licences-headline-06': -40, 'hoarding-22': -40, 'hunger-13': -60 };
+const QUIET = { 'release-on-repeal-headline-03': -80, 'week-opening-headline-02': -90, 'win-headline-02': -60,
+    'ordinary-life-headline-05': -60,
+  'breeding-for-bounty-headline-05': -10, 'law-does-nothing-headline-01': -60, 'work-licences-headline-06': -40, 'hoarding-22': -40,
+      'hunger-13': -60 };
 const onlyIn = (frame, fills) => Object.fromEntries(Object.entries(fills).filter(([slot]) => frame.includes(`{${slot}}`)));
 function scripts(t, given) {
   const out = [], said = new Set(), clean = t.have('SUPPER') && t.log.ask({ k: 'SUPPER', where: { ate: 0, d: t.week },
       get: 'count' }) === 0;
   for (const [id, bind] of Object.entries(given)) {
-    const l = LINES[id]; if (!l || !PRINTS.has(l.kind) || (l.kind === 'caption' && !ALONE.has(id)) || l.draft || ELSEWHERE.has(l.family) || (l.fed && !clean)
+    const l = LINES[id]; if (!l || !PRINTS.has(l.kind) || (l.kind === 'caption' && !ALONE.has(id)) || l.draft || ELSEWHERE.has(l.family) || (HUNGER.has(l.family) && !t.famished) || (l.fed && !clean)
         || !l.needs.every(t.have)) continue;
     for (const law of [null, ...t.laws]) {
       const c = attempt(() => binder(t.log, { law, days: t.week })); if (!c) continue;
@@ -381,28 +431,67 @@ function hoursOf(t, g) {
   const shut = shops.filter((x) => x.now === 0 && x.e.d === day), [x] = shut, week = { get: 'term', where: { d: day }, of: 'week' };
   if (x) { const rest = { k: 'HOURS', where: { firm: shut.slice(1).map((y) => y.firm), d: day, mask: 0 }, get: 'distinct', of: 'firm' };
     const one = { ...base, score: 175, refs: shut.map((y) => y.e), when: [...g.when, x.owns, c.is(at(x.firm, day), '==', 0)] };
-    const frame = '{name}, {trade}, did not open on {day} of week {week}.', fills = { ...say(x), day: c.day(x.e, 'd'), week: c.count(week) };
-    out.push(shut.length > 1 && t.say('did.shut', { ...one, score: 180, frame: `${frame} {count} did the same.`, fills: { ...fills, count: c.count(rest, OTHERS) },
+    const frame = '{name}, {trade}, did not open on {day} of week {week}.', fills = { ...say(x), day: c.day(x.e, 'd'),
+        week: c.count(week) };
+    out.push(shut.length > 1 && t.say('did.shut', { ...one, score: 180, frame: `${frame} {count} did the same.`, fills: { ...fills,
+        count: c.count(rest, OTHERS) },
       when: [...one.when, ...shut.slice(1).map((y) => y.owns)] }) || t.say('did.shut', { ...one, frame, fills })); }
-  const moved = shops.find((y) => { const [n, w] = [c.ask(start(y.firm, y.e.d)), c.ask(start(y.firm, y.e.d - 1))]; return y.now && y.was && n !== null && w !== null
+  const moved = shops.find((y) => { const [n, w] = [c.ask(start(y.firm, y.e.d)), c.ask(start(y.firm, y.e.d - 1))];
+      return y.now && y.was && n !== null && w !== null
     && n !== w && (y.now >> n & 1) && (y.was >> w & 1); });
-  if (moved) { const { e, firm } = moved, ones = [...g.when, moved.owns], fills = { ...say(moved), hour: c.hour(start(firm, e.d)), before: c.hour(start(firm, e.d - 1)) };
-    const rest = minus(g.because, { ...g.because, where: { ...g.where, who: e.who } }), frame = '{name}, {trade}, began to open at {hour} instead of {before}.';
-    out.push(t.say('did.hours', { ...base, score: 150, frame: `${frame} {count} changed their hours too.`, fills: { ...fills, count: c.count(rest, OTHERS) },
-      when: [...ones, c.is(rest, '>=', 2)], refs: [e, ...g.events] }) ?? t.say('did.hours', { ...base, score: 145, frame, fills, when: ones, refs: [e] })); }
+  if (moved) { const { e, firm } = moved, ones = [...g.when, moved.owns], noon = (d) => Math.floor(c.ask(start(firm, d)) / 6);
+    // Both in the morning, or both after noon: then the second needs no "in the afternoon".
+    const fills = { ...say(moved), hour: c.hour(start(firm, e.d)), before: c.hour(start(firm, e.d - 1), {
+        short: noon(e.d) === noon(e.d - 1) }) };
+    const rest = minus(g.because, { ...g.because, where: { ...g.where, who: e.who } }),
+        frame = '{name}, {trade}, opened at {hour}, not at {before}.';
+    out.push(t.say('did.hours', { ...base, score: 150, frame: `${frame} {count} changed their hours too.`, fills: { ...fills,
+        count: c.count(rest, OTHERS) },
+      when: [...ones, c.is(rest, '>=', 2)], refs: [e, ...g.events] }) ?? t.say('did.hours', { ...base, score: 145, frame, fills, when: ones,
+          refs: [e] })); }
   return out;
+}
+const TRADES = { baker: 'a baker', publican: 'a tavern keeper', weaver: 'a weaver', smith: 'a smith', farmer: 'a farmer',
+    fisher: 'a fisherman',
+  woodcutter: 'a woodcutter', landlord: 'a landlord', labourer: 'a labourer' };
+/** What the log knows beyond the bare act: the new trade, the new place, the name now over the door. */
+function closer(t, g) {
+  const { c } = t, at = { topic: g.topic, plain: true, score: 100 * g.weight + 25 }, who = (e) => ({ name: c.name(e.who),
+      trade: c.role(e.who) });
+  for (const e of g.byFace) {
+    const own = [...g.when, c.is({ k: 'WHY', where: { ...g.where, who: e.who, d: e.d }, get: 'count' }, '>=', 1)];
+    if (g.act === 'register') { const r = c.all('TRADE', { who: e.who, d: e.d, law: g.law }).at(-1), to = r && TRADES[r.to];
+        if (!to) continue;
+      return t.say('did.trade', { ...at, frame: `{name}, {trade}, registered as ${to}.`, fills: who(e), refs: [r, e],
+        when: [...own, c.is({ k: 'TRADE', where: { id: r.id }, get: 'last', of: 'to' }, '==', r.to)] }); }
+    const f = c.all('FIRM', { purse: e.who, d: e.d, op: g.act === 'relocate' ? 'move' : 'front' }), r = f[0]; if (f.length !== 1) continue;
+    const base = { ...at, refs: [r, e], when: own };
+    if (g.act === 'relocate') return r.spot === 0 ? t.say('did.beyond', { ...base,
+        frame: '{name}, {trade}, moved the shop past the boundary stone.',
+      fills: who(e), when: [...own, c.is({ k: 'FIRM', where: { id: r.id }, get: 'last', of: 'spot' }, '==', 0)] }) : null;
+    if (g.act === 'front' && r.paper !== r.purse && resident(r.paper)) return t.say('did.front', { ...base,
+      frame: '{name}, {trade}, put the shop in the name of {friend}, {calling}.', fills: { ...who(e), friend: c.name(r.paper),
+          calling: c.role(r.paper) },
+      when: [...own, c.is({ k: 'FIRM', where: { id: r.id }, get: 'last', of: 'paper' }, '==', r.paper)] }); }
+  return null;
 }
 function didLines(t, { law, change }, groups, printed) {
   const { c } = t, refs = lawRefs(t, law, change ?? 'start'), alias = change ? [] : renamed(t, law);
   const same = (g, count, said, more, base) => { const rest = minus(count, { ...count, where: { ...count.where, [count.of]: g.face } });
     const fills = { name: c.name(g.face), trade: c.role(g.face), ...more };
-    return [t.say('did.many', { ...base, score: base.score + 10 + Math.min(60, g.n), frame: `{name}, {trade}, ${said}. {count} did the same.`,
-      fills: { ...fills, count: c.count(rest, OTHERS) }, when: [...base.when, c.is(rest, '>=', 1)] }),
+    // Two ways of saying it, so that a page can hold two such entries.
+    const also = (id, frame, off) => t.say(id, { ...base, score: base.score + 10 - off + Math.min(30, g.n),
+        frame: `{name}, {trade}, ${said}. ${frame}`,
+      fills: { ...fills, count: c.count(rest, OTHERS) }, when: [...base.when, c.is(rest, '>=', 1)] });
+    return [also('did.many', '{count} did the same.', 0), !said.startsWith('was ') && also('did.so', 'So did {count}.', 1),
     t.say('did.one', { ...base, frame: `{name}, {trade}, ${said}.`, fills })]; };
   const out = groups.flatMap((g) => { const renames = g.act === 'relabel' && alias.some((x) => x.made === g.good);
-    return renames ? [] : [...same(g, g.count, g.said, g.item, { topic: g.topic, plain: true, score: 100 * g.weight, when: [...g.when, g.did],
-      refs: g.freed ? g.refs : g.byFace }), ...(g.act === 'shift' ? hoursOf(t, g) : [])]; });
-  for (const g of alias.slice(0, 2)) out.push(...same(g, g.count, 'sold {item} as {alias}', g.fills, { topic: g.topic, plain: true, score: 150, when: g.when, refs: g.refs }));
+    return renames ? [] : [...same(g, g.count, g.said, g.item, { topic: g.topic, plain: true, score: 100 * g.weight, when: [...g.when,
+        g.did],
+      refs: g.freed ? g.refs : g.byFace }), ...(g.act === 'shift' ? hoursOf(t, g) : []),
+      ['register', 'relocate', 'front'].includes(g.act) && attempt(() => closer(t, g))]; });
+  for (const g of alias.slice(0, 2)) out.push(...same(g, g.count, 'sold {item} as {alias}', g.fills, { topic: g.topic, plain: true,
+      score: 150, when: g.when, refs: g.refs }));
   const moment = change ? 'lawEnd' : 'lawStart', kinds = t.laws.find((l) => l.id === law)?.rules?.map((r) => r.do) ?? [];
   for (const good of goodsOf(t, law)) out.push(loose(t, good, { where: { when: moment, law },
       frame: 'There were {before} {item} loose that morning, and {after} on the last of the term.' }, 'did.loose', 50));
@@ -412,9 +501,11 @@ function didLines(t, { law, change }, groups, printed) {
         who = { ...fined, get: 'distinct', of: 'who' };
     if (b) out.push(t.say('did.bought', { score: 70, plain: true, topic: `bought|${law}`, frame: 'The town paid {cost} for {count} {item}.',
         fills: { cost: c.money(b.paid), count: c.count(b.n), item: b.item }, when: b.when, refs: b.list }),
-      resident(b.top) && t.say('did.share', { score: 95, plain: true, topic: `bought|${law}`, frame: 'The town paid {cost} for {item}. {name}, {trade}, got {gain} of it.',
+      resident(b.top) && t.say('did.share', { score: 95, plain: true, topic: `bought|${law}`,
+          frame: 'The town paid {cost} for {item}. {name}, {trade}, got {gain} of it.',
         fills: { cost: c.money(b.paid), item: b.item, name: c.name(b.top), trade: c.role(b.top), gain: c.money(b.share) },
-        when: [b.when[0], c.is({ get: 'over', a: b.share, b: b.paid }, '>=', 0.2), c.is(minus(b.paid, b.share), '>', 0)], refs: b.list.filter((e) => e.who === b.top) }));
+        when: [b.when[0], c.is({ get: 'over', a: b.share, b: b.paid }, '>=', 0.2), c.is(minus(b.paid, b.share), '>', 0)],
+            refs: b.list.filter((e) => e.who === b.top) }));
     out.push(t.say('did.fined', { score: 65, plain: true, topic: `fined|${law}`, frame: '{count} were fined under it, {total} in all.',
         refs: c.all('FINE', fined.where),
       fills: { count: c.count(who, { unit: 'person' }), total: c.money(sum) }, when: [c.is(who, '>=', 2)] }));
@@ -427,24 +518,26 @@ function didLines(t, { law, change }, groups, printed) {
     if (high?.total > 0) out.push(t.say('did.gain', { score: 40, plain: true, topic: `gain|${law}`,
         frame: 'It brought {name}, {trade}, {gain}.', fills: { name: c.name(high.who), trade: c.role(high.who), gain: c.money(own(high)) },
         when: [c.is(own(high), '>', 0)], refs: [high] }));
-    if (kinds.length && kinds.every((k) => BREAKABLE.has(k))) out.push(t.say('did.kept', { score: 20, plain: true, topic: `kept|${law}`, frame: 'We have no record of anybody breaking it.', refs,
+    if (kinds.length && kinds.every((k) => BREAKABLE.has(k))) out.push(t.say('did.kept', { score: 20, plain: true, topic: `kept|${law}`,
+        frame: 'We have no record of anybody breaking it.', refs,
         when: [c.is({ k: 'OFFENCE', where: { law }, get: 'count' }, '==', 0), c.is({ k: 'OFFENCE', get: 'count' }, '>', 0),
           c.is({ k: 'FINE', where: { law }, get: 'count' }, '==', 0)] }));
     for (const k of ['CLAIM', 'FINE', 'OFFENCE']) quiet.push(c.is({ k, where: { law }, get: 'count' }, '==', 0)); }
   out.push(t.say('did.nothing', { score: 10, plain: true, topic: `nothing|${law}`,
       frame: 'We have no record of anybody doing anything because of it.', refs, when: quiet }));
   // A headline of the script and the line below it are one joke: here they are printed as two sentences.
-  const whole = (x) => { const f = x.whole.frame.replace('\n', '. '), made = claim(x.id, x.whole.fills, x.whole.when, x.whole.refs, f, x.whole.people);
+  const whole = (x) => { const f = x.whole.frame.replace('\n', '. '), made = claim(x.id, x.whole.fills, x.whole.when, x.whole.refs, f,
+      x.whole.people);
     return check(made, t.log).ok && words(made.text) <= LINE + 5 ? { ...x, claim: made, score: Math.min(190, x.score - 90) } : null; };
   return [...out, ...(change ? [] : printed.filter((x) => x.law === law && x.kind !== 'notice' && !x.lead && x.id !== COUNT)
     .map((x) => (x.sub ? attempt(() => whole(x)) : { ...x, score: 140 })))].filter(Boolean);
 }
 function best(t) {
-  const { c } = t, net = (who) => ({ k: 'LEDGER', where: { who, d: t.term }, get: 'sum', of: 'sum' }), sums = new Map();
-  for (const e of c.all('LEDGER', { d: t.term })) if (resident(e.who)) sums.set(e.who, (sums.get(e.who) ?? 0) + (e.sum ?? 0));
+  const { c } = t, law = t.board, net = (who) => ({ k: 'LEDGER', where: { who, law, d: t.term }, get: 'sum', of: 'sum' }), sums = new Map();
+  for (const e of c.all('LEDGER', { law, d: t.term })) if (resident(e.who)) sums.set(e.who, (sums.get(e.who) ?? 0) + (e.sum ?? 0));
   const order = [...sums].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([who]) => who), top = order[0], low = order.at(-1);
       if (!order.length) return [];
-  const refs = (who) => c.all('LEDGER', { who, d: t.term }).slice(-1),
+  const refs = (who) => c.all('LEDGER', { who, law, d: t.term }).slice(-1),
       fills = { name: c.name(top), trade: c.role(top), gain: c.money(net(top)) };
   const when = [c.is(net(top), '>=', 1), ...order.slice(1, 4).map((who) => c.is(minus(net(top), net(who)), '>=', 0))],
       one = 'This term the laws made {name}, {trade}, {gain}.';
@@ -458,16 +551,18 @@ function best(t) {
   t.say('best.one', { ...base, score: 1, frame: one, fills })];
 }
 function corrections(t, printed) {
-  const { c } = t, m = treasury(t);
+  const { c } = t, m = treasury(t), owes = c.ask(m.last) < 0;
   return [...printed.filter((x) => x.id === COUNT).map((x) => ({ ...x, claim: x.sub, score: 90 })),
     ...t.mine.map((l) => { const typed = { k: 'LAW', where: { law: l.id, op: 'start' }, get: 'last', of: 'typed' },
         now = { k: 'LAW', where: { law: l.id, op: 'amend' }, get: 'last', of: 'newText' }, text = fill('law', c.ask(now), now);
       return t.say('correction.law', { score: 70, topic: `amended|${l.id}`, frame: 'For “{law}”, read “{now}”.',
           fills: { law: c.typed(l.id), now: text.text?.endsWith('…') ? { ...text, text: null } : text },
         when: [c.is(now, '!=', c.ask(typed)), ...lives(t, l.id)], refs: lawRefs(t, l.id, 'amend') }); }),
-    c.money(m.first).text !== c.money(m.last).text && t.say('correction.treasury',
-        { score: 40, topic: 'treasury', frame: 'The treasury held {before} when the term began. Now read {after}.',
-        fills: { before: c.money(m.first), after: c.money(m.last) }, when: [c.is(m.first, '!=', c.ask(m.last))], refs: m.refs })];
+    c.money(m.first).text !== c.money(m.last).text && t.say('correction.treasury', { score: 40, topic: 'treasury', refs: m.refs,
+      frame: owes ? 'The treasury held {before} when the term began. Now read: owed, {cost}.'
+        : 'The treasury held {before} when the term began. Now read {after}.',
+      fills: { before: c.money(m.first), ...(owes ? { cost: c.money(negative(m.last)) } : { after: c.money(m.last) }) },
+      when: [c.is(m.first, '>=', 0), c.is(m.first, '!=', c.ask(m.last)), c.is(m.last, owes ? '<' : '>=', 0)] })];
 }
 /** What residents still had in the house on the last evening counted. Goods that a law named come first, then beasts and buckets. */
 function leftovers(t) {
@@ -478,7 +573,8 @@ function leftovers(t) {
 }
 const held = (e) => ({ k: 'HOLD', where: { who: e.who, good: e.good, d: e.d }, get: 'last', of: 'n' });
 function ads(t, left, printed) {
-  const { c } = t, port = c.all('PRICE', { seller: -2, d: t.week }).filter((e) => [1, 4].includes(e.d % 7) && e.price > 0 && t.named.includes(e.made));
+  const { c } = t, port = c.all('PRICE', { seller: -2, d: t.week }).filter((e) => [1,
+      4].includes(e.d % 7) && e.price > 0 && t.named.includes(e.made));
   const ship = port.sort((a, b) => t.named.includes(b.made) - t.named.includes(a.made) || b.price - a.price || b.d - a.d)[0];
   return [...printed.filter((x) => x.kind === 'notice').map((x) => ({ ...x, score: 80 })),
     ...left.map((e, i) => t.say('ad.seen', { score: 50 - i, topic: `held|${e.who}|${e.good}`,
@@ -509,8 +605,9 @@ function hooks(t, groups, left) {
     for (const g of groups.filter((x) => x.law === l.id && !x.change)) {
       const where = { ...g.where, d: t.week }, n = { k: 'WHY', where, get: 'distinct', of: 'who' };
       out.push(t.say('hook.busy', { score: 60 + Math.min(20, c.ask(n)) * g.weight, topic: g.topic,
-          frame: `“{law}” is still in force. In the last week it had {count} ${g.doing}.`,
-          fills: { law, count: c.count(n, { unit: 'person' }), ...g.item },
+          frame: `“{law}” is still in force. In week {week} it had {count} ${g.doing}.`,
+          fills: { law, week: c.count({ get: 'term', where: { d: t.last }, of: 'week' }), count: c.count(n, { unit: 'person' }),
+              ...g.item },
         when: [...still, ...g.when, c.is(n, '>=', 2)], refs: c.all('WHY', where) })); }
     const gone = c.is({ k: 'LAW', where: { law: l.id }, get: 'last', of: 'op' }, '==', l.end?.why === 'expire' ? 'expire' : 'repeal');
     for (const e of left.filter((x) => names.has(x.good)).slice(0, 4)) for (const over_ of [false, true]) {
@@ -528,11 +625,13 @@ function hooks(t, groups, left) {
 /** Those the player met: at the stops, or else those whom the page and the accounts speak of. */
 function met(t, groups) {
   const seen = t.stops.map((s) => s.who), rest = [...groups.slice().sort((a, b) => b.weight - a.weight || b.n - a.n).map((g) => g.face),
-      ...t.c.all('LEDGER', { d: t.term }).sort((a, b) => Math.abs(b.total) - Math.abs(a.total) || a.who - b.who).map((e) => e.who)];
+      ...t.c.all('LEDGER', { law: t.board, d: t.term }).sort((a,
+          b) => Math.abs(b.total) - Math.abs(a.total) || a.who - b.who).map((e) => e.who)];
   return [...new Set(seen.some(resident) ? seen : rest)].filter(resident).slice(0, MET);
 }
 function fates(t, who, groups) {
-  const { c } = t, name = c.name(who), net = { k: 'LEDGER', where: { who, d: t.term }, get: 'sum', of: 'sum' }, made = c.ask(net),
+  const { c } = t, name = c.name(who), net = { k: 'LEDGER', where: { who, law: t.board, d: t.term }, get: 'sum', of: 'sum' },
+      made = c.ask(net),
       led = c.all('LEDGER', net.where).slice(-1), out = [];
   const say = (id, score, frame, fills, refs, when = [], plain = false,
       topic = null) => out.push(t.say(`later.${id}`, { score, frame, fills: { name, ...fills }, refs, when, plain, topic }));
@@ -644,7 +743,8 @@ export function compose({ log, book, ending, town, code = town?.code, weeks, see
   // The headline and the start of its story.
   const page = { ...blank, plain: starved }, purse = purseLine(t);
   const stories = [...printed.filter((x) => x.kind === 'headline' && x.id !== COUNT).map((x) => ({ head: { ...x, claim: x.claim,
-      whole: x.whole }, parts: [x.sub && { claim: x.sub, id: x.id, plain: x.plain, events: [] }, ...attempt(() => behind(t, x, groups)) ?? []] })),
+      whole: x.whole }, parts: [x.sub && { claim: x.sub, id: x.id, plain: x.plain, events: [] }, ...attempt(() => behind(t, x,
+          groups)) ?? []] })),
     ...get(() => dodgeStories(t, groups)), ...get(() => costStories(t)), ...get(() => quietStories(t)),
         t.famished ? attempt(() => hungerStory(t)) : null].filter((s) => s?.head);
   const byHead = new Map(stories.map((s) => [s.head, s])), rank = allowed(stories.map((s) => s.head)), lead = [];
@@ -661,12 +761,12 @@ export function compose({ log, book, ending, town, code = town?.code, weeks, see
           || (x.topic && !ed.fits({ ...x, events: [] }, () => Infinity)) || !pay(size)) { waiting = waiting.slice(1); continue; }
       if (x.topic) ed.add({ ...x, claim: { ...x.claim, people: [] }, events: [] });
       lead.push(x.claim); waiting = waiting.slice(1); } };
-  tell(2);
+  tell(3);
 
   // The rest, the most wanted first, until the page is full.
   const written = get(() => pairsOf(t, groups, printed)), pairs = [];
   const pair = () => {
-    const all = allowed(written.filter((p) => !pairs.some((q) => q.p === p)).flatMap((p) => p.dids.map((x) => ({ ...x, p }))));
+    const all = allowed(written.filter((p) => !pairs.some((q) => q.p === p || (q.p.typed === p.typed && q.p.day === p.day))).flatMap((p) => p.dids.map((x) => ({ ...x, p }))));
     for (const x of all) {
       const wit = x.p.toWit && words(x.p.toWit) <= LINE ? x.p.toWit : null, size = words(x.p.wrote) + words(x.claim.text) + 4;
       if (!ed.fits(x, most) || size > room) continue;
@@ -676,8 +776,8 @@ export function compose({ log, book, ending, town, code = town?.code, weeks, see
       small = (list, label) => pick(list, label)?.claim ?? null;
   page.verdict = small(get(() => verdict(t))); pair(); pair();
   if (!starved) {
-    page.best = small(get(() => best(t)), 3); page.correction = small(get(() => corrections(t, printed)), 1);
-    page.ads.push(small(notices)); page.hook = small(get(() => hooks(t, groups, left))); page.ads.push(small(notices)); }
+    page.best = small(get(() => best(t)), 3); page.hook = small(get(() => hooks(t, groups, left)));
+    page.ads.push(small(notices)); page.correction = small(get(() => corrections(t, printed)), 1); page.ads.push(small(notices)); }
   page.ads = page.ads.filter(Boolean);
   if (page.headline) waiting.push(purse && (!starved || purse.plain) ? purse : null); waiting = waiting.filter(Boolean); tell(9); pair();
   if (!pairs.length) for (const p of written.slice(-1)) if (pay(words(p.wrote) + 4)) pairs.push({ p, wrote: p.wrote, toWit: null,

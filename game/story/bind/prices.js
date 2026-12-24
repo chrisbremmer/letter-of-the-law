@@ -881,4 +881,12 @@ const CIRCULAR = {
 };
 const days = (c) => Array.from({ length: c.week[1] - c.week[0] + 1 }, (_, i) => c.week[0] + i);
 
-export default { ...RENAMED, ...BARTER, ...CIRCULAR };
+// Bound and tested, but not printed: no second reader could sign them, for the reasons given. Taken out of the default export, which is all
+// that the game reads. When the log can prove one, delete its entry here and sign it.
+export const HELD = {
+  'circular-sales-clerk-01': 'an exact count of sales needs a token for every one of them, and the engine writes no ITEM rows',
+};
+const signedOnly = (all) => Object.fromEntries(Object.entries(all).filter(([id]) => !HELD[id]));
+/** Every line, those held back too. For the tests. */
+export const EVERY = { ...RENAMED, ...BARTER, ...CIRCULAR };
+export default signedOnly(EVERY);

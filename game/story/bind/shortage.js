@@ -889,5 +889,13 @@ function remembering(c) {
   const mine = { ...c, ask: once(c.ask), holds: once(c.holds) }; wise.set(c, mine); return mine;
 }
 /** Each binder gives only what is true, most telling first. story/claims.js asks everything again. */
-export default Object.fromEntries(Object.entries(LINES).map(([id, find]) => [id, (given) => { const c = remembering(given);
+// Bound and tested, but not printed: no second reader could sign them, for the reasons given. Taken out of the default export, which is all
+// that the game reads. When the log can prove one, delete its entry here and sign it.
+export const HELD = {
+  'hunger-14': 'bakers land grain by an order of their own, so LARDER.landed is not what the ship brought',
+};
+const signedOnly = (all) => Object.fromEntries(Object.entries(all).filter(([id]) => !HELD[id]));
+/** Every line, those held back too. For the tests. */
+export const EVERY = Object.fromEntries(Object.entries(LINES).map(([id, find]) => [id, (given) => { const c = remembering(given);
   return (c.week ? find(c) : []).filter((x) => x && x.when.every((w) => c.holds(w))).sort((a, b) => b.score - a.score); }]));
+export default signedOnly(EVERY);

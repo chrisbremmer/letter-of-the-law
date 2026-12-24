@@ -13,3 +13,4 @@ Facts only. One entry per phase or round.
 - **2026-12-23, a band nobody had heard.** Three soundtracks were written in code and judged by measurements, because no agent can hear. The theatre pit band won and took the best ideas of the other two.
 - **2026-12-23, the first human listener.** The soundtrack had passed every measurement. The owner listened and said: "Instruments sound fake." The tunes stayed. Three agents started again on the instruments.
 - **2026-12-23, 23:40, the town lives.** The simulation moved from the lab into the game: 203 residents, a week in about 0.3 seconds, and the same week every time for the same town code.
+- **2026-12-24, 00:15, first editions.** Ten reporters tied 591 jokes to real events and ten fact-checkers tried to prove them false. 490 survived. The first real headline worth keeping: "Finn Weatherby, fined four times, turns informer."

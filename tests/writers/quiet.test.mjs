@@ -7,7 +7,7 @@ import { createLog, createRecords } from '../../game/sim/records.js';
 import { addFrames, binder, check, failed } from '../../game/story/claims.js';
 import { LINES } from '../../game/story/lines.js';
 import { translateAll } from '../../game/sim/translate.js';
-import binders, { DROPPED } from '../../game/story/bind/quiet.js';
+import { DROPPED, EVERY as binders, HELD } from '../../game/story/bind/quiet.js';
 addFrames(LINES);
 
 // ---- a small town ---------------------------------------------------------------------------------------------------------

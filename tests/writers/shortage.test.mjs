@@ -9,7 +9,7 @@ import { createLog, createRecords } from '../../game/sim/records.js';
 import { addFrames, binder, check, failed } from '../../game/story/claims.js';
 import { LINES } from '../../game/story/lines.js';
 import { fromShort } from '../../game/clerk/rules.js';
-import binders, { DROPPED } from '../../game/story/bind/shortage.js';
+import { DROPPED, EVERY as binders, HELD } from '../../game/story/bind/shortage.js';
 
 addFrames(LINES);
 const NESSA = 0, ODO = 1, DORCAS = 2, IVO = 3, MAGDA = 4, LUSK = 5, WILF = 6, RUTH = 7, HECTOR = 8, LETTICE = 9, JORY = 10, OTTILIE = 11;
@@ -850,10 +850,9 @@ test('every line of the file is bound and tested, or dropped with a reason', () 
   assert.deepEqual([...bound, ...Object.keys(DROPPED)].sort(), ids); assert.deepEqual([...seen].sort(), bound);
 });
 // Not signed: bakers and taverns also land grain on days of their own, and LARDER.landed does not say which of it came off the ship.
-const WAITING = ['hunger-14'];
 test('every line bound is signed by a second reader, or is known to wait for one', () => {
   const signed = JSON.parse(readFileSync(new URL('./shortage.reviewed.json', import.meta.url), 'utf8'));
-  assert.deepEqual([...signed.map((x) => x.id), ...WAITING].sort(), Object.keys(binders).sort()); assert.ok(signed.every((x) => x.by)); });
+  assert.deepEqual([...signed.map((x) => x.id), ...Object.keys(HELD)].sort(), Object.keys(binders).sort()); assert.ok(signed.every((x) => x.by)); });
 test('a town with no laws and no records has nothing to say', () => {
   const c = binder(createLog([]), { law: null, days: [MON, SUN], speech: true });
   for (const [id, bind] of Object.entries(binders)) assert.deepEqual(bind(c), [], id);

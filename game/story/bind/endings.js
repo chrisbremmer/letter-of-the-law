@@ -107,12 +107,15 @@ function chest(c, d) {
   return plus(dawn(d), moved(d, [4, 11]));
 }
 const owes = (c, t) => c.is(chest(c, t.to), '<', 0), empty = (c, t) => c.is(chest(c, t.to), '<=', 0);
+/** Accounts that are no law on the notice board: the head tax, the poor money, and the fines for theft. LEDGER keeps them beside the laws. */
+const CUSTOM = ['poll', 'relief', 'theft'];
 /** What the laws have moved for somebody, everything added up. */
-const net = (who, d, law) => sum('LEDGER', { who, d, ...(law && { law }) }, 'sum');
+const net = (who, d, law) => (law ? sum('LEDGER', { who, d, law }, 'sum')
+  : minus(sum('LEDGER', { who, d }, 'sum'), sum('LEDGER', { who, d, law: CUSTOM }, 'sum')));
 const stood = (who, law, d) => last('LEDGER', { who, law, d: [0, d] }, 'total');
 /** The same for everybody, for finding candidates: who -> coins. */
 const nets = (c, d, law) => once(c, `net${d}|${law}`, () => { const m = new Map();
-  for (const e of c.all('LEDGER', { d, ...(law && { law }) })) if (resident(e.who)) m.set(e.who, (m.get(e.who) ?? 0) + e.sum);
+  for (const e of c.all('LEDGER', { d, ...(law && { law }) })) if (resident(e.who) && (law || !CUSTOM.includes(e.law))) m.set(e.who, (m.get(e.who) ?? 0) + e.sum);
   return m; });
 const totals = (c, law, d) => new Map(c.all('LEDGER', { law, d: [0, d] }).filter((e) => resident(e.who)).map((e) => [e.who, e.total]));
 /** Nobody has as much of it: everybody with a gain in any week is compared. */

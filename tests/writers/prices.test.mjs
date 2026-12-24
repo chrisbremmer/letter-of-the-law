@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createLog, createRecords } from '../../game/sim/records.js';
 import { addFrames, binder, check, failed } from '../../game/story/claims.js';
 import { LINES } from '../../game/story/lines.js';
-import binders from '../../game/story/bind/prices.js';
+import { EVERY as binders, HELD } from '../../game/story/bind/prices.js';
 
 addFrames(LINES);
 const ODO = 1, DORCAS = 2, IVO = 3, MAGDA = 4, LUSK = 5, WILF = 6, RUTH = 7, HECTOR = 8, LETTICE = 9, JORY = 10, NED = 12, PEG = 13,

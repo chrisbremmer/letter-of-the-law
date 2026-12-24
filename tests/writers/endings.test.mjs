@@ -817,6 +817,8 @@ const LIES = [
     row('LAW', { d: 35, s: 0, law: 'L2', op: 'amend', do: ['bounty'], typed: 'Pay for rats', toWit: null, oldText: '', newText: '' }))],
   ['win-headline-01', 'the money was counted at breakfast, and spent after it', two(cut('MONEY', { s: 11 }),
     add(coins(NESSA, 38, 28), coins(NESSA, 282, TO), sale(ODO, NESSA, 'cloth', 20, 10, TO, 6)))],
+  ['win-gossip-06', 'it was poor money, and no law', alter('LEDGER', {}, { law: 'relief' })],
+  ['win-headline-01', 'it was poor money, and no law', alter('LEDGER', { sum: 200 }, { law: 'relief' })],
   ['win-headline-05', 'they asked for a law on the price of grain', { asks: 'cap sell grain amt=2c' }],
   ['win-headline-05', 'a law pays bakers to sell cheaply', add(began(law('L1', 'x', 'subsidise sell bread amt=1c'), 35))],
   ['win-headline-05', 'both prices read the same', { was: [2.02], now: [1.98] }],

@@ -44,7 +44,7 @@ For the repeal in the test's sample log this gives one claim: *The bounty went o
 4. **Leave the choosing to `story/paper.js`.** Rows, plain lines, repeats, and three lines a person are in `story/lines.js` already.
 5. **Cannot prove a clause? Drop the line** and list it in your report with the reason. Never loosen a condition, and never replace it with one that is nearly the same.
 6. **Test each line twice:** a log where it is true, with the exact sentence expected, and for each clause a log where only that clause fails.
-7. **Have somebody else read** each `when` beside its code and sign `tests/writers/reviewed.json`. Nobody signs their own.
+7. **Have somebody else read** each `when` beside its code and sign it in `tests/writers/<file>.reviewed.json`. Nobody signs their own. `reviewed.json` is those lists together, and `reviewed.test.mjs` fails if the game could print a line that nobody signed. A line that is bound but cannot be signed goes into `HELD` in its bind file, with the reason: it is tested and never printed.
 
 ## Traps
 
@@ -52,6 +52,10 @@ For the repeal in the test's sample log this gives one claim: *The bounty went o
 - Several events can tell one story. Sum over the person and the day, as `freed` does.
 - Laws begin and end on Mondays, and dawn decisions are stamped slot 3. Some samples say Friday; the log never will.
 - Money in the log is in engine coins, and a coin is sixpence. The printers convert. Compare in coins.
+- `LEDGER` also holds `poll`, `relief` and `theft`: the head tax, the poor money, and fines for stealing. They are no laws on the board. Leave them out of "the laws made me".
+- WHY is written when a law first turns somebody, not for every act. Count sellers from SALE and releases from RELEASE. A distinct count from WHY is "by our count", or needs "the law has".
+- Two records of one hour have no order. The lower id is not "the first".
+- `story/paper.js` prints a headline, caption or notice about the last week of a term. "Last week" is then the week before that. A caption stands there without its picture, so only those in its list `ALONE` are used.
 - "Because of the law" means a WHY record. "A week" of gain means `weekly()`, which may return nothing: then there is no line.
 - `{law}` is the player's text: eight words at most, or the line is dropped.
 - `opens` in `LINES[id]` lists slots that begin a sentence. A number there is spelled out, with a capital.

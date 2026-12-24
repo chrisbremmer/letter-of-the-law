@@ -593,4 +593,12 @@ function bought(make) {
       return { score: 1, ...x, when: [c.does('bounty'), ...v.noneLeft(e.good), ...x.when] };
         }).filter((x) => x.when.every(v.holds)); }; }
 
-export default { ...breeding, ...importing, ...releasing };
+// Bound and tested, but not printed: no second reader could sign them, for the reasons given. Taken out of the default export, which is all
+// that the game reads. When the log can prove one, delete its entry here and sign it.
+export const HELD = {
+  'release-on-repeal-gossip-07': 'IDEA.from may be a neighbour who was only watched, and who got nobody into anything',
+};
+const signedOnly = (all) => Object.fromEntries(Object.entries(all).filter(([id]) => !HELD[id]));
+/** Every line, those held back too. For the tests. */
+export const EVERY = { ...breeding, ...importing, ...releasing };
+export default signedOnly(EVERY);

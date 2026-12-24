@@ -5,7 +5,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import { 
 import { createLog, createRecords } from '../../game/sim/records.js';
 import { addFrames, binder, check, failed } from '../../game/story/claims.js';
 import { LINES } from '../../game/story/lines.js';
-import binders from '../../game/story/bind/bounties.js';
+import { EVERY as binders, HELD } from '../../game/story/bind/bounties.js';
 
 addFrames(LINES);
 const DROPPED = {
@@ -572,12 +572,10 @@ const LIES = [
 for (const [id, what, change, ...now] of LIES) test(`${id} is not fooled: ${what}`, () =>
   assert.deepEqual(say(id, change(CASES[id][0][0])).texts, now));
 
-// Not signed: the ship's sales by night may be in no record; "got her into it" may be a neighbour who only watched; and RELEASE.home must be
-// a house, which needs a log from the real engine.
+// Not signed: "got her into it" may be a neighbour who only watched.
 test('a line is signed by a second reader, or is known to wait for one', () => {
   const signed = JSON.parse(readFileSync(new URL('./bounties.reviewed.json', import.meta.url), 'utf8')).map((x) => x.id);
-  const waiting = [`${I}gossip-07`, `${R}gossip-07`, `${R}headline-01`];
-  assert.deepEqual([...signed, ...waiting].sort(), Object.keys(binders).sort());
+  assert.deepEqual([...signed, ...Object.keys(HELD)].sort(), Object.keys(binders).sort());
 });
 
 test('a petitioner or speaker who is not named is still counted', () => {

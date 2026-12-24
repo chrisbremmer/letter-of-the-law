@@ -637,4 +637,13 @@ const licences = {
 //   lay-offs-caption-02    QUEUE lists those waiting, and no query counts a list
 //   licences-headline-04   nothing logs how many are on the register
 //   licences-clerk-03      nor what changing trade costs
-export default { ...hiring, ...layoffs, ...names, ...licences };
+// Bound and tested, but not printed: no second reader could sign them, for the reasons given. Taken out of the default export, which is all
+// that the game reads. When the log can prove one, delete its entry here and sign it.
+export const HELD = {
+  'work-lay-offs-caption-03': 'true only under a picture of the whole staff, and nothing promises that picture',
+  'work-licences-caption-01': 'true only under a picture of the licence and the goods, and nothing promises that picture',
+};
+const signedOnly = (all) => Object.fromEntries(Object.entries(all).filter(([id]) => !HELD[id]));
+/** Every line, those held back too. For the tests. */
+export const EVERY = { ...hiring, ...layoffs, ...names, ...licences };
+export default signedOnly(EVERY);
