@@ -1255,6 +1255,38 @@ The shapes go to `stage/sets.js`, and come back only when the log says so. The a
 
 **Windows and lamps.** All glass shares one brightness today. A spare vertex channel now carries the site id for `GLASS` and `LAMP`, and the shader reads a 64-entry texture written from `snapshot.sites`. A lamp can burn by day. The glow baked on the street does not follow; accepted.
 
+### 10.7 The seam between `stage/stage.js` (stage) and `cast.js`, `beasts.js`, `sets.js` (cast)
+
+Added during wave 1, at the stage builder's request. This is what `stage.js` calls, and it binds both owners. It is small on purpose: how a body, prop or set piece works inside is yours.
+
+```js
+// stage/cast.js    createCast(b, rig, opt)      people, their faces, hats and the prop pool
+// stage/beasts.js  createBeasts(b, rig, opt)
+// stage/sets.js    createSets(b, rig, opt)
+opt = { tier: 'high'|'medium'|'phone', atlas, first: [ids] }      // atlas: lettering regions, for b.panel(). first: people to carve first
+each returns {
+  items: Item[],                      // may grow while building
+  build(n) -> left,                   // carve the next n things into b (n = 60 before the first frame). Returns how many are left, 0 when done
+  apply(snapshot, dt, env),           // every frame: move bones, hide, show, swap. No allocation
+  root(i) -> Object3D | null,         // the bone of person, animal or set piece i, null if not built or not shown. For picking, project() and follow
+}
+env = { t, wet, cam }                 // seconds; 0..1 rain falling (umbrellas, oilskins); the camera, for "nearest served first"
+
+Item {                                // one thing LodIndex may draw or leave out
+  root,                               // Object3D whose world position decides distance and culling
+  lods: [[s, c, s, c, ...], ...],     // for each detail level, nearest first: pairs of index start and count in b. Body, then hat, then face. Swap the array to change face or hat
+  hidden: bool,                       // true: in neither the picture nor the shadow
+  changed: bool,                      // set true after touching lods or hidden: both index lists are rewritten this frame, and it is set back
+  shade: [s, c, ...] | undefined }    // what casts the shadow; the last level if undefined
+```
+
+- `b` is the one moving Builder, `rig` the one Rig (20 rows, 5120 bones). Set `b.bone` before carving, put it back to 0 after. `b.ni` before and after gives a range.
+- `rig.add(parent)` as before. New: set `o.sleep = true` on a bone and `rig.sync()` skips it and everything under it. Use it on hidden people, idle props, unused animals.
+- Bones hang from the rig root (world space) or from each other. A prop in a hand: copy the hand's matrix, or hang it there.
+- `stage.js` draws the brass disc under CHOSEN, boats, smoke, windows, lamps, shutters, boards and notices. You draw everything alive, everything held and every set piece.
+- Stand things on `ground(x, z)`. It now also knows the two timber jetties.
+- An empty stub (no such export) is fine: stage draws the town without it.
+
 ---
 
 ## 11. From an action to a picture
