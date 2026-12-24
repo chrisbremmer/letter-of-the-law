@@ -36,6 +36,11 @@
  ],
  "gallery": [
   {
+   "id": "opening-film",
+   "name": "Opening film",
+   "single": true
+  },
+  {
    "id": "final",
    "name": "Final look"
   },
@@ -65,7 +70,7 @@
    "score": "6.9"
   }
  ],
- "galleryTitle": "The final look: a carved toy theatre",
+ "galleryTitle": "The opening film and the final look",
  "gates": [
   {
    "name": "Same town and laws always give the same result",
