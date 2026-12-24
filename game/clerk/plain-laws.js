@@ -5,25 +5,26 @@
 // plain.js.
 import { all, BEASTS, CATCH, GOODS, HELD, LEAST, MOST, OVER, POURED, TRADES, VERBS, WARES } from './plain-verbs.js';
 import { each, HOUSE, kindOf, omit } from './plain-parts.js';
-export { VERBS };
+export { kindOf, VERBS };
 export { DAYLIST, dayOf, PARTS, TIMES } from './plain-parts.js';
 export { FILL, FREES, PEN, PRICED, SCOPES, TAILS } from './plain-tails.js';
 
 // ---- how one of these is said in many ways -------------------------------------------------------------------------------------
-const ILLEGAL = '(illegal|forbidden|against the law|against the rules|a crime|an offence|not (allowed|permitted|ok|okay|legal)|' +
+export const ILLEGAL = '(illegal|forbidden|against the law|against the rules|a crime|an offence|not (allowed|permitted|ok|okay|legal)|' +
   'no longer (allowed|permitted|legal)|never allowed)';
-const BE = '(is|are|be|(should|shall|must|will|to) be)', NOW = '(now|hereby|strictly|henceforth|totally|completely|absolutely)?';
-const DUTY = '(compulsory|mandatory|required|obligatory)', GETS =
-  '(gets|get|receives|receive|earns|is paid|are paid|is given|are given|(will|shall|should|must) (get|receive|be paid|be given)|wins)';
+export const BE = '(is|are|be|(is|are)? to be|(should|shall|must|will) be)', NOW = '(now|hereby|strictly|henceforth|totally|completely|absolutely)?';
+export const DUTY = '(compulsory|mandatory|required|obligatory)', GETS =
+  '(gets|get|receives|receive|earns|earn|is paid|are paid|is given|are given|(will|shall|should|must|can|is to|are to) (get|receive|earn|have|be paid|be given)|' +
+  'wins|win|is owed|are owed|collects|collect|is rewarded with|are rewarded with|(is|are) to be paid)';
 
 // ---- clauses --------------------------------------------------------------------------------------------------------------------------
-const FINED = ['evict', 'dismiss', 'steal', 'smuggle', 'hoard', 'fight', 'noise', 'insult', 'cheat', 'dump', 'mislabel', 'loiter', 'beg',
+export const FINED = ['evict', 'dismiss', 'steal', 'smuggle', 'hoard', 'fight', 'noise', 'insult', 'cheat', 'dump', 'mislabel', 'loiter', 'beg',
   'gamble', 'hide'], TRADED = ['sell', 'buy', 'own', 'make', 'import', 'export', 'rent', 'open', 'hire'];
-const LIMIT = (n, unit = 'item') => ({ n, unit });
+export const LIMIT = (n, unit = 'item') => ({ n, unit });
 /** One deed as a rule, for somebody who must, may not or may only do it. Null when the words do not go together. */
 function rule(mode, who, v) {
   let m = mode; const r = { act: v.act, ...(v.obj && { obj: v.obj }), ...(v.that && { that: v.that }), ...(v.to && { to: v.to }),
-    ...(v.at && { at: v.at }), ...(v.words && { words: v.words }), ...(v.quiet && { quiet: true }), ...(v.about && { about: v.about }) };
+    ...(v.at && { at: v.at }), ...(v.words && { words: v.words }), ...(v.quiet && { quiet: true }), ...(v.short && { short: true }), ...(v.age && { age: v.age }), ...(v.about && { about: v.about }) };
   if (v.bare) r.obj ??= 'goods'; for (const k of ['who', 'is', 'if', 'age', 'unless']) if (who[k]) r[k] = who[k];
   if (v.flip) { if (m === 'only' || m === 'may') return null; m = m === 'ban' ? 'must' : 'ban'; }
   if (v.landed && m === 'ban' && !all(v.obj, BEASTS)) r.act = 'import';
@@ -66,44 +67,44 @@ function speak({ subj: s, mode: m, dos }) {
   if (s.only) return m.m === 'ban' || m.m === 'must' ? null : clause('ban', { unless: [omit(s.only, 'age')] }, dos, { alone: true });
   return clause(m.m, s, dos);
 }
-const nobody = {}, ban = (c, dos, who = nobody) => clause('ban', who, dos);
+export const nobody = {}, ban = (c, dos, who = nobody) => clause('ban', who, dos);
 /** A thing by itself, forbidden: animals and tools are kept, wares are sold, shops are open. */
-function banned(t) {
+export function banned(t) {
   const o = [].concat(t.obj), r = (act, more = {}) => ({ mode: 'ban', rules:
     [{ act, obj: t.obj, ...(t.that && { that: t.that }), ...more }] });
   if (t.state === 'dead') return null; if (t.that === 'loose') return all(o, BEASTS) ?
     { mode: 'ban', rules: [{ act: 'release', obj: t.obj }] } : null;
   if (all(o, new Set(['candle', 'lamp']))) return [{ ...r('own'), needs: 'notime' }, { ...r('light'), needs: 'time' }];
-  if (all(o, HELD)) return { ...r('own'), needs: 'notime' }; if (o.join() === 'fire') return r('light');
+  if (o.join() === 'hat') return r('wear'); if (all(o, HELD)) return { ...r('own'), needs: 'notime' }; if (o.join() === 'fire') return r('light');
     if (all(o, POURED)) return [r('sell'), { ...r('drink'), needs: 'elsewhere' }]; if (all(o, WARES)) return r('sell');
   return o.join() === 'shop' ? r('open') : null;
 }
 /** "For every sack they bring in", when they pay: it comes in by sea. */
 const landed = (t) => (all(t.obj, BEASTS) ? 'none' : 'import');
 /** What is taxed when a thing is taxed: having it, or selling it. */
-const taxed = (t, how) => (how === 'none' ? null : how ? { act: how, obj: t.obj } : all(t.obj, new Set([...HELD, 'boat', 'house'])) ?
+export const taxed = (t, how) => (how === 'none' ? null : how ? { act: how, obj: t.obj } : all(t.obj, new Set([...HELD, 'boat', 'house'])) ?
   { act: 'own', obj: t.obj } : all(t.obj, WARES) || t.obj === 'goods' || t.obj === 'fire' ?
   { act: 'sell', obj: t.obj === 'fire' ? 'wood' : t.obj } : null);
-const tax = (what, a, who = {}, more = {}) => (what && (!a.m || a.m.p > 0) ?
+export const tax = (what, a, who = {}, more = {}) => (what && (!a.m || a.m.p > 0) ?
   { mode: 'fix', rules: [{ do: 'tax', ...what, ...omit(who, 'each', 'no', 'only'), amt: a }], subject: Boolean(who.who), ...more } :
   null);
 /** So much from everybody of a kind: a poll tax, once a week unless they say. */
-const poll = (who, a, notes = []) => (a.unit === 'pct' ? tax({ act: 'earn' }, a, who, { notes }) :
+export const poll = (who, a, notes = []) => (a.unit === 'pct' ? tax({ act: 'earn' }, a, who, { notes }) :
   tax({ act: 'live' }, a, who, { weekly: true, notes }));
-const earn = (act, t, m, who = {}, more = {}, about = null) => (m.p > 0 ?
+export const earn = (act, t, m, who = {}, more = {}, about = null) => (m.p > 0 ?
   { mode: 'fix', rules: [{ do: 'bounty', act, ...(t && { obj: t.obj, ...(t.that && { that: t.that }) }), ...(about && { about }),
   ...omit(who, 'each'), amt: { m } }], subject: Boolean(who.who), ...more } : null);
 /** Paid for a thing, without a word on how: it is handed in. A dead rat was killed. */
-const paidFor = (t, m, who, act) => earn(act ?? (t.state === 'dead' ? 'kill' : 'surrender'), t, m, who);
-const doneFor = (v, m, who) => (v.lim || v.quiet || v.flip || ['goto', 'home'].includes(v.act) ? null :
+export const paidFor = (t, m, who, act) => earn(t.obj === 'fish' && act === 'import' ? 'catch' : act ?? (t.state === 'dead' ? 'kill' : 'surrender'), t, m, who);
+export const doneFor = (v, m, who) => (v.lim || v.quiet || v.flip || ['goto', 'home'].includes(v.act) ? null :
   earn(v.act, v.obj && { obj: v.bare ? 'goods' : v.obj, that: v.that }, m, who, {}, v.about));
-const give = (who, m) => (m.p > 0 ? { mode: 'fix', rules: [{ do: 'subsidise', ...omit(who, 'each'), amt: { m } }] } : null);
+export const give = (who, m) => (m.p > 0 ? { mode: 'fix', rules: [{ do: 'subsidise', ...omit(who, 'each'), amt: { m } }] } : null);
 const help = (t, n, who = {}) => (all(t.obj, new Set([...WARES, ...HELD])) ?
   { mode: 'fix', rules: [{ do: 'subsidise', act: 'buy', obj: t.obj, ...omit(who, 'each'), amt: { n, unit: 'pct' } }] } : null);
 const gift = (t, n, who) => ({ mode: 'fix', rules: [{ do: 'subsidise', obj: t.obj, ...omit(who, 'each'), amt:
   { ...LIMIT(n), ...(who.each && { each: 'household' }) } }] });
 /** A price, a rent or a wage, held to a figure. x: { obj } | { rent } | { wage, who? } */
-function price(x, op, m, sure = true) {
+export function price(x, op, m, sure = true) {
   if (m.p === 0 && op !== 'is' && op !== 'most') return null;
     const r = x.rent ? { act: 'rent', obj: 'house' } : x.wage ? { act: x.who ? 'earn' : 'pay', ...(x.who && { who: x.who }) } :
     { act: 'sell', obj: x.obj };
@@ -115,32 +116,32 @@ function price(x, op, m, sure = true) {
     subject: Boolean(x.who) } : null;
 }
 /** Against what it is today: 50 is half. up: a rise, so nobody may charge less. */
-const share = (x, n, up) => (n > 0 && n <= 1000 && (x.rent || x.wage || all(x.obj, GOODS)) ?
+export const share = (x, n, up) => (n > 0 && n <= 1000 && (x.rent || x.wage || all(x.obj, GOODS)) ?
   { mode: 'fix', rules: [{ do: up ? 'floor' : 'cap', ...(x.rent ? { act: 'rent', obj: 'house' } : x.wage ? { act: 'pay' } :
   { act: 'sell', obj: x.obj }), amt: { n, unit: 'pct', of: 'now' } }] } : null);
 const rise = (x, amt) => (x.wage ? null : { mode: 'fix', rules:
   [{ do: amt ? 'cap' : 'ban', act: 'raise', obj: x.rent ? 'house' : x.obj, ...(amt && { amt }) }] });
-const shut = (l, mode = 'ban') => ({ mode, rules: l.map((s) => ({ act: 'open', ...s })), closing: mode === 'ban' });
+export const shut = (l, mode = 'ban') => ({ mode, rules: l.map((s) => ({ act: 'open', ...s })), closing: mode === 'ban' });
 /** A place or a time said in the middle: "fighting in the street is illegal". */
-const within = (c, ...mids) => { const l = mids.filter(Boolean);
+export const within = (c, ...mids) => { const l = mids.filter(Boolean);
   return !c || !l.length ? c : Array.isArray(c) ? c.map((x) => ({ ...x, inner: l })) : { ...c, inner: l }; };
-const crime = { thief: { act: 'steal' }, smuggler: { act: 'smuggle' }, beggar: { act: 'beg' } };
-const punish = (dos, who, p) => { const c = clause('ban', who, dos); return c && !Array.isArray(c) ? { ...c, pen: p.pen } : null; };
+export const crime = { thief: { act: 'steal' }, smuggler: { act: 'smuggle' }, beggar: { act: 'beg' }, hoarder: { act: 'hoard', obj: 'goods' }, gambler: { act: 'gamble' }, cheat: { act: 'cheat' } };
+export const punish = (dos, who, p) => { const c = clause('ban', who, dos); return c && !Array.isArray(c) ? { ...c, pen: p.pen } : null; };
 /** "Anyone who sells cake pays a shilling": a trade is taxed, a crime is fined, and for the rest the player is asked. */
-function pays(dos, who, m, called) {
+export function pays(dos, who, m, called) {
   const v = dos[0]; if (dos.length > 1 || v.lim || v.quiet || v.flip) return called ? punish(dos, who, { pen: { kind: 'fine', m } }) :
     null; const t = tax({ act: v.act, ...(v.obj && { obj: v.obj }), ...(v.at && { at: v.at }) }, { m }, who),
     f = punish(dos, who, { pen: { kind: 'fine', m } });
   if (called || FINED.includes(v.act)) return f; return TRADED.includes(v.act) ? t : [f, t].filter(Boolean);
 }
-const amend = (find, set) => ({ change: { op: 'amend', find, set } }), strike = (find) => ({ change: { op: 'repeal', find } });
-const REPEAL = '(repeal|cancel|scrap|abolish|end|remove|undo|drop|revoke|delete|withdraw|get rid of|strike out|stop|no more|forget|lift|' +
+export const amend = (find, set) => ({ change: { op: 'amend', find, set } }), strike = (find) => ({ change: { op: 'repeal', find } });
+export const REPEAL = '(repeal|cancel|scrap|abolish|end|remove|undo|drop|revoke|delete|withdraw|get rid of|strike out|stop|no more|forget|lift|' +
   'do away with)',
   LAWWORD = '{lawword}';
-const X = '{priced}', WILL = '(must|should|shall|will|has to|have to|is to|are to)?',
+export const X = '{priced}', WILL = '(must|should|shall|will|has to|have to|is to|are to)?',
   NEVER = '(may|must|can|should|shall|will) (not|never)|(is|are) not (allowed|permitted) to|(can|may) no longer',
   TOLL = '(must|shall|should|will|has to|have to|needs to|need to)?';
-const EVERY = '(for|per|on) {each}', TOWN = '(to the town|to the town chest|to the clerk|in tax|tax|to me)?';
+const EVERY = '(for|on)? {each}', TOWN = '(to the town|to the town chest|to the clerk|in tax|tax|to me)?';
 
 export const LAWWORDS = kindOf;
 export const LAWS = [
@@ -266,6 +267,7 @@ export const LAWS = [
     ['{shops} (may|can|should|must|shall|will|is|are|is to|are to) only (be|stay)? (open|opens)',
     ({ shops }) => ({ ...shut(shops, 'only'), closing: false })],
     ['{shops} (only)? (open|opens)', ({ shops }, i, j) => ({ ...shut(shops, 'only'), closing: false, span: true })],
+  ['{shops} (open|opens|start|starts) (only)? (at|from) {hour}', ({ shops, hour }) => ({ ...shut(shops, 'must'), rules: shut(shops, 'must').rules, opening: true, inner: [{ time: { from: hour } }] })],
   ['{shops} (must|should|shall|will|has to|have to) open', ({ shops }) => ({ ...shut(shops, 'must'), opening: true })],
   ['{shops} (is|are) (to be)? open', ({ shops }) => [{ ...shut(shops, 'only'), closing: false, span: true },
     { ...shut(shops, 'must'), needs: 'nopoint' }]], ['{shops} (may|can) (open|be open|trade)',
@@ -325,7 +327,7 @@ export const LAWS = [
   [`${X} (${NEVER}) exceed {sum}`, ({ priced: x, sum }) => price(x, 'most', sum)],
     [`${X} (${NEVER}) (fall|drop|go) (below|under) {sum}`, ({ priced: x, sum }) => price(x, 'least', sum)],
   [`${X} ${WILL} (cost|costs|be|is|are|be sold for|sell for|sells for|:)? {figure} (each|a loaf|a pint|per loaf|per pint|per sack|a sack)?`,
-    ({ priced: x, figure: f }) => price(x, f.op, f.m)],
+    ({ priced: x, figure: f }, i, j, T) => (T[i].w === 'pay' && T[i + 1].w[0] === '#' ? null : price(x, f.op, f.m))],
   [`${X} (may|can) (cost|be)? ${MOST} {sum}`, ({ priced: x, sum }) => price(x, 'most', sum)],
     [`(the)? (maximum|highest|top) ${X} (is|of|:|at|to be|should be|shall be|must be)? {sum}`,
     ({ priced: x, sum }) => price(x, 'most', sum)], [`(the)? (minimum|lowest) ${X} (is|of|:|at|to be|should be|shall be|must be)? {sum}`,
@@ -354,8 +356,8 @@ export const LAWS = [
   [`{subj} (must|should|shall|may|can) (charge|ask) (${MOST}|{least}) {sum} (for|per|a) ${X}`,
     ({ subj: s, least, sum, priced: x }) => (s.no ? null : charge(s, least, sum, x))],
   ['nobody (may|can|shall|should|must|will) pay (more than|over) {sum} for {it}', ({ sum, it }) => price(it, 'most', sum)],
-  ['nobody (may|can|shall|should|must|will|is to) (be paid|earn|be paid wages of) (more than|over|{under}) {sum}',
-    ({ under, sum }) => price({ wage: true }, under ? 'least' : 'most', sum)],
+  ['(nobody|no {folk}) (may|can|shall|should|must|will|is to) (be paid|earn|be paid wages of|get|receive) (more than|over|{under}) {sum}',
+    ({ folk: f, under, sum }) => wage(f, under ? 'least' : 'most', sum)],
   [`(everyone|{folk}) (must|should|shall|will|has to|have to|are to|is to) (be paid|earn|get paid|get|make|receive) ${LEAST} {sum}`,
     ({ folk: f, sum }) => wage(f, 'least', sum)], [`{folk} (${NEVER}) (be paid|earn|get paid) (${OVER}|{under}) {sum}`,
     ({ folk: f, under, sum }) => wage(f, under ? 'least' : 'most', sum)],
@@ -398,7 +400,7 @@ export const LAWS = [
     ({ pay, money, thing, how }) => bounty(pay, money, thing, how)],
     ['{pay}? (a)? {money} (reward|bounty) (for|on) (all|any|a)? {thing} {how}?',
     ({ pay, money, thing, how }) => bounty(pay, money, thing, how)],
-  ['{money} per {thing}', ({ money, thing }) => (thing.obj === 'goods' ? null :
+  ['{money} per {thing}', ({ money, thing }) => (thing.obj === 'goods' || all(thing.obj, new Set(['rat', 'gull', 'goose'])) ? null :
     [paidFor(thing, money, {}), tax(taxed(thing), { m: money })].filter(Boolean))],
     ['(give|pay) (me|us|the town|the clerk) {money} (for|on) {each} {how}?',
     ({ money, each: t, how }) => tax(taxed(t, how), { m: money })],
@@ -520,11 +522,12 @@ export const LAWS = [
     amend({ ...kindFind(k), obj: thing.obj }, { times: { halve: 0.5, double: 2, triple: 3 }[T[i].w] }) : null)],
   ['{it} (is|are) (legal|allowed|permitted) again', ({ it }) => strike({ do: ['ban'], obj: it.obj })],
   // a habit in the player's own words, when they hold nothing that is ours
-  ['{subj} {mode} {habit}', ({ subj: s, mode: m, habit: h }) => (h.ours || s.only || m.m === 'only' || m.m === 'may' ? null :
+  ['{subj} {mode} {habit}', ({ subj: s, mode: m, habit: h }) => (s.only || m.m === 'only' || (m.m === 'may' && !s.no) ? null :
     { mode: s.no || m.m === 'ban' ? (s.no && (m.m === 'ban' || m.soft) ? 'no' : 'ban') : 'must', rules:
-    [{ act: 'custom', ...omit(s, 'no', 'only', 'every', 'each'), habit: [h.a, h.b] }], subject: true, custom: true })],
+    [{ act: 'custom', ...omit(s, 'no', 'only', 'every', 'each', 'shop'), words: h.words }], subject: true, custom: true, ...(h.known && { known: true }),
+    ...(h.ours && !h.known && { soft: true }) })],
 ];
-const kindFind = (k) => (kindOf[k] ? { do: kindOf[k] } : {});
+export const kindFind = (k) => (kindOf[k] ? { do: kindOf[k] } : {});
 function passive(mode, it, made) {
   const act = made; if (['breed', 'kill', 'release', 'feed'].includes(act) && !all(it.obj, CATCH)) return null;
     if (act === 'light' && !all(it.obj, new Set(['fire', 'lamp', 'candle']))) return null;
@@ -535,20 +538,20 @@ function passive(mode, it, made) {
 /** Finders keepers. */
 const found = (t) => (all(t.obj, BEASTS) || t.that ? { mode: 'fix', rules:
   [{ do: 'award', obj: t.obj, that: t.that ?? 'loose', to: ['finder'] }] } : null);
-const leaves = (t) => (all(t.obj, WARES) ? { mode: 'ban', rules: [{ act: 'export', obj: t.obj }] } : null);
+export const leaves = (t) => (all(t.obj, WARES) ? { mode: 'ban', rules: [{ act: 'export', obj: t.obj }] } : null);
 function charge(s, under, sum, x) { if (s.only || s.is || s.if) return null; const p = price(x, under ? 'least' : 'most', sum);
   if (p && s.who && !(x.rent && s.who.join() === 'landlord')) p.rules.forEach((r) => { r.who = s.who; }); return p; }
 function wage(f, op, m) { if (f && (f.is || f.if || f.age || f.who?.length > 1)) return null;
   return !f || f.who[0] === 'worker' ? price({ wage: true }, op, m) : TRADES.has(f.who[0]) ? price({ wage: true, who: f.who }, op, m) :
   null; }
-function bounty(pay, m, t, how) {
+export function bounty(pay, m, t, how) {
   const who = pay?.who ?? {}; if (how) return paidFor(t, m, who, how); const o = [].concat(t.obj);
     if (o.includes('goods') || o.includes('house') || o.includes('shop')) return null;
   if (who.who && !all(o, BEASTS) && t.state !== 'dead') return ['make', 'sell', 'surrender'].map((a) => paidFor(t, m, who, a));
     return paidFor(t, m, who);
 }
 /** Money for a trade may come from the town or from the employer. For the poor there is nobody else. */
-const handout = (f, m) => (f.who?.some((w) => TRADES.has(w)) ?
+export const handout = (f, m) => (f.who?.some((w) => TRADES.has(w)) ?
   (f.who.join() === 'worker' ? [price({ wage: true }, 'least', m), give(f, m)] :
   [give(f, m), price({ wage: true, who: f.who }, 'least', m)].filter(Boolean)) : give(f, m));
 function toll(t, levy) { return t.folk ? poll(t.folk, levy) : t.dos ?

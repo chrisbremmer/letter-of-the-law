@@ -7,7 +7,7 @@ import { SITES, HOMES } from '../data/sites.js';
 
 // LEDGE: the tallest step anyone takes (the kerb of the square is 0.5)
 const C = 0.2, X0 = -30, Z0 = -20.6, W = 306, D = 183, N = W * D, LEDGE = 0.6;
-const SELF = 0.62;                                                                   // room for one person in a line
+const SELF = 0.74;                                                                   // room for one person in a line
 const cellAt = (x, z) => Math.round((z - Z0) / C) * W + Math.round((x - X0) / C), cx = (c) => X0 + (c % W) * C,
   cz = (c) => Z0 + Math.floor(c / W) * C;
 const dice = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
@@ -38,6 +38,9 @@ const THINGS = [[4.25, -1, .7], [9.7, 1.2, .28], [15.5, 6.35, .12], [4, 8.6, .12
   [10.2, 8.9, .85], [11.3, -.2, .2], [15.35, -14.2, .2], [-9.7, -2.2, .06], [-8.7, -2.2, .06], [12.1, 10.8, .06], [13.1, 10.8, .06],
   [-18.3, 2.9, .06], [-17.3, 2.9, .06], [-19.3, -16.83, .06], [-18.3, -16.83, .06], [-2, -17.6, .06], [-1, -17.6, .06], [26, -16, .06],
   [27, -16, .06], [25.8, -12.2, .06], [26.8, -12.2, .06], [23.2, 10.2, .28], [5, 3.3, .5], [6.9, 3.7, .5], [8.6, 3, .5], [14.4, 7, .4]];
+
+// The middle of the front row: where the largest companies on the square gather. stage/camera.js looks there (`close`).
+const FRONT = [15.2, 7.6];
 
 // Which open ground belongs to which spot (sim/data.js): spot, then x and z from and to. Earlier rows win.
 const AREAS = [[18, 17.6, 19.8, -2.6, -0.7], [17, -6.4, -3.6, -14.4, -12.7], [13, 9, 17, -14.7, -13], [15, -19.9, -17.5, -1.6, 7.6],
@@ -222,21 +225,27 @@ function settle(crowd) {
   for (const l of cells) for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
   for (const [spot, n] of [[8, 2], [14, 1], [1, 1], [16, 3], [6, 1], [5, 1]]) {
     let k = 0; for (const q of cells[spot]) { const x = cx(q), z = cz(q);
-    if (k < n && level(x, z, 0.62) && clear(x, z, 1) && LISTS.herd.every((e) => Math.hypot(e.x - x, e.z - z) > 4)) {
-    k++; LISTS.herd.push({ x, z, spot }); taken.push([x, z], [x + 0.4, z], [x - 0.4, z]); } } }
+    if (k < n && level(x, z, 0.8) && clear(x, z, 1.3) && LISTS.herd.every((e) => Math.hypot(e.x - x, e.z - z) > 4)) {
+    k++; LISTS.herd.push({ x, z, spot }); taken.push([x, z], [x + 0.6, z], [x - 0.6, z], [x, z + 0.5], [x, z - 0.5]); } } }
   let group = 0;
   for (let spot = 0; spot < 20; spot++) {
     const knots = [], alone = [], cap = [6, 40, 26, 40, 16, 40, 24, 0, 60, 0, 0, 0, 0, 12, 26, 14, 26, 8, 8, 0][spot]; let n = 0;
     for (const q of cells[spot]) { if (n >= cap * 0.7) break;
-      const x = cx(q), z = cz(q), m = [2, 2, 3, 2, 4][Math.floor(r() * 5)], R = [0, 0, 0.36, 0.42, 0.5][m];
-      if (!level(x, z, R + 0.1) || !clear(x, z, R + 0.5)) continue;
-      const a0 = r() * 6.28, l = []; for (let i = 0; i < m; i++) {
-        const a = a0 + i * 6.283 / m + (r() - 0.5) * 0.3; l.push([x + Math.sin(a) * R, z + Math.cos(a) * R, a + Math.PI]); }
-        if (!l.every((p) => ok[cellAt(p[0], p[1])] && clear(p[0], p[1], 0.44))) continue;
+      // on the square larger companies, in a horseshoe that is open towards the audience: faces, not backs
+      const x = cx(q), z = cz(q), big = spot === 8, m = (big ? (n < 22 ? [5, 7, 6, 4] : [3, 4, 5, 3]) : [2, 2, 3, 2, 4,
+        2])[Math.floor(r() * (big ? 4 : 6))],
+        wide = m > 3 ? 4.7 : 6.283 * (m - 1) / m, R = m === 2 ? 0.4 : m === 3 ? 0.48 : 0.76 * (m - 1) / wide;
+      if (!level(x, z, R * 0.8) || !clear(x, z, R + 0.5)) continue;
+      const a0 = m > 3 ? Math.PI - wide / 2 + (r() - 0.5) * 0.5 : r() * 6.28, l = []; for (let i = 0; i < m; i++) {
+        const a = a0 + i * wide / (m - 1) + (r() - 0.5) * 0.16; l.push([x + Math.sin(a) * R, z + Math.cos(a) * R, a + Math.PI]); }
+        if (!l.every((p) => ok[cellAt(p[0], p[1])] && clear(p[0], p[1], 0.56))) continue;
       group++; knots.push(l.map((p) => add(...p, spot, 2000 + group))); for (const p of l) taken.push([p[0], p[1]]); n += m; }
     for (const q of cells[spot]) { if (n >= cap) break; const x = cx(q), z = cz(q);
       if (!level(x, z, 0.14) || !clear(x, z, 0.72)) continue; alone.push([add(x, z, (r() - 0.5) * 1.6, spot)]); taken.push([x, z]); n++; }
-    const all = []; while (knots.length || alone.length) {
+    // the companies that stand where the camera looks first fill up first; whoever is alone comes last
+    if (spot === 8) { const far = (l) => Math.hypot(PLACES.x[l[0]] - FRONT[0], PLACES.z[l[0]] - FRONT[1]); knots.sort((a,
+      b) => far(b) - far(a)); }
+    const all = []; if (spot === 8) while (knots.length) all.push(...knots.pop()); while (knots.length || alone.length) {
       if (knots.length) all.push(...knots.pop()); if (alone.length) all.push(...alone.pop()); } LISTS.stand[spot] = all;
   }
   for (let i = 0; i < PLACES.n; i++) if (PLACES.group[i] >= 2000 || LISTS.stand[PLACES.spot[i]]?.includes(i)) crowd(PLACES.x[i],

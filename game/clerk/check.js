@@ -14,26 +14,32 @@ const FORBIDS = set('ban schedule cap ration license'), ORDERS = set('require fl
 const NO = re(`nobody|no|not|never|none|nothing|neither|nor|without|ban|bans|banning|forbid|forbids|forbidden|illegal|against the law
   against the rules
   outlaw|abolish|crime|offence|stop|end|prohibit|prohibits|prohibition|barred|cease|quit|fine|fined|jail|jailed|punish|punished|arrest
-  arrested|prison|freeze|frozen`);
+  arrested|prison|freeze|frozen|stitches`);
 const MUST = re(`must|shall|should|has to|have to|needs? to|ought to|required|compulsory|mandatory|obliged|make sure|make everyone
   make people|gotta`);
 const EVERY = /^(?:everyone|every \w+|each \w+|all \w+)\b|\bin (?:every|each)\b|\bwant (?:everyone|people|every|each|all)\b/,
   LIMIT = re(`only|unless|except|apart from|other than|but|limit|limits|limited|at most|more than|less than|over|under #money|maximum
   minimum|up to|cap|capped|licence|curfew`);
+const OR_ELSE = /\bor (?:else |you |they |it |is |will |pay |pays |a |an |be |get |face |go to |fine |of )*(?:#\w+|# \w+|fined?|jail\w*|prison)(?: fine)?/g,
+  NOT_SHUT = /\b(?:no|not|never|nobody|none|nor|ban|banned|stop|forbid|forbidden|illegal|outlaw|crime|offence)\b(?: \w+){0,6} (?:clos\w+|shut\w*)\b|\b(?:clos\w+|shut\w*)\b(?: \w+){0,4} (?:is|are|be) (?:\w+ )?(?:not|banned|forbidden|illegal|outlawed)\b/;
 const SHUT = /\b(?:clos\w+|shut\w*)\b/, OPEN = /\b(?:open\w*|trade|trading)\b/;
 /** Orders that are written down as a ban on the opposite: to stay at home is not to go out. By the act that is forbidden. */
 const HOME = re(`stay\\w*|home|indoors|inside|in|sleep|bed|return|back|off|away|out of`), QUIET = re(`quiet|silen\\w+|peace|sleep`),
   PENNED = re(`home|indoors|inside|in|locked|tied|penned|kept|keep`);
 const TURNED = { loiter: HOME, leave: HOME, enter: re(`stay\\w*|home|out|off|away|leave|keep`), light: re(`out`), export:
-  re(`stay\\w*|remain\\w*|kept|keep`), open: SHUT, noise: QUIET, music: QUIET, release: PENNED };
+  re(`stay\\w*|remain\\w*|kept|keep`), open: SHUT, noise: QUIET, music: QUIET, release: PENNED,
+  work: re(`off|holiday|rest|resting|free`) };
+/** A penalty named with no order in front of it: whoever does this pays, goes to jail, loses it. */
+const PENALTY = re(`fined?|jail\\w*|prison|banish\\w*|exiled?|stocks|stitches|punish\\w*|costs? you|or else|pays?|loses?|or #money|or (?:a|an)`);
 const REFUSE = re(`refuse|abstain|avoid|refrain|stop|leave alone`);
 const PAID = re(`pay|pays|paid|paying|payment|reward|rewards|bounty|bounties|prize|earn|earns|give|gives|given|gets?|receives?|free
   subsid\\w+|grant|bonus|half price|help\\w*|cheap\\w*|fund|funds|allowance|costs?`);
 const TAKEN = re(`(?:give|pay) (?:me|us)|tax\\w*|toll|duty|levy|charge|charged|fee|pays?|owes?|costs?|tithe`),
-  TAX = re(`tax|taxes|taxed|taxing|toll|levy|tithe`);
+  TAX = re(`tax|taxes|taxed|taxing|toll|levy|tithe`),
+  HANDED = /\b(?:hands?|give|gives|turn) (?:\w+ ){0,8}(?:over|up|to the town)\b|\bbelongs? to the town\b|\bpaid by\b/;
 /** Somebody other than the town is told to pay. */
 const OWES = /\b(?:anyone|whoever|everyone|people|who|rich|landlords?|merchants?|bakers?|bosses|shops?|sailors?|visitors?|must|shall|should|has to|have to)\b(?: \w+){0,6} (?:pays?|owes?|be fined|fined)\b/,
-  TOWN = /\b(?:the )?town(?: \w+)? (?:pays?|gives?)\b|^(?:pay|give|reward)\b(?! (?:me|us|the town|the clerk)\b)/;
+  TOWN = /(?<!\b(?:to|in|of|into|enter|entering|leaving|leave) (?:the |this |our )?)(?<!\bto (?:the|this|our) )\b(?:the )?town(?: \w+)? (?:pays?|gives?)\b|^(?:pay|give|reward)\b(?! (?:me|us|the town|the clerk)\b)/;
 const done = (w) => new RegExp(`\\b(?:be|been|being|is|are|get|gets) (?:\\w+ly )?(?:${w})\\b`);
 const DONE_TO = { evict: done('evicted|thrown out|kicked out|turned out'), dismiss: done('sacked|fired|dismissed'), insult: done('insulted'),
   cheat: done('cheated'), hire: done('hired|employed'), report: done('reported'), steal: done('robbed'), kill: done('killed') };
@@ -41,20 +47,21 @@ const ENDING = /\b(?:stop|end|no more|cancel|scrap|abolish|repeal|do not|quit|ce
 const EACHONE = /\b(?:for|per) (?:every|each|any|all|a|an|dead)\b/, SUM = /#money/;
 
 /** 2: the law turns the text round. 1: it may. 0: it does not. */
-function direction(rules, changes, low) {
-  const no = NO.test(low), must = MUST.test(low) || EVERY.test(low), limit = LIMIT.test(low), shut = SHUT.test(low),
+function direction(rules, changes, text) {
+  // "open at nine, not eight" and "do it or a fine" forbid nothing
+  const low = text.replace(/ ?, not #\w*/g, ''), no = NO.test(low.replace(OR_ELSE, '')), must = MUST.test(low) || EVERY.test(low), limit = LIMIT.test(low), shut = SHUT.test(low),
     open = OPEN.test(low); let bad = 0; const say = (n) => { bad = Math.max(bad, n); };
   if (ENDING.test(low) && !changes.length && !/\b(?:less|more|under|over|until|unless|working|bosses)\b/.test(low)) say(2);
   if (changes.some((c) => c.op === 'repeal') && !no &&
-    !/\b(?:cancel|scrap|repeal|remove|undo|drop|revoke|delete|withdraw|rid|again|legal|lift|forget|allow|allowed|reopen)\b/.test(low)) say(2);
+    !/\b(?:cancel\w*|scrap\w*|repeal\w*|remov\w+|undo\w*|drop\w*|revok\w+|delet\w+|withdr\w+|rid|again|legal\w*|lift\w*|forget|allow|allowed|reopen|over|gone|void|bin|tear|strike|struck|cross)\b/.test(low)) say(2);
   for (const r of rules) {
     const ban = FORBIDS.has(r.do), order = ORDERS.has(r.do), pays = PAYS.has(r.do), tax = r.do === 'tax', price = Boolean(r.amt) &&
       ['coin', 'sixpence', 'pct'].includes(r.amt.unit), turned = TURNED[r.act]?.test(low) || REFUSE.test(low) ||
       (must && !r.who && r.unless?.some((s) => s.at)), owes = OWES.test(low);
-    if (r.act === 'open' && shut !== open) { if (shut ? (no && !/\b(?:fine|fined|jail)\b/.test(low) ? r.do === 'ban' : order ||
+    if (r.act === 'open' && shut !== open) { if (shut ? (NOT_SHUT.test(low) && !/\b(?:fine|fined|jail)\b/.test(low) ? r.do === 'ban' : order ||
       r.do === 'schedule') : (ban && !no && !limit && !/\b(?:from|to|after|before|between)\b|,/.test(low)) ||
       (order && (no || /\bonly\b/.test(low)))) say(2); continue; }
-    if (ban && !r.amt && !no && !limit && !turned) say(r.pen && owes ? 0 : must ? 2 : PAID.test(low) || EACHONE.test(low) ? 2 : 1);
+    if (ban && !r.amt && !no && !limit && !turned) say(r.pen && (owes || PENALTY.test(low)) ? 0 : must ? 2 : PAID.test(low) || EACHONE.test(low) ? 2 : 1);
     if (r.do === 'ban' && r.who && !r.unless && !r.when && !r.at && !r.obj?.includes?.('goods') && rules.length === 1 &&
       /\bonly\b|\bnobody (?:but|except)\b/.test(low) && !/\bnot\b/.test(low)) say(2);
     // "families cannot be evicted" is not a law about what families do
@@ -73,7 +80,7 @@ function direction(rules, changes, low) {
     if (pays && TAX.test(low) && !/\b(?:free|credit|half|spend|use)\b/.test(low)) say(2);
       if (pays && owes && !TOWN.test(low)) say(/\b(?:gets?|earns?|reward|receives?)\b/.test(low) ? 1 : 2);
       if (pays && !PAID.test(low) && !SUM.test(low)) say(1);
-    if (tax && !TAKEN.test(low)) say(SUM.test(low) && !PAID.test(low) ? 1 : 2); if (tax && TOWN.test(low) && !TAX.test(low)) say(2);
+    if (tax && !TAKEN.test(low) && !HANDED.test(low)) say(SUM.test(low) && !PAID.test(low) ? 1 : 2); if (tax && TOWN.test(low) && !TAX.test(low)) say(2);
       if (tax && no && !must && !/\bfined?\b/.test(low)) say(1);
     if (!pays && !price && !r.pen && !r.reward && EACHONE.test(low) && SUM.test(low)) say(2);
     if (r.do === 'cap' && /\b(?:double|triple|doubled|raise|increase)\b/.test(low) && !no && !limit) say(2);
@@ -115,8 +122,9 @@ function sums(rules, changes, T, low, told) {
       return some((f) => f.kind === 'pct' && [n, 100 - n, 100 + n].includes(f.n));
     case '#hour': return some((f) => f.kind === 'hour' && [0, 1, 11, 12, 13, 23].includes((f.n - t.h + 24) % 24));
     default: return some((f) => (f.kind === 'hour' ? [0, 1, 11, 12, 13, 23].includes((f.n - n + 48) % 24) : f.kind === 'sum' ?
-      near(f, n * 12) : f.kind === 'pct' ? [n, 100 - n].includes(f.n) : [n, n - 1, n + 1, n * 7, n * 4, n * 30].includes(f.n))) ||
-      (n < 18 && rules.some((r) => r.who?.includes('child') || (r.unless ?? []).some((s) => s.who?.includes('child')))); } };
+      near(f, n * 12) : f.kind === 'pct' ? [n, 100 - n, 100 / n].includes(f.n) : [n, n - 1, n + 1, n * 7, n * 4, n * 30].includes(f.n))) ||
+      (n < 7 && rules.some((r) => r.when?.days?.length === 7 - n)) ||
+      (n < 21 && rules.some((r) => r.who?.includes('child') || r.to?.includes('child') || (r.unless ?? []).some((s) => s.who?.includes('child')))); } };
   for (const t of T) if (t.w[0] === '#' && !(t.w === '#' && t.n === 1 && t.word) && !hits(t)) lost.push(t);
     if (/\b(?:half|double|triple|quarter|tenth|third|halve)\b/.test(low) && !T.some((t) => t.w === '#money') && !times &&
     !some((f) => f.kind === 'pct' || (f.kind === 'sum' && f.own !== 'pen'))) lost.push({ w: 'half' });
@@ -214,6 +222,7 @@ const J = JSON.stringify;
  * told: the clerk has said himself that a figure is his own. Changes to the book name a law, so only their way and sums are looked at.
  */
 export function faults({ rules = [], changes = [] }, said, told = false) {
+  said = String(said).replace(/\b(?:and )?not a (?:farthing|penny) (?:more|less)\b/gi, '');
   const T = tokens(said) ?? [], low = T.length ? T.map((t) => (t.w === '#' ? '#' : t.w)).join(' ') : wordsIn(said).join(' ');
   const s = sums(rules, changes, T, low, told), n = changes.length || !rules.length ? { lost: [], made: [] } :
     names(rules, low, T.map((t) => t.w).join(' ') || said);

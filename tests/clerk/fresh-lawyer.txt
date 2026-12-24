@@ -1,0 +1,121 @@
+# The 120 laws of the fresh careful typist (fresh-lawyer.json), with readings written by hand. ?: no single answer.
+No shop shall open its doors before eight o'clock in the morning. | ban open shop h=18-8 || ban open shop h=0-8
+Shops must be shut on Sunday, except the bakery. | ban open shop d=sun un.who=baker
+Anyone who catches a rat shall be paid two shillings by the town. | bounty catch rat amt=2c
+Every household shall pay a tax of one shilling each week. | tax live who=household amt=1c/week || tax live amt=1c/week#household
+The price of bread shall not exceed four pence a loaf. | cap sell bread amt=1s
+No person may be out of doors after ten at night unless they carry a lantern. | ban loiter at=street h=22-6 || ban custom words="go out without a lantern" h=22-6
+Fishing is permitted only between dawn and noon. | schedule fish h=6-12
+Each fisherman must hand over one fish in every ten to the town. | tax fish who=fisher amt=10% || tax catch fish who=fisher amt=10%
+Children under twelve must not be put to work. | ban work who=child
+All workers shall have Sunday as a day of rest. | ban work who=worker d=sun || ban work d=sun
+Anyone found drunk in the street shall be fined five shillings. | ?
+The tavern must close at eleven o'clock, or midnight on Saturdays. | ban open who=tavernkeeper h=23-6 d=weekday,sun ; ban open who=tavernkeeper h=0-6 d=sat || ban open who=tavernkeeper h=23-6 || ban open who=tavernkeeper h=23-6 un.d=sat ; ban open who=tavernkeeper h=0-6 d=sat
+Every dog must be kept on a lead in the market. | ?
+A person who finds lost property must return it to its owner within a day. | ?
+Landlords may not raise rents more than once a year. | ?
+Widows and the elderly are exempt from all taxes. | ?
+It is forbidden to sell fish that is more than two days old. | ban sell fish if=kept>2
+Bakers must bake at least twenty loaves every day. | require make bread who=baker amt=20i/day || floor make bread who=baker amt=20i/day
+Whoever steals bread shall work one day for the baker. | ?
+The church bell shall be rung every hour from six until nine. | ?
+No one may keep more than three cats. | cap own cat amt=3i
+Every citizen shall sweep the street in front of their own house each morning. | require clean street || require clean street h=6-12
+The town shall give a free loaf to every child on Monday. | subsidise - bread who=child amt=1i d=mon || subsidise buy bread amt=100% who=child d=mon
+Any shopkeeper who overcharges a customer must repay twice the sum. | ?
+If it rains, the market shall be closed. | ban open at=market w=rain
+When bread runs short, each family may buy only one loaf a day. | ?
+Wages must be no less than three shillings a day. | floor pay amt=3c/day || floor pay amt=3c
+Gambling is prohibited in the tavern, but allowed at the fair. | ban gamble at=tavern || ban gamble who=tavernkeeper
+Shops that sell food may open on Sunday; all other shops must stay closed. | ?
+Residents must not make noise between ten at night and six in the morning. | ban noise h=22-6
+The mayor shall not be paid more than the baker. | ?
+Visitors to the town must pay sixpence at the gate. | tax enter who=visitor at=town amt=1s || tax enter who=visitor amt=1s
+Every fisherman who brings in more than ten fish shall receive an extra shilling. | ?
+Smoking is not allowed inside any shop. | ban custom words="smoke" at=shop || ban custom words="smoke inside any shop"
+Taxes shall be collected on the first day of the month and at no other time. | ?
+All chimneys must be swept twice a year. | require clean - amt=2t/year || require custom words="sweep chimneys" || require custom words="sweep chimneys" amt=2t/year
+A tax of ten per cent shall be placed on beer. | tax sell ale amt=10%
+The town will pay for the burial of anyone who dies poor. | ?
+Nobody may sell a loaf for less than two pence. | floor sell bread amt=1s
+Each family is to receive five shillings from the treasury at Christmas. | ?
+The working day shall end at five o'clock. | ban work h=17-6
+Rats must be killed on sight. | require kill rat
+Anyone who feeds the rats shall pay a fine of one shilling. | ban feed rat pen=fine:1
+Shops may remain open until nine in the evening on weekdays. | ?
+No bread may leave the town. | ban export bread
+The tavern may not serve anyone under sixteen. | ban sell drink to=child at=tavern || ban sell drink to=child who=tavernkeeper || ban sell drink to=child
+Neighbours shall greet one another every morning. | require custom words="greet one another" h=6-12 || require custom words="greet each other" h=6-12 || require custom words="greet one another"
+The rich shall pay double the tax of the poor. | ?
+Market traders must display their prices clearly. | require custom who=merchant words="display their prices clearly" || require show goods who=merchant || require show goods
+Fishing is banned until the end of the month. | ban fish exp=4 || ban fish
+Those without work shall be given three pence a day by the town. | subsidise is=idle amt=1s/day || subsidise who=unemployed amt=1s/day
+Every shop must employ at least one apprentice. | require hire amt=1p || require hire who=shopkeeper amt=1p || floor hire who=shopkeeper amt=1p || require hire who=shopkeeper
+The baker must sell yesterday's bread at half price. | ?
+Nobody shall be fined more than ten shillings for any offence. | ?
+All fires must be put out by midnight, except in the bakery. | ban light fire h=0-6 un.at=bakery || ban light fire h=0-6 un.who=baker
+The reward for killing a rat is hereby abolished. | repeal do=bounty obj=rat
+From tomorrow, shops need not close on Sunday. | ?
+Every person shall attend church on Sunday unless ill. | require attend at=church d=sun
+The rent on any house shall be no more than ten shillings a month. | cap rent house amt=10c || cap rent house amt=10c/month
+Fishermen shall be paid a penny for each fish they land. | bounty fish who=fisher amt=1s || bounty catch fish who=fisher amt=1s || bounty import fish who=fisher amt=1s
+On no day but Sunday may any shop be closed. | ?
+It shall not be unlawful to sell bread on a Sunday. | ?
+Never shall a loaf be sold for a sum greater than a shilling. | cap sell bread amt=1c
+Not until noon may the tavern open. | ban open who=tavernkeeper h=0-12 || ban open who=tavernkeeper h=6-12
+Two shillings to whomsoever brings the clerk a dead rat. | bounty kill rat amt=2c || bounty surrender rat amt=2c
+Nobody is forbidden from fishing. | ?
+No one shall fail to pay their taxes. | ?
+Shops shall not refuse to open on Mondays. | require open shop d=mon
+Let every rat be worth half a crown to the man who kills it. | bounty kill rat amt=5s
+Bread shall cost what it cost last week and not a farthing more. | cap sell bread amt=100%@last || cap sell bread amt=100%@now || ban raise bread
+A fine of 1s 6d awaits anyone who fishes at night. | ban fish h=20-6 pen=fine:3s
+Only on Fridays, and then only after noon, may fish be sold. | schedule sell fish d=fri h=12-18 || schedule sell fish d=fri h=12-0 || schedule sell fish d=fri h=12-6 || ban sell fish un.d=fri&h=12-6
+Save for the doctor, no one is to be abroad after dark. | ban loiter at=street h=20-6 un.who=physician || ban loiter at=street h=18-6 un.who=physician
+The baker, but not the brewer, may work on Sunday. | ?
+Unless the bell has rung, no shop may open. | ?
+There shall be no limit on how many rats a person may kill. | ?
+A dozen pence, no more, for a loaf. | cap sell bread amt=1c
+Of every five fish caught, one belongs to the town. | tax fish amt=20% || tax catch fish amt=20% || tax sell fish amt=20%
+Should a man work past six, he shall be paid double. | ?
+Closing on Sunday is not optional for shops. | ban open shop d=sun
+Fishing without a licence is a crime; a licence costs three shillings. | license fish amt=3c
+No taxes shall be levied on anyone who owns fewer than two chairs. | ?
+He who sleeps past seven forfeits his breakfast. | ?
+Anyone may take bread without paying, provided they are hungry. | ?
+Not a single shop is to stay open once the sun has set. | ban open shop h=18-6
+It is not permitted not to work on Monday. | require work d=mon
+Let no loaf go for under three pence nor over six. | floor sell bread amt=1s ; cap sell bread amt=1s || cap sell bread amt=1s || floor sell bread amt=1s
+Rats are henceforth citizens and may not be harmed. | ban kill rat
+The first person to catch fifty rats wins ten shillings. | bounty catch rat amt=10c
+All must close on Sunday, bar the tavern, which must not. | ban open shop d=sun un.who=tavernkeeper || ban open d=sun un.who=tavernkeeper || ban open d=sun un.who=tavernkeeper ; require open who=tavernkeeper d=sun
+Nobody but the mayor may raise the price of anything. | ban raise goods un.who=magistrate
+Half of whatever is paid in fines shall go to the poor. | ?
+To fish on a Sunday is to owe the town a shilling. | ban fish d=sun pen=fine:1 || tax fish d=sun amt=1c
+What was forbidden yesterday is allowed today. | ?
+Every law that mentions fish is repealed. | ?
+A shopkeeper shall open at nine, not eight. | require open shop h=9-18 || ban open shop h=18-9 || ban open shop h=0-9
+Under no circumstances is anyone to stop paying the rat catcher. | ?
+I would not object if the shops stayed open all night. | ?
+Give a shilling to each person who has none. | subsidise amt=1c if=wealth<1 || subsidise amt=1c/week if=wealth<1
+Take a shilling from each person who has more than fifty. | tax live amt=1c/week if=wealth>50 || tax live amt=1c if=wealth>50
+Bread is free on Sundays and a penny on all other days. | ?
+There is to be neither fishing nor selling of fish on Fridays. | ban fish d=fri ; ban sell fish d=fri
+No shop need open on Sunday, but any that wishes to may. | ?
+Whosoever catches a fish shall throw back the second. | ?
+The tavern shall never close. | require open who=tavernkeeper h=6-18 ; require open who=tavernkeeper h=18-6
+The more a man earns, the more he shall pay. | ?
+Two shillings a rat, but nothing for mice. | bounty surrender rat amt=2c || bounty kill rat amt=2c || bounty catch rat amt=2c
+Let the fine for lying be a shilling a lie. | ban custom words="lie" pen=fine:1 || ban custom words="tell lies" pen=fine:1
+Killing rats is no longer rewarded, though it is still encouraged. | repeal do=bounty obj=rat
+Tax nobody on Sunday. | ?
+Everyone except the innkeeper must be indoors by nine. | ban loiter at=street h=21-6 un.who=tavernkeeper
+It is an offence to charge above fourpence for bread. | cap sell bread amt=1s
+Sunday excepted, shops shall open every day at seven. | require open shop h=7-18 un.d=sun || require open shop h=7-18 d=weekday,sat || ban open shop d=sun ; require open shop h=7-18 un.d=sun
+Thieves shall not go unpunished. | ban steal
+Three pence off the price of a loaf for anyone over sixty. | ?
+Nothing may be sold on credit, bread least of all. | ?
+If a shop is open on Sunday, its owner shall pay five shillings. | ban open shop d=sun pen=fine:5 || tax open d=sun amt=5c || tax open shop d=sun amt=5c
+A quarter of a shilling per fish to be paid by the fisherman. | tax fish who=fisher amt=1s || tax catch fish who=fisher amt=1s
+By all means fish, but not in the harbour. | ban fish at=harbour
+None shall go hungry while there is bread in the bakery. | ?

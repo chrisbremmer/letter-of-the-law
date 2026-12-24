@@ -4,9 +4,14 @@ import assert from 'node:assert/strict';
 import * as fx from '../fixtures/small.mjs';
 import { snapshot as filled } from '../fixtures/snapshot.mjs';
 import { createLog } from '../../game/sim/records.js';
-import { plan, hourIn, darkness, createDirector } from '../../game/show/director.js';
-import { inView } from '../../game/show/director.js';
+import { plan, hourIn, darkness, createDirector, inView } from '../../game/show/director.js';
+
 import * as routes from '../../game/show/routes.js';
+import { mark, createLead } from '../../game/show/lead.js';
+import { choose, climbOver, solid } from '../../game/show/sight.js';
+import { createSnapshot } from '../../game/show/snapshot.js';
+import { LIMITS } from '../../game/stage/eye.js';
+import { SITES } from '../../game/data/sites.js';
 import { slotOf } from '../../game/show/gags.js';
 
 const journey = (s) => s.kind !== 'card';
@@ -24,9 +29,9 @@ test('every stop gets its card, in order, and the clock only runs forward', () =
     const segs = plan(w, stops); assert.deepEqual(segs.filter((s) => s.kind === 'card').map((s) => s.stop.id), stops.map((s) => s.id));
     let pos = 0; for (const s of segs) { assert.ok(s.from >= pos - 1e-6 && s.to >= s.from && s.to <= 84, `${s.from} ${s.to}`); pos = s.to; } }
 });
-test('a sweep covers at most 30 slots in 2 to 4 seconds, and the light passes through one night at most', () => {
+test('a sweep takes 1.2 to 4 seconds, and the light passes through one night at most', () => {
   for (const [w, stops] of weeks()) for (const s of plan(w, stops).filter((x) => x.kind === 'sweep')) {
-    assert.ok(s.to - s.from <= 30 + 1e-6, `${s.to - s.from}`); assert.ok(s.ms >= 2000 && s.ms <= 4000, `${s.ms}`);
+    assert.ok(s.cut || s.ms >= 1200 && s.ms <= 4000, `${s.ms}`);
     let falls = 0, was = darkness(hourIn(s, 0)) > 0.5; for (let k = 0; k <= 1; k += 0.01) { const now = darkness(hourIn(s, k)) > 0.5; if (now && !was) falls++; was = now; } assert.ok(falls <= 1, `${falls} nightfalls`); }
 });
 test('the first card lands within 12 seconds of play whatever the day, and within 9 on Monday', () => {
@@ -96,4 +101,24 @@ test('with the real crew: nobody pops, the ring is on somebody in sight at every
     was = { x: p.x.slice(), z: p.z.slice(), hid: p.marks.map((m) => m & 1) };
     if (d.state === 'card') { const who = rings.at(-1); assert.ok(inView(p.x[who], p.z[who]), `${who} is behind something`); assert.ok(p.marks[who] & 32 && !(p.marks[who] & 1), `${who}`); d.frame(1 / 60); d.resume(); } }
   assert.deepEqual(rings, [0, 10, 6]); assert.equal(d.state, 'over'); assert.deepEqual(pops, []); assert.ok((process.cpuUsage().user - t0) / 1000 / frames < 2);
+});
+
+// ---- what the camera sees ---------------------------------------------------------------------------------------------------
+test('whoever comes out of any door in town can be seen within four steps, without looking down on their hat', () => {
+  for (const s of SITES) { if (!s.door) continue; const m = mark(s.door.x, s.door.z) ?? s.door; assert.ok(Math.hypot(m.x - s.door.x, m.z - s.door.z) <= 4.4, `${s.id}`);
+    for (const d of [6.5, 10.5]) { const c = choose(m.x, m.z, { d }); assert.ok(!c.hidden, `site ${s.id} at ${d}`); assert.ok(c.az >= LIMITS.az[0] && c.az <= LIMITS.az[1] && c.el >= LIMITS.el[0] && c.el <= LIMITS.el[1]); } }
+});
+test('between stops there is somebody to look at, or the week moves on in under a second and a half', () => {
+  const found = { gag: 'signboard', who: [12], site: 13, spot: 3, ref: 'E1' }, gags = { at: (s) => (s % 12 === 6 ? [found] : []) };
+  for (const [w, stops] of weeks()) for (const g of [null, gags]) { const segs = plan(w, stops, { gags: g }), first = segs.findIndex((s) => s.kind === 'card');
+    segs.forEach((s, i) => { if (i < Math.max(1, first) || s.kind === 'card') return; if (s.kind === 'sweep') assert.ok(s.ms <= 1500, `${s.ms}`);
+      else assert.ok(s.look?.who >= 0 || s.focus.who >= 0 || s.shot === 'play', JSON.stringify(s)); assert.ok(s.ms <= 8000, `${s.ms}`); }); }
+});
+test('a journey of the camera climbs over a roof in between', () => {
+  const near = { x: 16, y: 1.8, z: 7, az: -0.1, el: 0.2, d: 7 }; assert.equal(climbOver(near, { ...near, x: 17 }), 0); assert.ok(solid(7, 2.5, 1.3) || solid(7, 2.5, 1.5) || solid(7, 2.5, 1.7), 'the Loophole has a wall');
+});
+test('whoever stands in the line of sight makes room, and goes back afterwards', () => {
+  const snap = createSnapshot(), p = snap.people, lead = createLead(), crew = {}; p.marks.fill(1); const put = () => { p.speed.fill(0); for (const [i, x, z] of [[1, 16, 7], [2, 15.9, 9]]) { p.marks[i] = 0; p.x[i] = x; p.z[i] = z; } }; put();
+  const e = { x: 16, y: 1.8, z: 7, az: 0, el: 0.2, d: 6.5 }; let was = 15.9; for (let t = 0; t < 120; t++) { put(); lead.room(snap, crew, e, 0.6, new Set([1]), 1 / 60, false, false); assert.ok(Math.abs(p.x[2] - was) < 0.06, 'at a walk'); was = p.x[2]; }
+  assert.ok(Math.abs(p.x[2] - 16) >= 0.6, `${p.x[2]}`); for (let t = 0; t < 120; t++) { put(); lead.home(snap, crew, 1 / 60, false, false, new Set()); } assert.ok(Math.abs(p.x[2] - 15.9) < 0.02);
 });

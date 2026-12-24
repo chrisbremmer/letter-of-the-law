@@ -1,0 +1,121 @@
+# For each fresh law, the best its reader could do: rules or a change in shorthand. `~` nearest, something lost. `none` nothing here can be meant, and a refusal is right.
+01a | = | ban open h=20-6
+01b | = | cap sell bread amt=2c
+01c | = | require own cat amt=1i#household
+01d | ~ | ban evict
+02a | = | repeal all
+02b | = | ban rent house
+02c | ~ | ban sell goods
+02d | ~ | ban work who=guard pen=jail
+03a | ~ | repeal do=tax
+03b | = | repeal all
+03c | = | repeal obj=rat
+03d | ~ | repeal act=smuggle
+04a | = | tax own coin who=rich amt=10%/week
+04b | = | tax own goose amt=2c
+04c | = | tax live is=in_debt amt=5c
+04d | = | floor pay amt=3c/day
+05a | = | ban release goose at=street
+05b | = | ban sell drink
+05c | = | require sleep h=22-6
+05d | = | ban open who=tavernkeeper h=0-6
+06a | ~ | ban kill cat ; ban sell cat
+06b | = | ban kill cat pen=banish
+06c | = | require feed cat
+06d | = | require own cat if=owns:rat
+07a | ~ | ban steal bread pen=shame
+07b | ~ | ban live who=poor
+07c | = | require work who=child
+07d | none |
+08a | = | ban sell bread
+08b | ~ | ban sell bread who=baker
+08c | none |
+08d | = | require report amt=1t/day
+09a | ~ | ban own rat
+09b | ~ | tax sell ale amt=1s
+09c | = | ban loiter h=22-6
+09d | ~ | tax own coin amt=10%/week if=wealth>100 to=poor
+10a | = | cap rent house amt=100%@now exp=52
+10b | = | subsidise live amt=5c/week
+10c | = | tax import goods amt=25%
+10d | ~ | cap own coin amt=500i
+11a | = | cap catch fish amt=5i/day
+11b | = | ban light fire d=sun
+11c | none |
+11d | ~ | require custom words="plant a tree"
+12a | = | ban buy gin who=child
+12b | = | require sleep who=child h=20-6
+12c | ~ | subsidise - food amt=1i/day who=child
+12d | = | ban loiter who=child h=20-6
+13a | = | subsidise buy ale amt=100% d=fri
+13b | = | cap sell ale amt=50%@now h=17-19
+13c | = | ban music at=tavern h=22-6
+13d | ~ | require open who=tavernkeeper amt=24h/day
+14a | ~ | require custom words="say something kind"
+14b | = | require custom words="dance" at=square d=fri
+14c | ~ | require custom words="bring home flowers" who=married
+14d | ~ | require custom words="eat dinner with somebody"
+15a | = | license own goose amt=4c
+15b | ~ | ban mislabel bread
+15c | = | tax sell fish at=market h=6-12 amt=1c/sale
+15d | ~ | license sell goods amt=5c ; license open amt=5c ; license work amt=5c
+16a | ~ | bounty surrender rat amt=1s
+16b | none |
+16c | none |
+16d | ~ | none
+17a | = | floor pay amt=20c/day
+17b | = | ban raise bread who=baker if=stock:flour<50
+17c | = | cap own house amt=3i
+17d | = | bounty sell bread amt=1c
+18a | = | cap work amt=4t/week
+18b | = | ban work h=6-10
+18c | = | require sleep h=14-16
+18d | = | ban work d=mon
+19a | = | ban own goose
+19b | = | ban kill animal pen=jail
+19c | none |
+19d | ~ | ban sell pig,chicken
+20a | = | require custom words="bow to me"
+20b | = | ban own bread pen=seize
+20c | ~ | ban custom words="complain" pen=shame:7
+20d | none |
+21a | ~ | require sell bread who=baker h=6-12
+21b | ~ | require give food if=owns:food>10 pen=fine:10
+21c | ~ | ban raise goods w=storm
+21d | = | ban buy drink who=sailor un.h=18-0 ; ban buy drink who=sailor at=docks ; ban fight who=sailor pen=banish
+22a | = | require own bucket amt=1i#household
+22b | = | ban light candle,fire h=20-6
+22c | = | require attend who=visitor at=courthouse
+22d | ~ | none
+23a | ~ | ban sell bread un.if=licensed
+23b | none |
+23c | = | require custom words="walk backwards" d=tue
+23d | none |
+24a | = | ban attend at=school
+24b | ~ | subsidise live amt=5c/week
+24c | = | ban report
+24d | = | ban work if=age>60
+25a | = | ban enter at=home un.who=guard
+25b | = | ban steal pen=jail:3,banish
+25c | = | cap own bread amt=10i#household
+25d | = | ban sell goose
+26a | = | subsidise live who=poor amt=4c/week
+26b | ~ | require give bread who=baker h=18-20 to=hungry
+26c | = | require give food to=hungry
+26d | = | ban noise h=22-6
+27a | = | ban own rat
+27b | = | ban sell drink un.obj=ale
+27c | = | bounty sell fish amt=1s
+27d | = | ban own pig
+28a | none |
+28b | none |
+28c | none |
+28d | none |
+29a | = | ban gamble d=sun
+29b | none |
+29c | ~ | require gamble d=sat
+29d | none |
+30a | ~ | none
+30b | ~ | subsidise - cake amt=1i/week exp=1
+30c | = | ban steal pen=jail
+30d | ~ | ban insult ; ban fight

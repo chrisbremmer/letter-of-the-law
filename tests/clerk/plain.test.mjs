@@ -6,7 +6,7 @@ import { faults } from '../../game/clerk/check.js';
 import { plain } from '../../game/clerk/plain.js';
 import { mend } from '../../game/clerk/plain-spelling.js';
 import { tokens } from '../../game/clerk/plain-words.js';
-import { validateRule } from '../../game/clerk/rules.js';
+import { fromShort, validateRule } from '../../game/clerk/rules.js';
 import { runs } from '../../game/sim/features.js';
 import { translate } from '../../game/sim/translate.js';
 import { clerkWith, ctx, sound } from './help.mjs';
@@ -103,7 +103,8 @@ u cant sell gin | ban sell gin`).filter(([t]) => plain(t, ctx)));
     for (const w of ['shopping', 'dough', 'tales', 'cost', 'raft', 'planes', 'hatter']) assert.equal(mend(w), w);
   assert.deepEqual(tokens("can't").map((t) => t.w), ['can', 'not']); assert.deepEqual(tokens('won’t').map((t) => t.w), ['will', 'not']);
 });
-const lists = [...load('everyday.txt'), ...load('everyday-2.txt'), ...load('everyday-3.txt'), ...load('everyday-4.txt'), ...load('everyday-5.txt')];
+const lists = [...load('everyday.txt'), ...load('everyday-2.txt'), ...load('everyday-3.txt'), ...load('everyday-4.txt'), ...load('everyday-5.txt'),
+  ...load('everyday-6.txt'), ...load('fresh-phone.txt'), ...load('fresh-lawyer.txt')];
 test('a law turned round, or with its sum taken out, is noticed whoever wrote it', () => {
   const OTHER = { ban: 'require', require: 'ban', tax: 'bounty', bounty: 'tax', cap: 'floor', floor: 'cap', subsidise: 'tax' };
     let n = 0, caught = 0, sums = 0, missed = 0, right0 = 0, alarm = 0;
@@ -148,4 +149,32 @@ test('everyday laws: under one in a hundred wrong but sure, over seven in ten ri
     if (good || [...r.offers, ...r.did].some((o) => right(o.sheet, want, ctx.book))) near++; }
   ms.sort((a, b) => a - b); assert.ok(wrong.length / n < 0.01, wrong.join(' / ')); assert.ok(ok / n > 0.9, `${ok} of ${n}`);
     assert.ok(near / n > 0.95, `${near} of ${n}`); assert.ok(ms[ms.length >> 1] < 30, `${ms[ms.length >> 1]} ms`);
+});
+test('a law that only allows something is never read as the ban, and never as an order', () => {
+  for (const t of ['It shall not be unlawful to sell bread on a Sunday', 'Nobody is forbidden from fishing', 'fishing is not a crime', 'dont ban bread', 'legalise gin', 'people are free to sing',
+    'nobody will be punished for stealing', 'Bakers may sell bread', 'children may whistle on sunday', 'I would not object if the shops stayed open all night']) {
+    const r = town.read(t, ctx); sound(r, t, runs); assert.equal(r.sheet, null, t); assert.match(r.say, /allowed already/, t);
+    assert.ok(!r.offers.some((o) => o.sheet.rules.some((q) => q.do === 'ban' || q.do === 'schedule')), `${t}: ${r.offers.map((o) => o.text)}`); }
+  for (const t of ['Nobody has to work on Sundays', 'From tomorrow, shops need not close on Sunday', 'work is optional on sundays']) { const r = town.read(t, ctx); assert.equal(r.sheet, null, t); }
+  // and when a law stands in the way, it goes
+  const book = [{ id: 'L1', text: 'No gin.', rules: fromShort('ban sell gin') }]; const r = town.read('people may sell gin again', { book, week: 2 });
+  assert.equal(r.sheet?.changes[0]?.op, 'repeal');
+});
+test('two refusals in one law make an order', () => reads(table(`
+Shops shall not refuse to open on Mondays | require open shop d=mon
+No one is allowed not to work | require work
+There is to be neither fishing nor selling of fish on Fridays | ban fish d=fri ; ban sell fish d=fri
+no 1 can sell gin | ban sell gin
+2 shillings 4 every rat | bounty surrender rat amt=2c`)));
+test('the mend for what a card circles', () => {
+  for (const t of ['Two shillings for every wild rat.', '2 shillings for wild rats only', 'two shillings for rats that nobody bred', 'only pay for wild rats']) {
+    const r = town.read(t, ctx); assert.ok(r.sheet, t); assert.ok(r.sheet.rules.some((q) => q.do === 'bounty' && (q.that === 'loose' || r.sheet.rules.some((x) => x.act === 'breed'))), t); }
+  for (const t of ['nobody may sell bread or give it away', 'No selling, swapping or lending bread', 'swapping bread is banned too']) assert.equal(town.read(t, ctx).status, 'law', t);
+  for (const t of ['Repeal two shillings for every rat.', 'Get rid of the rat law', 'the law about rats is cancelled']) assert.equal(town.read(t, ctx).sheet?.changes[0]?.op, 'repeal', t);
+  const two = town.read('Stop paying for rats and nobody may breed them.', ctx); assert.deepEqual([two.sheet.changes.length, two.sheet.rules.length], [1, 1]);
+});
+test('what he leaves out he says, and a sum never changes in silence', () => {
+  const r = town.read('no selling stale bread', ctx); assert.equal(r.sheet, null); assert.match(r.offers[0].left.join(), /stale/);
+  for (const t of ['fish cant cost more than 2 pence', 'The price of bread shall not exceed four pence a loaf.']) { const q = town.read(t, ctx); assert.equal(q.sheet, null, t); assert.match(q.say, /sixpences/, t); }
+  const cat = town.read('Get rid of the cat law', ctx); assert.ok(cat.offers.every((o) => o.sheet.changes[0]?.op === 'repeal'));
 });

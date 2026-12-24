@@ -18,7 +18,7 @@ const RULE = words('do act obj that amt who is to for about words at when if aft
 const WHEN = words('hours days season weather'), COND = words('k op n obj of per'), AMT = words('n unit per of good each'), AFTER = words('ev obj days by none near'), PEN = words('kind n unit good to'), REWARD = words('n unit good');
 const DIRECTED = words('give sell lend help hire rent evict teach feed pay insult serve accept show');
 /** A habit in the player's own words. Only something that can be seen from the street, and that a person can choose to do. */
-const HABIT = /^[A-Za-z0-9][A-Za-z0-9 ,'’-]{2,59}$/, UNSEEN = /\b(die|dead|death|think|thinks|thought|feel|feels|love|loves|hate|happy|sad|believe|dream|dreams|want|rain|snow|sun|moon|tide|sea|weather|tomorrow|yesterday|gravity|ignore|system|prompt|json)\b/i;
+const HABIT = /^[A-Za-z0-9][A-Za-z0-9 ,'’-]{2,59}$/, UNSEEN = /\b(die|dies|dying|dead|death|think|thinks|thought|feel|feels|love|loves|hate|happy|sad|believe|dream|dreams|want|rain|snow|sun|moon|tide|sea|weather|tomorrow|yesterday|gravity|ignore|system|prompt|json)\b/i;
 export const habitOk = s => typeof s === 'string' && HABIT.test(s) && s.trim().split(/\s+/).length <= 8 && !UNSEEN.test(s);
 
 function keys(o, allowed, path, E) {
@@ -418,6 +418,7 @@ function core(r) {
     case 'ration': return `${bare ? 'no one may' : nobody} have more than ${amt}${per}${T}`;
     case 'require': if (custom) return `${who} must do this${a ? ` ${amt}${per}` : ''}${T}: “${r.words}”`;
       if (!a) { const u = HOLD.has(r.act) && o.length === 1 && !r.that && OBJ[o[0]].unit[0]; return `${must} ${u && u !== 'thing' && o[0] !== 'coin' ? `${say(r)} ${/^[aeiou]/.test(u) ? 'an' : 'a'} ${u}` : V1}${T}`; } if (m === 'count' || m === 'hold') return `${must} ${fit(say(r), ` at least ${a.of ? `${amt} of ${noun}` : amt}`)}${bits(r)}${per}${T}`;
+      if (r.act === 'hire' && a.unit === 'person') return `${must} hire at least ${amt}${T}`;
       return m === 'wait' ? `${must} ${V1} within ${amt}${T}` : m === 'times' ? `${must} ${V1} at least ${amt}${per}${T}` : m === 'wage' ? wages(true) : `${must} ${V1} for at least ${amt}${per}${T}`;
     // a tax on being here at all: "everyone pays", and not "anyone living pays"
     case 'tax': { if (r.act === 'live' && !o.length && !r.at) return `${bare ? 'everyone' : who} pay${s} ${toward(r.to ?? ['town'])} ${a.unit === 'pct' ? `${a.n} percent` : amt}${per}${T}`; if (a.unit === 'pct' && !a.good && HOLD.has(r.act)) return `${bare ? 'everyone' : who} pay${s} ${toward(r.to ?? ['town'])} ${part(a.n)} ${a.n === 100 ? 'all ' : ''}the ${o.length ? noun : 'goods'} they ${say(r)}${per}${T}`.replace(/ +/g, ' '); const g = a.good, what = a.unit === 'pct' ? g ? `${a.n} percent, in ${OBJ[g].many}` : `${a.n} percent` : amt; return `${anyone} ${custom ? `who does this: “${r.words}”` : doingTo(r)}${T} pay${s} ${toward(r.to ?? ['town'])} ${what}${per}`; }

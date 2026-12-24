@@ -5,6 +5,7 @@ import { Builder, L, vary, mixc, hex } from './builder.js';
 import { TERRACES, STAIRS, STREETS, JETTIES, outline, stairAt, onTerrace, mound, ground } from './layout.js';
 import { makeKit, P, LAMPC } from './kit.js';
 import { SITES } from '../data/sites.js';
+import { coast } from './scenery.js';
 
 /** A generator, so that the page can breathe between two streets: a phone needs most of a second for the whole. */
 export function* carveTown(o) {
@@ -79,7 +80,11 @@ export function* carveTown(o) {
 
   yield; // ================= market square: field, two rings of darker setts, the fountain of Justice
   { const cx = 16.4, cz = 4.8, y = 1.515; b.ou = b.ov = 0; b.seed = 0; b.mt(COB, L.COBBLE, 0.7, 0, 0); b.quad([8.5, y, -2.78], [24.7, y, -2.78], [24.7, y, 7.6], [8.5, y, 7.6], [0, 1, 0], 0, false); b.quad([8.7, y, 7.6], [24.5, y, 7.6], [24.5, y, 9.5], [8.7, y, 9.5], [0, 1, 0], 0, false);
-    for (const [R, w, c] of [[4.4, 0.16, 0x8b7f72], [2.0, 0.2, 0x857468]]) b.at(cx, y, cz, () => { b.mt(c, L.COBBLE, 0.7, 0, 0); b.lathe([[R + w, 0.0], [R + w, 0.016], [R, 0.016], [R, 0]], 64); });
+    for (const [R, w, c] of [[4.15, 0.5, 0x656068], [2.0, 0.42, 0x656068]]) b.at(cx, y, cz, () => { b.mt(c, L.COBBLE, 0.7, 0, 0); b.lathe([[R + w, 0.012], [R, 0.012]], 72); }); // no sides: at this height they are only a black line
+    // a compass laid in the setts: slate rays between the rings, pale ones on the quarters
+    b.ou = b.ov = 0; b.seed = 0; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, c = Math.cos(a), s = Math.sin(a), w = i % 4 ? i % 2 ? 0.1 : 0.17 : 0.3;
+      const p = (R, e) => [cx + c * R - s * e, y + 0.012, cz + s * R + c * e]; b.mt(i % 4 ? 0x6a656c : 0xcdbfa6, L.COBBLE, 0.7, 0, 0);
+      b.quad(p(2.4, w), p(4.16, i % 4 ? w : 0.03), p(4.16, i % 4 ? -w : -0.03), p(2.4, -w), [0, 1, 0], 0, false); }
     b.at(cx, y, cz, () => {
       b.mt(P.stone, L.GOUGE, 0.65, 0, 0.3); b.lathe([[1.42, 0], [1.42, 0.11], [1.36, 0.14], [0, 0.14]], 8);
       b.at(0, 0.14, 0, () => { for (let i = 0; i < 8; i++) { const a = (i + 0.5) * Math.PI / 4; b.at(Math.sin(a), 0, Math.cos(a), a, () => { // carved panels, every other one with a spout
@@ -203,6 +208,7 @@ export function* carveTown(o) {
   board(11.3, -0.2, 0.2, 1.44, 3); put('board', 11.3, -0.2, 0.2);
   posts.push({ p: b.world(12.4, 2.35, -2.76), yaw: 0, w: 0.62 }, { p: b.world(-18.05, 2.05, -3.82), yaw: 0, w: 0.56 }); board(15.35, -14.2, -0.15, 0.6, 1); put('board', 15.35, -14.2, 0.2);
   buildHill(b, r, { ...kit, arch, put });
+  yield; coast(b);
   return { b, chims, fronts, swings, posts, clutter, TABLES, STALLS };
 }
 /** All at once. */

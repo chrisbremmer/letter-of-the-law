@@ -1,0 +1,62 @@
+# 60 more laws, written after everyday-6 had been used for mending, with their readings, before the clerk had seen one. The first 30 as
+# typed on a phone, the rest with care. ?: no single answer. The first run is noted at the head of everyday.mjs.
+nobody can buy more than 2 pints of ale a day | cap buy ale amt=2i/day || ration - ale amt=2i/day
+dogs must be on a leash in the street | require custom at=street words="keep dogs on a leash"
+fines for swearing: 3 shillings | ban custom words="swear" pen=fine:3 || ban insult pen=fine:3
+everyone has to plant a tree | require custom words="plant a tree"
+no more than 5 people in the tavern at once | cap gather at=tavern amt=5p || cap attend at=tavern amt=5p
+tax the rich 20% | tax earn who=rich amt=20%
+ppl who feed rats pay 4 shillings | ban feed rat pen=fine:4
+bakers must be up by 5am | ?
+no selling fish on the bridge | ?
+free ale for sailors on saturdays | subsidise - ale who=sailor amt=1i d=sat || subsidise buy ale who=sailor amt=100% d=sat || cap sell ale to=sailor amt=0c d=sat
+2 shillings every time u clean the street | bounty clean street amt=2c || bounty clean at=street amt=2c
+all shops shut by 6 | ban open shop h=18-6
+if ur caught with gin u lose it | ban own gin pen=seize
+its illegal to kill cats | ban kill cat
+nobody works past 8pm | ban work h=20-6
+no kids at the docks | ban enter who=child at=docks || ban loiter who=child at=docks || ban attend who=child at=docks
+rents cant go above 12 shillings | cap rent house amt=12c
+max 1 dog per house | cap own dog amt=1i#household
+pay the constables more | ?
+every baker must sell at least 10 loaves a day | require sell bread who=baker amt=10i/day || floor sell bread who=baker amt=10i/day
+no music in the market | ban music at=market
+you must say good morning to everyone | require custom words="say good morning to everyone"
+half price bread for the poor | subsidise buy bread who=poor amt=50%
+cows not allowed in the square | ban custom at=square words="bring cows"
+kill a goose, pay 10 shillings | ban kill goose pen=fine:10
+landlords have to fix the roof | ?
+only the magistrate can ring the bell | ban custom words="ring the bell" un.who=magistrate
+3 day weekend | ban work d=fri,sat,sun || ban work d=sat,sun,mon
+make gin illegal | ban sell gin || ban own gin || ban drink gin || ban make gin
+no one wears red on fridays | ban custom words="wear red" d=fri
+Bread may be sold only in the market. | ban sell bread un.at=market
+Every merchant shall display the price of his goods. | require show goods who=merchant || require custom who=merchant words="display the price of his goods"
+Fishing in the harbour requires a licence costing two shillings. | license fish at=harbour amt=2c
+Any person found begging shall be fined one shilling. | ban beg pen=fine:1
+No tavern may sell gin before noon. | ban sell gin who=tavernkeeper h=6-12 || ban sell gin who=tavernkeeper h=0-12 || ban sell gin who=tavernkeeper h=18-12
+The town shall pay three shillings for each barrel of herring landed. | ?
+Those who sell short weight shall be put in the stocks. | ban cheat pen=shame
+All dancing is banned on market days. | ban custom words="dance" d=market_day
+No landlord shall raise the rent by more than a shilling. | cap raise house who=landlord amt=1c
+A farmer may keep no more than six pigs. | cap own pig who=farmer amt=6i
+Musicians are to play in the square every evening. | require music who=musician at=square h=18-22
+It is an offence to hoard grain. | ban hoard grain
+Whoever returns a lost child shall receive five shillings. | ?
+There is a toll of one shilling on every cart that enters the town. | tax own cart amt=1c || tax import cart amt=1c
+No household shall burn more than two logs a night. | ration - wood amt=2i/day#household || cap light fire amt=2i/day#household
+The market shall not open on holy days. | ban open at=market d=holy_day
+Children are to be in bed by eight. | require sleep who=child h=20-6
+Shopkeepers who close early shall be fined two shillings. | ?
+Nobody shall lend money at more than ten percent. | cap lend coin amt=10%
+Let every citizen be given a loaf each week. | subsidise - bread amt=1i/week
+The sale of candles is prohibited after dusk. | ban sell candle h=18-6 || ban sell candle h=20-6
+An employer may not dismiss a worker without a week's notice. | ?
+Constables shall be paid six shillings a week. | subsidise who=guard amt=6c/week || floor pay who=guard amt=6c/week
+Anyone who has not paid his rent may be evicted. | ?
+Hats are to be removed in church. | ?
+Swine shall not be driven through the streets. | ?
+The price of candles is fixed at one shilling. | cap sell candle amt=1c || cap sell candle amt=1c ; floor sell candle amt=1c
+Except on Sundays, everyone must work. | require work un.d=sun
+No beer shall leave the island. | ban export ale
+Smugglers forfeit their goods. | ban smuggle pen=seize

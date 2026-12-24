@@ -21,9 +21,14 @@ const VIEW = { 12: 'granary', 14: 'quay', 15: 'quay', 1: 'quay', 18: 'arch', 13:
 addEventListener('error', (e) => { if (e.error) stats.slip(e.error); });
 addEventListener('unhandledrejection', (e) => { stats.slip(e.reason); });
 
-let whole = false, stage = null, director = null, papers = [], up = false, lostAt = 0, wrong = 0;
+// Made here because it can block for a quarter of a second. It stays silent until a tap: sound/cues.js wakes it
+let ctx = null, ear = null, crier = null; try { ctx = new (window.AudioContext ?? window.webkitAudioContext)({ latencyHint: 'interactive' }); }
+catch { /* a silent browser */ }
+let whole = false, stage = null, director = null, thread = null, papers = [], up = false, lostAt = 0, wrong = 0;
+// the opening film: its facts once they have come, the film while it runs, and how long the curtain has been up
+let facts = null, film = null, lead = 0, decide; const filmed = new Promise((ok) => { decide = ok; });
 const host = createHostClient(), saves = createSaves({ fixed: flags.still ? { motion: false } : {} });
-const game = createGame({ host, saves, claude: null, trials: true });
+const game = createGame({ host, saves, trials: true, edition: () => import('./story/paper.js') });
 stats.watch(game);
 const still = () => !game.state.settings.motion || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const report = (action) => game.do(action).catch((e) => stats.slip(e));
@@ -117,7 +122,10 @@ function show(s) {
 }
 // the sealing scene stays until everybody is built and the notice has been read
 async function cry() {
-  const mine = ++seals; await Promise.race([Promise.all([stage.whole, nap(still() ? 900 : MUTE_MS)]), nap(SEAL_MS)]);
+  const mine = ++seals, r = game.state.reading, law = r?.sheet && !r.sheet.toWit && !r.sheet.changes.length ? r.parts[0]?.law : r?.sheet?.typed;
+  // where he has a voice he says it, and the scene waits for him. It never waits longer than SEAL_MS, and a mute one costs nothing
+  const said = law && game.state.settings.sound ? crier?.say(law, { clicked: true }) : null;
+  await Promise.race([Promise.all([stage.whole, nap(still() ? 900 : MUTE_MS), said]), nap(SEAL_MS)]);
   if (mine !== seals) return;
   await stage.whole; if (mine === seals) report('cried');
 }
@@ -134,16 +142,43 @@ function react(s) {
   if (!stage) return;
   if ((s.panel?.kind === 'person') !== (was.panel?.kind === 'person')
     || s.panel?.id !== was.panel?.id) stage.follow(s.panel?.kind === 'person' ? s.panel.id : null);
+  if (s.screen !== 'card') thread?.drop();
   if (s.screen === was.screen) return;
+  if (s.screen === 'ending' && echoed === false) jam({ title: 'The press has broken', text: `Your term is over, and the Echo cannot print it. ${KEPT()}` });
   if (s.screen === 'sealing') cry(); else seals++;
   if (s.screen === 'playing' || s.screen === 'card') playWeek(s);
   if (s.screen === 'problem') { rest(); const spot = s.monday.problem.spot;
     stage.shot(VIEW[spot] ?? 'play', { focus: { spot }, ms: 2400, cut: still() || was.screen === 'curtain' }); }
-  if (WRITES.has(s.screen) && was.screen === 'curtain') { rest(); stage.shot('play', { cut: true }); }
+  if (s.screen === 'opening') roll();
+  if (WRITES.has(s.screen) && (was.screen === 'curtain' || was.screen === 'opening')) { rest();
+    stage.shot(was.screen === 'opening' ? 'arch' : 'play', { cut: true }); }
   if (s.screen === 'sunday' || s.screen === 'ending') stage.shot('wide', { ms: 2400, cut: still() });
   if (was.screen === 'curtain') settle();
 }
 const WRITES = new Set(['writing', 'reading', 'offers', 'change', 'sealing']);
+
+// ---- the opening film -----------------------------------------------------------------------------------------------------
+const LEAD = 0.6;            // seconds of curtain before the film's clock starts, so that the first blow of the hammer is seen
+/** The writing sheet as it will lie. The film's blank paper shrinks into it. */
+function sheetBox() {
+  const e = $('ui').querySelector('.leaf.main.down');
+  return e && { left: e.offsetLeft, top: e.offsetTop, width: e.offsetWidth, height: e.offsetHeight };
+}
+function roll() {
+  if (!facts) return void queueMicrotask(() => report('skip'));
+  try {
+    lead = 0; $('ui').classList.add('laid');
+    film = parts.createOpening({ stage, facts, reduced: still, sheet: sheetBox, onCover: () => report('ended'), onEnd: cutFilm });
+    film.frame(0);
+  } catch (e) { stats.slip(e); cutFilm(); queueMicrotask(() => report('skip')); }
+}
+/** It is over, or it broke. Either way the pen is with the player. */
+function cutFilm() { const f = film; film = null; f?.dispose(); saves.see(); $('ui').classList.remove('laid'); }
+function runFilm(dt) {
+  if (up) lead += dt; const f = film;
+  try { f.frame(up && lead > LEAD ? dt : 0); } catch (e) { stats.slip(e); cutFilm(); if (game.state.screen === 'opening') report('skip'); }
+  return f.covered;
+}
 
 // ---- taps and drags on the stage ---------------------------------------------------------------------------------------
 function hands(canvas) {
@@ -165,13 +200,29 @@ function hands(canvas) {
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 function touch(x, y) {
+  if (thread?.on) return;
   const hit = stage.pick(x, y), show = (panel, id) => report({ do: 'open', panel, id });
   if (!hit) return void report('close');
-  if (hit.kind === 'person') show('person', hit.id);
+  const { gags } = parts;
+  // a person in the middle of a trick shows the trick; anybody else shows themselves
+  const trick = hit.kind === 'person' && game.state.screen === 'playing' ? director.trick(hit.id) : null;
+  if (trick) show('claim', trick); else if (hit.kind === 'person') show('person', hit.id);
   else if (hit.kind === 'beast') show('goose', null);
   else if (hit.kind === 'stone') show('residents', null);
   else if (hit.kind === 'notice') show('book', hit.id);
-  else if (hit.kind === 'set' || hit.kind === 'thread') show('claim', typeof hit.id === 'number' ? `E${hit.id}` : hit.id);
+  else if (hit.kind === 'set' || hit.kind === 'thread') {
+    const ref = typeof hit.id === 'number' ? gags.refOf(hit.id) : hit.id; if (ref) show('claim', ref); }
+}
+
+// ---- sound ----------------------------------------------------------------------------------------------------------------
+/** Loaded last, and left out if anything about it fails. */
+async function listen() {
+  if (!ctx) return;
+  try {
+    const [{ createAudio }, { wire }, { caption }] = await Promise.all([import('./sound/audio.js'), import('./sound/cues.js'),
+      import('./ui/access.js')]);
+    ear = wire(game, () => director, createAudio(ctx), { caption, onError: stats.slip }); stats.mark('sound');
+  } catch (e) { stats.slip(e); }
 }
 
 // ---- frames ----------------------------------------------------------------------------------------------------------------
@@ -193,7 +244,9 @@ function frame(t) {
   try {
     // the week stands still while a card about somebody is open
     const waits = clock.paused || (s.panel && s.screen === 'playing');
-    if (!blind) try { director.frame(waits ? 0 : dt * clock.rate); limp = 0; } catch (e) { stats.slip(e); if (++limp === 3) goBlind(e); }
+    const shows = film && !runFilm(waits ? 0 : dt * clock.rate);
+    if (thread?.on) thread.frame(clock.paused ? 0 : dt * clock.rate);
+    else if (!blind && !shows) try { director.frame(waits ? 0 : dt * clock.rate); limp = 0; } catch (e) { stats.slip(e); if (++limp === 3) goBlind(e); }
     stage.render(dt); stats.frames++; bad = 0;
     if (s.screen === 'playing' && !waits && !blind) {
       game.at(director.slot); quiet += ms > 1000 ? 0 : ms; if (quiet > STUCK_MS) goBlind('the week never ended'); }
@@ -204,7 +257,7 @@ function frame(t) {
 async function relight() {
   if (lostAt > 1) return; lostAt = 2; unjam(); lower('Lighting the lamps again');
   try {
-    const next = await stage.restore(); if (next !== stage) { stage = next; stats.watch(game, stage); fitOut(); weekOf = null; }
+    const next = await stage.restore(); if (next !== stage) { if (film) { cutFilm(); report('skip'); } stage = next; stats.watch(game, stage); fitOut(); weekOf = null; }
     lostAt = 0; bad = 0; const s = game.state; if (s.fault) return townFailed();
     if (s.screen === 'playing' || s.screen === 'card') playWeek(s);
     if (s.screen !== 'curtain') raise();
@@ -214,12 +267,46 @@ async function relight() {
 // ---- putting it together, in the order of section 15.2 ------------------------------------------------------------------------
 let parts = null;
 function fitOut() {
-  for (const p of papers) p.dispose(); $('ui').replaceChildren();
-  papers = parts.ui.map((m) => m.mount($('ui'), game, stage));
+  thread?.dispose(); thread = null; for (const p of papers) p.dispose(); $('ui').replaceChildren(); delete $('ui').dataset.more;
+  papers = parts.ui.map((m) => m.mount($('ui'), game, stage, { thread: () => thread }));
   director = parts.createDirector({ stage, staging: parts.createStaging, reduced: still, phone: tier === 'phone', log: () => game.log,
     code: () => game.state.code, problem: () => game.state.monday?.problem.id ?? null,
     onStop: (stop) => { quiet = 0; report({ do: 'arrive', stop: stop.id ?? stop }); }, onDay: () => { quiet = 0; },
       onEnd: () => report('ended') });
+  if (parts.more) furnish();
+}
+/** What nobody needs in the first minute: the newspaper, the statute book, the menu, the story of the making, the thread. */
+let echoed = null;           // whether the newspaper can be printed, once that is known
+async function more() {
+  const get = (name) => import(name).catch((e) => { stats.slip(e); return null; });
+  const [echo, book, menu, built, chain, { ...access }, cards] = await Promise.all(['./ui/paper-view.js', './ui/book.js', './ui/menu.js',
+    './ui/built.js', './show/thread.js', './ui/access.js', './ui/cards.js'].map(get));
+  parts.more = { echo, book, menu, built, chain, paper: { ...access, bust: cards?.bust } }; furnish(); stats.mark('more');
+}
+function furnish() {
+  const { echo, book, menu, built, chain, paper } = parts.more, ui = $('ui'), put = (m, o) => {
+    if (!m) return false;
+    try { const p = m.mount(ui, game, stage, o); papers.push(p); p.update(game.state); return true; } catch (e) { stats.slip(e); return false; } };
+  echoed = put(echo, { still: picture }); if (put(book) & put(menu)) ui.dataset.more = ''; put(built);
+  if (chain) try { thread = chain.createThread({ stage, director: () => director, result: () => game.state.result, log: () => game.log, root: ui,
+    paper, reduced: still, phone: tier === 'phone', code: () => game.state.code, problem: () => game.state.monday?.problem.id ?? null });
+  } catch (e) { stats.slip(e); }
+}
+/** The photograph taken at that stop, if this page was open then. */
+function picture(shot) {
+  const week = game.weeks.find((w) => w.week === shot.week), at = (s) => Math.floor(s.slot), first = week?.days[0];
+  const stop = week?.stops.find((s) => at(s) === at(shot) || (s.day - first) * 12 + (at(s) % 12) === at(shot));
+  return director?.stills.get(`${shot.week} ${stop?.id}`) ?? null;
+}
+/** Live Claude and the crier's voice, where the page is shown by claude.ai. Anywhere else both stay away without a word. */
+async function invite() {
+  if (flags.noclaude) return;
+  try {
+    const { consult, createClerk, createCrier } = await import('./shell/claude-bridge.js'), log = (...why) => stats.aside(why.join(': '));
+    const lend = () => game.lend({ get status() { return clerk.status; }, consult: (q) => consult({ ...q, clerk, host }) });
+    const clerk = createClerk({ onChange: () => queueMicrotask(lend), log }); lend();
+    crier = createCrier({ onSpeaking: (on) => ear?.speaking(on), log });
+  } catch (e) { stats.slip(e); }
 }
 async function open() {
   const hot = await new Promise((ok) => saves.boot(ok)), want = linked ?? newer(hot, saves.latest())?.code ?? null,
@@ -227,16 +314,21 @@ async function open() {
   const save = want === null ? null : hot?.code === code ? newer(hot, saves.get(code)) : saves.get(code);
   progress({}, save?.history.length ? 'Fetching your laws from the archive' : 'Raising the scenery');
   game.on(react);
-  game.begin({ code, save, note: saves.torn ? 'The old papers could not be read. This is a new town.' : null }).then(() => {
+  const film = !save && !saves.seen && !flags.skip && !flags.at && !flags.built && code < 5000; decide(film);
+  game.begin({ code, save, film, note: saves.torn ? 'The old papers could not be read. This is a new town.' : null }).then(() => {
     stats.mark('town'); });
 }
 async function scenery() {
-  const [{ createStage }, { createDirector }, { createStaging }, ...ui] = await Promise.all([import('./stage/stage.js'),
-    import('./show/director.js'), import('./show/staging.js'),
+  const [{ createStage }, { createDirector }, { createStaging }, gags, ...ui] = await Promise.all([import('./stage/stage.js'),
+    import('./show/director.js'), import('./show/staging.js'), import('./show/gags.js'),
     import('./ui/sheet.js'), import('./ui/cards.js'), import('./ui/counters.js'), import('./ui/access.js')]);
-  parts = { createDirector, createStaging, ui }; stats.mark('files'); progress({ files: 1, scenery: 0.1 });
+  parts = { createDirector, createStaging, gags, ui };
+  // whoever stands near the film's lens is carved first. Without its facts there is no film, and the player goes straight to the pen
+  if (await filmed) try { const f = await import('./show/opening.js'); facts = await f.loadFacts(); parts.createOpening = f.createOpening;
+    parts.first = f.firstOf(facts); } catch (e) { stats.slip(e); facts = null; }
+  stats.mark('files'); progress({ files: 1, scenery: 0.1 });
   setTimeout(() => progress({ scenery: 0.8 }), 0);
-  stage = await createStage($('stage'), { tier }); stats.mark('stage'); stats.watch(game, stage); progress({ scenery: 0.95 });
+  stage = await createStage($('stage'), { tier, first: parts.first }); stats.mark('stage'); stats.watch(game, stage); progress({ scenery: 0.95 });
   fitOut(); hands($('stage')); stage.whole.then(() => { whole = true; stats.mark('whole'); }, (e) => stageFailed(e, 'boot'));
   requestAnimationFrame((t) => { before = t; frame(t); });
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));                  // one frame has been drawn
@@ -248,7 +340,11 @@ $('ui').inert = true;
 open().catch((e) => { stats.slip(e); townFailed(); });
 scenery().then(async () => {
   await report('loaded'); if (flags.test) install({ game, host, clock, stage: () => stage, director: () => director });
-  bindTown(travel);
+  bindTown(travel); more().catch((e) => stats.slip(e)); invite();
+  if (flags.built) report({ do: 'open', panel: 'built' });
+  // the script lines of the newspaper are fetched now, not at the end, when the connection may have gone
+  stage.whole.then(listen, () => { /* reported where it is first waited for */ }).then(() => import('./story/paper.js'))
+    .then((p) => p.ready()).catch((e) => stats.slip(e));
 }).catch((e) => stageFailed(e, 'boot'));
 
 /** For screenshots: #town-1234-at-2-40-stalls plays the first ticket each week, then stops the show at that week, slot and shot. */

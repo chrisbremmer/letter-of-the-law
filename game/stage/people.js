@@ -126,14 +126,16 @@ function carve(b, P, s, r, fine, far, near) {
         if (fine) { b.at(-sd * 0.04, 0.016, 0.022, 0, 0, sd * 0.5, 1, () => b.ball(0.021, 8, 6, { sy: 1.6 })); } }); }); }
   const kit = { cloth, wool, gloss, skin, col }, inHead = (f) => cut(() => on(P.head, () => b.at(0, 0.2, 0, f)));
   on(P.head, () => b.at(0, 0.2, 0, () => head(b, s, r, fine, far, sk, hr, kit))); out.body = [start, b.ni - start];
-  out.hat = inHead(() => hat(b, s, r, fine, kit)); out.faces = faces(b, s, near, sk, hr, kit, inHead); const wet = b.ni;
+  out.hat = inHead(() => hat(b, s, r, fine, kit)); out.faces = faces(b, s, near, sk, hr, kit, inHead);
+  const wet = b.ni;
   if (P.um) on(P.um, () => { const c = hex(CLOTH[s.umb]); b.walnut(0x5a3a28); b.beam([0, -0.12, 0], [0, 1.02, 0], 0.026, 0.026, { b: 0 });
     wool(c); b.at(0, 0.72, 0, () => { b.lathe([[0.62, 0], [0.6, 0.05], [0.44, 0.2], [0.24, 0.3], [0, 0.35]], 32, { flute: 0.035, fn: 8 });
     b.mt(mixc(c, 0x000000, 0.45), L.FELT, 0.9, 0, 0); b.lathe([[0, 0.32], [0.24, 0.27], [0.44, 0.17], [0.615, 0.0]], 24); b.brass();
     b.at(0, 0.35, 0, () => b.cyl(0.018, 0.08, 6, { b: 0 })); }); });
-  if (P.hood) { on(P.hood, () => { gloss(CLOTH.oil, 0.32);
-    b.at(0, 0.2, 0, () => { b.grid((u, v) => { const a = 0.85 + u * (Math.PI * 2 - 1.7), t = -0.75 + v * 2.32, R = 0.252;
-    return [Math.sin(a) * Math.cos(t) * R, 0.012 + Math.sin(t) * 0.262, Math.cos(a) * Math.cos(t) * R + 0.01]; }, 22, 9,
+  if (P.hood) { on(P.hood, () => { gloss(CLOTH.oil, 0.32); // wide enough for curls. No hat goes over it (cast.js) but a sou'wester
+    const R = s.hat === 'sou' ? 0.24 : 0.288;
+    b.at(0, 0.2, 0, () => { b.grid((u, v) => { const a = 0.85 + u * (Math.PI * 2 - 1.7), t = -0.75 + v * 2.32;
+    return [Math.sin(a) * Math.cos(t) * R, 0.012 + Math.sin(t) * (R + 0.004), Math.cos(a) * Math.cos(t) * R + 0.01]; }, 22, 9,
     { double: true }); }); }); on(P.cloak, () => { gloss(CLOTH.oil, 0.32);
     b.lathe([[0.3 * st, -0.16], [0.31 * st, -0.14], [0.235 * st, 0.24], [0.13, 0.44], [0.09, 0.47]], 26, { flute: 0.05, fn: 6 });
     b.brass(); if (fine) for (let i = 0; i < 3; i++) b.at(0, 0.02 + i * 0.12, (0.285 - i * 0.03) * st, () => b.ball(0.02, 7, 5)); }); }
@@ -233,7 +235,9 @@ function mouthShape(b, mouth, f, at, gloss) {
 }
 
 function hat(b, s, r, fine, { cloth, wool, gloss, col }) {
-  const c = col(s.hatc, 'brown'), ring = (R0, R1, y, h, mat) => { mat(); b.lathe([[R0, y], [R1 + 0.006, y + 0.004], [R1, y + h]], 24); };
+  const c = col(s.hatc, 'brown'), 
+    // the ribbon has fewer corners than the crown under it, so it stands off a little: closer, the crown shows through in dashes
+    ring = (R0, R1, y, h, mat) => { mat(); b.lathe([[R0 + 0.011, y], [R1 + 0.017, y + 0.004], [R1 + 0.011, y + h]], 24); };
   switch (s.hat) {
     case 'tricorne': { wool(c); const up = (a) => Math.pow(0.5 + 0.5 * Math.cos(a * 3 + Math.PI), 0.8),
       rim = (a, v) => { const u = up(a), R = 0.2 + v * (0.17 - 0.09 * u);
@@ -285,8 +289,8 @@ function hat(b, s, r, fine, { cloth, wool, gloss, col }) {
       Math.cos(a) * (0.205 + j * 0.01), a, 0, Math.PI / 2, 1, () => b.lathe([[0, -0.055], [0.05, -0.05], [0.05, 0.05], [0, 0.055]], 8)); }
       break;
     case 'chef': b.at(0, 0.1, 0, 0, -0.06, 0.04, 1, () => {
-      cloth(hex(0xfbf6ec)); b.lathe([[0.2, 0], [0.206, 0.09], [0.27, 0.16], [0.262, 0.25], [0.14, 0.3], [0, 0.3]], 26,
-      { flute: 0.05, fn: 8 }); }); break;
+      cloth(hex(0xfbf6ec)); // five soft puffs: this many corners cannot draw eight
+      b.lathe([[0.2, 0], [0.206, 0.1], [0.266, 0.17], [0.258, 0.25], [0.16, 0.3], [0, 0.312]], 26, { flute: 0.04, fn: 5 }); }); break;
     case 'beret': b.at(0.02, 0.12, 0, 0, 0, -0.16, 1,
       () => { wool(c); b.lathe([[0.19, 0], [0.27, 0.035], [0.262, 0.075], [0.12, 0.115], [0, 0.12]], 24);
       b.at(0, 0.12, 0, () => b.cyl(0.012, 0.04, 6)); }); break;

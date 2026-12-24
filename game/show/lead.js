@@ -1,0 +1,160 @@
+// Who stands where for the camera. The one a shot is about steps out to a place that can be seen; whoever stands in the line of sight
+// makes room; and the camera's own two shots (`act` and `hero` in stage/eye.js) are aimed so that nothing hides a face.
+// Called by director.js, after staging and gags have put everybody where the record has them. Nobody goes further than four steps,
+// everybody walks, and everybody goes back: it moves people about on their own street, it never says they were somewhere else.
+import * as routes from './routes.js';
+import { MARKS } from './snapshot.js';
+import { SITES } from '../data/sites.js';
+import { ROSTER } from '../data/roster.js';
+import { ground } from '../stage/layout.js';
+import { EYE, FREE } from '../stage/eye.js';
+import { choose, climbOver } from './sight.js';
+
+const { HIDDEN } = MARKS, REACH = 4;
+// how far each shot stands off, best first; the last is for a street full of doors
+const FAR = { act: [10.5, 8.5, 12.5], hero: [6.5, 7], street: [15, 13, 17.5] };
+// places that have been chosen by eye: by site, where to stand, and from where it looks best. The arch: beside the way the animals take
+const CHOSEN = { 39: { x: 16.9, z: -1, az: -0.48, el: 0.24, far: [8.5, 9.5, 7.5], room: 1.15 } };
+const LENS = { act: 30, hero: 28, street: 30 };
+const turnTo = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+/** The set pieces of a door stand beside it and along the wall: two posts, one on either hand. */
+function wood(snapshot, out) {
+  const { sets } = snapshot; let was = -1;
+  for (let i = 0; i < sets.n; i++) { const d = SITES[sets.a[i]]?.door; if (!d || sets.a[i] === was) continue; was = sets.a[i];
+    const c = Math.cos(d.yaw), s = Math.sin(d.yaw), y = ground(d.x, d.z);
+    for (const side of [-1.25, 1.25]) out.push([d.x + c * side + s * 0.1, d.z - s * side + c * 0.1, 0.6, y, y + 1.35]); }
+  return out;
+}
+/** In the rain some open an umbrella, and an umbrella hides three people. */
+const brolly = (snap, j) => snap.rain > 0.3 && ROSTER[j]?.look?.umb;
+/** Can somebody walk there in a straight line? The first stride may lead over the doorstep. */
+export function straight(x, z, X, Z) {
+  const far = Math.hypot(X - x, Z - z); let out = false;
+  for (let d = 0.2; d <= far + 0.01; d += 0.2) { const k = Math.min(1, d / far), ok = routes.walkable(x + (X - x) * k, z + (Z - z) * k);
+    out ||= ok; if (!ok && (out || d > 1.3)) return false; }
+  return out || far < 0.2;
+}
+/** The best place near x, z to be seen from in front, or null if where they are will do. posts: what stands about. */
+export function mark(x, z, posts = [], people = null, who = -1) {
+  for (const k in CHOSEN) { const c = CHOSEN[k], d = SITES[k].door; if (Math.hypot(d.x - x, d.z - z) < 2.2 && Math.abs(ground(c.x,
+    c.z) - ground(x, z)) < 0.4 && straight(x, z, c.x, c.z)) return { x: c.x, z: c.z, far: Math.hypot(c.x - x, c.z - z) }; }
+  const y = ground(x, z), rate = (X, Z, far) => {
+    let c = far * 0.45; for (const [a, b, r] of posts) { const d = Math.hypot(a - X, b - Z) - r; if (d < 0.35) c += 3; }
+    if (people) for (let j = 0; j < people.n; j++) if (j !== who && !(people.marks[j] & HIDDEN)) {
+      const d = Math.abs(people.x[j] - X) + Math.abs(people.z[j] - Z); if (d < 0.75) c += 1.6; }
+    return c; };
+  let best = null, cost = Infinity;
+  for (let i = -1; i < 144; i++) {
+    const far = i < 0 ? 0 : 0.5 + 0.44 * Math.floor(i / 16), a = i * Math.PI / 8, X = x + Math.sin(a) * far, Z = z + Math.cos(a) * far;
+    let c = rate(X, Z, far); if (c >= cost || far > REACH || Math.abs(ground(X, Z) - y) > 0.3) continue;
+    if (i < 0 ? !routes.walkable(x, z) : !straight(x, z, X, Z)) continue;
+    c += choose(X, Z, { quick: true, d: FAR.act[0] }).cost; if (c < cost) { cost = c; best = { x: X, z: Z, far }; } }
+  return best && best.far > 0 ? best : null;
+}
+
+export function createLead({ phone = () => false } = {}) {
+  // by person. x, z: how far they are from where staging has them, tx, tz: how far they should be; bx, bz: where that was worked out
+  const aside = new Map(), posts = [], soft = [];
+  let shot = '', about = -1, spot = null, solved = { x: NaN, z: NaN }, wait = 0, space = 0;
+  const walk = (snap, crew, who, on, dt, pace, cut) => {
+    const p = snap.people, a = aside.get(who), dx = a.tx - a.x, dz = a.tz - a.z, far = Math.hypot(dx, dz), step = cut ? far : Math.min(far,
+      dt * pace),
+      still = p.speed[who] < 0.2;
+    if (far > 0.01) { a.x += dx / far * step; a.z += dz / far * step; }
+    p.x[who] += a.x; p.z[who] += a.z; if (crew.led && who < crew.led.length) crew.led[who] = 1;
+    if (still && far > 0.05 && !cut) { p.yaw[who] = Math.atan2(dx, dz); p.speed[who] = pace; } return far; };
+  const entry = (who) => { let a = aside.get(who); if (!a) aside.set(who, a = { x: 0, z: 0, tx: 0, tz: 0, bx: NaN, bz: NaN, turn: 0,
+    way: false });
+    return a; };
+
+  /**
+   * The one a shot is about, or somebody who does the same (extra). Comes out of the door if indoors, and steps to where they can be seen.
+   * site: the building the record has them in, or -1. held: a gag is moving them this very moment, so nobody else may.
+   * Returns the place they are on their way to, or null.
+   */
+  function star(snap, crew, who, { on, site = -1, held = false, face = false, sweep = false, cut = false, extra = false }, dt) {
+    const p = snap.people; let a = aside.get(who); if (!on && !a) return null; a ??= entry(who); a.way = false;
+    if (p.marks[who] & HIDDEN) {
+      const d = on && site >= 0 ? SITES[site].door : null; if (!d && !(Math.hypot(a.x, a.z) > 0.1)) { if (!on) aside.delete(who);
+        return null; }
+      p.x[who] = d ? d.x : a.bx; p.z[who] = d ? d.z : a.bz; p.yaw[who] = d ? d.yaw : 0; p.speed[who] = 0; p.marks[who] &= ~HIDDEN; }
+    const goal = p.speed[who] >= 0.2 ? crew.at?.(who).goal : null, x = goal?.x ?? p.x[who], z = goal?.z ?? p.z[who];
+    if (!on || held) a.tx = a.tz = 0;
+    else if ((goal || p.speed[who] < 0.2) && !(Math.hypot(x - a.bx, z - a.bz) < 0.5)) {
+      const m = mark(x, z, wood(snap, []), p, who); a.tx = m ? m.x - x : 0; a.tz = m ? m.z - z : 0; a.bx = x; a.bz = z; }
+    const still = p.speed[who] < 0.2, far = walk(snap, crew, who, on, dt, sweep ? 8 : 1.9, cut);
+    // for the card they turn round, three quarters to the audience: a face says more than the back of a hat
+    const front = EYE[shot === 'hero' ? 'hero' : 'act'].az, to = on && !held && far <= 0.05 && (face || extra || Math.hypot(a.x,
+      a.z) > 0.2) ? 1 : 0;
+    a.turn += (to - a.turn) * (cut ? 1 : Math.min(1, dt * 4));
+    if (a.turn > 0.02 && still && far <= 0.05) { const off = turnTo(front, p.yaw[who]), most = face ? 0.35 : 0.8;
+      if (Math.abs(off) > most) p.yaw[who] = front + off + (Math.sign(off) * most - off) * a.turn; }
+    if (!on && far <= 0.01 && a.turn <= 0.02) aside.delete(who);
+    return held ? { x: p.x[who], z: p.z[who] } : { x: x + a.tx, z: z + a.tz };
+  }
+
+  /** Whoever stands idle between the lens and the subject goes a step to the side, and comes back afterwards. */
+  function room(snap, crew, e, wide0, skip, dt, sweep, cut) {
+    const wide1 = Math.max(wide0, space), p = snap.people, sx = Math.sin(e.az), sz = Math.cos(e.az), cut0 = e.d * Math.cos(e.el);
+    for (let j = 0; j < p.n; j++) {
+      if (skip.has(j) || p.marks[j] & HIDDEN) continue; const a = aside.get(j); if (a && !a.way) continue;
+      const dx = p.x[j] - e.x, dz = p.z[j] - e.z, t = dx * sx + dz * sz, off = dx * sz - dz * sx, wide = wide1 + (brolly(snap,
+        j) ? 0.5 : 0);
+      const inWay = p.speed[j] < 0.2 && t > 0.35 && t < cut0 && Math.abs(off) < wide - t * 0.02;
+      if (inWay && !(a && Math.hypot(p.x[j] - a.bx, p.z[j] - a.bz) < 0.4)) {
+        const b = entry(j); b.way = true; b.bx = p.x[j]; b.bz = p.z[j]; b.tx = b.tz = 0; let done = false;
+        for (const more of [0.12, 0.6, 1.1, 1.7]) { for (const s of [Math.sign(off) || 1, -(Math.sign(off) || 1)]) {
+          const go = s * (wide + more) - off, X = p.x[j] + sz * go, Z = p.z[j] - sx * go;
+          if (!straight(p.x[j], p.z[j], X, Z) || Math.abs(ground(X, Z) - ground(p.x[j], p.z[j])) > 0.4) continue;
+          let free = true; for (let q = 0; q < p.n && free; q++) if (q !== j && !(p.marks[q] & HIDDEN)) { const o = aside.get(q);
+            if (Math.hypot(p.x[q] + (o?.way ? o.tx : 0) - X, p.z[q] + (o?.way ? o.tz : 0) - Z) < 0.5) free = false; }
+          if (free) { b.tx = X - p.x[j]; b.tz = Z - p.z[j]; done = true; break; } } if (done) break; }
+        walk(snap, crew, j, true, dt, sweep ? 6 : 1.8, cut); }
+      else if (a) { const near = Math.hypot(p.x[j] - a.bx, p.z[j] - a.bz) < 0.4; if (!near || !inWay) a.tx = a.tz = 0;
+        if (walk(snap, crew, j, true, dt, sweep ? 6 : 1.8, cut) < 0.01 && !a.tx && !a.tz) aside.delete(j); } }
+  }
+  /** The front row is aimed at the fullest company on the square, wherever the record has people just now. */
+  let looked = 0; function crowd(snap, dt) {
+    looked -= dt; if (looked > 0) return; looked = 2; const p = snap.people, on = []; let best = 0, x = 0, z = 0;
+    for (let j = 0; j < p.n; j++) if (!(p.marks[j] & HIDDEN) && p.x[j] > 9 && p.x[j] < 24.5 && p.z[j] > -1.5 && p.z[j] < 9.7) on.push(j);
+    for (const i of on) { let n = 0, sx = 0, sz = 0; for (const j of on) { const d = Math.hypot(p.x[j] - p.x[i], p.z[j] - p.z[i]);
+      if (d < 2.4) { n += 1 - d * 0.15; sx += p.x[j]; sz += p.z[j]; } }
+      if (n > best) { best = n; const l = on.filter((j) => Math.hypot(p.x[j] - p.x[i], p.z[j] - p.z[i]) < 2.4); x = sx / l.length;
+        z = sz / l.length; } }
+    if (best < 2) return; const e = EYE.close, c = choose(x, z, { d: 11, from: { az: -0.17, el: 0.25 }, wide: phone() ? 0.24 : 0.62 });
+    Object.assign(e, { x, z, y: ground(x, z) + 0.9, az: c.az, el: c.el, d: phone() ? 12.5 : 11, on: true }); }
+  /** Everybody goes back to where they were. */
+  function home(snap, crew, dt, sweep, cut, skip) {
+    for (const [j, a] of aside) { if (!a.way || skip.has(j)) continue; if (snap.people.marks[j] & HIDDEN) { aside.delete(j); continue; }
+      a.tx = a.tz = 0; if (walk(snap, crew, j, false, dt, sweep ? 6 : 1.4, cut) < 0.01) aside.delete(j); } }
+
+  /** Aims one of the two free shots at x, z. also: others who ought to be in it. */
+  function aim(name, x, z, snap, { also = [], who = -1, street = false } = {}) {
+    const kind = street ? 'street' : name, e = EYE[name], k = who >= 0 ? ROSTER[who]?.look?.scale ?? 1 : 1, p = snap?.people,
+      small = phone();
+    posts.length = soft.length = 0; if (snap) wood(snap, posts);
+    if (p) for (let j = 0; j < p.n; j++) if (j !== who && !(p.marks[j] & HIDDEN) && p.speed[j] < 0.2 && Math.hypot(p.x[j] - x,
+      p.z[j] - z) < 9) {
+      const y = ground(p.x[j], p.z[j]), wet = brolly(snap, j); soft.push([p.x[j], p.z[j], wet ? 0.75 : 0.3, y, y + (wet ? 2 : 1.4)]); }
+    const set = Object.values(CHOSEN).find((c) => Math.hypot(c.x - x, c.z - z) < 0.6), from = set && !street ? set : name === 'hero' ? {
+      az: EYE.act.az, el: Math.min(0.34, EYE.act.el) } : { az: -0.16, el: street ? 0.4 : 0.24 };
+    let best = null; for (const [i, d] of (set && name === 'act' ? set.far : FAR[kind]).entries()) {
+      const c = choose(x, z, { d, fov: LENS[kind], from, wide: small ? 0.24 : 0.62, posts, soft, also, scale: k }); c.cost += i * 0.9;
+        c.d = d;
+      if (!best || c.cost < best.cost) best = c; }
+    Object.assign(e, { x, z, y: ground(x, z) + (name === 'hero' ? 0.74 * k : street ? 1.1 : 0.95), az: best.az, el: best.el, d: best.d,
+      fov: LENS[kind], ap: name === 'hero' ? 0.3 : 0.2 });
+    solved = { x, z }; shot = name; space = set?.room ?? 0; about = who; spot = best; wait = 0; return best;
+  }
+  /** Before the camera leaves: how high it has to climb on the way. */
+  function depart(name) {
+    const n = EYE.now, e = EYE[name]; EYE.climb = n.at && FREE.has(name) ? climbOver({ x: n.tx, y: n.ty, z: n.tz, az: n.az, el: n.el,
+      d: n.d }, e) : 0; }
+  /** While the shot is on: keeps up with whoever it is about, and looks for another place if they end up elsewhere. */
+  function follow(snap, name, x, z, dt, opt) {
+    wait += dt; const e = EYE[name], far = Math.hypot(x - solved.x, z - solved.z);
+    if (opt.cut || (far > 0.7 && wait > 1.4)) return aim(name, x, z, snap, opt);
+    if (!opt.street) { e.x = x; e.z = z; } return null; }
+  return { star, room, home, crowd, aim, depart, follow, aside, get result() { return spot; }, get about() { return about; },
+    forget() { aside.clear(); solved = { x: NaN, z: NaN }; shot = ''; } };
+}

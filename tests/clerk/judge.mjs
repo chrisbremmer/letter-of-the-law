@@ -37,7 +37,7 @@ function form(r0) {
   if (r.who?.join() === 'landlord' && ['rent', 'raise', 'evict'].includes(r.act)) delete r.who;
   if (r.who?.join() === 'employer' && ['pay', 'hire', 'dismiss'].includes(r.act)) delete r.who;
   if (r.act === 'loiter' && r.at?.join() === 'street' || r.act === 'leave' && r.at?.join() === 'home') { r.act = 'loiter'; delete r.at; }
-  if (r.act === 'smuggle' && r.obj === 'goods' || r.act === 'drink' && r.obj === 'drink') delete r.obj;
+  if (['smuggle', 'lend', 'swap'].includes(r.act) && r.obj === 'goods' || r.act === 'drink' && r.obj === 'drink') delete r.obj;
   return r;
 }
 const near = (a, b) => Math.min((a - b + 24) % 24, (b - a + 24) % 24);
@@ -52,7 +52,7 @@ function sameRule(g0, w0) {
   if (!w.pen && J(g.pen) === J({ kind: 'fine', n: 6 })) delete g.pen;
   if (g.pen && w.pen && [].concat(g.pen)[0].kind === 'jail' && !w.pen.n) g.pen = w.pen;
   for (const r of [g, w]) { delete r.amt; if (r.when) { delete r.when.hours; if (!Object.keys(r.when).length) delete r.when; } }
-  const key = (r) => J(Object.keys(r).filter((k) => r[k] !== undefined).sort().map((k) => [k, r[k]])); return key(g) === key(w);
+  const flat = (v) => (Array.isArray(v) ? v.map(flat) : v && typeof v === 'object' ? Object.keys(v).filter((k) => v[k] !== undefined).sort().map((k) => [k, flat(v[k])]) : v), key = (r) => J(flat(r)); return key(g) === key(w);
 }
 const spread = (l) => l.flatMap((r) => (Array.isArray(r.obj) ? r.obj.map((obj) => ({ ...r, obj })) : [r]));
 function sameChange(g, w, book) {

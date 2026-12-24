@@ -1,0 +1,62 @@
+# 60 laws written after the grammar was mended for the two fresh typists, unlike theirs, with their readings, before the clerk had seen one.
+# The first 30 as typed on a phone, the rest with care. ?: no single answer. The first run is noted at the head of everyday.mjs.
+no geese in the church | ban own goose at=church || ban custom at=church words="bring geese"
+cheese tax 1 shilling | tax sell cheese amt=1c
+u cant sell pies on mondays | ban sell pie d=mon
+every1 has to feed the cats | require feed cat
+no loud noises after 9 | ban noise h=21-6
+10 shilling fine 4 anyone caught fighting | ban fight pen=fine:10
+bakers get wednesdays off | ban work who=baker d=wed
+no 1 can own more than 2 dogs | cap own dog amt=2i
+a shilling to every widow each week | subsidise who=widow amt=1c/week
+ban gambling pls | ban gamble
+sailors not allowed in the tavern after 10 | ban enter who=sailor at=tavern h=22-6 || ban attend who=sailor at=tavern h=22-6
+gin costs 5 shillings now | cap sell gin amt=5c || cap sell gin amt=5c ; floor sell gin amt=5c || floor sell gin amt=5c
+no pets | ?
+everyone must wear a silly hat on tuesday | require custom words="wear a silly hat" d=tue || require wear hat d=tue
+2 shillings for each cat u hand in | bounty surrender cat amt=2c
+landlords cant evict widows | ban evict to=widow || ban evict who=landlord to=widow
+kids need to be home by 7 | ban loiter who=child at=street h=19-6 || require attend who=child at=home h=19-6 || require sleep who=child h=19-6
+no whispering | ban custom words="whisper"
+market opens at 7 | ban open at=market h=0-7 || schedule open at=market h=7-18 || require open at=market h=7-18 || ban open at=market h=18-7
+if u steal u get banished | ban steal pen=banish
+halve the bounty | amend do=bounty set.amt=1c
+no eating in the street | ban custom at=street words="eat"
+no beggars on the bridge | ?
+shops must close for lunch, 12 to 1 | ban open shop h=12-13
+rich people cant buy bread | ban buy bread who=rich
+everyone gets a free pie on friday | subsidise - pie amt=1i d=fri || subsidise buy pie amt=100% d=fri
+stop the rat bounty | repeal do=bounty obj=rat
+candles out by 11pm | ban light candle h=23-6 || ban light - h=23-6
+say please when u buy something | require custom words="say please when you buy something"
+no goats indoors | ?
+The brewer may not sell ale to children. | ban sell ale to=child || ban sell ale who=tavernkeeper to=child
+Each household shall keep two buckets of water by the door. | require own bucket amt=2i#household
+Nobody may carry a lantern in the granary. | ban carry lamp at=granary || ban own lamp at=granary
+Merchants must pay a tenth of their earnings to the town. | tax earn who=merchant amt=10%
+Working at night is forbidden, except for bakers. | ban work h=20-6 un.who=baker
+A reward of six shillings shall be paid to anyone who reports a smuggler. | bounty report about=smuggler amt=6c || bounty report about=smuggle amt=6c
+The rent of a house shall not rise this year. | ban raise house exp=52 || ban raise house || cap rent house amt=100%@now
+Every tavern needs a licence, at eight shillings. | license open who=tavernkeeper amt=8c || license open at=tavern amt=8c
+The bakery is to be shut on Thursdays and Fridays. | ban open who=baker d=thu,fri
+No more than three people may live in one house. | cap live amt=3p#household || cap live at=home amt=3p
+Dockers shall work no longer than eight hours a day. | cap work who=docker amt=8h/day
+A thief shall spend a week in jail. | ban steal pen=jail:7
+Milk must not be sold after noon. | ban sell milk h=12-6 || ban sell milk h=12-18 || ban sell milk h=12-0
+Every child shall go to school from Monday to Friday. | require attend who=child at=school d=weekday
+It is compulsory to sweep the street every Saturday. | require clean street d=sat
+No one but the baker may sell cake. | ban sell cake un.who=baker
+The fine for making noise at night is four shillings. | ban noise h=20-6 pen=fine:4
+Strangers may not sleep in the church. | ban sleep who=visitor at=church || ban sleep who=newcomer at=church
+Flour shall be sold only at the mill. | ban sell flour un.at=mill
+Employers shall give every worker Saturday off. | ban work d=sat || ban work who=worker d=sat
+No dog may enter the market. | ban own dog at=market || ban custom at=market words="bring a dog"
+The town shall buy no more rats. | repeal do=bounty obj=rat
+Eggs are to cost no more than two shillings a dozen. | ?
+No ship may leave the harbour on a Sunday. | ban leave d=sun || ban custom d=sun words="leave the harbour"
+Whoever insults the magistrate shall pay twenty shillings. | ban insult to=magistrate pen=fine:20
+Nobody is to be paid less than two shillings a day. | floor pay amt=2c/day
+Newcomers pay no tax for their first month. | ?
+The poor may take bread without paying. | ?
+No bells shall be rung before seven in the morning. | ban custom words="ring bells" h=0-7 || ban custom words="ring bells" h=20-7
+Silence is to be kept in the church. | ban noise at=church

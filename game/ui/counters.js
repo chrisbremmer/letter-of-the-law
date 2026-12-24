@@ -1,7 +1,7 @@
 // The playbill of Purse, Bread and Trust, each of which opens into its causes; the day ribbon and the seats while a week plays;
-// Sunday's reckoning; and the last word of a term, until the newspaper takes that over in wave 2. Mounted by main.js.
-import { breadDays, capital, moneyShort, number, purse, quote, trust } from '../story/text.js';
-import { act, art, h, leaf, link, reduced, say, typed } from './access.js';
+// and Sunday's reckoning. The last word of a term belongs to the newspaper: ui/paper-view.js. Mounted by main.js.
+import { breadDays, capital, moneyShort, number, purse, trust } from '../story/text.js';
+import { act, art, h, leaf, reduced, say, typed } from './access.js';
 import { portrait, proof } from './cards.js';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], KINDS = ['purse', 'bread', 'trust'];
@@ -10,14 +10,9 @@ const WHAT = { purse: 'What the town chest holds. Below nothing on two Sundays r
     bread: 'How long the food would last. End with two days or more.',
   trust: 'What 203 people think of you, out of 100. Win at 40.' };
 const PEOPLE = '<g fill="#2b1c15"><path d="M3 41c0-10 4-15 12-15s12 5 12 15z"/><circle cx="15" cy="18" r="7"/><path d="M5 14h20v3H5zM9 6h12v9H9z"/><path d="M29 41c0-6-1-10-3-13 2-2 5-2 8-2 8 0 11 6 11 15z"/><circle cx="34" cy="19" r="6.5"/><path d="M26 17c0-9 16-9 16 0z"/></g>';
+const BOOK = '<path fill="#2b1c15" d="M23 11C17 6 9 5 3 7v31c6-2 14-1 20 4zM25 11c6-5 14-6 20-4v31c-6-2-14-1-20 4z"/><path fill="none" stroke="#f5ead0" stroke-width="2" d="M7 14c4-1 8 0 12 2M7 21c4-1 8 0 12 2M7 28c4-1 8 0 12 2M41 14c-4-1-8 0-12 2M41 21c-4-1-8 0-12 2M41 28c-4-1-8 0-12 2"/>';
+const MENU = '<path fill="#2b1c15" d="M5 9h38v6H5zM5 21h38v6H5zM5 33h38v6H5z"/>';
 const SEATS = [['wide', 'Gallery'], ['play', 'Stalls'], ['close', 'Front row']];
-const ENDS = { survived: ['Survived', 'The town still has a chest, a loaf and a use for you.'], tolerated: ['Tolerated',
-    'Nobody has asked you to leave. Several have looked at the ferry.'],
-  missed: ['Missed', 'They have asked whether you might stay.'], below: ['Not kept on', 'You leave by the scheduled ferry.'],
-      bankrupt: ['Bankrupt', 'The chest was below nothing two Sundays running.'],
-  famine: ['Famine', 'One in ten had gone two days without food.'], runout: ['Run out of town', 'The town has walked you to the boat.'],
-      resigned: ['Resigned', 'You have put down the pen.'] };
-
 export function mount(root, game, stage) {
   // ---- the playbill, top left ----
   const week = h('b', {}), day = h('i', {}), values = {}, cells = {};
@@ -27,10 +22,12 @@ export function mount(root, game, stage) {
         panel: 'counter', id: k }) },
       h('i', {}, capital(k)), values[k]);
   }
-  const folk = h('button', { class: 'folk', onclick: () => game.do({ do: 'open', panel: 'residents' }) }, art(PEOPLE), h('span', {},
-      'Residents'));
+  const way = (panel, drawing, name) => h('button', { class: `folk way-${panel}`, onclick: () => game.do({ do: 'open', panel }) },
+    art(drawing), h('span', {}, name));
+  // a phone has room for one of them, and the menu leads to the other two
+  const ways = [way('residents', PEOPLE, 'Residents'), way('book', BOOK, 'Laws'), way('menu', MENU, 'Menu')];
   const bill = h('header', { id: 'bill', 'aria-label': 'The town’s counters', role: 'group', hidden: true }, h('p', {}, week, day),
-      KINDS.map((k) => cells[k]), folk);
+      KINDS.map((k) => cells[k]), ways);
   root.prepend(bill);
 
   // ---- while the week plays: which day it is, and where to sit ----
@@ -89,7 +86,7 @@ export function mount(root, game, stage) {
     say(`${capital(k)}: ${SHOWN[k](c[k])}.`, list.map((x) => `${x.text} ${amount(k, x.amount)}.`));
   }
 
-  // ---- Sunday, and the end ----
+  // ---- Sunday ----
   function sunday(state) {
     const { wrote, got, best, person } = state.sunday, a = state.result.before, b = state.result.after,
         wroteText = typeof wrote === 'string' ? wrote : wrote?.text;
@@ -110,21 +107,11 @@ export function mount(root, game, stage) {
     say('Sunday.', wroteText && `You wrote: ${wroteText}`, got && `What you got: ${got.text}`,
         best && `Who did best out of it: ${best.text}`, person?.text, KINDS.map((k) => `${capital(k)} ${SHOWN[k](b[k])}.`));
   }
-  function ending(state) {
-    const [title, text] = ENDS[state.ending.how] ?? ENDS.survived, go = (kind) => () => game.do({ do: 'again', kind });
-    const mine = game.weeks.map((w) => w.book.filter((l) => l.week === w.week && l.via !== 'inherited').at(-1)?.typed).filter(Boolean);
-    sheet.down({ label: `The end: ${title}`, body: [h('h2', { class: 'title' }, title), h('p', { class: 'line' }, text),
-      mine.length ? h('dl', { class: 'reckon' }, h('div', {}, h('dt', {}, 'You wrote'), mine.map((t) => h('dd', { class: 'typed' }, h('q',
-          {}, quote(t)))))) : null],
-    foot: [act('New town', go('new')), link('Same town again', go('same')), link('Ten weeks', go('ten'))] });
-    say(title, text);
-  }
-
   const me = {
     update(state) {
       count(state); ribbon(state); causes(state);
-      const key = state.screen === 'sunday' ? state.sunday : state.screen === 'ending' ? state.ending : null;
-      if (key !== held) { held = key; if (!key) sheet.up(); else if (state.screen === 'sunday') sunday(state); else ending(state); }
+      const key = state.screen === 'sunday' ? state.sunday : null;
+      if (key !== held) { held = key; if (key) sunday(state); else sheet.up(); }
       sheet.foot.querySelector('.act')?.toggleAttribute('data-busy', Boolean(state.busy));
     },
     dispose() { bill.remove(); strip.remove(); side.dispose(); sheet.dispose(); } };

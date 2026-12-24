@@ -7,7 +7,11 @@
   --laid:repeating-linear-gradient(90deg,#0000 0 21px,#8a6a3a0f 21px 22px),radial-gradient(130% 80% at 22% 0,#fffaf0 0,var(--paper) 46%,var(--shade) 100%);
 }
 *{box-sizing:border-box}
-html{font-size:calc(100% * var(--text))}
+html{font-size:calc(100% * var(--text) * var(--big,1))}
+/* paper is held at arm's length: on a large screen it grows with the picture */
+@media (min-width:1700px) and (min-height:900px){:root{--big:1.14}}
+@media (min-width:2200px) and (min-height:1100px){:root{--big:1.34}}
+@media (min-width:3000px) and (min-height:1500px){:root{--big:1.7}}
 html,body{margin:0;height:100%;overflow:hidden;background:#0a0807;color:var(--ink);font-family:var(--book);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;border-radius:0;-webkit-tap-highlight-color:#9c2a1d22;touch-action:manipulation}
 h2,h3,p,ul,ol,dl,dd,dt{margin:0;padding:0;font:inherit}
@@ -36,11 +40,13 @@ q{quotes:"“" "”"}
 @keyframes fell{30%{color:var(--red);transform:translateY(4px)}}
 #bill .folk{flex-direction:row;align-items:center;gap:.4rem;font-size:1rem;font-style:italic}
 #bill .folk svg{width:26px;height:26px;flex:none}
+#ui:not([data-more]) :is(.way-book,.way-menu){display:none}      /* until those pieces have come */
 
 /* ---- a leaf: a part that scrolls, a foot that stays, a torn edge ---- */
 .leaf{position:fixed;z-index:4;display:flex;flex-direction:column;visibility:hidden;outline:none;filter:drop-shadow(0 1px 1px #0006) drop-shadow(0 14px 22px #0006);
   transition:transform .7s cubic-bezier(.3,.9,.35,1),visibility 0s .7s}
 .leaf.down{visibility:visible;transition-delay:0s}
+.laid .leaf{transition:none}                 /* under the blank paper of the opening film */
 .leaf.main,.leaf.case{right:max(26px,2.4vw);top:22px;width:22.5rem;max-width:46vw;max-height:calc(100dvh - 44px);transform:translateY(-115%) rotate(-1deg)}
 .leaf.main.down,.leaf.case.down{transform:rotate(.35deg)}
 .leaf.side{left:var(--left);top:calc(var(--top) + 4.6rem);width:22rem;max-width:46vw;max-height:calc(100dvh - var(--top) - 5.6rem);z-index:6;transform:translateX(-115%) rotate(-1deg)}
@@ -50,7 +56,8 @@ q{quotes:"“" "”"}
 .leaf .body{overflow:auto;overscroll-behavior:contain;padding:1.35rem 1.5rem .5rem;min-height:0;scrollbar-width:thin;scrollbar-color:#6a53417a #0000;overflow-wrap:anywhere}
 .leaf .body>*+*{margin-top:.75rem}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.45rem .6rem;margin:0 1.5rem;padding-top:.45rem;border-top:2px dotted #0000}
-.leaf.more .foot{border-top-color:#2b1c1577}
+.leaf.more .foot{border-top-color:#2b1c1577;position:relative}
+.leaf.more .foot::before{content:'more';position:absolute;right:0;top:-.86rem;padding:0 .15rem 0 .5rem;background:#eddfbd;font-size:1rem;line-height:1.3;font-style:italic;color:var(--ink2);pointer-events:none}
 .leaf.more .body{-webkit-mask:linear-gradient(#000 calc(100% - 26px),#0004);mask:linear-gradient(#000 calc(100% - 26px),#0004)}
 .act{display:flex;align-items:center;justify-content:center;gap:.35rem;min-height:50px;padding:.55rem 1.4rem .5rem;font:400 1.125rem/1.1 var(--wood);color:#fff6e2;text-align:center;
   background:radial-gradient(circle at 0 50%,#0000 6px,var(--red) 6.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 6px,var(--red) 6.5px) right/51% 100% no-repeat}
@@ -147,7 +154,7 @@ q{unicode-bidi:isolate}
 .act:hover svg{transform:translateY(-3px) rotate(-5deg)}
 .act:active svg{transform:scale(.93)}
 .cried{padding-right:4.6rem;min-height:5rem}
-.stamped{position:absolute;right:1rem;bottom:1rem;width:5.6rem;height:5.6rem;filter:drop-shadow(0 3px 3px #3a0a0666);animation:thump .5s .25s cubic-bezier(.5,0,.9,.4) both}
+.stamped{position:absolute;right:1rem;bottom:1rem;width:5.6rem;height:5.6rem;filter:drop-shadow(0 3px 3px #3a0a0666);animation:thump .5s .73s cubic-bezier(.5,0,.9,.4) both}
 .stamped svg{width:100%;height:100%}
 @keyframes thump{from{transform:translateY(-40px) scale(2.6) rotate(18deg);opacity:0}70%{transform:scale(.94) rotate(-4deg);opacity:1}to{transform:rotate(-4deg)}}
 
@@ -220,6 +227,14 @@ button.ring:after{content:"";position:absolute;inset:-.6rem}
 #residents li button:hover b{color:var(--red)}
 #residents :focus-visible{outline-offset:-3px}
 
+/* ---- live Claude, under a reading ---- */
+.larger{border-top:3px double var(--rule);padding-top:.55rem;font-size:1.06rem;line-height:1.35}
+.larger>p{font-style:italic;color:var(--ink2)}
+.larger>i{color:var(--ink2)}
+.claude-slip{background:#fffaf0;border:1px solid var(--ink);padding:.6rem .8rem .35rem;transform:rotate(-.4deg);box-shadow:0 2px 4px #0003}
+.claude-slip h3{font-size:1rem;font-style:italic;color:var(--red2)}
+.claude-slip .his{font-weight:700;font-size:1.19rem;line-height:1.25;margin-top:.2rem}
+
 /* ---- the week playing ---- */
 #strip{position:fixed;left:var(--left);bottom:var(--foot);z-index:3;display:flex;background:var(--paper);box-shadow:0 2px 3px #0005,0 8px 14px #0004}
 #strip ol{display:flex;padding:0 .4rem}
@@ -238,18 +253,23 @@ button.ring:after{content:"";position:absolute;inset:-.6rem}
 #caption{position:fixed;left:50%;bottom:calc(var(--foot) + 4.4rem);transform:translateX(-50%);z-index:7;max-width:80vw;padding:.4rem .9rem;background:var(--ink);color:var(--paper);font-size:1.06rem;font-style:italic;text-align:center}
 
 /* ---- phones, upright: the paper lies along the bottom ---- */
+/* the paper is the picture of its own noises, and a caption would lie across its headline or its verdict */
+body:has(.pv:not([hidden])) #caption{display:none}
 @media (max-width:760px) and (orientation:portrait){
   :root{--left:max(8px,env(safe-area-inset-left));--top:max(8px,env(safe-area-inset-top));--foot:max(8px,env(safe-area-inset-bottom))}
   #bill{right:8px;flex-wrap:wrap}
   #bill>*{flex:1 0 auto;padding:.35rem .55rem .3rem}
   #bill .folk{flex:0 0 48px;padding:0;justify-content:center}
+  #ui[data-more] :is(.way-residents,.way-book){display:none}
   #bill .folk span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .leaf.main,.leaf.case,.leaf.side{left:8px;right:8px;top:auto;bottom:var(--foot);width:auto;max-width:none;transform:translateY(120%)}
   .leaf.main.down,.leaf.case.down,.leaf.side.down{transform:none}
   .leaf.main,.leaf.side{max-height:min(27.5rem,76dvh)}
-  .leaf.main[data-screen=reading],.leaf.main[data-screen=change],.leaf.case{max-height:min(30rem,64dvh)}
-  .leaf.sunday{max-height:min(32rem,76dvh)}
-  [data-screen=writing] .force{display:none}
+  .leaf.main[data-screen=reading],.leaf.main[data-screen=change],.leaf.case{max-height:min(34rem,66dvh)}
+  .leaf.sunday{max-height:min(38rem,76dvh)}
+  /* the stamp and the question share a line, and the red action has the next one to itself */
+  .foot:has(.asks-back) .act{order:1;flex-basis:100%}
+  [data-screen=writing] .force,.idle .wide{display:none}
   .leaf .body{padding:.9rem min(1.1rem,20px) .4rem}
   .leaf .body>*+*{margin-top:.55rem}
   .foot{margin:0 min(1.1rem,20px);padding-top:.35rem}

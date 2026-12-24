@@ -13,7 +13,8 @@ const GAG_IDS = /GAG_IDS = \[([^\]]*)/.exec(GAGS)[1].match(/[a-z][a-z ]+/g);
 const terms = [
   play({ code: 1234, laws: ['Stop paying for rats.', 'No noise after eight at night. Fine: 100 shillings.', 'Every house must own a bucket.'] }),
   play({ code: 2210, laws: ['Stop paying. Every house must keep a cat.', 'No tavern may open after eight at night.', 'Pay one shilling for every rat.', 'Nobody may sell cake.'] }),
-  play({ code: 4021, laws: ['Nobody may keep rats.', null, 'Nobody may keep more than one cat.'] })];
+  play({ code: 4021, laws: ['Nobody may keep rats.', null, 'Nobody may keep more than one cat.'] }),
+  play({ code: 1234, laws: ['Everyone must dance on Tuesdays.'] })];
 const each = (f) => { for (const { log, weeks } of terms) for (const w of weeks) f(w.result, w.sunday, log, w); };
 const cards = (r) => r.stops.flatMap((s) => [s.card.who, s.card.did, s.card.up, s.card.paidBy]).filter(Boolean);
 const words = (text) => text.split(/\s+/).length, time = (s) => s.day * 12 + s.slot;
@@ -84,3 +85,22 @@ test('the same week always gives the same stops, and a dodge seen before gives w
 test('faults that were found by reading: nobody makes a fish, and two hens are too few, not none', () => {
   const { weeks } = play({ code: 7450, laws: ['Nobody may fish.', 'Every house must keep two hens.'] }), text = JSON.stringify(weeks.map((w) => w.result.stops.map((s) => s.card.did.text)));
   assert.doesNotMatch(text, /making fish|having no hen/); assert.ok(weeks.every((w) => !/, moved the business to the boundary/.test(w.sunday.got?.text ?? ''))); });
+
+const refsOf = (log, c) => [...new Set(c.refs.map((r) => log.get(r)?.law).filter(Boolean))];
+test('the law sealed this week is on the first or the second stop, and Sunday\'s "What you got" is about it', () => {
+  let n = 0;
+  each((r, sun, log, w) => { if (!w.sheet || sun.plain) return; n++;
+    const all = log.list('LAW', { d: r.days }).filter((e) => e.typed && e.op !== 'expire'), begun = all.filter((e) => e.op === 'start');
+    const mine = (begun.length ? begun : all).map((e) => e.law), at = r.stops.findIndex((s) => mine.includes(s.law));
+    assert.ok(at === 0 || at === 1, `${w.sheet.typed}: ${r.stops.map((s) => s.dodge)}`);
+    assert.ok(refsOf(log, sun.got).every((l) => mine.includes(l)), `${w.sheet.typed} => ${sun.got.text}`); });
+  assert.ok(n >= 9, `only ${n} weeks were looked at`); });
+
+test('a custom is told, in the words of the player: everyone must dance on Tuesdays', () => {
+  const [{ result: r, sunday: sun }] = terms[3].weeks, own = r.stops.filter((s) => s.card.words.text === 'Everyone must dance on Tuesdays.');
+  assert.ok(own.some((s) => /^Did (not )?dance /.test(s.card.did.text)), own.map((s) => s.card.did.text).join()); assert.match(sun.got.text, /did dance/); });
+
+test('a card about the last day of an old law says so first, and a week without a new law names the old one', () => {
+  let n = 0; each((r, sun, log, w) => { for (const s of r.stops) if (s.change || s.dodge.startsWith('ended')) { n++; assert.match(s.card.did.text, /^(The old law (ended|changed)|No law now|New words)\. /); }
+    if (!w.sheet && refsOf(log, sun.got).length) assert.match(sun.got.text, /^(“.+” still stands|An older law still stands|The old law ended)\. /); });
+  assert.ok(n >= 2); });

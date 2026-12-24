@@ -5,11 +5,13 @@ import { drive } from './game.js';
 
 /** The numbers the gates read. The controller counts what it leaves out; main.js adds times and frames. */
 export function createStats(tier) {
-  const own = { tier, times: {}, frames: 0, faults: [] }; let game = null, stage = null, errors = 0;
+  const own = { tier, times: {}, frames: 0, faults: [], asides: [] }; let game = null, stage = null, errors = 0;
   return Object.defineProperties(own, {
     watch: { value: (g, s) => { game = g ?? game; stage = s ?? stage; } },
     slip: { value: (why) => { errors++; if (own.faults.length < 40) own.faults.push(String(why?.stack ?? why).split('\n').slice(0,
       2).join(' ').replaceAll(location.origin, '')); } },
+    // worth knowing, and no fault of ours: Claude was busy, the voice was refused
+    aside: { value: (why) => { if (own.asides.length < 40) own.asides.push(String(why).slice(0, 200)); } },
     mark: { value: (name, at = performance.now()) => { own.times[name] ??= Math.round(at); } },
     calls: { enumerable: true, get: () => stage?.stats?.calls ?? 0 },
     stage: { enumerable: true, get: () => stage?.stats ?? null },
@@ -27,7 +29,7 @@ export function install({ game, host, clock, stage, director }) {
   window.__game = Object.freeze({
     get state() { return game.state; }, get log() { return game.log; }, get weeks() { return game.weeks; }, get stage() { return stage(); },
     do: (action) => game.do(action),
-    seed: async (code) => { await game.begin({ code }); return settled(); },
+    seed: async (code) => { await game.begin({ code, film: false }); return settled(); },
     time: Object.freeze({ pause: () => { clock.paused = true; }, resume: () => { clock.paused = false; },
       rate: (x) => { clock.rate = Math.max(0, Number(x) || 0); }, step: (ms) => clock.step(ms), to: (slot) => clock.to(slot) }),
     sim: (what) => (typeof what === 'object' && what ? host.send('about', what) : host.send('debug', { what })),

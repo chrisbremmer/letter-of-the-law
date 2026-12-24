@@ -77,6 +77,7 @@ const holds = ({ q, op, value }, log) => { const got = log.ask(q);
 const answers = ({ q, value }, log) => {
   if (!q) return false;
   const got = log.ask(q);
+  if (q.get === 'person' && q.of === 'age') return got !== null && close(got, value);
   if (q.get === 'person') return q.where.who === value && (got !== null || value < 0 || value > 226);
   if (q.get === 'place') return q.where.spot === value && got !== null;
   return got !== null && close(got, value); };
@@ -162,11 +163,22 @@ export function binder(log, { law = null, days = null, speech = false } = {}) {
     each: (k, where, make) => all(k, where).map(make).filter((x) => x && (x.when ?? []).every((w) => holds(w, log))),
     /** A checked claim, or null when it cannot be said. frame as in claim(). */
     make(lineId, { fills = {}, when = [], refs = [], people = [] }, frame) {
+      if (lineId === 'card.paid' && law && !reached(c, law, fills.n?.form?.unit === 'hour')) return null;
       if (Object.values(fills).some((f) => !f || f.text === null) || !when.every((w) => holds(w, log))) return null;
       const made = claim(lineId, fills, when, refs, frame, people); if (tooLong(made)) return null;
       const { ok, bad } = check(made, log); if (ok) return made;
       failed.n++; failed.last = { line: lineId, bad }; return null; } };
   return c;
+}
+/**
+ * Could this law have cost a street that? Two runs of one week differ by chance as well, so the difference alone is no proof: a law about
+ * buckets does not keep Cod Row awake. Sleep: the law speaks of hours, shops or noise, or it got people out of bed. Money: it moved some.
+ */
+const HOURS = new Set(['open', 'operate', 'work', 'sleep', 'idle', 'noise', 'attend']);
+function reached({ week, ask }, law, sleep) {
+  const n = (k, where = {}) => ask({ k, where: { law: law.id, ...(week && { d: week }), ...where }, get: 'count' });
+  if (sleep) return law.laws.some((l) => l.when || l.on.verb.some((v) => HOURS.has(v))) || n('WHY', { instead: 'sleep' }) >= 10;
+  return ['FINE', 'TAX', 'CLAIM', 'WHY'].some((k) => n(k) > 0);
 }
 /** The query for a law's first words. A law that was amended keeps them; the change has words of its own. */
 function typedQuery(log, law) {
@@ -199,7 +211,10 @@ empty:found no # to buy|nightrun:moved # by night|front:put the shop in another 
 evict:turned somebody out|rough:slept outdoors|shelter:said nothing|quit:left a job|underpay:paid short|let:let a room
 share:shared a house|import:brought # in|burnt:lost a home to fire|brawl:got into a brawl|vacate:shut a room|jail:was locked up
 soup:was fed by the town|parcel:sent # in small loads|ruin:went out of business|keep:kept #|stay:stayed|say nothing:said nothing
-pay:paid the usual wage|open:kept the usual hours`
+pay:paid the usual wage|open:kept the usual hours|attend:turned up|refrain:left it alone|custom:did it|light:lit a lamp
+clean:cleaned up|repair:mended something|build:built something|dump:threw out rubbish|feed:fed the animals|wear:dressed for it
+show:showed it|teach:taught somebody|beg:begged|gamble:gambled|insult:insulted somebody|gossip:gossiped|pray:prayed
+petition:handed in a petition|fight:got into a fight|carry:carried it`
   .split(/[|\n]/).map((x) => x.split(':')));
 export const did = (act, good) => (DID[act] ?? String(act ?? '')).replace('#', good ? goodName(good) : 'things');
 const CHANGED = { start: 'began', amend: 'was changed', repeal: 'was struck out', suspend: 'was set aside', resume: 'was taken up again',

@@ -252,7 +252,9 @@ export function mount(root, game, stage, { still } = {}) {
     acts.replaceChildren(h('div', 'pv-ticket', h('div', 'pv-send', send, share), say, words,
       h('div', 'pv-links', go('Same town again', again('same')), go('New town', again('new')),
         state.ending?.how === 'resigned' ? null : go('Ten weeks', again('ten')),
-        go('How Claude built this', () => game.do({ do: 'open', panel: 'built' }))),
+        go('How Claude built this', () => game.do({ do: 'open', panel: 'built' })),
+        // the page lies over the playbill, and this is the way to sound and text size
+        go('Menu', () => game.do({ do: 'open', panel: 'menu' }))),
       h('p', 'pv-tip', 'Tap any line of the paper to see its record. The statute book is overleaf.')));
   }
 

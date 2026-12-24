@@ -126,7 +126,7 @@ const HATS = {
   scarf: (c) => `<path fill="${c}" d="M14 40C10 20 18 9 32 9s22 11 18 31c-3-3-3-9-4-12-3-6-8-8-14-8s-11 2-14 8c-1 3-1 9-4 12z"/>`,
   sou: () => '<path fill="#e3a51f" d="M18 20C17 10 24 6 32 6s15 4 14 14z"/><path fill="#e3a51f" d="M7 27c4-8 14-9 25-9s21 1 25 9c-14-4-36-4-50 0z"/>',
   beret: (c) => `<path fill="${c}" d="M12 20C11 11 23 8 34 8s19 3 18 8c-1 7-38 11-40 4z"/><path fill="none" d="M34 8l1-3"/>` };
-const MOUTHS = { calm: 'M27 40c3 2.5 7 2.5 10 0', glee: 'M25 38.5c2 6 12 6 14 0z', cross: 'M27 42c3-3 7-3 10 0',
+const MOUTHS = { calm: 'M27 40c3 2.5 7 2.5 10 0', glee: 'M24 39c2 8.6 14 8.6 16 0z', cross: 'M27 42c3-3 7-3 10 0',
     worry: 'M26 41c2-2 3 1 6-1s4 1 6-1', sly: 'M27 40c4 2 8 1 11-2', dull: 'M28 41h8', proud: 'M27 40c4 2 8 1 10-1' };
 const BROWS = { calm: 'M21 24c2-1.5 6-1.5 8 0M35 24c2-1.5 6-1.5 8 0', glee: 'M21 23c2-3 6-3 8 0M35 23c2-3 6-3 8 0',
     cross: 'M21 22l8 4M43 22l-8 4', worry: 'M21 25l8-4M43 25l-8-4', sly: 'M21 24l8 2M35 23c2-2 6-2 8-1',
@@ -151,7 +151,8 @@ export function bust(id, face) {
     ${l.shawl ? el('M7 62c4-12 13-16 25-16s21 4 25 16c-10-4-18-4-25 4-7-8-15-8-25-4z', CLOTH[l.shawl]) : ''}${l.ruff ? el('M18 47c2-3 5-1 7-2s5 0 7 0 5-1 7 0 5-1 7 2-2 6-5 5-6 2-9 2-6-1-9-2-7-2-5-5z', '#fbf4e4') : ''}
     <ellipse cx="32" cy="31" rx="16" ry="16.5" fill="${skin}"/><g stroke="none" fill="#d9583f" opacity=".32"><circle cx="21.5" cy="37" r="3.4"/><circle cx="42.5" cy="37" r="3.4"/></g>
     ${l.scarf ? el('M19 45c8 5 18 5 26 0l2 6c-9 6-21 6-30 0z', CLOTH[l.scarf]) : ''}${l.beard ? el(l.beard === 'goat' ? 'M27 44c3 2 7 2 10 0 0 5-2 9-5 10-3-1-5-5-5-10z' : l.beard === 'mutton' ? 'M16 30c-1 9 1 15 8 17 1-4-1-8-4-10zM48 30c1 9-1 15-8 17-1-4 1-8 4-10z' : 'M16 31c-1 13 5 23 16 23s17-10 16-23c-3 5-5 6-9 6h-14c-4 0-6-1-9-6z', hair) : ''}
-    ${eye(25)}${eye(39)}<path fill="none" stroke-width="2.2" stroke="${l.hair > 0x8c0000 ? '#4a3626' : INK}" d="${BROWS[m]}"/><path fill="${m === 'glee' ? '#7d1c14' : 'none'}" stroke-width="1.7" d="${MOUTHS[m]}"/>
+    ${eye(25)}${eye(39)}<path fill="none" stroke-width="2.2" stroke="${l.hair > 0x8c0000 ? '#4a3626' : INK}" d="${BROWS[m]}"/><path fill="${m === 'glee' ? '#c4473a' : 'none'}" stroke-width="1.5" d="${MOUTHS[m]}"/>${m === 'glee'
+      ? '<path fill="#fffaf0" stroke="none" d="M25.6 39.8h12.8c-.5 1.4-1.2 2.2-2.1 2.8h-8.6c-.9-.6-1.6-1.4-2.1-2.8z"/>' : ''}
     <path fill="${l.nose === 'long' ? 'none' : skin}" d="${nose}"/>${l.tache ? el('M32 37.5c-3-2-8-1-10 3 4 1 7 1 10-1 3 2 6 2 10 1-2-4-7-5-10-3z', hair) : ''}${l.specs ? '<g fill="none" stroke-width="1.5"><circle cx="25" cy="30" r="5.6"/><circle cx="39" cy="30" r="5.6"/><path d="M30.6 29.5h2.8"/></g>' : ''}
     ${el(l.style === 'bald' ? HEAD.bald : HEAD.short, hair)}${HATS[l.hat]?.(CLOTH[l.hatc] ?? CLOTH.navy, CLOTH[l.band] ?? CLOTH.cream) ?? ''}</g>`,
         '0 0 64 64');
@@ -187,7 +188,8 @@ const DOING = { sleep: 'asleep', idle: 'at leisure', work: 'at work', buy: 'buyi
       home: 'going home', rough: 'sleeping out of doors', jail: 'in the lock-up', brawl: 'in a fight', register: 'registering a trade' };
 
 // ---- the module ----------------------------------------------------------------------------------------------------
-export function mount(root, game, stage) {
+/** thread: the one from show/thread.js, or a function that gives it. Where a chain can be shown, the card asks its first question. */
+export function mount(root, game, stage, { thread = () => null } = {}) {
   const rail = h('nav', { id: 'rail', 'aria-label': 'People you have caught out', hidden: true }); root.append(rail);
   const card = leaf(root, stage, { cls: 'case' }), side = leaf(root, stage, { cls: 'side', back: true });
   let shown = null, open = null, railed = '';
@@ -198,7 +200,9 @@ export function mount(root, game, stage) {
         law = lawOf(state, stop.law);
     const offered = law?.toWit && w.text === law.toWit, last = state.stop + 1 >= state.stops.length, stamp = ['inventor', 'spread',
         'oddity'].includes(stop.kind) || !stop.legal;
-    const [name, role] = who.text.split(/, (.*)/s);
+    const whose = offered ? 'The clerk’s words' : law?.via === 'inherited' ? 'The old law' : law?.via === 'crown' ? 'The Crown’s words'
+      : 'Your words';
+    const [name, role] = who.text.split(/, (.*)/s), chain = thread()?.offer(stop);
     card.el.classList.toggle('still', reduced());
     card.down({ label: `Case: ${who.text}`, body: [
       h('header', { class: 'who' }, h('button', { class: 'face', 'aria-label': `About ${nameOf(id)}`, onclick: () => game.do({ do: 'open',
@@ -206,14 +210,15 @@ export function mount(root, game, stage) {
         h('h2', {}, h('b', {}, name), role && h('i', {}, role))),
       stop.spreadCount?.length ? h('p', { class: 'flips', 'aria-label': `First ${stop.spreadCount.join(', then ')}` },
           stop.spreadCount.map((n, i) => h('b', { style: `--i:${i}` }, String(n)))) : null,
-      h('dl', { class: 'facts' }, line(offered ? 'The clerk’s words, your seal' : 'Your words', h('q',
+      h('dl', { class: 'facts' }, line(offered ? 'The clerk’s words, your seal' : whose, h('q',
           { class: w.text.length > 90 ? 'long' : null }, words(stop, game)),
           w.omitted && h('em', { class: 'missing' }, `did not say ${w.omitted}`)),
         line(many ? 'What they did' : `What ${pronouns(id).he} did`, proof(did, game)), h('div', { class: up && paidBy ? 'pair' : 'solo' },
             line('Up', proof(up, game)), line('Paid for by', proof(paidBy, game))))],
     foot: [stamp ? h('p', { class: `stamp ${stop.legal ? '' : 'against'}` }, stop.legal ? 'Perfectly legal' : 'Against the law') : h('span',
-        {}), act(last ? 'On to Sunday' : 'And then?', () => game.do({ do: 'next' }))] });
-    say(`${who.text}.`, `${offered ? 'The clerk’s words' : 'Your words'}: ${w.text}`, w.omitted && `It did not say ${w.omitted}.`, did.text,
+        {}), act(last ? 'On to Sunday' : 'And then?', () => game.do({ do: 'next' })),
+        chain ? link(chain.ask, () => thread()?.open(stop), { class: 'link asks-back' }) : null] });
+    say(`${who.text}.`, `${whose}: ${w.text}`, w.omitted && `It did not say ${w.omitted}.`, did.text,
         up && `Up: ${up.text}.`, paidBy && `Paid for by: ${paidBy.text}.`, stamp && (stop.legal ? 'Perfectly legal.' : 'Against the law.'));
   }
 

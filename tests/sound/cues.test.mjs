@@ -58,9 +58,9 @@ test('an arrest in view is a fine; one elsewhere is not', async () => {
   let T = await toEnd(await sealed(await open({ change: (w) => cue(w, 8) }))); assert.equal(T.names().filter((n) => n === 'fine').length, 1); T.off();
   T = await toEnd(await sealed(await open({ change: (w) => cue(w, 14) }))); assert.equal(T.first('fine'), undefined);
 });
-for (const [how, last] of [['survived', 'win'], ['bankrupt', 'loss'], ['resigned', 'newspaper']]) test(`the end, ${how}: the press, then the verdict, neither cut short`, async () => {
+for (const [how, last] of [['survived', 'win'], ['bankrupt', 'loss'], ['resigned', 'loss']]) test(`the end, ${how}: the press, then the verdict, neither cut short`, async () => {
   const T = await toEnd(await sealed(await open({ ending: how }))); await T.tap('next'); await T.run(300); assert.equal(T.game.state.screen, 'ending'); await T.run(4000); near(T.first('newspaper').t, T.when('ending'), 5, 'the press');
-  assert.equal(T.names().at(-1), last); if (last !== 'newspaper') near(T.first(last).t, T.first('newspaper').t + 3160, 25, last); assert.deepEqual(stacked(T), []);
+  assert.equal(T.names().at(-1), last); near(T.first(last).t, T.first('newspaper').t + 3160, 25, last); assert.deepEqual(stacked(T), []);
 });
 test('letters: paper, or slyness when it is a scheme', async () => {
   const T = await toEnd(await sealed(await open({ letters: [{ kind: 'loan', from: 2, text: 'a', claim: null }, { kind: 'scheme', from: 11, text: 'b', claim: null }] })));

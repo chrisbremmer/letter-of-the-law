@@ -202,7 +202,10 @@ ted4ing4s1illed4ing4s1ouer3nged6rs6s5ster4ker3rn4s0zeros
 const LEX = new Set(), known = new Map();
 /** plain.js hands over every word of its grammar, so that spelling is only ever mended towards a word that can be used. */
 export const learn = (words) => { for (const w of words) if (/^[a-z]+$/.test(w)) LEX.add(w); known.clear(); };
-export const isKnown = (w) => LEX.has(w);
+export const isKnown = (w) => LEX.has(w) || FINE.has(w);
+/** Words that need no mending and that nothing is mended towards: the everyday verbs of habits. */
+const FINE = new Set();
+export const leaveBe = (words) => { for (const w of words) FINE.add(w); known.clear(); };
 export const lexicon = () => [...LEX];
 /** Letters wrong, missing, extra or changed about, up to 3. */
 export function slips(a, b) {
@@ -217,7 +220,7 @@ export function slips(a, b) {
 }
 /** The one word of ours that this is a slip of, or itself. */
 export function mend(w, real = REAL) {
-  if (w.length < 4 || w === 'bred' || LEX.has(w) || real.has(w)) return w; if (known.has(w)) return known.get(w);
+  if (w.length < 4 || w === 'bred' || LEX.has(w) || FINE.has(w) || real.has(w)) return w; if (known.has(w)) return known.get(w);
   let best = 3, hits = []; const most = w.length > 8 ? 2 : 1;
   for (const k of LEX) { if (k.length < 4 || k[0] !== w[0]) continue; const d = slips(w, k); if (w.length === 4 && [...w].sort().join() !== [...k].sort().join()) continue; if (d > most || d > best) continue; if (d < best) hits = []; best = d; hits.push(k); }
   // "shiling" is a slip of shilling and not of shillings: the same length or the plain form wins

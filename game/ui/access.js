@@ -83,7 +83,7 @@ export function leaf(root, stage, { cls = '', back = false } = {}) {
   const el = h('section', { class: `leaf ${cls}`, tabindex: '-1', inert: true }, paper); root.append(el);
   let on = false, from = null, frame = 0;
   tear(paper, ++leaves * 7);
-  const measure = () => { frame = 0; el.classList.toggle('more', body.scrollHeight - body.clientHeight - body.scrollTop > 6); fit(stage); };
+  const measure = () => { frame = 0; el.classList.toggle('more', body.scrollHeight - body.clientHeight - body.scrollTop > 16); fit(stage); };
   const soon = () => { frame ||= requestAnimationFrame(measure); };
   const sizes = new ResizeObserver(soon); sizes.observe(el); sizes.observe(body); body.addEventListener('scroll', soon, { passive: true });
   const holds = () => el.contains(document.activeElement);

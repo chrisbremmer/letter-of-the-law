@@ -8,7 +8,7 @@ import { translate, translateAll, factsOf, keepFacts } from './translate.js';
 import { runs, HAVE } from './features.js';
 import { createPlayback, breadDays } from './playback.js';
 import { guilty, patches as mending } from './guilt.js';
-import { PROLOGUE, problemOf, orderFor, inheritedFor, crisisOf, isFirstTerm } from './problems.js';
+import { PROLOGUE, problemOf, orderFor, inheritedFor, crisisOf, isFirstTerm, isShort } from './problems.js';
 import { hear, letter as herLetter, sell, study, TUESDAY } from './schemes.js';
 import { GOODS, TOWN } from './data.js';
 import { fromShort, changeFromShort, applyChange, validateRule, validateChange } from '../clerk/rules.js';
@@ -19,7 +19,7 @@ import { gift, warningsOf, wordsThen } from './letters.js';
 import { stops as tell } from '../story/stops.js';
 
 /** Changes whenever the same laws could give another town. tests/term/version.mjs says if it is out of date, and writes it. */
-export const SIM_VERSION = '2afc6460';
+export const SIM_VERSION = '30cbe76e';
 const SLOTS = 84, PEN = { chest: 1600, bread: 5 }, WIN = { purse: 0, bread: 2, trust: 40 }, TOLERATED = 46, MISSED = 52, RUNOUT = 25;
 /** What Dorcas lends, and what she takes for it each Monday if there is no law she would rather be let off. The ship: loaves. */
 const LOAN = 600, INTEREST = 40, RELIEF = 600;
@@ -107,7 +107,7 @@ const minus = (a, b) => ({ get: 'minus', a, b });
 export function createTerm({ code, history = [], without = [], trials = true }) {
   if (!Number.isInteger(code) || code < 1000 ||
     code > 9999) throw new Error('createTerm: a town code has four digits, and starts with 1 to 9');
-  const first = isFirstTerm(code), of = first ? 5 : 10, base = first ? 21 : 7, order = orderFor(code);
+  const first = isFirstTerm(code), short = isShort(code), of = short ? 5 : 10, base = first ? 21 : 7, order = orderFor(code);
   const town = makeTown({ seed: first ? PROLOGUE.seed : code, without }), rec = town.rec = createRecords(town, { base });
   const log = createLog(), prologue = [], results = [], sundays = [], pending = [], mended = new Map();
   let book = [], week = 0, now = null, before = null, lived = [], over = null, next = 1, started = false, busy = false;
@@ -280,20 +280,20 @@ export function createTerm({ code, history = [], without = [], trials = true }) 
     return trust >= MISSED ? 'missed' : trust >= TOLERATED ? 'tolerated' : 'survived';
   }
   /**
-   * Sunday evening, when the term goes on. In a first term Dorcas Tull lends once, when the chest is first found empty, and a ship comes
+   * Sunday evening, when the term goes on. In five weeks Dorcas Tull lends once, when the chest is first found empty, and a ship comes
    * once, when a tenth of the town is hungry. Then the letters, for as long as something can still be done about it. stood: the book of
    * the week. Returns the week's log again if anything was added to it.
    */
   function sunday(days, was, stood, sheeted, asker) {
     const at = { d: days[1], s: 11 }, hungry = starving(); mail = []; let slice = null;
-    if (first && !loan && now.purse < 0) {
+    if (short && !loan && now.purse < 0) {
       const l = resented(days); loan = { law: l?.id ?? null, week }; rec.when('dusk'); town.chest(LOAN, 'loan', null, CAST.DORCAS);
         rec.when();
       sundays.at(-1).purse = town.treasury;           // a debt that was paid is no longer one of the two that end a term
      
       const id = rec.loan({ lender: CAST.DORCAS, sum: LOAN, law: loan.law, ...at }); if (l) excuse(l, at); mail.push({ kind: 'loan',
         id }); }
-    if (first && !ship && hungry) {
+    if (short && !ship && hungry) {
       ship = true; town.store[town.names.indexOf('bread')] += RELIEF; rec.larder({ food: 'bread', landed: RELIEF, ...at });
       mail.push({ kind: 'ship', id: rec.ship({ cargo: { bread: RELIEF }, price: 0, sold: 0, buyers: [], soldOutSlot: -1, ...at }) }); }
     if (mail.length) { slice = rec.week(week); log.add(slice); }
@@ -373,7 +373,7 @@ export function createTerm({ code, history = [], without = [], trials = true }) 
   /** The laws whose cards want an UP and a PAID FOR BY: three at most, each with whoever is first on a card because of it. */
   const aside = (cards, stood) => [...new Set(cards.filter((s) => s.law && !s.change).map((s) => s.law))].filter((id) => stood.some((l) =>
     l.id === id && l.laws.length && l.via !== 'crown')).slice(0, 3).map((law) => ({ law, who: cards.find((s) => s.law === law).who }));
-  const unheard = (t) => { for (const r of t.R) t.feel(r, -UNHEARD[first ? 0 : 1], 'unheard'); };
+  const unheard = (t) => { for (const r of t.R) t.feel(r, -UNHEARD[short ? 0 : 1], 'unheard'); };
   /** What was done to the town from outside in that week, for a copy that is to live it: Ottilie's calls, and a Monday without a word. */
   const visits = (w) => { const all = deals.filter((d) => d.week === w), idle = !results.find((r) => r.week === w)?.sheet;
     return (copy, day) => { if (day === 1 && idle) unheard(copy); if (day === TUESDAY + 1) for (const d of all) sell(copy, d); }; };

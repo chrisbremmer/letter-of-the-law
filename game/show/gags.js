@@ -62,40 +62,42 @@ function read(play, log) {
   for (let who = 0; who < P; who++) for (let s = 0; s < SLOTS && home[who] < 0; s++) { const at = play.at[s * P + who];
     if (at >= 0 && at < 256 && play.flags[s * P + who] & 1) home[who] = at; }
   for (const c of play.cues) if (c.act === RELEASE && c.at >= 0 && c.at < 256 && home[c.who] < 0) home[c.who] = c.at;
-  // Ids run on without gaps, so one known event of the week leads to all the others.
-  const week = log.ask({ get: 'term', where: { d: firstDay }, of: 'week' }),
-    some = week === null ? null : log.ask({ k: 'TREASURY', where: { week }, get: 'first', of: 'id' });
-  const take = (e) => {
-    const s = (e.d - firstDay) * 12 + e.s;
-    if (e.k === 'CLAIM' && s >= 0 && e.who >= 0) { if (!claims.has(s)) claims.set(s, []); claims.get(s).push(e); }
-    if (e.k === 'RELEASE') freed.push({ s, who: e.who, good: e.good, n: e.n }); };
-  if (some !== null) for (const step of [-1, 1]) for (let id = step < 0 ? some : some + 1, e;
-    (e = log.get(`E${id}`)) && (e.d >= firstDay - 1 && e.d < firstDay + 7); id += step) take(e);
-  // Animals in the house: the evening counts of this week, and those of the week before for Monday.
-  const bred = new Map(), born = (who, good) => { const key = `${who} ${good}`;
-    if (!bred.has(key)) bred.set(key, log.ask({ k: 'SOURCE', where: { who, good }, get: 'sum', of: 'born' })); return bred.get(key); };
+  const week = log.ask({ get: 'term', where: { d: firstDay }, of: 'week' }), days = [firstDay - 1, firstDay + 6], since = (e) =>
+    (e.d - firstDay) * 12 + e.s;
+  // Only what is handed in at a desk makes a line there: soup is a CLAIM too, and so is the reward for telling on somebody.
+  for (const e of log.list('CLAIM', { d: days, act: 'surrender' })) { const s = since(e); if (s < 0 || !(e.who >= 0)) continue;
+    if (!claims.has(s)) claims.set(s, []); claims.get(s).push(e); }
+  for (const e of log.list('RELEASE', { d: days })) freed.push({ s: since(e), who: e.who, good: e.good, n: e.n });
+  // Animals in the house: the evening counts of this week, and those of the week before for Monday. Births: in order of time.
+  const births = new Map(), born = (who, good, s) => births.get(`${who} ${good}`)?.findLast((e) => since(e) <= s) ?? null;
+  for (const e of log.list('SOURCE', { d: [0, firstDay + 6] })) if (e.born > 0) { const key = `${e.who} ${e.good}`;
+    if (!births.has(key)) births.set(key, []); births.get(key).push(e); }
   if (week !== null) for (const w of [week - 1, week]) for (let i = 0, r; (r = log.get(`HOLD:${w}:${i}`)); i++) {
-    if (r.who < 0 || r.n < 1 || !BEASTS.includes(r.good) || !(born(r.who, r.good) > 0)) continue;
+    if (r.who < 0 || r.n < 1 || !BEASTS.includes(r.good) || !born(r.who, r.good, since(r))) continue;
     const s = (r.d - firstDay) * 12 + r.s; if (s < -12) continue;
     let m = held.find((x) => x.s === s); if (!m) held.push(m = { s, rows: [] }); m.rows.push({ who: r.who, good: r.good, n: r.n }); }
   held.sort((x, y) => x.s - y.s);
-  books.set(play, b = { log, home, claims, held, freed }); return b;
+  books.set(play, b = { log, home, claims, held, freed, born }); return b;
 }
 
 // ---- the four gags of wave 1 ---------------------------------------------------------------------------------------------
+/** Where somebody lives at that hour: people move, and their animals with them. */
+const homeAt = (play, b, who, slot) => { for (let i = slot * play.P + who; i >= 0; i -= play.P) if (play.flags[i] & 1 && play.at[i] >= 0 &&
+  play.at[i] < 256) return play.at[i]; return b.home[who]; };
 /** At least three animals, some of them born there, in one home. They stay until the owner lets them go. */
 function hutches(play, log, slot) {
   const b = read(play, log), m = b.held.findLast((x) => x.s <= slot); if (!m) return [];
   const homes = new Map();
   for (const r of m.rows) {
     let n = r.n; for (const f of b.freed) if (f.who === r.who && f.good === r.good && f.s >= m.s && f.s < slot) n -= f.n;
-    const at = b.home[r.who]; if (n <= 0 || at < 0) continue;
+    const at = homeAt(play, b, r.who, slot); if (n <= 0 || at < 0) continue;
     const key = `${at} ${r.good}`, h = homes.get(key) ?? { at, good: r.good, n: 0, who: [] }; h.n += n; h.who.push(r.who);
     homes.set(key, h); }
   const best = new Map(); for (const h of homes.values()) if (h.n >= 3 && h.n > (best.get(h.at)?.n ?? 0)) best.set(h.at, h);
   return [...best.values()].sort((x, y) => y.n - x.n).map((h) => { const site = siteOf(h.at);
     return { ...h, n: Math.floor(h.n), spot: site === ARCH ? 18 : SITES[site].spot, site,
-      ref: log.ask({ k: 'SOURCE', where: { who: h.who, good: h.good }, get: 'last' }), key: `hutches ${h.at}` }; });
+      ref: `E${h.who.map((w) => b.born(w, h.good, slot)).reduce((x, y) => (y && !(x?.d >= y.d) ? y : x), null).id}`,
+      key: `hutches ${h.at}` }; });
 }
 /** Three or more people who hand something in at one desk within one slot, in the order the clerk took them. */
 function queue(play, log, slot) {
@@ -166,9 +168,21 @@ const thingOf = (good) => THINGS.indexOf(THING[good] ?? good);
 const inTown = (who) => who >= 0 && who < LOCALS, slotIn = (play, e) => (e.d - play.firstDay) * 12 + (e.slot ?? e.s);
 const firmsOf = (play) => play.firms.open.length / SLOTS, placeOf = (play, at, slot) => (at < 0 ? -1 : at < 256 ? siteOf(at) :
   play.firms.site[slot * firmsOf(play) + at - 256] ?? -1);
-/** The decision behind a deed, if the log has one, else the deed itself. */
-const reason = (log, play, who, act, slot, ref) => log.ask({ k: 'WHY', where: { who, act, d: [0, play.firstDay + Math.floor(slot / 12)] },
-  get: 'last' }) ?? ref;
+/**
+ * The decision behind a deed: the latest about this very good that had been made by then, under a law that has not ended since. If the log
+ * has none, the deed speaks for itself.
+ */
+function reason(log, play, who, act, slot, ref, good = null) {
+  const b = read(play, log); if (!b.whys) { b.whys = new Map(); b.ends = new Map(); const until = [0, play.firstDay + 6];
+    for (const e of log.list('WHY', { d: until })) { const key = `${e.who} ${e.act}`; if (!b.whys.has(key)) b.whys.set(key, []);
+      b.whys.get(key).push(e); }
+    for (const e of log.list('LAW', { d: until })) if (e.op === 'repeal' || e.op === 'expire') b.ends.set(e.law, slotIn(play, e)); }
+  const e = b.whys.get(`${who} ${act}`)?.findLast((x) => { const t = slotIn(play, x), end = b.ends.get(x.law);
+    return t <= slot && (!good || !x.good || x.good === good) && !(end > t && end <= slot); });
+  return e ? `E${e.id}` : ref;
+}
+/** A shop, a home, or the open market: whoever has no shop of their own deals there. */
+const MARKET = 36, stallOf = (play, c, slot) => (c.at < 0 && SITES[MARKET].spot === c.spot ? MARKET : placeOf(play, c.at, slot));
 const cuesOf = (play, slot, ...acts) => play.cues.filter((c) => c.slot === slot && acts.includes(c.act));
 
 /** The spot that gives the director a shot of this place: some have none of their own, and the picture would stay on the well. */
@@ -176,16 +190,16 @@ const view = (spot) => ({ 9: 3, 14: 1, 15: 1, 16: 3 })[spot] ?? spot;
 
 /** Something sold under another name: the thing on a drum, and the costume that comes down on it. */
 function signboard(play, log, slot) {
-  const out = []; for (const c of cuesOf(play, slot, A.relabel)) {
-    const e = log.get(c.ref), site = placeOf(play, c.at, slot), what = thingOf(e?.made);
+  const out = []; let sold = null; for (const c of cuesOf(play, slot, A.relabel)) {
+    const e = log.get(c.ref), site = stallOf(play, c, slot), what = thingOf(e?.made);
     if (e?.k !== 'SALE' || e.made === e.named || DATA.GOODS[e.made]?.service || site < 0 || what < 0 || out.some((f) =>
-      f.site === site)) continue;
-    const buyers = [...new Set(log.list('SALE', { d: e.d, slot: e.slot, seller: c.who, made: e.made, named: e.named }).map((s) =>
-      s.buyer))];
+      f.site === site && site !== MARKET)) continue;
+    sold ??= log.list('SALE', { d: e.d, slot: e.slot });                          // the counters of two hours are read once, not per shop
+    const buyers = [...new Set(sold.filter((s) => s.seller === c.who && s.made === e.made && s.named === e.named).map((s) => s.buyer))];
     out.push({ spot: view(SITES[site]?.spot), at: c.at, site, who: [c.who, ...buyers.filter(inTown).slice(0, 2)], n: c.n, good: e.made,
       named: e.named,
-      b: what + 32 * (e.named === 'cake' ? 0 : e.named === 'bread' ? 2 : 1), ref: reason(log, play, c.who, 'relabel', slot, c.ref),
-      key: `sign ${site}` }); }
+      b: what + 32 * (e.named === 'cake' ? 0 : e.named === 'bread' ? 2 : 1), ref: reason(log, play, c.who, 'relabel', slot, c.ref, e.made),
+      key: `sign ${site}${site === MARKET ? ` ${c.who}` : ''}` }); }
   return out;
 }
 /** More people at home than there are beds, all at the windows. Only those the record has indoors at that hour are counted. */
@@ -214,7 +228,7 @@ function barrows(play, log, slot) {
     b.loads.push({ from: c.slot, till: end ? end[0] : c.slot, spot: view(c.spot), at: c.at, site: DATA.GOODS[good]?.food ||
       BEASTS.includes(good) ? GRANARY :
       COURT, who: [c.who], n: c.n, good, b: c.who + 256 * thingOf(good), ref: end ? `E${end[1].id}` : reason(log, play, c.who, 'resell',
-        c.slot, c.ref),
+        c.slot, c.ref, good),
       claims: claims.map((x) => x[0]), key: `barrow ${c.who} ${c.slot}` }); } }
   return b.loads.filter((l) => l.from <= slot && slot <= l.till);
 }
@@ -223,6 +237,11 @@ function books2(play, log, op) {
   const b = read(play, log); b.firms ??= log.list('FIRM', { d: [0, play.firstDay + 6] }); const on = new Map();
   return (slot) => { on.clear(); for (const e of b.firms) { if (slotIn(play, e) > slot) break; if (e.op === op) on.set(e.firm, e);
     else if (e.op === 'back' || e.op === 'ruin' || e.op === 'front') on.delete(e.firm); } return [...on.values()]; };
+}
+/** Who runs a firm, by the latest record that says so, or -1. */
+function keeper(play, log, firm, slot) {
+  const b = read(play, log); b.firms ??= log.list('FIRM', { d: [0, play.firstDay + 6] });
+  return b.firms.findLast((e) => e.firm === firm && e.purse >= 0 && slotIn(play, e) <= slot)?.purse ?? -1;
 }
 /** While the shop is open and the one who takes the money is really there. */
 const keeping = (play, e, slot) => slotIn(play, e) === slot || play.firms.open[slot * firmsOf(play) + e.firm] &&
@@ -245,12 +264,12 @@ function chalk(play, log, slot) {
 }
 /** A sale nobody is to know of. The one who sells is in the barrel. */
 function back(play, log, slot) {
-  const out = []; for (const c of cuesOf(play, slot, A.covert)) { const e = log.get(c.ref), site = placeOf(play, c.at, slot),
+  const out = []; for (const c of cuesOf(play, slot, A.covert)) { const e = log.get(c.ref), site = stallOf(play, c, slot),
     what = thingOf(e?.made);
     if (e?.k !== 'SALE' || !e.covert || !inTown(c.who) || !inTown(c.other) || site < 0 || site > 49 || what < 0) continue;
     out.push({ spot: view(SITES[site]?.spot), at: c.at, site, who: [c.who, c.other], n: c.n, good: e.made, b: what, ref: reason(log, play,
-      c.who, 'covert', slot, c.ref),
-      key: `back ${site}` }); }
+      c.who, 'covert', slot, c.ref, e.made),
+      key: `back ${site}${site === MARKET ? ` ${c.who}` : ''}` }); }
   return out;
 }
 /** A firm that moves house: the sign, the front of the shop, and everybody who works there with a piece of it. */
@@ -271,22 +290,22 @@ function procession(play, log, slot) {
 function round(play, log, slot) {
   const out = [], done = new Set(), deals = cuesOf(play, slot, A.circle).map((c) => ({ c, e: log.get(c.ref) })),
     day = play.firstDay + Math.floor(slot / 12);
-  for (const { c, e } of deals) { const [a, b, good] = [c.who, c.other, e?.made ?? e?.good]; if (!inTown(a) || !inTown(b) ||
-    done.has(b * 999 + a) || thingOf(good) < 0) continue;
+  let items = null; for (const { c, e } of deals) { const [a, b, good] = [c.who, c.other, e?.made ?? e?.good];
+    if (!inTown(a) || !inTown(b) || done.has(b * 999 + a) || thingOf(good) < 0) continue;
     if (!deals.some((x) => x.c.who === b && x.c.other === a && (x.e?.made ?? x.e?.good) === good)) continue; done.add(a * 999 + b);
-    const site = siteOf(c.at); if (site < 0 || !SITES[site].house) continue; const item = log.list('ITEM', { d: day, good }).find((i) =>
-      i.holders?.filter((h) =>
+    const site = siteOf(c.at); if (site < 0 || !SITES[site].house) continue; items ??= log.list('ITEM', { d: day });
+    const item = items.find((i) => i.good === good && i.holders?.filter((h) =>
       h.who === a || h.who === b).length >= 3);
     out.push({ spot: view(SITES[site]?.spot), at: c.at, site, who: [a, b], n: c.n, good, b: thingOf(good),
-      ref: item ? `E${item.id}` : reason(log, play, a, 'circle', slot, c.ref),
+      ref: item ? `E${item.id}` : reason(log, play, a, 'circle', slot, c.ref, good),
       key: `round ${site}` }); }
   return out.filter((f, i, l) => l.findIndex((x) => x.site === f.site) === i);
 }
 function swap(play, log, slot) {
-  const out = []; for (const c of cuesOf(play, slot, A.swap)) { const e = log.get(c.ref), site = placeOf(play, c.at, slot);
+  const out = []; for (const c of cuesOf(play, slot, A.swap)) { const e = log.get(c.ref), site = stallOf(play, c, slot);
     if (e?.k !== 'SWAP' || !inTown(e.a) || !inTown(e.b) || site < 0 || site > 49 || thingOf(e.gaveGood) < 0) continue;
     out.push({ spot: view(SITES[site]?.spot), at: c.at, site, who: [e.a, e.b], n: e.gaveN, good: e.gaveGood, b: thingOf(e.gaveGood),
-      ref: c.ref, key: `swap ${site}` }); }
+      ref: c.ref, key: `swap ${site}${site === MARKET ? ` ${c.who}` : ''}` }); }
   return out;
 }
 /** Three or more who swear to something that never happened, in one slot at one desk. */
@@ -308,8 +327,9 @@ function dawn(play, log, slot) {
     if (e.d !== d || !(e.mask & ~e.usual & 1 << h)) continue; const site = play.firms.site[slot * n + e.firm];
       if (!TAVERNS.includes(site)) continue;
     const who = []; for (let w = 0; w < LOCALS; w++) if (play.at[slot * play.P + w] === 256 + e.firm) who.push(w);
-    const owner = log.ask({ k: 'WHY', where: { act: 'shift', who, d: [0, d] }, get: 'last' }); if (!owner || who.length < 2) continue;
-      const boss = log.get(owner).who;
+    // it was the keeper's own choice: another keeper may be here for a drink
+    const purse = keeper(play, log, e.firm, slot), boss = who.find((w) => (purse < 0 || w === purse) && reason(log, play, w, 'shift', slot,
+      null)); if (boss === undefined || who.length < 2) continue; const owner = reason(log, play, boss, 'shift', slot, null);
     out.push({ spot: view(SITES[site]?.spot), at: 256 + e.firm, site, who: [boss, ...who.filter((w) => w !== boss)], n: who.length,
       good: null, b: 0, ref: owner, key: `dawn ${site}` }); }
   return out.sort((x, y) => y.n - x.n);
@@ -472,7 +492,7 @@ const one = (all) => (play, log, slot) => all(play, log, slot)[0] ?? null;
  * everything: one door has one gag, and one person is in one of them.
  * stays: stands as long as there is a cause, slot after slot. secs: once through, for those that go round and round. most: how many at
  * once, and
- * on a phone. fast: worth showing while the clock races.
+ * on a phone. fast: worth showing while the clock races. beside: stands nowhere near a door. high: at a door, but above every awning.
  */
 const gag = (all, frame, needs, o = {}) => ({ from: one(all), all, frame, needs, ...o });
 export const GAGS = {
@@ -481,7 +501,7 @@ export const GAGS = {
   'single file': gag(single, fileFrame, ['RELEASE']),
   lend: gag(lend, lendFrame, ['lend cues']),
   signboard: gag(signboard, PLAY.signboard, ['SALE'], { stays: true, secs: 6.5, most: [3, 2] }),
-  faces: gag(faces, () => true, ['HOUSE'], { stays: true, secs: 1.6, once: true, most: [2, 1], fast: true, beside: true }),
+  faces: gag(faces, () => true, ['HOUSE'], { stays: true, secs: 1.6, once: true, most: [2, 1], fast: true, high: true }),
   barrows: gag(barrows, PLAY.barrows, ['SALE', 'CLAIM'], { stays: true, secs: 6, most: [3, 2], fast: true, beside: true }),
   'new name': gag(name, PLAY.name, ['FIRM'], { stays: true, secs: 7, most: [2, 1] }),
   'chalk line': gag(chalk, PLAY.chalk, ['FIRM'], { stays: true, secs: 4.4, most: [1, 1] }),
@@ -492,7 +512,7 @@ export const GAGS = {
   'pointing queue': gag(pointing, PLAY.pointing, ['REPORT'], { stays: true, secs: 6, most: [1, 1] }),
   'dawn lamps': gag(dawn, PLAY.dawn, ['HOURS', 'WHY'], { stays: true, secs: 4, most: [1, 1] }),
   'dark lanterns': gag(dark, PLAY.dark, ['LANDING', 'SALE'], { stays: true, secs: 11, once: true, most: [1, 1], beside: true }),
-  'in and out': gag(inout, PLAY.inout, ['JOB'], { stays: true, secs: 5.4, most: [1, 1] }) };
+  'in and out': gag(inout, PLAY.inout, ['JOB'], { stays: true, shut: [17], secs: 5.4, most: [1, 1] }) };
 /** Who gets the door when two want it: the ones that make most people laugh first. */
 const ORDER = ['signboard', 'round and round', 'procession', 'new name', 'back door', 'in and out', 'dawn lamps', 'pointing queue', 'swap',
   'chalk line',
@@ -577,8 +597,8 @@ export function createGags({ play, log, routes, stops = [], phone = false }) {
   /** Everything that has a cause in this slot. x, z: where to look, for the gags that stay in one place. */
   const at = (slot) => {
     if (!slots.has(slot)) slots.set(slot,
-      Object.entries(GAGS).flatMap(([name, g]) => g.all(play, log, slot).filter((f) => !g.stays || g.beside || !(BLIND.includes(f.site) ||
-        g.shut?.includes(f.site)))
+      Object.entries(GAGS).flatMap(([name, g]) => g.all(play, log, slot).filter((f) => !g.stays || g.beside || g.high ||
+        !(BLIND.includes(f.site) || g.shut?.includes(f.site)))
         .map((found) => ({ gag: name, ...found, ...place(name, found.site) }))));
     return slots.get(slot); };
   // star: a stop is about this one, so it is drawn first, whatever else has to be left out
@@ -662,7 +682,9 @@ export function createGags({ play, log, routes, stops = [], phone = false }) {
       const k = s.found.gag === 'queue' ? clamp(slot - s.on, 0, 0.999) : last || g.once ? Math.min(1, s.age / s.secs) : s.age / s.secs % 1;
         s.dt = dt; s.pace = rate;
       if (g.once && s.found.gag === 'dark lanterns' && k >= 1) continue;
-      if (last) { if (!s.ends) g.frame(s, k, snapshot); row(sets, s, k); }
+      // hutches stand where the other gags of a door stand, so they make room while one of those is on
+      if (last) { if (s.found.gag === 'hutches') { if (doors.has(s.found.site)) continue; doors.add(s.found.site); }
+        if (!s.ends) g.frame(s, k, snapshot); row(sets, s, k); }
       else { if (g.frame(s, k, snapshot, (...a) => row(sets, s, ...a)) !== false) row(sets, s, k);
         clear(s, people, players); s.cut = false; } }
   }

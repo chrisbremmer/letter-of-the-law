@@ -22,7 +22,7 @@ import { ground } from './layout.js';
 import { SITES } from '../data/sites.js';
 import * as castPart from './cast.js';
 import * as beastPart from './beasts.js';
-import * as setPart from './sets.js';
+import * as setPart from './sets-more.js';
 
 export const TIERS = {
   high: { tex: 1024, shadow: 4096, vox: 0.36, dirs: 56, msaa: 4, ao: 9, dof: 20, dpr: 1.5, taps: 14, detail: 1, near: 23, sun: 3,

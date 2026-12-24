@@ -7,20 +7,22 @@
 import * as routes from './routes.js';
 import * as snapshots from './snapshot.js';
 import { createStaging as makeStaging, ordinary } from './staging.js';
-import { createGags, shares } from './gags.js';
+import { createGags, shares, slotOf, GAG_IDS } from './gags.js';
+import { createLead } from './lead.js';
+import { choose, visible } from './sight.js';
 import * as DATA from '../sim/data.js';
 import { SITES, HOMES } from '../data/sites.js';
+import { POSES } from '../stage/people.js';
+import { PROPS } from '../stage/props.js';
 import { ROSTER } from '../data/roster.js';
 import { ground } from '../stage/layout.js';
+import { EYE, FREE } from '../stage/eye.js';
 
 const { ACTIONS } = DATA, SLOTS = 84, END = SLOTS - 0.001, { HIDDEN, CULPRIT, CHOSEN } = snapshots.MARKS;
 // GOAL: how long a week should last with 0, 1, 2 or 3 stops, cards not counted
 const LONGEST = 30, FIRST_MS = 9000, GOAL = [30000, 38000, 46000, 52000];
-// by spot
-const SHOT = ['wide', 'quay', 'lane', 'lane', 'lane', 'lane', 'lane', 'stalls', 'stalls', 'close', 'lane', 'lane', 'granary', 'court',
-  'quay', 'quay', 'lane', 'lane', 'arch', 'court'];
-// what a pixel of dragging does to the camera: stage/camera.js
-const DRAG = [0.0032, 0.0026];
+// SWEEP: how long the clock may run without anybody to look at. FACE: the last part of a stop, close to the one it is about
+const SWEEP = 1400, FACE = 2500;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = (x) => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
 
 /** How dark it is, 0..1, at an hour of the day: golden by seven, dark by nine. */
@@ -36,74 +38,13 @@ export function hourIn(seg, k) {
   return (a + (b - a) * k) % 24;
 }
 
-// ---- in clear view -------------------------------------------------------------------------------------------------------
-// Doors open behind awnings and behind the roofs of the street below. So the one a stop is about steps out to the nearest place that the
-// camera can see. Boxes as kit.js and town.js build them: middle, turn, half width, half depth, height of the eaves, rise of the roof.
-const BLOCKS = [...SITES.filter((s) => s.house).map(({ house: h }) => ({ x: h.x, z: h.z, yaw: h.yaw, w: h.w / 2 + 0.25, d: h.d / 2 + 0.3,
-  top: ground(h.x, h.z) + 0.2 + 1.75 * (1 + 0.94 * (h.floors - 1)), rise: 0.62 * Math.max(h.w, h.d) })),
-...SITES.flatMap((s) => s.stalls ?? []).map(([x, z, yaw]) => ({ x: x + Math.sin(yaw) * 0.95, z: z + Math.cos(yaw) * 0.95, yaw,
-  w: 1.3, d: 0.95, top: ground(x, z) + 2.1, rise: 0 }))];
-function inBlock(x, y, z) {
-  for (const b of BLOCKS) {
-    const dx = x - b.x, dz = z - b.z; if (dx * dx + dz * dz > 9 || y > b.top + b.rise) continue;
-    const c = Math.cos(b.yaw), s = Math.sin(b.yaw), u = Math.abs(dx * c - dz * s) / b.w, v = Math.abs(dx * s + dz * c) / b.d;
-    if (u < 1 && v < 1 && y < b.top + b.rise * (1 - Math.min(u, v))) return true; }
-  return false;
-}
-/** Can the camera see head and chest of somebody here? Two lines of sight, as in the shots of stage/camera.js: the face, and the act. */
-export function inView(x, z) {
-  const y0 = ground(x, z), steep = z < -6 && y0 < 8.4 ? 1 : 0;
-  for (const [az, el, far] of [[-0.14, 0.26 + 0.2 * steep, 9], [-0.21, 0.34 + 0.3 * steep, 18]]) {
-    const dx = Math.sin(az) * Math.cos(el), dy = Math.sin(el), dz = Math.cos(az) * Math.cos(el);
-    for (const up of [0.55, 1.15]) for (let d = 0.3; d < far; d += 0.3) {
-      const X = x + dx * d, Y = y0 + up + dy * d, Z = z + dz * d; if (Y < ground(X, Z) || inBlock(X, Y, Z)) return false; } }
-  return true;
-}
-/** The nearest place in view that can be reached in a straight line, away from other people, or null. */
-export function vantage(x, z, people, who) {
-  let best = null, cost = Infinity; const y = ground(x, z);
-  for (let i = 0; i < 160; i++) {
-    const far = 0.4 + 0.4 * Math.floor(i / 16), a = i * Math.PI / 8, X = x + Math.sin(a) * far, Z = z + Math.cos(a) * far;
-    let c = far + Math.max(0, z - Z) * 3;                                        // not back into the doorway
-    if (c >= cost || Math.abs(ground(X, Z) - y) > 0.3) continue;
-    for (let j = 0; people && j < people.n; j++) if (j !== who && !(people.marks[j] & HIDDEN)) {
-      const dx = people.x[j] - X, dz = people.z[j] - Z; if (Math.abs(dx) < 0.6 && dz > -0.6 && dz < 1.8) c += 1; }
-    let out = false, free = true;                                                // the first stride may lead over the doorstep
-    for (let d = 0.2; d <= far + 0.01 && free; d += 0.2) {
-      const ok = routes.walkable(x + Math.sin(a) * d, z + Math.cos(a) * d); out ||= ok; free = ok || (!out && d < 1.3); }
-    if (free && out && c < cost && inView(X - 0.25, Z) && inView(X + 0.25, Z)) { cost = c; best = { x: X, z: Z }; } }
-  if (best) return best;
-  // a garden behind a tall house: the nearest spot that the camera can see into from somewhere else
-  const seen = angleFor('face', x, z); if (seen[2] < 5) return null;
-  for (let ring = 1; ring < 5; ring++) for (let i = 0; i < 8; i++) {
-    const a = i * Math.PI / 4, X = x + Math.sin(a) * ring, Z = z + Math.cos(a) * ring; let free = Math.abs(ground(X, Z) - y) <= 0.3;
-    for (let d = 0.5; d <= ring && free; d += 0.5) free = routes.walkable(x + Math.sin(a) * d, z + Math.cos(a) * d);
-    if (!free) continue; const c = angleFor('face', X, Z)[2]; if (c < 5 && c + ring * 0.3 < cost) { cost = c + ring * 0.3; best = { x: X, z: Z }; } }
-  return best;
-}
-
-// Shots that go all the way to their subject, as stage/camera.js has them: turn, height, distance, and how much higher they stand behind
-// other houses. Roofs and trees stand in the way of some, so the camera walks round until it can see.
-const ANGLES = { lane: [[-0.22, 0.42, 17, 0.36], [-0.18, 0.5, 31, 0.3]], face: [[-0.14, 0.26, 7.6, 0.2], [-0.14, 0.3, 14.2, 0.2]] };
-const TURNS = [0, 0.14, -0.14, 0.28, -0.28, 0.42, -0.42, 0.56, -0.56], LIFTS = [0, 0.12, 0.24, 0.36, 0.5, 0.6];
-/** How far to turn and lift the camera so that it sees whoever stands here: [turn, lift], in radians. The least that will do.
- * Third comes what is still in the way: under 5, face and hands are seen. */
-export function angleFor(name, x, z, phone = false) {
-  const shot = ANGLES[name]?.[phone ? 1 : 0]; if (!shot) return null;
-  const y0 = ground(x, z), hid = z < -6 && y0 < 8.4 ? 1 : z < -12 ? 0.8 : 0, [az0, base, far, steep] = shot, el0 = base + steep * hid;
-  let best = null, cost = Infinity;
-  for (const lift of LIFTS) for (const turn of TURNS) {
-    const az = az0 + turn, el = el0 + lift; let c = Math.abs(turn) * 1.6 + lift * 2; if (c >= cost || az > 0.42 || az < -0.7 || el > 1.021) continue;
-    const dx = Math.sin(az) * Math.cos(el), dy = Math.sin(el), dz = Math.cos(az) * Math.cos(el);
-    // the face and the hands must be seen; what stands beside them ought to be
-    for (const [side, up, price] of [[0, 1.15, 9], [0, 0.45, 5], [-0.7, 0.9, 1.2], [0.7, 0.9, 1.2], [-1.5, 0.7, 0.5], [1.5, 0.7, 0.5]]) {
-      const X0 = x + side * Math.cos(az), Z0 = z - side * Math.sin(az);
-      for (let d = 0.5; d <= far; d += 0.45) { const X = X0 + dx * d, Y = y0 + up + dy * d, Z = Z0 + dz * d; if (Y > y0 + 14) break;
-        if (Y < ground(X, Z) || inBlock(X, Y, Z)) { c += price * (d > far - 3 ? 1.5 : 1); break; } }
-      if (c >= cost) break; }
-    if (c < cost) { cost = c; best = [turn, lift, cost]; } }
-  return best;
-}
+// The old magistrate cries the law from the box on the square, as in the opening film (opening.js says who lends him a body).
+const CRIER = [ROSTER.findIndex((r) => r.role === 'former magistrate'), ROSTER.findIndex((r) => r.role === 'visitor' &&
+  r.pro === 'he')].find((i) => i >= 0),
+  BOX = { x: 14.4, z: 7 }, NAIL = { at: 3, x: 12.4, y: 2.76, z: -2.76, az: -0.64, el: 0.4 }, READ_MS = 1500;
+const POSE = Object.keys(POSES).findIndex((n) => /^crier$/i.test(n)), SCROLL = PROPS.indexOf('scroll');
+/** Can somebody who stands here be seen from the front, from anywhere the camera may go? */
+export const inView = visible;
 
 // ---- the plan -----------------------------------------------------------------------------------------------------------
 /** The building a person is at, as the record has it, or -1. */
@@ -113,30 +54,44 @@ function siteAt(play, slot, who) {
   if (at >= 256) return play.firms.site[Math.min(SLOTS - 1, Math.floor(slot)) * (play.firms.site.length / SLOTS) + at - 256] ?? -1;
   return at >= 0 && at < HOMES.length ? HOMES[at].site : -1;
 }
-/** x and z are extra: the doorstep, for shots that have no fixed place of their own. */
-function focusOf(play, slot, who, spot) {
+/** x and z are extra: the doorstep, for shots that have no fixed place of their own. place: a gag that stays put knows better. */
+function focusOf(play, slot, who, spot, place) {
+  if (place) return { who: undefined, spot, ...place };                          // no who, or the camera would follow them away from it
   const site = who >= 0 ? siteAt(play, slot, who) : SITES.find((s) => s.kind === 'landmark' && s.spot === spot)?.id ?? -1,
     d = SITES[site]?.door;
   return { who: who >= 0 ? who : undefined, spot, ...(d ? { x: d.x, z: d.z } : {}) };
 }
-/** The most telling daylight slot between two others, for a look round on the way. gags may be left out: then any street will do. */
+/**
+ * How well a deed tells itself in five seconds, without words. Only deeds with a person in them: a pile of hutches is no reason to stop.
+ */
+const TELLS = { signboard: 34, 'round and round': 32, procession: 32, queue: 30, 'new name': 30, 'back door': 28, 'in and out': 27,
+  lend: 26,
+  'pointing queue': 26, swap: 24, 'chalk line': 22, barrows: 16 };
+/**
+ * The most telling daylight slot between two others, for a look round on the way: somebody with a name does something that the log has,
+ * where
+ * the camera can see it. Null if there is no such thing: then the week goes on without a look.
+ */
 function lookBetween(play, gags, lo, hi, mid, seen) {
   let best = null, top = -Infinity;
   for (let s = Math.ceil(lo); s <= hi; s++) {
     const h = s % 12; if (h < 4 || h > 8) continue;
-    const found = gags?.at(s).find((f) => !seen.has(f.gag + f.site)) ?? null,
-      worth = (found ? { queue: 30, lend: 26, hutches: 20, 'single file': 18 }[found.gag] ?? 10 : 0) - Math.abs(s - mid);
-    if (worth > top) { top = worth; best = { slot: s, found }; } }
-  if (!best) return null;
-  const f = best.found; if (f) seen.add(f.gag + f.site);
-  const spot = f ? f.spot : [8, 1, 3][seen.size % 3]; if (!f) seen.add(`plain ${seen.size}`);
-  return { type: 'look', from: best.slot, to: best.slot + 0.9, spot, who: f && f.gag !== 'queue' ? f.who[0] : -1 };
+    for (const f of gags?.at(s) ?? []) {
+      const worth = (TELLS[f.gag] ?? 0) - Math.abs(s - mid) * 0.6; if (!TELLS[f.gag] || worth <= top || seen.has(f.gag + f.site) ||
+        !(f.who[0] >= 0)) continue;
+      const d = Number.isFinite(f.x) && Number.isFinite(f.z) ? f : SITES[f.site]?.door; if (!d || !visible(d.x, d.z)) continue;
+      top = worth; best = { slot: s, f, d }; } }
+  if (!best) return null; const { slot, f, d } = best; seen.add(f.gag + f.site);
+  return { type: 'look', from: slot, to: slot + 0.9, spot: f.spot, who: f.who[0], place: { x: d.x, z: d.z }, look: { gag: f.gag,
+    who: f.who[0], ref: f.ref } };
 }
 
 /**
  * plan(week, stops) -> Segment[]. A pure function, so that tests can read the whole week without a stage.
  * Beyond the contract, a segment may have `cut` (jump there, no journey) and `still` (take the newspaper's picture when it ends).
- * One stop: the camera arrives, the act happens, the camera goes to the face, the card lands. The stop about the spread stays wide instead.
+ * One stop: the camera arrives, the act happens, the camera goes to the face, the card lands. The act of the spread is a street of doors.
+ * Shots: `act` and `hero` stand wherever show/lead.js finds a clear view; the others are places in stage/camera.js.
+ * look: { gag, who, ref } on a hold between stops, what somebody is seen doing there and the record of it.
  */
 export function plan(week, stops, { reduced = false, gags = null } = {}) {
   const play = week.play, seen = new Set(), parts = shares(stops.slice(0, 3), play), count = parts.length;
@@ -151,8 +106,8 @@ export function plan(week, stops, { reduced = false, gags = null } = {}) {
   // 2. looks round on the way: where a journey would be too long, then while the week is still too short. Never before the first stop,
   // which must come soon
   const early = count ? 1 : 0,
-    length = () => beats.reduce((ms, b, i) => ms + ({ open: 2200, stop: 6800, look: 5500, close: 5000 })[b.type] + (i &&
-      b.from - beats[i - 1].to > 0.01 ? 3000 : 0), 0);
+    length = () => beats.reduce((ms, b, i) => ms + ({ open: 2200, stop: 6800, look: 5000, close: 5000 })[b.type] + (i &&
+      b.from - beats[i - 1].to > 0.01 ? 2200 : 0), 0);
   for (let guard = 0; guard < 12; guard++) {
     let at = -1, gap = 0; for (let i = early + 1; i < beats.length; i++) { const g = beats[i].from - beats[i - 1].to;
       if (g > gap) { gap = g; at = i; } }
@@ -162,37 +117,37 @@ export function plan(week, stops, { reduced = false, gags = null } = {}) {
     const look = lookBetween(play, gags, lo, hi, gap > 2 * LONGEST ? a + 28 : (a + z) / 2, seen); if (!look) break;
     beats.splice(at, 0, look); }
   // 3. segments. flex: how far a hold may be stretched or cut to reach the goal
-  const out = [], flex = []; let pos = beats[0].from, spent = 0, shot = '';
+  const out = [], flex = []; let pos = beats[0].from, spent = 0;
   const put = (kind, from, to, ms, name, focus, more = {}) => {
     const seg = { kind, from, to, ms: Math.round(ms), shot: name, focus, ...more };
     seg.night = [darkness(hourIn(seg, 0)), darkness(hourIn(seg, 1))]; out.push(seg);
-    if (kind !== 'card') { spent += seg.ms; pos = to; shot = name + focus.who + focus.spot; } return seg; };
+    if (kind !== 'card') { spent += seg.ms; pos = to; } return seg; };
   const flexible = (seg, min, max) => { flex.push({ seg, min, max }); return seg; };
   /** The journey to a beat. The camera leaves with it and is there before it ends. True if there was one. */
-  const go = (to, name, focus, quick) => {
+  const go = (to, name, focus, quick, more = {}) => {
     // a stop earlier than the last one: a plain cut
-    if (to < pos - 0.01) { put('sweep', to, to, reduced ? 600 : 300, name, focus, { cut: true }); return true; }
+    if (to < pos - 0.01) { put('sweep', to, to, reduced ? 600 : 300, name, focus, { ...more, cut: true }); return true; }
     if (to - pos < 0.01) return false;
-    if (reduced) { put('sweep', pos, to, 600, name, focus, { cut: true }); return true; }
-    const legs = Math.ceil((to - pos) / LONGEST), step = (to - pos) / legs;
-    for (let i = 0; i < legs; i++) put('sweep', pos, i === legs - 1 ? to : pos + step, quick ? 2000 : clamp(2300 + step * 50, 2400, 3800),
-      name, focus);
+    if (reduced) { put('sweep', pos, to, 600, name, focus, { ...more, cut: true }); return true; }
+    // however many days go by with nothing to see, they go by quickly, and with one night at most
+    put('sweep', pos, to, quick ? 2000 : SWEEP, name, focus, more);
     return true; };
   for (const [i, b] of beats.entries()) {
-    const focus = focusOf(play, b.type === 'open' ? b.to : b.from, b.who, b.spot), name = SHOT[b.spot] ?? 'play';
-    if (b.type === 'open') { put('sweep', b.from, b.to, 2200, parts.length && b.who >= 0 ? name : 'play', focus); continue; }
-    if (b.type === 'look') { go(b.from, name, focus); flexible(put('hold', b.from, b.to, 5000, name, focus), 4000, 8000); continue; }
-    if (b.type === 'close') { go(b.from, 'play', focus); flexible(put('hold', b.from, b.to, 4600, 'play', focus), 4000, 6500); continue; }
+    const focus = focusOf(play, b.type === 'open' ? b.to : b.from, b.who, b.spot, b.type === 'look' ? null : b.place);
+    if (b.type === 'open') { put('sweep', b.from, b.to, 2200, parts.length && b.who >= 0 ? 'act' : 'play', focus); continue; }
+    if (b.type === 'look') { if (b.place) Object.assign(focus, b.place); go(b.from, 'act', focus);
+      flexible(put('hold', b.from, b.to, 4600, 'act', focus, { look: b.look }), 3600, 7000); continue; }
+    if (b.type === 'close') { go(b.from, 'play', focus); flexible(put('hold', b.from, b.to, 4600, 'play', focus), 4000, 7900); continue; }
     const { stop, cue } = b.part, first = i === 1, spread = stop.kind === 'spread' || stop.others?.length > 2 && stop.kind !== 'inventor',
-      came = go(b.from, name, focus, first), there = first && !came;
+      road = spread ? { street: true } : {}, came = go(b.from, 'act', focus, first, road), there = first && !came;
     // the camera arrives before the act: section 10.3
-    put('hold', b.from, cue, reduced ? 1300 : there ? 500 : came ? 800 : 2000, name, focus);
+    put('hold', b.from, cue, reduced ? 1300 : there ? 500 : came ? (first ? 800 : 1300) : 2000, 'act', focus, road);
     const room = first ? clamp(FIRST_MS - spent, 4400, 6300) : 6300, more = { stop: undefined, still: true };
-    if (spread) { const seg = put('hold', cue, b.to, room, name, focus, more); if (!first) flexible(seg, 5000, 8500); } else {
-      const act = Math.max(2400, room - 2500), mid = cue + (b.to - cue) * act / (act + 2500),
-        seg = put('hold', cue, mid, act, name, focus, more); if (!first) flexible(seg, 3200, 6000);
-      put('hold', mid, b.to, room - act, 'face', focus); }
-    put('card', b.to, b.to, 0, shot.startsWith('face') ? 'face' : name, focus, { stop });
+    const act = Math.max(2400, room - FACE), mid = cue + (b.to - cue) * act / (act + FACE),
+      seg = put('hold', cue, mid, act, 'act', focus, { ...more, ...road });
+    if (!first) flexible(seg, spread ? 4600 : 3400, 7900);
+    const last = put('hold', mid, b.to, room - act, 'hero', focus); if (!first) flexible(last, 2400, 3600);
+    put('card', b.to, b.to, 0, 'hero', focus, { stop });
   }
   let need = GOAL[count] - spent; for (let round = 0; round < 3 && Math.abs(need) > 200; round++) {
     const open = flex.filter((f) => (need > 0 ? f.seg.ms < f.max : f.seg.ms > f.min));
@@ -237,16 +192,19 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
   const ask = (x) => (typeof x === 'function' ? x() : x), stills = new Map();
   // state: dark rest play card over
   let snap = null, segs = [], at = 0, ms = 0, slot = 0, state = 'dark', fresh = false, cut = false, quick = 1, hurry = false, day = -1;
-  // tells staging where this segment is going
-  // how the camera has been turned out of its shot to see past a roof, where that was worked out, and where it is going
-  const lean = { az: 0, el: 0, x: NaN, z: NaN, to: [0, 0], name: '' };
-  let crew = null, gags = null, play = null, stops = [], about = null, shown = '', week = 0, light = -1; const ahead = { to: 0, left: 0 };
+  let crew = null, gags = null, play = null, stops = [], about = null, shown = '', week = 0, light = -1, cried = null;
+  // ahead tells staging where this segment is going. lead: who stands where for the camera. real: thread.js runs a director without a
+  // stage,
+  // which must not aim the camera
+  const ahead = { to: 0, left: 0 }, lead = createLead({ phone: () => ask(phone) }), real = 'drag' in stage, was = { x: null, z: null },
+    held = new Set(), open = new Set(), skip = new Set(),
+    street = { of: null, list: [] };
 
   /** Everything that belongs to one week's playback. */
   function load(record, book, w, theStops, firstDay) {
     snap ??= snapshots.createSnapshot(); play = record; stops = theStops; week = w; const l = ask(log);
     crew = typeof staging === 'function' ? staging({ play, log: l, routes, look: ROSTER }) : staging;
-    gags = createGags({ play, log: l, routes, stops, phone: ask(phone) });
+    gags = createGags({ play, log: l, routes, stops, phone: ask(phone) }); lead.forget(); open.clear(); street.of = null; cried = null;
     const weather = snapshots.weatherFor(ask(code), week, ask(problem)); snap.weather = weather.kind; snap.rain = weather.rain;
     snap.notices = postings(book, firstDay);
   }
@@ -256,28 +214,50 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     .map((l) => ({ law: l.id, toWit: l.toWit ?? null, struck: Boolean(l.end),
       text: l.history?.findLast((h) => h.op !== 'repeal' && h.newText)?.newText ?? l.typed }));
 
-  const aside = new Map();
   routes.lists();                                                            // measures the town: 0.2 s, now, behind the curtain
   const seg = () => segs[at];
   function aim(name, focus, time, now) {
     const key = `${name} ${focus?.who} ${focus?.spot}`; if (key === shown && !now) return;
-    shown = key; stage.shot(name, { focus, ms: time, cut: now || ask(reduced) });
-    Object.assign(lean, { az: 0, el: 0, x: NaN, z: NaN, to: [0, 0], name }); look(0); }
-  /** Keeps the subject in sight. It moves the camera as a finger would, so whoever drags the stage still has the last word. */
-  function look(dt) {
-    if (!ANGLES[lean.name]) return; const f = seg()?.focus, p = snap?.people, who = f?.who ?? -1; if (!f) return;
-    const there = who >= 0 && p && !(p.marks[who] & HIDDEN), x = there ? p.x[who] : f.x, z = there ? p.z[who] : f.z; if (x === undefined) return;
-    const fresh = Number.isNaN(lean.x);
-    if (fresh || Math.hypot(x - lean.x, z - lean.z) > 0.8 && !(there && p.speed[who] > 2.5)) { lean.x = x; lean.z = z;
-      lean.to = angleFor(lean.name, x, z, ask(phone)) ?? [0, 0]; }
-    const k = fresh || cut || ask(reduced) ? 1 : Math.min(1, dt * 1.8), az = (lean.to[0] - lean.az) * k, el = (lean.to[1] - lean.el) * k;
-    if (Math.abs(az) + Math.abs(el) < 1e-4) return; lean.az += az; lean.el += el; stage.drag?.(-az / DRAG[0], el / DRAG[1]); }
+    shown = key; const calm = now || ask(reduced);
+    if (FREE.has(name) && real) { const at = whereabouts(focus); lead.aim(name, at.x, at.z, snap, framing(name, focus));
+      if (!calm) lead.depart(name); }
+    stage.shot(name, { focus, ms: time, cut: calm }); }
+  /** Where the one to look at is, or will be when they come out of the door. */
+  function whereabouts(f) {
+    if (seg()?.street) { const l = copies(); if (l.length) return { x: l.reduce((n, c) => n + c.door.x, 0) / l.length, z: l.reduce((n,
+      c) => n + c.door.z, 0) / l.length + 0.8 }; }
+    const p = snap.people, who = f?.who ?? -1; if (who >= 0 && who < p.n && !(p.marks[who] & HIDDEN) && seg()?.kind !== 'sweep') return {
+      x: p.x[who], z: p.z[who] };
+    const d = f?.x !== undefined ? f : (SITES.find((s) => s.spot === f?.spot &&
+      s.kind === 'landmark') ?? SITES.find((s) => s.spot === f?.spot) ?? SITES[35]).door;
+    return { x: d.x, z: d.z }; }
+  /** Who else belongs in the picture: at the stop about the spread, those behind the doors of the street where most of them live. */
+  function framing(name, focus) {
+    const s = seg(); if (!s?.street || name !== 'act') return { who: focus?.who ?? -1 }; const doors = copies().map((c) => c.door);
+    return { who: focus?.who ?? -1, street: doors.length > 0, also: doors }; }
+  /** Those who did the same thing in the same slot as the one this stop is about, and live in one street. */
+  function copies() {
+    const stop = segs.slice(at).find((x) => x.kind === 'card')?.stop; if (street.of === stop) return street.list; street.of = stop;
+      street.list = [];
+    if (!stop?.others?.length) return street.list; const when = Math.floor(slotOf(stop, play)), mine = siteAt(play, when, stop.who),
+      home = SITES[mine]?.door; if (!home) return street.list;
+    const others = new Set(stop.others), list = [], far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) + Math.abs(ground(a.x,
+      a.z) - ground(b.x, b.z)) * 3;
+    for (const f of gags.at(when)) { const w = f.who[0], door = SITES[f.site]?.door;
+      if (!others.has(w) || !door || f.site === mine || list.some((c) => c.site === f.site)) continue;
+      if (visible(door.x + Math.sin(door.yaw) * 0.7, door.z + Math.cos(door.yaw) * 0.7)) list.push({ who: w, site: f.site,
+        no: GAG_IDS.indexOf(f.gag), door }); }
+    // the street where most of them live, or the one this stop is about if it has as many
+    let best = [], most = 0; for (const d of [home, ...list.map((c) => c.door)]) { const l = list.filter((c) => far(c.door, d) < 6),
+      n = l.length + (d === home ? 0.5 : 0);
+      if (n > most) { most = n; best = l; } }
+    return street.list = best.length > 1 ? best.slice(0, 7) : []; }
   function begin(i) {
     at = i; ms = 0; const s = seg(); if (!s) { finish(); return; }
     if (s.cut) cut = true;
     const next = segs.slice(i).find((x) => x.kind === 'card');
     about = next && s.kind !== 'sweep' && next.focus.who === s.focus.who ? next.stop : null;
-    aim(s.shot, s.focus, Math.max(2400, s.kind === 'sweep' ? s.ms : 0), s.cut === true);
+    aim(s.shot, s.focus, s.shot === 'hero' ? 1900 : s.kind === 'sweep' ? s.ms + 700 : 2300, s.cut === true);
     if (s.kind === 'card') { state = 'card'; slot = Math.min(END, s.from); picture(s.stop); fresh = true; onStop(s.stop); }
   }
   function finish() { if (state === 'over') return; state = 'over'; about = null; slot = END; onEnd(); }
@@ -300,49 +280,65 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     if (state === 'play') { const s = seg(), k = s.cut ? 1 : s.ms ? ms / s.ms : 1; slot = Math.min(END, s.from + (s.to - s.from) * k); }
     const today = Math.floor(slot / 12); if (state !== 'rest' && today !== day) { day = today; onDay(today); }
   }
-  /**
-   * The one this is about comes out of the door, steps into clear view, gets the ring, and is looked at. x and z of an entry in `aside` say
-   * how far they stand from where staging has them: it grows and shrinks at a walk, so nobody jumps.
-   */
-  function star(who, on, dt) {
-    const p = snap.people, i = Math.max(0, Math.min(SLOTS - 1, state === 'card' ? Math.ceil(slot) - 1 : Math.floor(slot)));
-    let a = aside.get(who); if (!on && !a) return;
-    if (!a) aside.set(who, a = { x: 0, z: 0, tx: 0, tz: 0, bx: NaN, bz: NaN, turn: 0 });
-    if (p.marks[who] & HIDDEN) {
-      const site = siteAt(play, i, who), d = on && site >= 0 ? SITES[site].door : null; if (!d && !(Math.hypot(a.x, a.z) > 0.1)) return;
-      p.x[who] = d ? d.x : a.bx; p.z[who] = d ? d.z : a.bz; p.yaw[who] = d ? d.yaw : 0; p.speed[who] = 0; p.marks[who] &= ~HIDDEN; }
-    const x = p.x[who], z = p.z[who], still = p.speed[who] < 0.2;
-    if (!on) a.tx = a.tz = 0;
-    else if (still && Math.hypot(x - a.bx, z - a.bz) > 0.5 || Number.isNaN(a.bx)) {
-      const v = still && !inView(x, z) ? vantage(x, z, p, who) : null; a.tx = v ? v.x - x : 0; a.tz = v ? v.z - z : 0; }
-    if (still || !on) { a.bx = x; a.bz = z; }
-    const dx = a.tx - a.x, dz = a.tz - a.z, far = Math.hypot(dx, dz), pace = seg()?.kind === 'sweep' ? 8 : 1.7,
-      step = cut ? far : Math.min(far, dt * pace);
-    if (far > 0.01) { a.x += dx / far * step; a.z += dz / far * step; }
-    p.x[who] += a.x; p.z[who] += a.z;
-    if (still && far > 0.05 && !cut) { p.yaw[who] = Math.atan2(dx, dz); p.speed[who] = pace; }
-    else if (still && a.x * a.x + a.z * a.z > 0.05) p.yaw[who] = -0.15;            // towards the audience
-    // for the card they turn round, three quarters to the audience: a face says more than the back of a hat
-    const shown = on && still && far <= 0.05 && (state === 'card' || seg()?.shot === 'face'); a.turn += ((shown ? 1 : 0) - a.turn) * (cut ? 1 : Math.min(1, dt * 4));
-    if (a.turn > 0.02 && p.speed[who] < 0.2) { const front = lean.az - 0.14, off = Math.atan2(Math.sin(p.yaw[who] - front), Math.cos(p.yaw[who] - front));
-      if (Math.abs(off) > 0.5) p.yaw[who] = front + off + (Math.sign(off) * 0.5 - off) * a.turn; }
-    if (!on && far <= 0.01 && a.turn <= 0.02) aside.delete(who);
-  }
-  /** Everybody already seen getting round a law keeps the mark. */
+  /** What the shot is about is in sight, ringed and looked at. Everybody already seen getting round a law keeps the mark. */
   function point(dt) {
-    const p = snap.people, who = about?.who ?? -1;
+    const p = snap.people, s = seg(), playing = state === 'play' || state === 'card', who = about?.who ?? -1,
+      sweep = s?.kind === 'sweep' && !s.cut,
+      // towards the end of a journey the one it leads to comes out already
+      free = playing && FREE.has(s?.shot), one = who >= 0 ? who : free && sweep && ms > s.ms * 0.6 && towards(s) ? s.focus.who ?? -1 : -1,
+        hour = Math.max(0, Math.min(SLOTS - 1,
+        state === 'card' ? Math.ceil(slot) - 1 : Math.floor(slot)));
     // 1: the arch stands wide open while its hutches are what the card is about (stage/fixtures.js)
-    if (who >= 0 && gags.at(Math.floor(Math.min(END, slot))).some((f) => f.gag === 'hutches' && f.site === 39 && f.who.includes(who))) snap.sites.shutters[39] = 1;
-    if (state === 'play' || state === 'card') {
-      for (const s of stops) if (s.who >= 0 && s.who < p.n && shownYet(s)) p.marks[s.who] |= CULPRIT; }
-    for (const s of stops) if (s.who >= 0 && s.who < p.n && s.who !== who) star(s.who, false, dt);
-    if (who < 0 || who >= p.n) return;
-    star(who, true, dt); if (p.marks[who] & HIDDEN) return;
-    p.marks[who] |= CHOSEN; const x = p.x[who], z = p.z[who];
-    for (let j = 0; j < p.n; j++) {
-      if (j === who || p.look[j] >= 0 || p.marks[j] & HIDDEN || p.speed[j] > 0.2) continue;
-      const dx = p.x[j] - x, dz = p.z[j] - z; if (dx * dx + dz * dz < 36) p.look[j] = who; }
+    if (who >= 0 && gags.at(hour).some((f) => f.gag === 'hutches' && f.site === 39 && f.who.includes(who))) snap.sites.shutters[39] = 1;
+    if (playing) for (const x of stops) if (x.who >= 0 && x.who < p.n && shownYet(x)) p.marks[x.who] |= CULPRIT;
+    // the doors of a street that has caught on: whoever has opened theirs steps out, with the same mark
+    const near = playing && who >= 0 && about?.others?.length ? copies() : [];
+    if (!near.length) open.clear();
+    for (const c of near) { for (let i = 0; i < snap.sets.n; i++) if (snap.sets.a[i] === c.site &&
+      snap.sets.gag[i] === c.no) open.add(c.who);
+      if (!open.has(c.who)) continue; lead.star(snap, crew, c.who, { on: true, site: c.site, held: held.has(c.who), sweep, cut,
+        extra: true }, dt);
+      p.marks[c.who] |= CULPRIT; }
+    for (const [j, a] of lead.aside) if (!a.way && j !== one && !open.has(j)) lead.star(snap, crew, j, { on: false, sweep, cut }, dt);
+    let place = null; if (one >= 0 && one < p.n) {
+      place = lead.star(snap, crew, one, { on: true, site: siteAt(play, hour, one), held: held.has(one), sweep, cut,
+        face: s.shot === 'hero' }, dt);
+      if (!(p.marks[one] & HIDDEN) && who === one) { p.marks[who] |= CHOSEN; const x = p.x[who], z = p.z[who];
+        for (let j = 0; j < p.n; j++) {
+          if (j === who || p.look[j] >= 0 || p.marks[j] & HIDDEN || p.speed[j] > 0.2) continue;
+          const dx = p.x[j] - x, dz = p.z[j] - z; if (dx * dx + dz * dz < 36) p.look[j] = who; } } }
+    if (!free || !real) { lead.home(snap, crew, dt, sweep, cut, open); return; }
+    // the camera keeps up, and whoever stands in between makes room
+    const other = s.look?.who ?? -1; if (other >= 0 && held.has(other)) place = { x: p.x[other], z: p.z[other] };
+    if (s.street && copies().length) place = null;                                // the picture is of the street
+    if (place) lead.follow(snap, s.shot, place.x, place.z, dt, { ...framing(s.shot, s.focus), cut });
+    skip.clear(); for (const w of held) skip.add(w); for (const w of open) skip.add(w); if (one >= 0) skip.add(one);
+    if (sweep) lead.home(snap, crew, dt, sweep, cut, skip); else lead.room(snap, crew, EYE[s.shot], s.shot === 'hero' ? 0.62 : 0.75, skip,
+      dt, sweep, cut);
   }
+  /**
+   * The sealing: he reads it out, whoever is near turns to him, then the words themselves, on the wall by the square. Nothing else
+   * happens in the town.
+   */
+  function crying(dt) {
+    const p = snap.people, was = cried.ms, calm = ask(reduced); cried.ms += dt * 1000;
+    if (CRIER !== undefined) { p.x[CRIER] = BOX.x; p.z[CRIER] = BOX.z; p.yaw[CRIER] = -0.12; p.speed[CRIER] = 0; p.marks[CRIER] = 0;
+      p.look[CRIER] = -1;
+      if (POSE >= 0) p.pose[CRIER] = POSE; if (SCROLL >= 0) p.prop[CRIER] = SCROLL;
+      for (let j = 0; j < p.n; j++) { if (j === CRIER || p.marks[j] & HIDDEN || p.speed[j] > 0.2) continue; const dx = BOX.x - p.x[j],
+        dz = BOX.z - p.z[j];
+        if (dx * dx + dz * dz < 80) { p.look[j] = CRIER; p.yaw[j] = Math.atan2(dx, dz); } } }
+    if (!real) return;
+    if (was < 0) { const a = Object.assign(EYE.act, { x: BOX.x, y: ground(BOX.x, BOX.z) + 1.25, z: BOX.z + 0.3, d: 8.5, fov: 30, ap: 0.24,
+      az: -0.2, el: 0.22 });
+      const c = choose(a.x, a.z, { d: a.d, from: a, wide: ask(phone) ? 0.24 : 0.62 }); a.az = c.az; a.el = c.el; lead.depart('act');
+      stage.shot('act', { ms: 1100, cut: calm }); }
+    if (was < READ_MS && cried.ms >= READ_MS) { Object.assign(EYE.hero, { x: NAIL.x, y: NAIL.y, z: NAIL.z, d: 6.5,
+      fov: ask(phone) ? 16 : 12, ap: 0.1,
+      az: NAIL.az, el: NAIL.el }); stage.shot('hero', { ms: 900, cut: true }); } }
+  /** Does this journey lead to a stop, and not to a look round? */
+  const towards = (s) => { for (let i = at + 1; i < segs.length; i++) if (segs[i].kind !== 'sweep') return !segs[i].look &&
+    segs[i].focus.who === s.focus.who; return false; };
   const shownYet = (stop) => {
     for (let i = 0; i <= at && i < segs.length; i++) if (segs[i].kind === 'card' && segs[i].stop === stop) return true;
     return false; };
@@ -355,11 +351,15 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     // no flash, even at a cut
     snap.t += dt; snap.slot = slot; snap.hour = hour; light = light < 0 ? want : light + clamp(want - light, -1.7 * dt, 1.7 * dt);
     snap.night = light;
-    ahead.to = slot; ahead.left = undefined;
+    ahead.to = slot; ahead.left = undefined; ahead.quiet = state === 'card' || (state === 'play' && s.shot === 'hero');
     if (state === 'play') { let j = at, time = s.ms - ms;
       if (s.kind === 'hold') while (segs[j + 1]?.kind === 'hold' && segs[j + 1].from === segs[j].to) time += segs[++j].ms;
       ahead.to = segs[j].to; ahead.left = time / quick; }
-    crew.fill(snap, slot, dt, mode, ahead); gags.fill(snap, slot, dt, state === 'card' ? 'card' : mode); point(dt); if (state === 'play' || state === 'card') look(dt); cut = false;
+    const p = snap.people, x = was.x ??= new Float32Array(p.n), z = was.z ??= new Float32Array(p.n);
+    crew.fill(snap, slot, dt, mode, ahead); x.set(p.x); z.set(p.z); gags.fill(snap, slot, dt, state === 'card' ? 'card' : mode);
+    // whoever a gag has put somewhere is in the middle of something: nobody leads them away from it
+    held.clear(); for (let i = 0; i < p.n; i++) if (Math.abs(p.x[i] - x[i]) + Math.abs(p.z[i] - z[i]) > 0.02) held.add(i);
+    point(dt); if (state === 'rest' && cried) crying(dt); if (real) lead.crowd(snap, dt); cut = false;
     stage.apply(snap);
   }
 
@@ -367,12 +367,22 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     get slot() { return slot; }, get snapshot() { return snap; }, get segments() { return segs; }, get state() { return state; },
     /** 'week stopId' -> Blob, the pictures taken so far. Null while one is being made. */
     stills,
+    /**
+     * The record behind the trick this person is in the middle of, or null. A queue or a face is no trick: there the person matters more.
+     */
+    trick: (who) => (gags?.at(Math.floor(Math.max(0, Math.min(END, slot)))) ?? []).find((f) => !['queue', 'faces'].includes(f.gag)
+      && f.who.includes(who))?.ref ?? null,
     /** Plays a WeekResult from Monday, before dawn. */
     play(result, list) {
       const cold = state === 'dark'; load(result.play, result.book, result.week, list, result.play.firstDay);
       segs = plan(result, list, { reduced: ask(reduced), phone: ask(phone), gags });
       state = 'play'; day = -1; shown = ''; quick = 1; cut = cold || ask(reduced); if (cold) light = -1; slot = segs[0].from; begin(0); },
     frame,
+    /** The law is sealed: words is what the player wrote. Only between the weeks, and until the week is played. */
+    cry(words) { if (state !== 'rest' || !words) return; cried = { ms: -1 };
+      const l = snap.notices.slice(0, 5); while (l.length < NAIL.at) l.push(null); l.splice(NAIL.at, 0, { law: null, toWit: null,
+        struck: false, text: String(words) });
+      snap.notices = l; },
     /** Goes on after a card. A call in the same frame as onStop does nothing: the card has only just been asked for. */
     resume() { if (state !== 'card' || fresh) return; state = 'play'; begin(at + 1); },
     /** To the next card at once, or to the end. */

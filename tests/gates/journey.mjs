@@ -75,7 +75,11 @@ export function hands(page, { wait = 90000 } = {}) {
   async function type(text) { await press('#draft'); await page.keyboard.type(text, { delay: 12 }); }
   /** From Monday's problem to the seal, as a person would. d: a Decision of section 16.2. look(screen) is called on every sheet on the way. */
   async function write(d, look = async () => {}) {
-    await on('problem'); await look('problem'); await act(); await on('writing'); await look('writing');
+    // a new player sees the film first, and goes from it straight to the pen
+    const first = await on('opening', 'problem', 'writing'); await look(first.screen);
+    if (first.screen === 'opening') { await press('#film button'); await page.waitForFunction(() => !document.getElementById('film'), null, { timeout: wait, polling: 50 }); }
+    if (first.screen === 'problem') await act();
+    await on('writing'); if (first.screen !== 'writing') await look('writing');
     if (d.type === 'none') { await press('.leaf.down .idle .link'); return; }
     if (d.type === 'ticket') await press(`.leaf.down .tickets .ticket >> nth=${d.i}`); else { await type(d.text); await press('#read'); }
     let s = await on('reading', 'change', 'offers'); await look(s.screen);

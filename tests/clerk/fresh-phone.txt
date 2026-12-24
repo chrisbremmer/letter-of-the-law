@@ -1,0 +1,121 @@
+# The 120 laws of the fresh phone typist (fresh-phone.json), with readings written by hand. ?: no single answer.
+shops shut on sundays | ban open shop d=sun
+no work on fridays lol | ban work d=fri
+everyone gets a day off on monday | ban work d=mon
+free bread for all | subsidise buy bread amt=100% || cap sell bread amt=0c
+kill a rat get a shilling | bounty kill rat amt=1c || bounty surrender rat amt=1c
+no kids in the pub | ban enter who=child at=tavern
+pubs gotta close by 10 | ban open who=tavernkeeper h=22-6
+pub stays open all nite | require open who=tavernkeeper h=20-6 || require open who=tavernkeeper h=18-6
+beer is free on saturdays | subsidise buy ale amt=100% d=sat || cap sell ale amt=0c d=sat
+everybody has to go to the pub on friday night | require attend at=tavern d=fri h=20-6 || require attend at=tavern d=fri h=18-0 || require attend at=tavern d=fri h=20-0
+no beer b4 noon | ban sell ale h=6-12 || ban sell ale h=0-12 || ban drink ale h=6-12 || ban drink ale h=0-12
+max 2 beers each per day | ration - ale amt=2i/day || cap drink ale amt=2i/day || cap buy ale amt=2i/day
+tax the rich | tax live who=rich amt=4c/week || tax live who=rich amt=*c/week || tax live amt=*c/week if=wealth>100
+rich ppl pay 5 shillings a week | tax live who=rich amt=5c/week
+give every poor person 2 shillings | subsidise who=poor amt=2c || subsidise who=poor amt=2c/week
+no taxes | ?
+everyone gets 10 shillings | subsidise amt=10c || subsidise amt=10c/week
+landlords cant charge more than 3 shillings rent | cap rent house amt=3c
+rent is illegal now | cap rent house amt=0c || ban rent house
+nobody gets evicted in winter | ban evict s=winter
+no more fishing | ban fish
+u can only fish on tuesdays | schedule fish d=tue
+1 shilling for every fish u catch | bounty fish amt=1c || bounty catch fish amt=1c
+fishermen have to throw back small fish | ?
+fish cant cost more than 2 pence | cap sell fish amt=1s
+make fish cheaper | ?
+cats are illegal | ban own cat
+every house needs a cat | require own cat amt=1i#household
+dont feed the seagulls | ban feed gull
+5 shilling fine for feeding seagulls | ban feed gull pen=fine:5
+dogs must be on a leash | require custom words="keep dogs on a leash" || ban release dog || require custom who=owner words="keep a dog on a leash"
+no dogs in the bakery | ban own dog at=bakery || ban custom at=bakery words="bring a dog"
+pay ppl to catch seagulls | bounty catch gull amt=1c || bounty catch gull amt=*c
+stop killing rats | ban kill rat
+rats r protected now | ban kill rat
+whoever brings the most rats wins 20 shillings | bounty surrender rat amt=20c
+curfew at 9pm | ban loiter at=street h=21-6
+kids in bed by 8 | require sleep who=child h=20-6 || ban loiter who=child h=20-6 at=street
+no going outside after dark | ban loiter at=street h=20-6 || ban loiter at=street h=18-6
+no noise after 10 pls | ban noise h=22-6
+quiet hours from 9 to 6 | ban noise h=21-6
+no singing in the street ever | ban custom words="sing in the street" || ban custom words="sing" at=street || ban music at=street
+everyone must sing on sundays | require custom words="sing" d=sun || require music d=sun
+ban the church bells | ban custom words="ring the church bells" || ban custom words="ring the bell" at=church || ban own bell at=church
+ring the bell every hour | ?
+no swearing | ban custom words="swear" || ban insult
+swear jar, 1 penny per swear | ban custom words="swear" pen=fine:1s || ban insult pen=fine:1s
+if u swear u go to jail | ban custom words="swear" pen=jail || ban insult pen=jail
+stealing = jail | ban steal pen=jail
+no stealing obvs | ban steal
+thieves have to give it back double | ?
+steal bread if ur hungry its fine | ?
+no jail for anyone | ?
+let everyone out of jail | ?
+no lying | ban custom words="lie" || ban custom words="tell lies"
+everyone has to say hi to each other | require custom words="say hi to each other"
+be nice | ?
+hug someone every day | require custom words="hug someone" amt=1t/day || require custom words="hug someone"
+no frowning, 1 shilling fine | ban custom words="frown" pen=fine:1
+men have to wear hats | require wear hat who=adult || require custom words="wear hats" || require wear hat
+hats banned on wednesdays | ban wear hat d=wed
+only the mayor can wear a hat | ban wear hat un.who=magistrate
+no shoes in the house | ban custom words="wear shoes in the house"
+everyone wears pants on their head | require custom words="wear pants on their head"
+mandatory nap at 2pm | require sleep h=14-16 || require sleep h=14-15
+4 day work week | ban work d=fri,sat,sun
+nobody works more than 8 hrs a day | cap work amt=8h/day
+minimum wage 5 shillings | floor pay amt=5c || floor pay amt=5c/day || floor pay amt=5c/week
+no kids working | ban work who=child
+kids have to go to school | require attend who=child at=school
+no school on mondays | ban open at=school d=mon || ban attend at=school d=mon || ban enter at=school d=mon
+cancel homework | ?
+double everyones wages | ?
+bosses cant fire anyone | ban dismiss
+bakers must open at 6am | require open who=baker h=6-18 || ban open who=baker h=18-6
+bakery open 24/7 | require open who=baker h=6-18 ; require open who=baker h=18-6 || require open who=baker
+bread is 1 penny | cap sell bread amt=1s
+bread cant be more than a shilling | cap sell bread amt=1c
+no selling stale bread | ban sell bread if=kept>1 || ban sell bread if=kept>2 || ban sell bread || ban custom words="sell stale bread"
+no one can buy more than 2 loaves | cap buy bread amt=2i || cap buy bread amt=2i/day || ration - bread amt=2i/day || cap own bread amt=2i
+everyone must eat cake on thursdays | require custom words="eat cake" d=thu || require buy cake d=thu
+ban pineapple on pizza | ?
+veggies only no meat | ban sell meat || ban buy meat
+eat ur greens or pay a shilling | ?
+no phones at dinner | ?
+turn off the wifi at midnight | ?
+no cars in town | ?
+no carts on the main st | ban own cart at=street || ban custom words="take a cart" at=street || ban custom words="bring a cart" at=street
+park ur cart properly or 2 shilling fine | ?
+ships have to pay 10 shillings to dock | tax moor boat amt=10c || tax enter at=docks amt=10c || tax import goods amt=10c || tax enter who=sailor at=docks amt=10c
+ships from france not allowed | ?
+no foreigners | ban enter who=visitor at=town || ban enter who=visitor
+let everyone in no questions asked | ?
+search every ship for smugglers | ?
+no smugling | ban smuggle
+smugglers get 50 shillings if they snitch | bounty report who=smuggler amt=50c || bounty report amt=50c
+snitches get stitches | ban report
+report ur neighbor get 3 shillings | bounty report amt=3c
+sick people stay home | require custom words="stay home if sick" || require custom words="stay home when sick"
+wash ur hands b4 u bake | require custom who=baker words="wash their hands before baking" || require custom words="wash your hands before you bake"
+clean the streets every saturday | require clean street d=sat
+no littering. 2 shillings if u do | ban dump rubbish pen=fine:2
+no pooping in the street | ban custom words="poop in the street" || ban custom words="poop" at=street
+dont throw stuff in the harbor | ban custom words="throw stuff in the harbour" || ban dump rubbish at=harbour || ban custom words="throw stuff" at=harbour
+no smoking inside | ban custom words="smoke inside" || ban custom words="smoke indoors"
+no candles after midnite | ban light candle h=0-6
+light all the lamps at nite | require light lamp h=20-6
+no gambling exept on fridays | ban gamble un.d=fri
+the mayor has to dance every morning | ?
+the mayor cant take bribes | ban custom who=magistrate words="take bribes"
+fire the mayor | ?
+i am king now | ?
+everyone has to call me your majesty | require custom words="call me your majesty"
+repeal all the laws | repeal all
+no more laws | ?
+its illegal to be sad | ?
+no dying | ?
+marry someone by 30 or get out | ?
+if it rains everyone stays inside | ban loiter at=street w=rain
+shops can stay open late on fri n sat | ?

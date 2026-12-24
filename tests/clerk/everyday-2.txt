@@ -33,7 +33,7 @@ Landlords can't charge more than 5 shillings rent | cap rent house amt=5c
 limit working hours to 10 a day | cap work amt=10h/day
 no work before 6am | ban work h=0-6 || ban work h=20-6
 Workers must be paid at least 2 shillings a day | floor pay amt=2c/day || floor pay to=worker amt=2c/day
-no singing after dark | ban music h=20-6
+no singing after dark | ban music h=20-6 || ban custom words="sing" h=20-6
 Music is only allowed on Saturdays | schedule music d=sat
 Nobody may light a fire at night | ban light fire h=20-6
 all fires out by 9pm | ban light fire h=21-6

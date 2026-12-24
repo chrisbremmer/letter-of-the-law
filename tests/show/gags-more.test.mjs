@@ -172,3 +172,34 @@ test('the wood: every piece is there on both kinds of device, stays in its budge
       q.hidden !== false), tier); }
 });
 test('every gag says what it needs', () => { for (const g of Object.values(GAGS)) assert.ok(g.needs.length && g.all && g.frame); });
+test('the reason is about the very good, was there already, and its law has not ended', () => {
+  const sale = (n) => ({ seller: 4, buyer: 20 + n, made: 'ale', named: 'cordial' }), cues = [[29, 'relabel', { who: 4, at: SHOP, other: 20 },
+    'S0']], why = (good, law = 'L1') => ({ k: 'WHY', who: 4, act: 'relabel', good, law }), first = bakery;
+  const what = (events) => { const t = town({ sites: { 0: first }, sales: [[29, sale(0)]], cues, events });
+    return [refOf(only(t.run(29.3, 1), 'signboard').id), t]; };
+  let [ref, t] = what([[15, why('ale')], [16, why('gin')]]); assert.equal(ref, `E${t.id(0)}`, 'not the reason for the gin');
+  [ref] = what([[15, why('gin')]]); assert.equal(ref, 'SALE:1:0', 'nothing about ale: the sale speaks for itself');
+  [ref] = what([[31, why('ale')]]); assert.equal(ref, 'SALE:1:0', 'decided later that day');
+  [ref] = what([[15, why('ale')], [24, { k: 'LAW', op: 'repeal', law: 'L1' }]]); assert.equal(ref, 'SALE:1:0', 'the law was gone');
+});
+test('a stallholder in the market plays the swap and the false name there, two of them side by side in the log', () => {
+  const t = town({ sales: [[29, { seller: 4, buyer: 20, made: 'ale', named: 'cordial' }], [29, { seller: 9, buyer: 21, made: 'ale',
+    named: 'cordial' }]], cues: [[29, 'relabel', { who: 4, at: -1, spot: 7, other: 20 }, 'S0'], [29, 'relabel', { who: 9, at: -1, spot: 7,
+    other: 21 }, 'S1']] });
+  assert.deepEqual(t.gags.at(29).map((f) => [f.gag, f.site, f.who[0]]), [['signboard', 36, 4], ['signboard', 36, 9]]);
+  only(t.run(29.3, 1), 'signboard');                                                             // but one door, one gag
+});
+test('one door has one gag: a full house waits while the shop below it plays', () => {
+  const site = SITES.find((s, i) => s.house && s.trade && HOMES.some((h) => h.site === i)).id, at = HOMES.findIndex((h) => h.site === site);
+  const folk = [30, 31, 32, 33, 34], house = [0, { k: 'HOUSE', home: at, folk, beds: 3 }], indoors = folk.map((w) => [0, 40, w, at]);
+  const t = town({ sites: { 0: site }, events: [house], at: indoors, sales: [[17, { seller: 4, buyer: 20, made: 'ale', named: 'cordial' }]],
+    cues: [[17, 'relabel', { who: 4, at: SHOP, other: 20 }, 'S0']] });
+  assert.equal(t.gags.at(17).length, 2); only(t.run(17.3, 2), 'signboard'); only(t.run(19.3, 2), 'faces');
+});
+test('dawn lamps belong to whoever chose the hour, not to a keeper who is there for a drink', () => {
+  const hours = [{ d: MON + 1, s: 0, firm: 0, mask: 1 << 2, usual: 0 }], drinkers = [30, 31, 32], A = act('work');
+  const lit = (boss) => town({ sites: { 0: tavern }, hours, open: [[0, 12, 24]], at: [[14, 15, 4, SHOP, A], ...drinkers.map((w) => [14, 15, w,
+    SHOP, act('visit')])], events: [[0, { k: 'FIRM', firm: 0, op: 'open', paper: 4, purse: 4 }], [12, { k: 'WHY', who: boss, act: 'shift', law: 'L1' }]] })
+    .gags.at(14);
+  assert.deepEqual(lit(4).map((f) => [f.gag, f.who[0]]), [['dawn lamps', 4]]); assert.equal(lit(30).length, 0);
+});

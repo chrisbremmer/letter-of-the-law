@@ -73,5 +73,5 @@ test('somebody the director leads aside is not carried further with every frame'
   const play = lab(), st = createStaging({ play, routes }), sn = createSnapshot(), p = sn.people; st.fill(sn, 5.01, 1 / 60, 'cut');
     let who = 0;
   while (p.marks[who] & MARKS.HIDDEN || ACTIONS[play.act[5 * play.P + who]] === 'idle') who++; const x = p.x[who];
-  for (let f = 0; f < 120; f++) { st.fill(sn, 5.02, 1 / 60, 'hold'); p.x[who] += Math.min(1.5, f / 40); p.marks[who] |= MARKS.CHOSEN; }
+  for (let f = 0; f < 120; f++) { st.fill(sn, 5.02, 1 / 60, 'hold'); p.x[who] += Math.min(1.5, f / 40); st.led[who] = 1; }
     assert.ok(Math.abs(p.x[who] - x) < 1.7, `${p.x[who] - x}`); });

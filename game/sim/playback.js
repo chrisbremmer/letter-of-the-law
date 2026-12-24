@@ -145,14 +145,15 @@ export function createPlayback(town) {
       const f = T.F[e.firm];
       // whoever is served in that hour has a sale to show, and whoever was turned away before has their cue already
       for (const who of e.turnedAway) cue(AX.queue, who, d, s, ref, { ...atFirm(f), good: f.mine[0].out, n: 0 }); },
-    SWAP(e, ref, d, s) { deal(e.a, e.b, e.gaveGood, e.gaveGood, e.gaveN, e.covert, AX.swap, ref, d, s); },
+    SWAP(e, ref, d, s) { deal(e.a, e.b, e.gaveGood, e.gaveGood, e.gaveN, e.covert, AX.swap, ref, d, s, e.spot); },
     SALE(e, ref, d, s) {                                                         // inside: agreed at dawn, for a later hour
       const sea = e.seller === -2, inside = T.slot !== slot % 12, good = numberOf(e.made), n = e.n;
       if (e.buyer === -2 || (sea && (e.covert || inside))) {
         const who = sea ? e.buyer : e.seller, a = e.covert ? AX.nightrun : sea ? AX.import : AX.export;
         cue(a, who, d, s, ref, { ...out(e.spot), good, n }, `${a} ${who} ${e.made}`); }
-      else if (e.made !== 'lodging') deal(e.seller, e.buyer, e.made, e.named, n, e.covert, inside && s === 6 ? AX.circle : -1, ref, d, s);
-      else { if (e.named !== e.made) deal(e.seller, e.buyer, e.made, e.named, n, e.covert, -1, ref, d, s); return; }
+      else if (e.made !== 'lodging') deal(e.seller, e.buyer, e.made, e.named, n, e.covert, inside && s === 6 ? AX.circle : -1, ref, d, s,
+        e.spot);
+      else { if (e.named !== e.made) deal(e.seller, e.buyer, e.made, e.named, n, e.covert, -1, ref, d, s, e.spot); return; }
       // What the law makes them fetch before the inspector comes.
       if (acting === null && !inside && shopping && e.buyer >= 0) cue(AX.buy, e.buyer, d, s, ref, { ...shopping, good, n });
       if (acting?.id !== e.buyer) return;
@@ -175,11 +176,13 @@ export function createPlayback(town) {
     PATROL(e, ref, d, s) { p.wilf[(d - firstDay) * 12 + s] = e.spot > 0 ? e.spot : spotOfHome(T.R[T.constable].house); } };
   /** A private deal between friends, a sale under another name, payment in goods, or a sale at the back door.
    *  kind: which of them, where the record cannot say. */
-  function deal(seller, buyer, made, named, amount, covert, kind, ref, d, s) {
+  function deal(seller, buyer, made, named, amount, covert, kind, ref, d, s, where) {
     const a = kind >= 0 ? kind : named !== made ? AX.relabel : covert ? AX.covert : -1;
     if (a < 0 || !(seller >= 0) || seller >= LOCALS) return;
-    const spot = a === AX.circle ? home(seller) : made === 'lodging' ? home(buyer) : whereabouts(a, seller, index.get(made));
-    cue(a, seller, d, s, ref, { ...spot, good: numberOf(made), other: buyer, n: amount }, `${a} ${seller} ${made}`);
+    // a shopkeeper may have a stall in the market as well: the record says where it was
+    let spot = a === AX.circle ? home(seller) : made === 'lodging' ? home(buyer) : whereabouts(a, seller, index.get(made));
+    if (spot.at >= 256 && where > 0 && spot.spot !== where) spot = out(where);
+    cue(a, seller, d, s, ref, { ...spot, good: numberOf(made), other: buyer, n: amount }, `${a} ${seller} ${made} ${spot.spot}`);
   }
 
   // ---- seeing where they went ------------------------------------------------------------------------------------------
@@ -237,7 +240,8 @@ export function createPlayback(town) {
     for (const [who, x] of went) if (x.at >= 256 && !visits.has(who)) called(who, x.at - 256);
     const was = (slot - 1) * P, from = (who) => (slot && (who < LOCALS || p.act[was + who] !== AX.sleep) ? p.spot[was + who] : -1);
     for (const [who, firms] of visits) for (const firm of firms) T.rec.visit({ who, firm, d, slot: h, fromSpot: from(who) });
-    for (const r of T.R) if (r.act === AX.sleep && !serving(r, h)) T.rec.sleep({ who: r.id, d, slot: h, spot: spotOfHome(h < 3 ? slept[r.id] : r.house) });
+    for (const r of T.R) if (r.act === AX.sleep && !serving(r, h))
+      T.rec.sleep({ who: r.id, d, slot: h, spot: spotOfHome(h < 3 ? slept[r.id] : r.house) });
   }
   /** The sentence somebody is serving in these two hours, or the place where a law wants them, if that leaves them nothing else to do. */
   const serving = (r, h) => (!SPARE.has(r.act) || r.jail > 0 ? null : turnout.has(r.id) ? [AX.idle, turnout.get(r.id)]

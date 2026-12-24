@@ -39,8 +39,8 @@ async function forked(code) {
   const sheets = [], host = createHostClient({ inline: true }), send = host.send;
   host.send = (op, args, t) => { if (op === 'seal') sheets.push(structuredClone(args.sheet)); return send(op, args, t); };
   await playTerm({ code, player: playerOf(o.player), check: false, host });
-  const term = createTerm({ code }), hashes = [], moved = []; await term.start();
-  for (const [w, sheet] of sheets.entries()) { if (term.over) break; await term.monday(); const r = await runs.thrice({ Town, forkTown }, () => term.town, () => term.seal(sheet)); hashes.push(r.hash); if (r.fault) moved.push(`week ${w + 1}: ${r.fault}`); }
+  const term = createTerm({ code, trials: false }), hashes = [], moved = []; await term.start();
+  for (const [w, sheet] of sheets.entries()) { if (term.over) break; await term.monday(); const r = await runs.thrice({ Town, forkTown }, () => term.town, () => term.seal(sheet), term.outside); hashes.push(r.hash); if (r.fault) moved.push(`week ${w + 1}: ${r.fault}`); }
   return { hashes, moved };
 }
 

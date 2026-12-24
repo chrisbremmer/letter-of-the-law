@@ -18,6 +18,10 @@ export function fakeHost({ of = 5, salt = '', gate = null, overAt = of } = {}) {
       sheet: readings().most.sheet }], ending: () => endingOf(), resign: () => endingOf('resigned'), warm: () => null, history: () => null,
     read: ({ text }) => { const r = readings(), key = /nice/.test(text) ? 'wish' : /shilling$/.test(text) ? 'change' : text ? 'law' : 'nothing'; const v = { ...r[key], typed: text }; if (v.sheet) v.sheet = { ...v.sheet, typed: text }; return v; },
     rules: ({ rules, changes, text, via }) => ({ ...(changes.length ? readings().change : readings().law), did: [], typed: text, source: via, sheet: { typed: text, toWit: null, rules, changes, via, keepBoth: false } }) };
+  // the sentence-builder and the answer of live Claude: one word changed, one reading of his own
+  OPS.choices = ({ rule, slot }) => [{ value: rule.act, text: slot, tile: 'law', ok: true, on: true }, { value: 'sell', text: 'sell', tile: 'tag', ok: true }];
+  OPS.change = ({ rule, slot, value }) => { const r = { ...rule, [slot]: value }; return { rule: r, moved: [], reading: OPS.rules({ rules: [r], changes: [], text: '', via: 'builder' }) }; };
+  OPS.take = ({ text }) => ({ ...readings().law, typed: text, source: 'claude', sheet: { ...readings().law.sheet, typed: text, via: 'claude' } });
   return { calls, mode: 'fake', fail: (op, times = 1) => { fail[op] = times; }, push: (m) => hears.forEach((fn) => fn(m)), on: (fn) => { hears.add(fn); return () => hears.delete(fn); }, restarts: 0, restart() { this.restarts++; }, dispose() {},
     async send(op, args = {}) {
       calls.push({ op, args: structuredClone(args) }); if (gate) await gate(op, args); else await null;

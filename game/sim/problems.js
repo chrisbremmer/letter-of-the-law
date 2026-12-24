@@ -159,7 +159,15 @@ export const PROBLEMS = [
       { text: 'No grain may leave the town.', short: ['ban export grain'], signer: CAST.RUTH }] },
 ];
 export const problemOf = (id) => PROBLEMS.find((p) => p.id === id);
-export const isFirstTerm = (code) => code < 5000;
+/**
+ * Five-week towns from this code on are other towns: another granary, law and order of problems, and no film. 5000: there are none yet.
+ * It becomes 3000 in the same step in which main.js and shell/town-code.js know the difference (tmp/requests/w1-join.md).
+ */
+export const OTHERS_FROM = 5000;
+/** The town of the film, with its rats. All of them share one prologue. */
+export const isFirstTerm = (code) => code < OTHERS_FROM;
+/** Five weeks, with the mercies of a first term. */
+export const isShort = (code) => code < 5000;
 
 /** The crisis this problem starts, as the engine takes it, or null if the prologue has begun it already. */
 export function crisisOf(p, code) {
@@ -181,8 +189,10 @@ const bearable = (list) => list.every((id, i) => !HUNGRY.has(id) || (i > 0 && i 
 export function orderFor(code) {
   if (isFirstTerm(code)) return FIRST.slice();
   const roll = dice(code), list = PROBLEMS.map((p) => p.id);
-  do for (let i = list.length - 1; i > 0; i--) { const j = roll(i + 1); [list[i], list[j]] = [list[j], list[i]]; } while (!bearable(list));
-  return list;
+  const some = () => (isShort(code) ? list.slice(0, 5) : list), other = () => !isShort(code) || list[0] !== 'rats';
+  do for (let i = list.length - 1; i > 0; i--) { const j = roll(i + 1); [list[i], list[j]] = [list[j], list[i]]; }
+  while (!bearable(some()) || !other());
+  return some();
 }
 
 const BOUNTY = { typed: 'Two shillings for every rat.', short: 'bounty surrender rat amt=2c' };
@@ -193,4 +203,7 @@ const INHERITED = [BOUNTY,
   { typed: 'Every house pays 5 shillings.', short: 'tax - amt=5c#household' },
   { typed: 'Half a crown for every report.', short: 'bounty report amt=5s' }];
 /** The law that was here before the player. */
-export const inheritedFor = (code) => ({ ...(isFirstTerm(code) ? BOUNTY : INHERITED[dice(code + 7)(INHERITED.length)]) });
+export function inheritedFor(code) {
+  if (isFirstTerm(code)) return { ...BOUNTY }; const list = isShort(code) ? INHERITED.slice(1) : INHERITED;
+  return { ...list[dice(code + 7)(list.length)] };
+}

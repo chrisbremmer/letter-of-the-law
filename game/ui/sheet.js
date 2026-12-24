@@ -4,6 +4,7 @@ import { count, introduce, nameOf, roleOf, spell, capital } from '../story/text.
 import { applyChange, findLaws } from '../clerk/rules.js';
 import { act, art, caption, h, leaf, link, reduced, say, typed } from './access.js';
 import { picture, portrait, proof, tiles } from './cards.js';
+import { mount as mountBuilder, ruleOf } from './tiles.js';
 
 /** The words of a law as it stands: a law that was changed is known by its new words (as in the statute book). */
 const wording = (law) => law.history?.findLast((x) => x.newText)?.newText || law.typed;
@@ -23,7 +24,9 @@ export function mount(root, game, stage) {
   const defs = art(WAX, '0 0 1 1'); defs.setAttribute('class', 'aside'); root.append(defs);
   const sheet = leaf(root, stage, { cls: 'main law' }), $ = (q) => sheet.el.querySelector(q);
   const go = (what, more = {}) => game.do({ do: what, ...more });
-  let shown = [], box = null, touched = false, timers = [], spared = new Map(), hinted = 0;
+  let shown = [], box = null, touched = false, timers = [], spared = new Map(), hinted = 0, pen = false, building = false;
+  // two pieces that live longer than one drawing of the sheet: the sentence whose words can be pressed, and what Claude makes of a law
+  const bench = h('div', {}), builder = mountBuilder(bench, game, stage), larger = h('div', { class: 'larger', hidden: true });
   const later = (fn, ms) => timers.push(setTimeout(fn, ms)), hush = () => { timers.forEach(clearTimeout); timers = []; };
 
   // ---- pieces ------------------------------------------------------------------------------------------------
@@ -41,7 +44,8 @@ export function mount(root, game, stage) {
   function inForce(state) {
     const book = standing(state); if (!book.length) return h('p', { class: 'force' }, 'No laws yet. The town is running on habit.');
     return h('div', { class: 'force' }, h('h3', {}, book.length === 1 ? 'The law today' : 'The laws today'), h('ul', {},
-        book.map((l) => h('li', {}, typed(wording(l)), l.asleep && h('i', {}, ' (set aside)')))));
+        book.map((l) => h('li', {}, typed(wording(l)), l.asleep && h('i', {}, ' (set aside)')))),
+      link('Open the statute book', () => go('open', { panel: 'book' })));
   }
   const ticket = (o, onclick, { wide, tag, book } = {}) => h('button', { class: `ticket ${wide ? 'wide' : ''}`, onclick },
       tiles(picture(o.sheet, book)), tag && h('em', {}, tag), h('b', {}, o.text),
@@ -72,7 +76,7 @@ export function mount(root, game, stage) {
         // the pen, or a careful hand, wrote a ticket out: that is the tested one
   }
   function writing(state) {
-    const p = state.monday.problem, book = standing(state), mend = state.monday.mend ?? [];
+    const p = state.monday.problem, book = standing(state), mend = state.pinned ? [state.pinned] : state.monday.mend ?? [];
     box = h('textarea', { id: 'draft', rows: '1', maxlength: String(ALL), placeholder: 'Write it as you would say it.', enterkeyhint: 'go',
         autocomplete: 'off', 'aria-describedby': 'draft-left', spellcheck: 'true' }); box.value = state.draft;
     box.addEventListener('input', () => { touched = true; hush(); sizeUp(); go('type', { text: box.value }); });
@@ -80,14 +84,14 @@ export function mount(root, game, stage) {
         (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && (box.value.trim() || e.ctrlKey
         || e.metaKey)) { e.preventDefault(); read(); } });
     const tickets = h('div', { class: 'tickets', role: 'group', 'aria-label': 'Ready-made laws' },
-      mend.slice(0, 1).map((m, i) => ticket(m, () => go('mend', { stop: m.stop, i }), { tag: 'Mend it', book })), p.tickets.map((t,
+      mend.slice(0, 1).map((m, i) => ticket(m, () => go('mend', state.pinned ? { pinned: true } : { stop: m.stop, i }), { tag: 'Mend it', book })), p.tickets.map((t,
           i) => ticket(t, () => { hush(); go('ticket', { i }); }, { book })));
     sheet.down({ label: 'Write a law', focus: matchMedia('(hover: hover) and (pointer: fine)').matches ? box : true, body: [note(state),
         petitioner(p),
       h('div', { class: 'write' }, h('label', { for: 'draft', class: 'title' }, 'Write a law'), box, h('p', { class: 'left',
           id: 'draft-left', hidden: true })),
       h('h3', { class: 'or' }, 'or take one of these'), tickets, inForce(state),
-      h('p', { class: 'idle' }, 'No law this week? ', link('Leave it alone', () => { hush(); go('leave'); }), ' People will notice.')],
+      h('p', { class: 'idle' }, h('span', { class: 'wide' }, 'No law this week? '), link('Leave it alone', () => { hush(); go('leave'); }), ' People will notice.')],
     foot: [act('Read it to the clerk', read, { id: 'read' })] });
     sizeUp(); say('Write a law, or take one of these:', p.tickets.map((t) => t.text));
     hush(); if (state.week === 1 && !state.draft && !touched) hints(p.tickets[0]);
@@ -98,16 +102,16 @@ export function mount(root, game, stage) {
     later(async () => {
       const mine = ++hinted, ok = () => mine === hinted && !touched && box?.isConnected && game.state.screen === 'writing'
           && !game.state.draft && !game.state.panel;
-      if (!ok()) return; $('.ticket')?.classList.remove('stir'); box.classList.add('penned');
+      if (!ok()) return; $('.ticket')?.classList.remove('stir'); box.classList.add('penned'); pen = true;
       if (!reduced()) for (let i = 1; i < first.text.length; i++) { if (!ok()) return; box.value = first.text.slice(0, i); grow();
           await new Promise((r) => setTimeout(r, 38)); }
-      if (!ok()) return; box.value = first.text; sizeUp(); await go('type', { text: first.text }); $('#read')?.classList.add('ready');
+      if (!ok()) return; pen = false; box.value = first.text; sizeUp(); await go('type', { text: first.text }); $('#read')?.classList.add('ready');
           say(`The pen has written: ${first.text}`);
     }, 12000);
   }
   const stir = (e) => { if (game.state.screen !== 'writing' || touched) return; if (e.type === 'keydown' && ['Tab', 'Shift', 'Control',
       'Alt', 'Meta'].includes(e.key)) return;
-    touched = true; hush(); if (box?.classList.contains('penned') && !game.state.draft) { box.value = ''; } };
+    touched = true; hush(); if (pen && !game.state.draft) box.value = ''; pen = false; };
   for (const t of ['pointerdown', 'keydown']) addEventListener(t, stir, true);
 
   // ---- what the clerk read --------------------------------------------------------------------------------------------
@@ -131,12 +135,15 @@ export function mount(root, game, stage) {
     const r = state.reading, s = r.sheet, change = s.changes.length > 0, wish = Boolean(s.toWit), n = standing(state).length + 1,
         laws = r.parts, own = r.typed && !laws.some((p) => p.law === r.typed);
     const remarkText = laws.length ? r.say.split(' It will read:')[0] : r.say, stop = (t) => (/[.!?]$/.test(t) ? t : `${t}.`);
-    const did = h('div', { class: 'did', hidden: true }, h('h3', {}, 'Did you mean'), h('div', { class: 'offers' }, r.did.map((o,
-        i) => ticket(o, () => go('did', { i }), { wide: true, book: standing(state) }))));
-    const ask = link('Not what I meant', () => { if (!r.did.length) return go('reword'); did.hidden = !did.hidden;
+    const builds = Boolean(ruleOf(state)), more = r.did.length > 0 || builds;
+    const did = h('div', { class: 'did', hidden: !building }, r.did.length ? [h('h3', {}, 'Did you mean'), h('div', { class: 'offers' },
+      r.did.map((o, i) => ticket(o, () => go('did', { i }), { wide: true, book: standing(state) })))] : null,
+      builds ? [r.did.length ? h('h3', { class: 'or' }, 'or build it yourself') : null, bench] : null);
+    const ask = link('Not what I meant', () => { if (!more) return go('reword'); did.hidden = !did.hidden; building = !did.hidden && builds;
         ask.setAttribute('aria-expanded', String(!did.hidden));
-      if (!did.hidden) { did.querySelector('button').focus({ preventScroll: true }); did.scrollIntoView({ block: 'nearest',
-          behavior: reduced() ? 'auto' : 'smooth' }); } }, r.did.length ? { 'aria-expanded': 'false' } : {});
+      if (!did.hidden) { did.querySelector('button,[role=button]')?.focus({ preventScroll: true }); did.scrollIntoView({
+          block: did.offsetHeight > sheet.body.clientHeight ? 'start' : 'nearest', behavior: reduced() ? 'auto' : 'smooth' }); } },
+      more ? { 'aria-expanded': String(building) } : {});
     const law = (p, i) => h('div', { class: 'law-one' }, h('p', { class: `law-text ${p.law.length > 130 ? 'long' : ''}` }, inked(p.law,
         i * 6)),
       h('dl', { class: 'facts' }, row(p.fine.startsWith('Fine: ') ? 'Fine' : 'Penalty',
@@ -154,20 +161,50 @@ export function mount(root, game, stage) {
           /^\p{Ll}/u.test(t) ? `“${t}”` : stop(t)))) : null,
       r.same && !change ? h('div', { class: 'same' }, h('p', {}, s.keepBoth ? 'Both stand: ' : 'This replaces: ', h('q', {},
           typed(r.same.text))), link(s.keepBoth ? 'Replace it' : 'Keep both', () => go('keepBoth', { on: !s.keepBoth }))) : null,
-      r.absent && h('p', { class: 'absent' }, r.absent), r.gap && h('p', { class: 'gap' }, h('b', {}, 'Not covered'), r.gap)],
+      r.absent && h('p', { class: 'absent' }, r.absent), r.gap && h('p', { class: 'gap' }, h('b', {}, 'Not covered'), r.gap), larger],
     foot: [act('Set the seal', () => go('seal'), { id: 'seal' }), link('Reword', () => go('reword'))] });
     $('#seal').prepend(wax());
     say(change ? 'A change to the book.' : 'The clerk read:', laws.map((p) => [p.law, p.fine, p.informer, p.ends]), r.figures, remarkText,
         r.guesses, r.left.length && `Left out: ${r.left.join('. ')}.`, r.absent, r.gap && `Not covered: ${r.gap}`);
   }
   function offers(state) {
-    const r = state.reading, book = standing(state);
+    const r = state.reading, book = standing(state), own = Boolean(ruleOf(state));
+    const mine = link('Build it myself', () => { building = !building; bench.parentElement.hidden = !building;
+      mine.setAttribute('aria-expanded', String(building));
+      if (building) bench.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' }); }, { 'aria-expanded': String(building) });
     sheet.down({ label: 'What the clerk can do', body: [r.typed && h('p', { class: `yours ${r.typed.length > 90 ? 'long' : ''}` }, h('q',
         {}, typed(r.typed))), h('p', { class: 'says' }, r.say || 'I can do one of these.'), h('p', { class: 'by' }, TENCH),
       h('h3', { class: 'or' }, r.offers.length > 1 ? 'He can do one of these' : 'He can do this'), h('div', { class: 'offers' },
-          r.offers.map((o, i) => ticket(o, () => go('offer', { i }), { wide: true, book })))],
+          r.offers.map((o, i) => ticket(o, () => go('offer', { i }), { wide: true, book }))), own ? [mine, h('div', { hidden: !building },
+          bench)] : null, larger],
     foot: [link('Put it another way', () => go('reword'))] });
     say(`${TENCH} says: ${r.say}`, 'He can do one of these:', r.offers.map((o) => o.text));
+  }
+
+  // ---- live Claude: one line under the reading, then a slip beside it. Never in front of it, and nothing at all when he does not answer ----
+  let lying = '';
+  function consulting(state) {
+    const r = state.reading, words = (x) => (x?.parts ?? []).map((p) => [p.law, p.fine, p.informer].filter(Boolean).join(' ')).join(' ');
+    const his = r?.typed && r.typed.trim() === state.draft.trim() && !['claude', 'ticket', 'mend', 'builder'].includes(r.source)
+      && !state.monday.problem.tickets.some((t) => t.text === r.typed);
+    const now = !['reading', 'change', 'offers'].includes(state.screen) || (state.claude === 'ready' && !his) ? 'off' : state.claude;
+    const key = `${now}|${now === 'slip' ? words(state.slip) : ''}`; if (key === lying) return; lying = key; larger.hidden = now === 'off';
+    const held = larger.contains(document.activeElement); let to = null;
+    if (now === 'ready') larger.replaceChildren(link('Let Mr Tench consult Claude.', () => go('consult')), h('i', {}, ' It uses your own allowance.'));
+    else if (now === 'thinking' || now === 'slow') {
+      larger.replaceChildren(h('p', { role: 'status' }, 'Mr Tench sighs, and fetches a larger book.'),
+        ...(now === 'slow' ? [link('Use the clerk’s own book', () => go('useClaude'))] : []));
+    } else if (now === 'slip') {
+      const s = state.slip, same = s.sheet && r.sheet && JSON.stringify([s.sheet.rules, s.sheet.changes]) === JSON.stringify([r.sheet.rules, r.sheet.changes]);
+      const text = s.sheet ? words(s) || s.sheet.typed : s.say;
+      larger.replaceChildren(h('div', { class: 'claude-slip' }, h('h3', {}, same ? 'Claude reads it the same way' : 'Claude reads it this way'),
+        same ? null : h('p', { class: s.sheet ? 'his' : null }, text),
+        !same && !s.sheet ? h('p', { class: 'small' }, `He has ${count(s.offers.length, 'suggestion')}.`) : null,
+        same ? null : link(s.sheet ? 'Use this reading' : 'Show me', () => go('useClaude'))));
+      to = larger.querySelector('button'); say(same ? 'Claude reads it the same way.' : `Claude reads it this way: ${text}`);
+      larger.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+    } else larger.replaceChildren();
+    if (held) (to ?? sheet.el).focus({ preventScroll: true });
   }
 
   // ---- the seal, and letters ---------------------------------------------------------------------------------------------
@@ -188,7 +225,7 @@ export function mount(root, game, stage) {
         scheme: 'A letter' }[l.kind] ?? 'A letter'),
       h('div', { class: 'asks' }, who !== null && portrait(who, l.kind === 'warning' ? 'cross' : 'calm'), h('div', {}, from && h('p',
           { class: 'from' }, h('b', {}, from)), h('p', { class: 'line' }, l.claim ? proof({ ...l.claim, text: l.text }, game) : l.text)))],
-    foot: [act('I have read it', () => go('next'))] });
+    foot: [act('I have read it', () => go('next')), l.law && link('Read that law', () => go('open', { panel: 'book', id: l.law }))] });
     say('A letter.', from && `From ${from}.`, l.text);
   }
 
@@ -204,16 +241,19 @@ export function mount(root, game, stage) {
       if (!same) {
         const was = shown; shown = key; if (was[0] === 'sealing') caption('');
             if (state.screen !== 'change' || was[1]?.typed !== state.reading?.typed) spared = new Map();
-        if (state.screen !== 'writing') { hush(); hinted++; box = null; }
+        if (state.screen !== 'writing') { hush(); hinted++; box = null; pen = false; }
         if (view) {
           // the same words read again, with a law spared or both kept: the paper changes under the hand, and nothing else moves
-          const again = was[0] === state.screen && ['reading', 'change'].includes(state.screen) && was[1]?.typed === state.reading?.typed;
+          const again = was[0] === state.screen && ['reading', 'change'].includes(state.screen)
+            && (was[1]?.typed === state.reading?.typed || state.reading?.source === 'builder');
+          if (state.reading?.source !== 'builder' && !again) building = false;
           const buttons = () => [...sheet.el.querySelectorAll('button')], at = sheet.body.scrollTop, held = buttons().indexOf(document.activeElement);
           sheet.el.dataset.screen = state.screen; view(state);
           if (again) { sheet.el.classList.remove('fresh'); sheet.body.scrollTop = at; if (held >= 0) buttons()[held]?.focus({ preventScroll: true }); }
         } else sheet.up();
-      } else if (box && state.draft !== box.value && !box.classList.contains('penned')
+      } else if (box && state.draft !== box.value && !pen
           && document.activeElement !== box) { box.value = state.draft; sizeUp(); }
+      builder.update(state); consulting(state);
       const busy = state.busy === 'read' || state.busy === 'monday', b = sheet.foot.querySelector('.act');
       if (b && b.hasAttribute('data-busy') !== busy && state.screen !== 'problem') {
         b.toggleAttribute('data-busy', busy); clearTimeout(b.slow);
@@ -221,7 +261,7 @@ export function mount(root, game, stage) {
             if (busy) b.slow = setTimeout(() => { if (b.hasAttribute('data-busy')) t.textContent = 'Finding his glasses'; }, 1800); }
       }
     },
-    dispose() { hush(); hinted++; for (const t of ['pointerdown', 'keydown']) removeEventListener(t, stir, true); sheet.dispose();
+    dispose() { hush(); hinted++; for (const t of ['pointerdown', 'keydown']) removeEventListener(t, stir, true); builder.dispose(); sheet.dispose();
         defs.remove(); } };
   me.update(game.state); return me;
 }

@@ -8,7 +8,7 @@ import { glCounter, growth, scales } from './weigh.mjs';
 const o = options({ terms: 3, weeks: 5, rate: 12, fast: false, player: 'careless', code: 1500, phone: false }), missing = stubs([...TERM, ...STAGE]);
 const srv = await server(), browser = await launch('chrome', []), rows = []; let stopped = null, faults = [];
 try {
-  const page = await visit(browser, 'chrome', `${srv.url}/game/index.html#town-${o.code}-test`, { phone: o.phone, init: [glCounter] }); const jam = await ready(page); if (jam) throw new Error(jam); faults = page.faults; page.setDefaultTimeout(400000);
+  const page = await visit(browser, 'chrome', `${srv.url}/game/index.html#town-${o.code}-test-skip`, { phone: o.phone, init: [glCounter] }); const jam = await ready(page); if (jam) throw new Error(jam); faults = page.faults; page.setDefaultTimeout(400000);
   await page.waitForFunction(() => window.__stats.times.whole !== undefined, null, { timeout: 120000 });
   const weigher = await scales(page);
   const weigh = async (term, ended) => { const w = await weigher(), gl = await page.evaluate(() => ({ ...window.__gl })), dom = await page.evaluate(() => document.querySelectorAll('*').length);

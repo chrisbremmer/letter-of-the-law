@@ -45,7 +45,7 @@ test('sums: one shilling, pence, half, and what they were before', () => {
   assert.deepEqual(read('pay half').sheet.changes[0].set.amt, { n: 1, unit: 'coin' }); assert.deepEqual(read('pay 3 shillings per rat').sheet.changes[0].set.amt, { n: 3, unit: 'coin' });
   const gone = { ...ctx, book: [] }; r = read('pay 3 shillings per rat', gone); assert.equal(r.sheet.changes.length, 0); assert.equal(r.sheet.rules[0].amt.n, 3);
   r = read('sixpence tax on every drink sold'); assert.deepEqual([r.sheet.rules[0].do, r.sheet.rules[0].amt.n, r.sheet.rules[0].amt.unit], ['tax', 1, 'sixpence']); assert.deepEqual(r.guesses, [], 'sixpence is a sum the books can hold');
-  r = read('a tax of 4 pence on every ale sold'); assert.deepEqual([r.sheet.rules[0].amt.n, r.sheet.rules[0].amt.unit], [1, 'sixpence']); assert.match(r.guesses.join(), /sixpence/);
+  r = read('a tax of 4 pence on every ale sold'); assert.equal(r.sheet, null, 'four pence is not sixpence, so he asks'); assert.match(r.say, /sixpences/); assert.deepEqual([r.offers[0].sheet.rules[0].do, r.offers[0].sheet.rules[0].amt.unit], ['tax', 'sixpence']);
 });
 test('the third ticket holds a change and a law', () => {
   const t = M.problem.tickets[2].sheet, r = clerk.fromRules(t.rules, t.changes, t.typed, 'ticket', ctx); sound(r, t.typed, wave1);

@@ -1,44 +1,91 @@
 {
- "print": "0a51d7cf52",
+ "print": "dd35cc4ee1",
  "runs": {
   "2300/1": {
    "hashes": [
-    "832db3c4",
-    "9722607b"
+    "b2d54219",
+    "5a8e0cd4",
+    "bce91e5b"
    ],
    "how": "bankrupt",
    "laws": [
     "Two shillings for every rat.",
     "No noise after ten at night.",
-    "Nobody may sell anything to sailors."
+    "Nobody may sell anything to sailors.",
+    "No rats indoors."
    ]
   },
   "2300/2": {
    "hashes": [
-    "832db3c4",
-    "9722607b"
+    "b2d54219",
+    "5a8e0cd4",
+    "bce91e5b"
    ],
    "how": "bankrupt",
    "laws": [
     "Two shillings for every rat.",
     "No noise after ten at night.",
-    "Nobody may sell anything to sailors."
+    "Nobody may sell anything to sailors.",
+    "No rats indoors."
+   ]
+  },
+  "2300/3": {
+   "hashes": [
+    "b2d54219",
+    "5a8e0cd4",
+    "bce91e5b"
+   ],
+   "how": "bankrupt",
+   "laws": [
+    "Two shillings for every rat.",
+    "No noise after ten at night.",
+    "Nobody may sell anything to sailors.",
+    "No rats indoors."
+   ]
+  },
+  "2300/4": {
+   "hashes": [
+    "b2d54219",
+    "5a8e0cd4",
+    "bce91e5b"
+   ],
+   "how": "bankrupt",
+   "laws": [
+    "Two shillings for every rat.",
+    "No noise after ten at night.",
+    "Nobody may sell anything to sailors.",
+    "No rats indoors."
+   ]
+  },
+  "2300/5": {
+   "hashes": [
+    "b2d54219",
+    "5a8e0cd4",
+    "bce91e5b"
+   ],
+   "how": "bankrupt",
+   "laws": [
+    "Two shillings for every rat.",
+    "No noise after ten at night.",
+    "Nobody may sell anything to sailors.",
+    "No rats indoors."
    ]
   },
   "2300/fork": {
    "hashes": [
-    "832db3c4",
-    "9722607b"
+    "b2d54219",
+    "5a8e0cd4",
+    "bce91e5b"
    ],
    "moved": []
   },
   "2511/1": {
    "hashes": [
-    "0805d2c7",
-    "e1205d10",
-    "ebacbbb8",
-    "04622231",
-    "a4477e87"
+    "ad46a388",
+    "3e72f1a2",
+    "3d8d447f",
+    "0deb5422",
+    "c0084b49"
    ],
    "how": "tolerated",
    "laws": [
@@ -48,127 +95,6 @@
     "Tax cake.",
     "Pay two shillings for every fish.",
     "Sixpence tax on every drink."
-   ]
-  },
-  "2511/2": {
-   "hashes": [
-    "0805d2c7",
-    "e1205d10",
-    "ebacbbb8",
-    "04622231",
-    "a4477e87"
-   ],
-   "how": "tolerated",
-   "laws": [
-    "Two shillings for every rat.",
-    "Stop paying. Every house must keep a cat.",
-    "No noise after eight at night. Fine: 100 shillings.",
-    "Tax cake.",
-    "Pay two shillings for every fish.",
-    "Sixpence tax on every drink."
-   ]
-  },
-  "2511/fork": {
-   "hashes": [
-    "0805d2c7",
-    "e1205d10",
-    "ebacbbb8",
-    "04622231",
-    "a4477e87"
-   ],
-   "moved": []
-  },
-  "2722/1": {
-   "hashes": [
-    "664604eb",
-    "708feee9"
-   ],
-   "how": "bankrupt",
-   "laws": [
-    "Two shillings for every rat.",
-    "A shilling for every goose.",
-    "No noise after eight at night. Fine: 100 shillings."
-   ]
-  },
-  "2722/2": {
-   "hashes": [
-    "664604eb",
-    "708feee9"
-   ],
-   "how": "bankrupt",
-   "laws": [
-    "Two shillings for every rat.",
-    "A shilling for every goose.",
-    "No noise after eight at night. Fine: 100 shillings."
-   ]
-  },
-  "2722/fork": {
-   "hashes": [
-    "664604eb",
-    "708feee9"
-   ],
-   "moved": []
-  },
-  "2933/1": {
-   "hashes": [
-    "77b8a3a1",
-    "e32beec6",
-    "8d6b695c",
-    "1ed420e7",
-    "4d72f1b7"
-   ],
-   "how": "below",
-   "laws": [
-    "Two shillings for every rat.",
-    "Nobody may work more than eight hours.",
-    "Four shillings for every bucket brought to the courthouse.",
-    "Landlords pay ten shillings a house.",
-    "No queueing."
-   ]
-  },
-  "2933/2": {
-   "hashes": [
-    "77b8a3a1",
-    "e32beec6",
-    "8d6b695c",
-    "1ed420e7",
-    "4d72f1b7"
-   ],
-   "how": "below",
-   "laws": [
-    "Two shillings for every rat.",
-    "Nobody may work more than eight hours.",
-    "Four shillings for every bucket brought to the courthouse.",
-    "Landlords pay ten shillings a house.",
-    "No queueing."
-   ]
-  },
-  "2933/fork": {
-   "hashes": [
-    "77b8a3a1",
-    "e32beec6",
-    "8d6b695c",
-    "1ed420e7",
-    "4d72f1b7"
-   ],
-   "moved": []
-  },
-  "3144/1": {
-   "hashes": [
-    "33f33f20",
-    "7bccd83b",
-    "a155f1ae",
-    "95320c35",
-    "dc711842"
-   ],
-   "how": "survived",
-   "laws": [
-    "Two shillings for every rat.",
-    "Stop paying. Every house must keep a cat.",
-    "Taverns pay 10 shillings to open after eight.",
-    "Every house must own a bucket.",
-    "Nobody may sell cake.",
-    "Pay two shillings for every fish."
    ]
   }
  }

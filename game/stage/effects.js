@@ -80,9 +80,9 @@ export function makeWeather(drops, flakes) {
         vec3 d=cameraPosition-b; float dist=length(d); vec3 s=normalize(vec3(d.z,0.,-d.x)); v=position.xy; vec3 p;
         if(sn){ float r=max(.035+.03*w,dist*.0009); vec3 up=normalize(cross(d,s)); up*=up.y<0.?-1.:1.;
           p=b+(s*position.x+up*(position.y*2.-1.))*r; }
-        else { float r=max(.011,dist*.00052); p=b+s*position.x*r+vec3(.13,1.,.03)*position.y*(.55+.85*w); }
+        else { float r=max(.006,dist*.00032); p=b+s*position.x*r+vec3(.13,1.,.03)*position.y*(.5+.7*w); }
         vec3 q=(b-uVolMin)/uVolSize; vec3 e=uMix<.5?textureLod(tVA0,q,0.).rgb*.42:textureLod(tVA1,q,0.).rgb*2.2;
-        e+=mix(vec3(.30,.35,.42),vec3(.045,.065,.11),uMix); float near=smoothstep(3.,8.,dist);
+        e+=mix(vec3(.30,.35,.42),vec3(.045,.065,.11),uMix); float near=smoothstep(5.,13.,dist);
         vC=vec4(e*(sn?1.55:1.35),(sn?.92:.42+.36*w)*near); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
     fragmentShader: `precision highp float; in vec2 v; flat in vec4 vC; out vec4 o; uniform float uSnow,uFall; void main(){ float a;
       if(uSnow>.5){ vec2 q=vec2(v.x,v.y*2.-1.); a=smoothstep(1.,.62,dot(q,q)); }

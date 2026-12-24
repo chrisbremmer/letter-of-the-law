@@ -148,3 +148,11 @@ test('every record there is has a title and no broken facts, even with half its 
     const r = rows({ get: () => e, ask: (q) => log.ask(q) }, 'E5000'); assert.ok(r.title, k);
     if (full) for (const s of [r.title, ...r.facts.flat()]) assert.doesNotMatch(String(s), /undefined|NaN|null|\[object/, `${k}: ${s}`); }
 });
+
+test('an age is a fact with a source, and a cost is not put down to a law that cannot have caused it', () => {
+  const c = bind(), age = { n: c.count({ get: 'person', where: { who: 0 }, of: 'age' }) }, made = c.make('card.did', { fills: age, refs: c.all('RELEASE', RATS.where) }, 'Is {n}.');
+  assert.ok(made); const lie = structuredClone(made); lie.fills.n.value++; assert.equal(check(lie, log).ok, false);
+  const bucket = { ...lawRecord(), id: 'L9', laws: [{ id: 'L9.1', statute: 'L9', effect: 'require', on: { verb: ['hold'], good: ['bucket'] } }] }, b = bind(log, { law: bucket });
+  const hours = { fills: { n: b.count({ ...RATS, get: 'count' }, { unit: 'hour' }) }, refs: b.all('RELEASE', RATS.where) };
+  assert.equal(b.make('card.paid', hours, '{n} of sleep'), null, 'a bucket keeps nobody awake');
+  assert.ok(bind(log, { law: { ...bucket, laws: [{ ...bucket.laws[0], when: [0, 5] }] } }).make('card.paid', hours, '{n} of sleep')); });

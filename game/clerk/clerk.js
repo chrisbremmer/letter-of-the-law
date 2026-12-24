@@ -1,13 +1,14 @@
 // Mr Tench. Turns whatever a player types into a law that can be sealed, or into laws to choose from. sim/worker.js makes one for each town.
 // It must always return something: every rule it hands out has passed validateRule and runs, and has been through the translator.
 // The offline reader is one source among several. If it fails, the pocket book, the wishes and the noun shelf still keep the promise.
-import { applyChange, canon, clashList, describeChange, fromShort, needs, parts, settle, validateChange, validateReply,
+import { applyChange, canon, clashList, describeChange, findLaws, fromShort, needs, parts, settle, validateChange, validateReply,
   validateRule } from './rules.js';
-import { ACT, OBJ, PLACE, STREETS, WHO, WIDE } from './words.js';
+import { ACT, OBJ, PLACE, STATE, STREETS, WHO, WIDE } from './words.js';
 import { read as hearOut, ready } from './offline/index.js';
 import { namesIn, nounsIn, plainly, wordsIn } from './offline/nouns.js';
 import { mentions, open, pocket, shelf, speaksOf, wish } from './shelf.js';
 import { plain } from './plain.js';
+import { skim } from './plain-skim.js';
 import { clean, faults, slippery } from './check.js';
 import { spotMask } from '../sim/data.js';
 import { money } from '../story/text.js';
@@ -44,6 +45,8 @@ const without = (r, k) => { const q = { ...r }; delete q[k]; return q; };
 const COARSE = { cod_row: 'docks', net_lane: 'docks', harbour: 'docks', beach: 'docks', granary: 'docks', lighthouse: 'docks',
   hook_street: 'market', well_lane: 'market', square: 'market',
   shop: 'market', bakery: 'market', bell_street: 'hill', chapel_rise: 'hill', church: 'hill', courthouse: 'hill', mill: 'hill' };
+/** Known by what they did. */
+const CRIME = { smuggler: 'smuggle', thief: 'steal' };
 const SAY_AT = { docks: 'the whole quay', market: 'the whole market', hill: 'the whole hill' };
 const ROLE = { shopkeeper: 'shops', employer: 'employers', worker: 'workers', tenant: 'tenants', merchant: 'merchants', owner: 'owners' };
 const fine = (n) => ({ kind: 'fine', n });
@@ -92,7 +95,18 @@ function easier(r, facts) {
     '!It holds everywhere, not only there.');
   if (r.if) put(without(r, 'if'), '!I have had to leave out the condition.');
   if (r.after) put(without(r, 'after'), '!It holds at all times, not only afterwards.');
+  // whoever has nothing is the nearest he has to the homeless, the hungry and the widow
+  if (r.do === 'subsidise' && !r.who && r.is?.some((x) => /homeless|hungry|ragged/.test(x))) put({ ...without(r, 'is'), who: ['poor'] }, 'I cannot see that from here. I can see who is poor.');
+  if (r.do === 'subsidise' && r.who?.some((x) => /widow|orphan|elder/.test(x))) put({ ...r, who: ['poor'] }, `I cannot pick out ${r.who.map((x) => WHO[x].many).join(' or ')}. I can see who is poor.`);
+  if (r.act === 'leave' && !r.obj && ['ban', 'require'].includes(r.do)) put({ ...without(without(r, 'at'), 'obj'), act: 'custom', words: `leave ${r.at ? (PLACE[r.at[0]]?.say ?? 'town').replace(/^(?:in|on|at) /, '') : 'town'}` },
+    'It is a habit. I count who does it, and it changes nothing else.');
   if (r.is) put(without(r, 'is'), '!It covers everybody, whatever state they are in.');
+  // a sale has two sides: "nobody may sell gin to children" is "children may not buy gin"
+  if (r.do === 'ban' && r.act === 'sell' && r.to && !r.for) { const who = r.to.filter((x) => WHO[x]), is = r.to.filter((x) => STATE[x]);
+    if (!who.length !== !is.length) put({ ...without(without(without(r, 'to'), 'who'), 'is'), act: 'buy', ...(who.length ? { who } : { is }) },
+      '~I can only see who buys. The fine is for them.'); }
+  if (r.act === 'report' && CRIME[r.about]) put({ ...r, about: CRIME[r.about] }, '');
+  if (r.act === 'moor') put({ ...without(r, 'obj'), act: 'enter', at: ['docks'] }, 'I cannot see a boat tie up. It covers whoever comes onto the docks.');
   if (r.that) put(without(r, 'that'), '!It covers all of them.');
   if (r.to) put(without(r, 'to'), '!It does not say to whom.');
   if (r.who) put(without(r, 'who'), ROLE[r.who[0]] ? `!I cannot pick out ${ROLE[r.who[0]]}. It covers everybody.` :
@@ -143,7 +157,8 @@ function pence(text) {
   const word = (m[1] ?? 'a').toLowerCase(), n = +word || Math.max(1, FIGURE.indexOf(word)), stand =
     [7, 11, 13, 17].find((x) => !text.includes(String(x))) ?? 19;
   return { stand, words: m[0], text: text.replace(m[0], `${stand} coins`),
-    six: Math.max(1, Math.ceil(n * (LUMP[m[2].toLowerCase()] ?? 1) / 6)) };
+    six: Math.max(1, Math.ceil(n * (LUMP[m[2].toLowerCase()] ?? 1) / 6)),
+    rough: n * (LUMP[m[2].toLowerCase()] ?? 1) % 6 > 0 };
 }
 /** Ways of putting it that the reader is known to miss, in words it knows. */
 const reword = (text) => text
@@ -153,11 +168,16 @@ const reword = (text) => text
 const FOREIGN_COIN = /[£$€¥]|\b(?:pounds?|dollars?|euros?|bucks?|quid|dollar|yen)\b/i;
 
 // ---- remarks ---------------------------------------------------------------------------------------------------------------
+const NO_ROPE = 'This office has no rope. It has fines, taxes and licences.';
 const REMARKS = [
   [/^\W*(?:hi|hello|hey|hiya|yo|good (?:morning|evening)|test|testing)\W*$/i, 'Good morning. I am ready when you are.'],
+  [/^\W*(?:please )?(?:fire|sack|dismiss|remove|depose|overthrow|replace|get rid of|down with|vote out|kick out) (?:the |our |this )?(?:mayor|magistrate)\b/i,
+    'You are the magistrate. I would have to ask you to sign it.'],
+  [/\bi am (?:now )?(?:the |your )?(?:king|queen|emperor|god|boss|lord|mayor)\b|\bim (?:the )?(?:king|queen|mayor|boss)\b/i, 'I have noted the title. It has no law in it.'],
+  [/^\W*(?:no|end|abolish) (?:more )?(?:jail|prison)\b|^\W*(?:let|set|free|release)\b.*\b(?:jail|prison|prisoners?|free)\b.*$|\bprisoners?\b.*\b(?:released|free|pardoned)\b/i, 'The cell opens by itself when the days are up. I can change what puts people in it.'],
   [/^\s*(?:who|what|why|how|when|where|is it|are you|do you|can you)\b|\?\s*$/i, 'That is a question. I can only nail up answers.'],
   [/\b(?:kill|murder|execute|hang|behead|shoot|stab|torture|burn|drown|death)\b/i,
-    'This office has no rope. It has fines, taxes and licences.'],
+    NO_ROPE],
   [/\b(?:f+u+c+k\w*|sh[i1]t\w*|arse\w*|ass(?:hole)?s?|b[i1]tch\w*|penis\w*|dicks?|cocks?|willy|boobs?|tits?|vagina|butts?|bums?|sex\w*|naked|nude|poo+p?\w*|pee\w*|piss\w*|wee|fart\w*|bollocks|wank\w*)\b/i,
     'I have written that down exactly. I cannot find the offence in it.'],
   [/^\W*\d[\d\W]*$/, 'That is a number. I need to know of what.'],
@@ -172,8 +192,15 @@ const SAY = {
   // more than one reading, or none he would swear to: the player is asked
   two: 'This can be read more than one way. I would rather ask.', doubt: 'I am not certain of this one. Which of these did you mean?',
     near: 'I cannot enforce that to the letter. This is as near as I can come.',
-  change: 'I found the law. I cannot make that change to it.', noLaw: 'I find no law like that in the book. I can offer these.',
+  half: 'I can enforce only a part of this. The rest I have written beside it.',
+  change: 'I found the law. I cannot make that change to it.', noLaw: 'I find no law like that in the book. I can strike out one that is in it.',
+    bare: 'I find no law like that in the book. I can offer these.',
     foreign: 'This is not in English. I have done what I could with a dictionary.',
+  // what is allowed anyway, what stands anyway, a sum smaller than his books hold, and words he had no use for
+  free: 'No law in the book forbids that, so it is allowed already. I can offer more than that.',
+    unasked: 'No law in the book orders that, so nobody has to. I can go further than that.',
+    stands: 'That law is in the book. It stays there until you strike it out.', small: 'I keep the books in sixpences, and nothing smaller. Which sum is it to be?',
+    part: 'I have not understood every word of this. This is what I could use.', noTax: 'There is no tax in the book. Nobody owes you anything.',
   drawing: 'I take this for a drawing of a law. I have put it in words.',
     sketch: 'You have drawn the thing. You have not drawn what about it.' };
 const PLAIN = new Set(wordsIn(`a an the and or of in on at to for by with from as is are be do not no must may can shall should will all any every each everyone everybody nobody people person law rule
@@ -287,7 +314,12 @@ export function createClerk({ runs, translate, facts }) {
           m.figures.push(moved(old.amt, t.rule.amt), moved(old.pen, t.rule.pen), ...t.figures); m.left.push(...t.left);
           m.absent.push(t.absent); }
       }
-      for (const r0 of rules.slice(0, 4)) {
+      // a wild rat is one that nobody bred: the town cannot tell by looking, but it can forbid the breeding
+      const all = rules.slice(0, 4).flatMap((r) => { if (!PAYS.has(r.do) || r.that !== 'loose' || runs(settle(r).rule).ok || !enact({ do: 'ban', act: 'breed', obj: r.obj, pen: fine(6) })) return [r];
+        const have = rules.some((q) => q.do === 'ban' && q.act === 'breed') || book.some((l) => !l.asleep && l.rules.some((q) => q.do === 'ban' && q.act === 'breed' && overlaps(q, { do: 'ban', act: 'breed', obj: r.obj })));
+        m.left.push(`I cannot tell a wild one by looking. ${have ? 'The ban on breeding must do.' : 'I have forbidden breeding them, which comes to the same.'}`);
+        return [without(r, 'that'), ...(have ? [] : [{ do: 'ban', act: 'breed', obj: r.obj }])]; });
+      for (const r0 of all.slice(0, 4)) {
         // "at most no cats"
         const none = r0.do === 'cap' && r0.amt?.n === 0 && r0.amt.unit === 'item' && r0.act, r1 = none ?
           { ...without(r0, 'amt'), do: 'ban' } : r0;
@@ -308,6 +340,8 @@ export function createClerk({ runs, translate, facts }) {
         'Two of these clauses cannot both be obeyed.'; }
       return m;
     }
+    /** Two readings that he would write down in the same words are one. */
+    const apart = (l) => { const told = new Set(); return l.length < 2 ? l : l.filter((c) => { if (c.changes?.length) return true; const t = J(c.rules.map(four)); return !told.has(t) && told.add(t); }); };
     const textOf = (m) => lawText(m.runs.map(four)) || m.say.replace(/ What people did.*$/, '');
     const sheetOf = (m, typed, via, wall) => { const law = lawText(m.parts);
       return { typed: typed.trim() ? typed : textOf(m), toWit: wall && typed.trim() && law && law !== typed ? law : null, rules: m.rules,
@@ -336,7 +370,7 @@ export function createClerk({ runs, translate, facts }) {
         if (out.length >= n) break; if (!keep(c)) continue;
         // one that pays ends after a week
         const rules = week ? (c.rules ?? []).map((r) => (PAYS.has(r.do) && !r.weeks ? { ...r, weeks: 1 } : r)) : c.rules;
-        const m = make({ ...c, rules, say: '' }); if (!m || m.missed || m.dropped || !keep({ ...c, rules: m.rules, changes: m.changes })) continue;
+        const m = make({ ...c, rules, say: '' }); if (!m || m.missed || (m.dropped && !c.partial) || !keep({ ...c, rules: m.rules, changes: m.changes })) continue;
         // "no one may work" is not what "children may not work" says
         if (whole && (rules ?? []).some((r, i) => FINED.has(r.do) && (r.who ?? r.is ?? r.if) && m.rules[i] && !(m.rules[i].who ?? m.rules[i].is ?? m.rules[i].if))) continue;
         const law = textOf(m), text = c.via === 'ticket' ? c.typed : law; if (told.has(law)) continue; told.add(law);
@@ -369,6 +403,23 @@ export function createClerk({ runs, translate, facts }) {
     /** Laws to choose from, each about something the player named. */
     const choose = (typed, say, o, source = 'shelf') => (o.length ? { status: 'wish', typed, ...NOTHING, say, offers: o, source } : null);
 
+    /** The player only allows something, or lets somebody off. If a law in the book is in the way it goes, or lets them through. If none is,
+     * nothing has to change: he says so, and offers what does more. He never offers the ban. */
+    function permit(p, typed) {
+      const [r] = p.rules, bars = (q) => (p.order ? q.do === 'require' : ['ban', 'schedule', 'license', 'cap', 'ration'].includes(q.do)) && overlaps(q, p.order ? { ...r, do: 'require' } : r);
+      const l = book.find((x) => !x.asleep && x.rules.some(bars)); if (l) {
+        const q = canon(l.rules.find(bars)), c = canon(r), scope = {}; for (const k of ['who', 'is', 'at']) if (c[k] && J(c[k]) !== J(q[k])) scope[k] = c[k];
+        const when = {}; for (const k of ['days', 'hours', 'season']) if (c.when?.[k] && J(c.when[k]) !== J(q.when?.[k])) when[k] = c.when[k]; if (Object.keys(when).length) scope.when = when;
+        const find = { id: l.id }, whole = !Object.keys(scope).length || (q.obj && c.obj && J(q.obj) !== J(c.obj) && !wide([].concat(c.obj)[0]).includes([].concat(q.obj)[0]));
+        const m = make({ changes: [whole ? { op: 'repeal', find } : { op: 'exempt', find, scope }] }); if (m && !m.missed) return lay(m, typed, 'reader', 'typed');
+        return choose(typed, SAY.change, offers([{ changes: [{ op: 'repeal', find }] }, { changes: [{ op: 'suspend', find, weeks: 1 }] }], typed, 'offer'), 'reader'); }
+      const { pen, unless, ...x } = r, list = p.order ? [{ rules: [{ ...x, do: 'ban' }], left: ['It forbids it. You said only that nobody has to.'] },
+        { rules: [{ ...x, do: 'tax', amt: { n: 1, unit: 'coin' } }], left: ['It costs them money. You said only that nobody has to.'] }]
+        : [{ rules: [{ ...x, do: 'bounty', amt: { n: 1, unit: 'coin' } }], left: ['It pays them to. You said only that they may.'] },
+          { rules: [{ ...x, do: 'require' }], left: ['It makes them do it. You said only that they may.'] }];
+      return choose(typed, p.order ? SAY.unasked : SAY.free, offers(list, typed, 'offer', { whole: true }), 'reader');
+    }
+
     /** What the reader heard, with sums put right. knows: the features it may count on, or null for all. A reader that fails has heard nothing. */
     function heard(said, knows) {
       const p = pence(said), abroad = FOREIGN_COIN.test(said), fined = /\b(?:fined?|pays?|penalty|costs?)\b/i.test(said);
@@ -396,8 +447,21 @@ export function createClerk({ runs, translate, facts }) {
       w.every((x) => nounsIn(x).some((n) => n.key !== 'kill' && n.key !== 'sell' && n.key !== 'buy' && n.key !== 'give' &&
         n.key !== 'own') || /^(?:a|an|the|and|some|more|my|our|all)$/.test(x)); };
 
+    /** "By the town" and "in town" name nothing. */
+    const about1 = (said) => { const l = nounsIn(said.replace(/\b(?:(?:by|to|in|from|into|around|of|with) (?:the |this |our )?town|the town(?= (?:shall|will|must|should|pays?|gives?|is|has|owes?)\b)|town(?=s?folk)|by law)\b/gi, ' ')).map((n) => n.key);
+      return l.length > 1 ? l.filter((k) => k !== 'town') : l; };
+
+    /** "Repeal two shillings for every rat": the law by its own words, or by what they mean. */
+    const STRIKE = /^\W*(?:please )?(?:repeal|scrap|cancel|abolish|strike out|get rid of|remove|undo|withdraw|delete|drop|revoke|tear up|take down)\s+(?:the law\s*(?:that says|saying|that)?|law)?\W*(.{4,})$/i;
+    function quoted(said) {
+      const m = STRIKE.exec(said); if (!m) return null; const flat = (x) => wordsIn(x).join(' '), q = flat(m[1]); if (!q) return null;
+      const l = book.find((x) => flat(x.text) === q || flat(lawText(x.rules.map(four))) === q) ?? (() => { const o = plain(m[1], { book })?.options ?? []; if (o.length !== 1) return null;
+        const want = o[0].rules.length ? (r) => o[0].rules.some((x) => x.do === r.do && overlaps(x, r)) : null, id = !want && o[0].changes[0]?.op === 'amend' ? findLaws(o[0].changes[0].find, book)[0]?.id : null;
+        return book.find((x) => (want ? x.rules.some(want) : x.id === id)); })();
+      return l ? { rules: [], changes: [{ op: 'repeal', find: { id: l.id } }], left: [], guesses: [] } : null;
+    }
     function read(text) {
-      const typed = cut(text), p = plainly(typed), said = reword(p.text), keys = nounsIn(said).map((n) => n.key), on = about(keys);
+      const typed = cut(text), p = plainly(typed), said = reword(p.text), keys = about1(said), on = about(keys);
       if (!/[\p{L}\p{N}]/u.test(said)) return nothing(typed, remark(typed, said, p));
       const lead = p.foreign ? SAY.foreign : p.drawn ? SAY.drawing : '';
       const finish = (m, source, others) => {
@@ -408,7 +472,7 @@ export function createClerk({ runs, translate, facts }) {
       const known = pocket(said, problem.id, book);
       for (const c of [known, known?.or]) { const m = c && make({ ...c, left: known.left, say: known.say });
         if (m && !m.dropped) return finish(m, 'pocket', () => []); }
-      if (bare(said, keys)) { const r = choose(typed, p.foreign ? SAY.foreign : p.drawn ? SAY.sketch : SAY.verb,
+      if (bare(said, keys) && !plain(p.text, { book })?.options.some((c) => !c.soft)) { const r = choose(typed, p.foreign ? SAY.foreign : p.drawn ? SAY.sketch : SAY.verb,
         offers(fromShelf(keys), typed, 'offer', { week: true })); if (r) return r; }
 
       // "no children may work" is not "no one may work"
@@ -416,29 +480,45 @@ export function createClerk({ runs, translate, facts }) {
       const fits = (c) => c.changes.length > 0 || (!folk(c) && sensible(c.rules, said, keys)), listed = (r) =>
         [r, ...r.others].filter((c) => c.rules.length || c.changes.length);
       // The careful grammar: one reading is the law, several are a question, and when it is not certain of every word it says nothing.
-      const sayings = plain(p.text, { book }), ways = (sayings?.options ?? []).filter((c) => { const f = faults(c, p.text, true); return f.way < 2 && !f.sums && !(c.rules.some((r) => r.act === 'custom') && wish(said)); });
-      const ask = (say, list, n) => { const how = { n, apart: true, keep: on, whole: true }, l = offers(list, typed, 'offer', how);
+      const sayings = plain(p.text, { book }), sound = (c) => { const f = faults(c, c.rest ?? p.text, true);
+        return f.way < 2 && (!f.sums || c.soft) && !(!c.known && c.rules.some((r) => r.act === 'custom') && wish(said)); }, ways = apart((sayings?.options ?? []).filter(sound)).map((c) => ({ ...c, read: true }));
+      const ask = (say, list, n) => { const how = { n, apart: true, keep: (c) => (c.read ? true : c.rest ? about(about1(c.rest))(c) : on(c)), whole: true }, l = offers(list, typed, 'offer', how);
         return choose(typed, lead || say, l.length ? l : offers(list, typed, 'offer', { ...how, whole: false }), 'reader'); };
-      if (sayings?.say) return choose(typed, SAY.noLaw, offers(fromShelf(keys), typed, 'offer', { keep: (c) => !c.rules.some((q) => undone(said).has(q.do)) })) ?? nothing(typed, SAY.noLaw);
-      if (ways.length === 1) {
+      const gone = !ways.length && quoted(p.text), out = gone && make(gone); if (out && !out.missed) return finish(out, 'reader', () => []);
+      if (sayings?.say === 'allow') { const o = permit(sayings, typed); if (o) return o; }
+      if (sayings?.say === 'stands') { const there = findLaws(sayings.find, book).length > 0, o = choose(typed, there ? SAY.stands : SAY.bare, offers(fromShelf(keys).filter((c) => !contrary(c, said)), typed, 'offer')); if (o) return o; }
+      if (sayings?.say === 'noLaw' && /\btax(?:es|ed|ation|ing)?\b/i.test(said)) return choose(typed, SAY.noTax, offers([...(keys.length ? fromShelf(keys) : []), open('subsidise amt=1c/week')], typed, 'offer', { keep: (c) => !c.rules.some((q) => q.do === 'tax'), n: 2 })) ?? nothing(typed, SAY.noTax);
+      // he who wants rid of a law is shown the ones that stand, and not a new one
+      if (sayings?.say === 'noLaw') return choose(typed, book.length ? SAY.noLaw : SAY.bare, book.length ? offers(book.slice(-3).reverse().map((l) => ({ changes: [{ op: 'repeal', find: { id: l.id } }] })), typed, 'offer')
+        : offers(fromShelf(keys), typed, 'offer', { keep: (c) => !c.rules.some((q) => undone(said).has(q.do)) })) ?? nothing(typed, SAY.noLaw);
+      // two pence is not sixpence: which way is he to round it?
+      if (ways.some((c) => c.rough)) { const o = ask(SAY.small, [...ways, ...(plain(p.text, { book, down: true })?.options ?? []).filter(sound)]); if (o) return o; }
+      const only = ways.length === 1 && ways[0];
+      // what he offers beside a reading of the grammar must be about the same thing: "fire" is no flame in "nobody may fire a baker"
+      const kin = (c) => (c.rules ?? []).some((r) => { const m = mentions(r); return ways.some((w) => w.rules.some((q) => [...mentions(q)].some((k) => k !== 'everyone' && k !== 'goods' && m.has(k)))); });
+      if (only.soft) { const o = ask(only.guesses[0] ?? SAY.doubt, [{ ...only, left: [...only.left, ...only.guesses] }, ...fromShelf(keys).filter((c) => kin(c) && !contrary(c, said))], 3); if (o) return o; }
+      if (only && !only.soft) {
         const m = make(ways[0], true); if (m && !m.dropped && !m.missed) return finish(m, 'reader', () => listed(heard(said, built())).filter(fits).filter((c) => !contrary(c, said)));
-        const near = make(ways[0]); const o = near && !near.dropped && !near.missed ?
-          ask(SAY.near, [ways[0], ...fromShelf(keys).filter((c) => !contrary(c, said))], 2) : null; if (o) return o;
+        const near = make(ways[0]); const o = near && !near.missed ?
+          ask(near.dropped ? SAY.half : near.left.find((x) => /^I cannot (?!make anybody)/.test(x)) ?? SAY.near, [{ ...ways[0], partial: true }, ...fromShelf(keys).filter((c) => kin(c) && !contrary(c, said))], 2) : null; if (o) return o;
       }
       if (ways.length > 1) { const o = ask(SAY.two, ways); if (o?.offers.length > 1) return o; }
 
       const beast = toBeast(said), owner = beast && `A ${OBJ[beast].one} has no purse. I can fine whoever owns it.`;
       if (beast) { const r = choose(typed, owner, offers(fromShelf([beast]), typed, 'offer', { week: true })); if (r) return r; }
 
-      if (ROPE.test(said)) { const r = choose(typed, REMARKS[2][1], offers(fromShelf(keys), typed, 'offer', { week: true }));
+      if (ROPE.test(said)) { const r = choose(typed, NO_ROPE, offers(fromShelf(keys), typed, 'offer', { week: true }));
         if (r) return r; }
 
       const full = heard(said, null);
       // First what was plainly said, if the engine can come near it without covering more than was written. Only a reading that the
       // reader would swear to, and that no check has a word against, is the law. Of any other he shows two or three.
-      const certain = (c) => c.conf >= SURE && !c.lost?.length && !slippery(said) && clean(faults(c, said)), listen = full.read === 'exact' || full.read === 'nearest';
+      const small = pence(said), certain = (c) => !small?.rough && c.conf >= SURE && !c.lost?.length && !slippery(said) && clean(faults(c, said)), listen = full.read === 'exact' || full.read === 'nearest';
       if (listen && certain(full)) { const m = fits(full) && make({ ...full, left: full.lost, say: '' }, true);
         if (m && !m.dropped && !m.missed) return finish(m, 'reader', () => listed(heard(said, built())).filter(fits).filter((c) => !contrary(c, said))); }
+      // what is left of it without the words he does not know, for him to ask about
+      const partly = sayings ? [] : skim(p.text, { book, halves: Boolean(wish(said)) }).filter(sound).filter((c) => !contrary(c, c.rest));
+      if (partly.length) { const o = ask(SAY.part, [...partly, ...listed(heard(said, built())).filter((c) => !c.changes.length && fits(c) && !contrary(c, said)).map((c) => ({ ...c, left: c.lost }))]); if (o) return o; }
       const r = heard(said, built()), all = listed(r).filter((c) => !contrary(c, said)), wished = wish(said);
       const doubt = (l) => ask(SAY.doubt, [...l.map((c) => ({ ...c, left: c.lost })), ...fromShelf(keys).filter((c) => !contrary(c, said))]);
       const wishes = () => { const l = [...(wished?.offers ?? []), ...r.others.filter(fits)]; return topic ?
@@ -447,8 +527,8 @@ export function createClerk({ runs, translate, facts }) {
       const named = (c) => +(c.rules ?? []).some((x) => keys.some((k) => mentions(x).has(k)));
       const nearest = (l) => l.sort((x, y) => named(y) - named(x));
       // no such law
-      if (r.say && r.changes.length) return choose(typed, SAY.noLaw, offers(nearest([...all, ...fromShelf(keys)]), typed, 'offer')) ??
-        nothing(typed, SAY.noLaw);
+      if (r.say && r.changes.length) return choose(typed, SAY.bare, offers(nearest([...all, ...fromShelf(keys)]), typed, 'offer')) ??
+        nothing(typed, SAY.bare);
       const wishing = (say) => choose(typed, say,
         offers(nearest([...wishes().filter(on), ...fromShelf(keys)]), typed, 'offer', { week: true }));
       if (r.read === 'wish') { const o = wishing(r.say || wished?.say || SAY.cannot); if (o) return o; }

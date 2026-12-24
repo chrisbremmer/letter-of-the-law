@@ -276,9 +276,10 @@ function behind(t, x, groups) {
     when: [t.c.is({ k: 'LAW', where: { d: t.term }, get: 'count' }, '==', 0)] });
   const g = groups.filter((y) => y.law === x.law && !y.change && y.n > 2 && y.weight > 1).sort((a,
       b) => b.weight * b.n - a.weight * a.n)[0];
-  const reads = !/\{law\}/.test(x.whole.frame) && x.law && t.say('lead.law', { frame: 'The law reads “{law}”.', fills: {
-      law: c.typed(x.law) },
-    refs: lawRefs(t, x.law), when: [c.is(amended(x.law), '==', 0)] });
+  const quote = (frame, when) => t.say('lead.law', { frame, fills: { law: c.typed(x.law) }, refs: lawRefs(t, x.law), when });
+  // a law that has gone no longer reads anything
+  const reads = !/\{law\}/.test(x.whole.frame) && x.law && (quote('The law reads “{law}”.', stands(t, x.law))
+    || quote('The law read “{law}”.', [c.is(amended(x.law), '==', 0)]));
   if (!g || x.whole.people?.includes(g.face)) return [reads, none];
   const base = { refs: g.byFace, when: [...g.when, g.did], topic: g.act === 'relabel' ? `behind|${g.topic}` : g.topic }, fills = {
       count: c.count(g.count, { unit: 'person' }), ...g.item };

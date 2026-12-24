@@ -199,7 +199,7 @@ export function createOpening({ stage, facts, root = document.body, reduced = fa
     /** He leaves. He was not asked. Aboard the ship: stage/ has people at sea stand as high as the quay, too high for a rowing boat. */
     boat() {
       const s = calm ? 0.6 : since(), x = -4.6 - s * 0.75, z = 7.6 + s * 0.35, b = snap.boats;
-      b.x[SHIP] = x; b.z[SHIP] = z; b.yaw[SHIP] = Math.PI + 0.12;
+      b.x[SHIP] = x; b.z[SHIP] = z; b.yaw[SHIP] = Math.PI - 0.4;   // so turned, the sails leave the sun on his face
       put(MAGISTRATE, x, z + 0.6, -0.1, pose.stand, { hand: prop.bundle, mood: face.worry });
     } };
 
@@ -395,7 +395,7 @@ const ART = `<div class="post">${NOTICE}</div>${THOUGHT}<div data-as="ideas">`
   + `</div><div data-as="tally" class="tally"><span data-as="ratside">${svg('0 0 170 100', RAT)}<b data-as="rats"></b></span>`
   + `<span data-as="coinside">${svg('-28 -28 56 56', COIN)}<b data-as="coins"></b></span></div>`
   + `<div class="till">${CHEST}${svg('-28 -28 56 56', COIN, 'data-as="coin"')}</div><div data-as="paper"></div>${BLOT}${PEN}`
-  + '<p data-as="caption" role="status"></p><button type="button" data-as="skip">Skip</button>';
+  + '<p data-as="caption" role="status"></p><button type="button" data-as="skip">Skip the film</button>';
 const CSS = `#film{position:fixed;inset:0;z-index:30;overflow:hidden;cursor:pointer;touch-action:manipulation;user-select:none;
 -webkit-user-select:none;color:${INK};-webkit-tap-highlight-color:#0000}
 #film>[data-as],#film .post>*,#film .till>*{visibility:hidden}#film svg{display:block;overflow:visible}
@@ -422,11 +422,12 @@ filter:drop-shadow(-14px 10px 8px #0004)}
 box-sizing:border-box;
 padding:.28em .8em .34em;background:${W};box-shadow:0 2px 3px #0005,0 12px 24px #0005;text-align:center;text-wrap:balance;
 font:italic 400 clamp(21px,3.4dvh,34px)/1.2 "Old Standard TT",Georgia,serif}
-#film button{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));min-width:64px;
-min-height:44px;padding:0 14px;border:0;background:none;color:#fff6e2;cursor:pointer;
-font:italic 400 19px/1 "Old Standard TT",Georgia,serif;text-decoration:underline;text-underline-offset:4px;
-text-shadow:0 1px 2px #000c,0 0 10px #000b}
+#film button{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));min-width:72px;
+min-height:48px;padding:.1em .9em .16em;border:0;background:${W};color:${INK};cursor:pointer;transform:rotate(.5deg);
+box-shadow:0 2px 3px #0005,0 10px 20px #0005;font:italic 400 clamp(20px,2.6dvh,24px)/1 "Old Standard TT",Georgia,serif;
+text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#film button:focus-visible{outline:3px solid #17646a;outline-offset:3px}
 @media (max-aspect-ratio:9/10){#film .post{right:50%;top:auto;bottom:9dvh;height:min(50dvh,104vw);transform:translateX(50%)}
 #film .till{right:5vw;bottom:max(16.5dvh,128px);width:min(19dvh,44vw)}
-#film .tally{top:64px;gap:.9rem;padding:.4rem .9rem .3rem .7rem}#film .tally svg{height:38px}#film .tally b{font-size:27px;
+#film .tally{top:72px;gap:.9rem;padding:.4rem .9rem .3rem .7rem}#film .tally svg{height:38px}#film .tally b{font-size:27px;
 min-width:2.3em}}`;

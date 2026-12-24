@@ -33,9 +33,18 @@ float shadow(vec3 wp, vec3 n){
   // blocker depth from a small dilated map sets the softness; four taps decide lit or dark, the rest only in the penumbra
   float nl=dot(n,uKeyDir); vec4 q=uShadowMat*vec4(wp+n*(.03+(.075+100./uShadowRes)*(1.-abs(nl))),1.); vec3 s=q.xyz; if(any(lessThan(s,vec3(.001)))||any(greaterThan(s,vec3(.999)))) return 1.;
   float z=s.z-.00045, tx=1./uShadowRes, b=textureLod(tBlock,s.xy,0.).r, pr=clamp((z-b)*.05*uPen,1.6*tx,6.*tx*uPen); if(b>z) pr=1.6*tx;
-  float a=ign(gl_FragCoord.xy)*6.2832; vec2 g=vec2(cos(a),sin(a)); float v=0.; vec2 h=g*pr*1.42, k=vec2(-h.y,h.x);
-  v=textureLod(tShadow,vec3(s.xy+h,z),0.)+textureLod(tShadow,vec3(s.xy-h,z),0.)+textureLod(tShadow,vec3(s.xy+k,z),0.)+textureLod(tShadow,vec3(s.xy-k,z),0.); if(v<.01) return 0.; if(v>3.99) return 1.;
-  v=0.; for(int i=0;i<TAPS;i++){ g=GA*g; v+=textureLod(tShadow,vec3(s.xy+g*(sqrt((float(i)+.5)/float(TAPS))*pr),z),0.); } return v/float(TAPS); }
+  // the wider the edge and the steeper the light, the further a tap may dip under its own surface
+  z-=pr*.68*min(sqrt(max(0.,1.-nl*nl))/max(abs(nl),.1),3.5);
+  // four taps are enough round a crisp edge. In a soft one a slit of light or the shade of a pole can stand between them, so there are four
+  // more inside, which then count towards the answer; a phone makes do with those eight
+  bool soft=pr>1.8*tx, few=soft&&TAPS<8; vec2 g=vec2(.8,.6), h=g*pr*(few?1.:1.42), k=vec2(-h.y,h.x); float w=0.;
+  float v=textureLod(tShadow,vec3(s.xy+h,z),0.)+textureLod(tShadow,vec3(s.xy-h,z),0.)+textureLod(tShadow,vec3(s.xy+k,z),0.)
+    +textureLod(tShadow,vec3(s.xy-k,z),0.);
+  if(soft){ h=vec2(g.x-g.y,g.x+g.y)*pr*.4; k=vec2(-h.y,h.x); w=textureLod(tShadow,vec3(s.xy+h,z),0.)+textureLod(tShadow,vec3(s.xy-h,z),0.)
+    +textureLod(tShadow,vec3(s.xy+k,z),0.)+textureLod(tShadow,vec3(s.xy-k,z),0.); }
+  float m=soft?8.:4.; if(v+w<.01) return 0.; if(v+w>m-.01) return 1.; if(few) return (v+w)*.125;
+  int rest=soft?TAPS-4:TAPS; v=w; for(int i=0;i<rest;i++){ g=GA*g; v+=textureLod(tShadow,vec3(s.xy+g*(sqrt((float(i)+.5)/float(rest))*pr),z),0.); }
+  return v/float(TAPS); }
 struct Vol{ vec3 e; vec3 d; float sky; };
 Vol vol(vec3 p, vec3 n){ vec3 q=(p+n*uVox*1.05-uVolMin)/uVolSize; vec4 a=vec4(0.),b=vec4(0.); if(uMix<1.){ a+=textureLod(tVA0,q,0.)*(1.-uMix); b+=textureLod(tVB0,q,0.)*(1.-uMix);} if(uMix>0.){ a+=textureLod(tVA1,q,0.)*uMix; b+=textureLod(tVB1,q,0.)*uMix; }
   Vol v; v.d=b.xyz; v.sky=a.a; v.e=a.rgb*max(.08,1.+1.75*dot(b.xyz,n)); if(p.z<-20.) v.e=mix(v.e,uSky*mix(3.4,2.,uMix),smoothstep(-20.,-22.,p.z)); return v; }
@@ -120,7 +129,7 @@ void main(){
   float drift=texture(tA,vec3(vP.xz*.021+vP.y*.017,3.)).a; alb*=.90+.36*(drift-.28); float pud=0.,trod=0.;
 #ifndef BONES
   if(T==7){ // streets are used: worn pale tracks, damp dirty hollows, moss where nobody walks
-    float g1=texture(tA,vec3(vP.xz*.047+.3,3.)).a,g2=texture(tA,vec3(vP.zx*.019+.7,0.)).a; float wornk=smoothstep(.30,.52,g1); trod=wornk; alb*=mix(vec3(.74,.72,.72),vec3(1.10,1.07,1.02),wornk); alb=mix(alb,alb*vec3(.80,.92,.70),smoothstep(.55,.70,g2)*.6*(1.-wornk)); pud=smoothstep(.45,.33,g1+.10*(a.a-.5)); }
+    float g1=texture(tA,vec3(vP.xz*.047+.3,3.)).a,g2=texture(tA,vec3(vP.zx*.019+.7,0.)).a; float wornk=smoothstep(.30,.52,g1); trod=wornk; alb*=mix(vec3(.74,.72,.72),vec3(1.10,1.07,1.02),wornk); alb=mix(alb,alb*vec3(.80,.92,.70),smoothstep(.55,.70,g2)*.6*(1.-wornk)); pud=smoothstep(.425,.355,g1+.03*(a.a-.5)); }
   if(T==9){ float st=texture(tA,vec3(vP.x*.11+vP.z*.13,vP.y*.03,3.)).a; alb*=mix(vec3(.78,.80,.76),vec3(1.06),smoothstep(.25,.5,st)); }
   if(uAutumn>.001&&L==3){ float gr=smoothstep(.0,.05,base.g-max(base.r,base.b)*1.02); float hs=fract(vUv.z*7.13); vec3 au=hs<.4?vec3(.52,.22,.04):hs<.7?vec3(.42,.09,.03):vec3(.55,.36,.07); if(vUv.z==0.) au=vec3(.25,.21,.08); alb=mix(alb,au*a.rgb*1.2,gr*uAutumn*.85); }
 #endif
@@ -138,12 +147,12 @@ void main(){
 #else
   tbn(N,vP,uv);
 #endif
- float ns=T==5?.35:T==3?.7:1.; vec3 nn=normalize(M*vec3(nm*ns,max(.2,sqrt(max(0.,1.-dot(nm,nm)*ns)))));
+ float ns=T==5?.35:T==3?.7:T==6?.5:1.; vec3 nn=normalize(M*vec3(nm*ns,max(.2,sqrt(max(0.,1.-dot(nm,nm)*ns)))));
   if(T==5){ alb=mix(alb,alb*vec3(.55,.42,.34),smoothstep(.5,.95,1.-a.r)); }
   float sheen=L==3?.8:L==19?1.6:L==4?.35:L==21?.3:0.; float up=smoothstep(.45,.85,gn.y);
 #ifndef BONES
-  float house0=step(vP.z,16.6); if(uSnow>.001){ float sn=smoothstep(.40,.66,gn.y*.92+(texture(tA,vec3(vP.xz*.09,3.)).a-.42)*1.5+(n.a-.8)*.5)*uSnow*house0*(T==7?mix(.92,.42,trod):1.); alb=mix(alb,vec3(.60,.67,.80),sn); rg=mix(rg,.75,sn); nn=normalize(mix(nn,gn,sn*.7)); ao=mix(ao,1.,sn); sheen=mix(sheen,.25,sn); metal*=1.-sn; }
-  if(uWet>.001){ float por=T==5?0.:1.; pud*=uWet*up; float w=uWet*mix(.35,1.,up)*house0; pud*=house0; alb*=mix(1.,.52,w*por); rg=mix(rg,rg*.45+.05,w); vec2 rp=fract(vP.xz*2.3)-.5; vec2 id=floor(vP.xz*2.3); float ph=fract(uTime*.9+h11(id.x*1.7+id.y*9.1)); float d=length(rp),ring=sin((d-ph*.5)*60.)*smoothstep(.09,.0,abs(d-ph*.5))*(1.-ph); nn=normalize(mix(nn,gn+vec3(rp.x,0.,rp.y)*ring*1.2,pud)); rg=mix(rg,.04,pud); alb=mix(alb,alb*.45,pud); ao=mix(ao,1.,pud); }
+  float house0=step(vP.z,16.6); if(uSnow>.001){ float sn=smoothstep(.40,.66,gn.y*.92+(texture(tA,vec3(vP.xz*.09,3.)).a-.42)*1.5+(n.a-.8)*.5)*uSnow*house0*(T==7?mix(.92,.42,trod):1.); float dr=texture(tA,vec3(vP.xz*.17+vP.y*.11,3.)).a; /* on cloth a thin fall: the stripes show through where the wind got at it */ if(T==4) sn*=mix(.30,.96,smoothstep(.40,.56,textureLod(tA,vec3(vP.xz*.15+vP.y*.09,3.),5.).a)); alb=mix(alb,mix(vec3(.50,.57,.74),vec3(.66,.71,.80),smoothstep(.28,.52,dr)),sn); rg=mix(rg,.75,sn); nn=normalize(mix(nn,gn,sn*.7)); ao=mix(ao,1.,sn); sheen=mix(sheen,.25,sn); metal*=1.-sn; }
+  if(uWet>.001){ float por=T==5?0.:1.; pud*=uWet*up; float w=uWet*mix(.35,1.,up)*house0; pud*=house0; alb*=mix(1.,.46,w*por); rg=mix(rg,rg*.45+.05,w); vec2 rp=fract(vP.xz*2.3)-.5; vec2 id=floor(vP.xz*2.3); float ph=fract(uTime*.9+h11(id.x*1.7+id.y*9.1)); float d=length(rp),ring=sin((d-ph*.5)*60.)*smoothstep(.09,.0,abs(d-ph*.5))*(1.-ph); nn=normalize(mix(nn,gn+vec3(rp.x,0.,rp.y)*ring*1.2,pud)); rg=mix(rg,.04,pud); alb=mix(alb,alb*.45,pud); ao=mix(ao,1.,pud); }
 #else
   alb*=mix(1.,.8,uWet*up);
 #endif
@@ -151,7 +160,7 @@ void main(){
   col=lit(vP,gn,nn,V,alb,rg,metal,ao,sheen,spc); col+=spc;
 #ifndef BONES
   if(uWet>.001&&up>.5&&(T==7||T==6)){ // only paving and quay stones mirror the town: roofs have the sky alone
-    vec3 rn=normalize(mix(gn,nn,.28)); vec3 r=reflect(-V,rn); r.y=abs(r.y); vec4 t=trace(vP+gn*.25,r); float f=1.-max(dot(rn,V),0.); f*=f*f; col+=mix(house(r,.2),t.rgb*mix(1.,1.6,uMix),t.a)*(f*1.1+.09)*mix(.45,1.4,pud)*uWet; }
+    vec3 rn=normalize(mix(gn,nn,.28)); vec3 r=reflect(-V,rn); r.y=abs(r.y); vec4 t=trace(vP+gn*.25,r); float f=1.-max(dot(rn,V),0.); f*=f*f; col+=mix(house(r,.2),t.rgb*mix(1.,1.6,uMix),t.a)*(f*1.1+.09)*mix(mix(.26,.45,uMix),mix(.46,1.4,uMix),pud)*uWet; }
 #endif
   o=vec4(fogged(col,vP),1.);
 #ifdef DBG

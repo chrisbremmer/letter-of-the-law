@@ -83,8 +83,9 @@ export function wire(game, director, audio, { caption = null, onError = null, do
     if (!stamped(stop)) { desk('paper'); release(); } else if (calm()) stamp(); else { desk('paper'); later(stamp, STAMP_LANDS); }
   }
   function ending(s) {
-    const how = s.ending?.how, verdict = WON.includes(how) ? 'win' : how === 'resigned' ? null : 'loss', seconds = sting('newspaper');
-    if (verdict) later(() => sting(verdict), seconds ? seconds * 1000 + 60 : 0);          // one remark at a time: the press first
+    // one remark at a time. The press first, because the page comes up from below in that moment; then the band's opinion of it
+    const verdict = WON.includes(s.ending?.how) ? 'win' : 'loss', seconds = sting('newspaper');
+    later(() => sting(verdict), seconds ? seconds * 1000 + 60 : 0);
   }
   const letter = (s) => (s.letters?.[0]?.kind === 'scheme' ? sting('scheme') : desk('paper'));
   function arrived(s, from) {

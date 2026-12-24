@@ -7,6 +7,7 @@ const pen = (kind, more) => (notes, sum) => ({ kind, ...(more && more(notes, sum
   jail = (n) => ({ pen: { kind: 'jail', ...(n && { n }) } });
 const spell = (n, w) => (w ? Math.round(n * w) : n);
 export const PEN = [
+  ['{money} (fine)? (if|when) (you|they|anyone|anybody|people) (do|does|did|are caught|get caught|are|disobey|break it)', ({ money }) => fined(money)],
   ['(a)? (fine|penalty) (of|is|:|will be|shall be|=)? {sum}', ({ sum }) => fined(sum)],
     ['(a)? {money} fine', ({ money }) => fined(money)], ['the (fine|penalty|punishment) (is|will be|shall be) {sum}',
     ({ sum }) => fined(sum)],
@@ -28,9 +29,9 @@ export const PEN = [
   ['(lose|loses|will lose) (their|his|the) job', () => ({ pen: { kind: 'dismiss' } })],
 ];
 const FREE = [['(a|the|any)? licence', () => ({ free: {} })],
-  ['(a|the|any)? licence (costing|which costs|that costs|for|at|of) {money}', ({ money }) => ({ free: money })],
+  ['(a|the|any)? licence ,? (costing|which costs|that costs|for|at|of|price|cost)? {money}', ({ money }) => ({ free: money })],
   ['(a)? {money} licence', ({ money }) => ({ free: money })]];
-const EXC = '(except|except for|apart from|other than|besides|aside from|excluding|save|save for|but not|not including|' +
+const EXC = '(except|except for|apart from|other than|besides|aside from|excluding|save|save for|bar|barring|but not|not including|' +
   'with the exception of|unless)';
 export const SCOPES = [
   ['(for|by|to)? {folk}', ({ folk }) => omit(folk, 'age')], ['(they|he|you|it|she) (are|is) {folk}', ({ folk }) => omit(folk, 'age')],
@@ -59,6 +60,8 @@ export const TAILS = [
   ['(in|at|on|inside) {where}', ({ where }) => ({ at: where })],
     ['only (in|at|on|inside) {where}', ({ where }) => ({ at: where, only: true })],
     ['(in|at|on) {where} only', ({ where }) => ({ at: where, only: true })],
+  ['(in|at|on) {where} (and|but)? (nowhere else|not anywhere else|not elsewhere)', ({ where }) => ({ at: where, only: true })],
+  ['{when} (and|but)? (at no other time|at no other times|on no other day|no other day|never otherwise)', ({ when: w }) => ({ ...w, only: true })],
   ['by {folk}', ({ folk }) => ({ by: folk })], ['only by {folk}', ({ folk }) => ({ by: folk, only: true })],
     ['by {folk} only', ({ folk }) => ({ by: folk, only: true })],
   ['to {folk}', ({ folk: f }) => (f.if || f.age || (f.who && f.is) ? null : { to: f.who ?? f.is })],
@@ -89,6 +92,14 @@ export const TAILS = [
     'under any circumstances|anywhere|in (the)? (town|city)|in port verbatim|on (the|this) island|in this town|of any kind|around here|' +
     'everywhere)',
     () => ({ fill: true })],
+  ['(not|and not|rather than|instead of) {hour}', () => ({ fill: true })], ['{scope} (excepted|excluded|aside|exempted)', ({ scope }) => ({ unless: [scope] })],
+  ['(by|from|out of) the (town|treasury|chest|town chest|town purse|public purse|clerk|court|magistrate)', () => ({ fill: true })],
+  ['(a|per|for a|for each|for every) (loaf|pint|glass|sack|bottle|cup|piece|slice|item|jug|bucket|bag|barrel)', (c, i, j, T) => (T[i - 1]?.w[0] === '#' ? { fill: true } : null)],
+  ['(on sight|wherever (they are)? (found|seen)|when (seen|found)|in peace|at will|if they (like|wish|want)|as they (please|like)|if possible|without fail|or whenever|wherever (they|he|it) (are|is|may be)|whoever (they|he|it) (are|is|may be)|whoever (sells|buys|does|makes|keeps|catches) (it|them))', () => ({ fill: true })],
+  ['(and)? (then)? (handed|turned|brought|delivered) (in|over|to (me|us|the clerk|the town|the courthouse)) (dead)?', (c, i, j, T) => ({ dead: T[j - 1].w === 'dead' })], ['(dead|killed)', () => ({ dead: true })],
+  ['until (the end of the month|next month)', () => ({ weeks: 4 })], ['until (the end of the week|next week)', () => ({ weeks: 1 })], ['(until (the end of the year|next year)|this year)', () => ({ weeks: 52 })],
+  ['to (anyone|anybody|people|those|a child|children) (who (is|are))? (under|below|younger than) (the age of)? {n}', ({ n }) => (n <= 18 ? { to: ['child'], age: n } : null)],
+  [',? (for|at|over) (lunch|dinner|supper|tea|breakfast|prayers|church)', () => ({ fill: true })],
   ['{why}', ({ why }) => ({ why })],
 ];
 /** Said before the law, and no part of it. ask: this makes a question of it. */
@@ -100,13 +111,13 @@ export const FILL = [
   ['(can|could|may) (we|you|i) (please)? (have a law that|make it so (that)?|say that|make a law that)?', () => ({ ask: true })],
     ['(i|we) (want|would like|wish|demand|command|order|decree|declare|say|think|rule|insist) (that|it so that)?', () => ({})],
     ['(i|we) (hereby|do hereby) (decree|declare|order|command) (that)?', () => ({})],
-  ['(from now on|henceforth|from today|from this day (forth|on)|starting (now|today|tomorrow)|as of (today|now)|effective immediately|' +
+  ['(from now on|henceforth|from today|from this day (forth|on)|starting (now|today|tomorrow)|(from|as of|beginning) tomorrow|as of (today|now)|effective immediately|' +
     'by law|by order|by order of the (magistrate|town|law|court)|in this town|in port verbatim|officially)',
     () => ({})],
   ['(it is|it shall be|be it|it is hereby) (the law|decreed|ordered|declared|a rule|a law) (that)?', () => ({})],
     ['let it be (known|law|decreed) (that)?', () => ({})], ['(make it (a)? (law|rule|so)|make sure|ensure|see to it) (that)?',
     () => ({})], ['(there (should|must|ought to) be a (law|rule) (that|saying))', () => ({})],
-  ['let us (just|all)? (have)?', () => ({ ask: true })], ['(we|you) (should|must|need to|have to|ought to) (just)?',
+  ['(a|the)? (swear|curse) (jar|box)', () => ({})], ['let us (just|all)? (have)?', () => ({ ask: true })], ['(we|you) (should|must|need to|have to|ought to) (just)?',
     () => ({ us: true })], ['(maybe|perhaps|i think|how about|what about|just|simply)', () => ({ ask: true })],
     ['the town (says|decrees|orders) (that)?', () => ({})],
 ];

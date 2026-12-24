@@ -71,6 +71,9 @@ function passed(c, way) {
     get: 'first', of: 'from' }, '==', way[i].who)) }, `Taught ${on.map((e, i) => `{p${'abcdef'[i]}}`).join(', who taught ')}.`);
 }
 
+/** The question that leads to the law. "Who taught her?" only where the last sheet can answer that nobody did. */
+const taught = (idea, who) => (idea?.from === -1 ? `And who taught ${firstName(who)}?` : 'What did the law say?');
+
 /** The chain for one stop, or null. Steps come in the order they are walked: away from the card, and ending at the law. */
 export function follow(stop, { log, play, book }) {
   const monday = play.firstDay, days = [monday, monday + 6], law = book.find((l) => l.id === stop.law);
@@ -113,8 +116,8 @@ export function follow(stop, { log, play, book }) {
         const down = [...had.keys()].map(up).map((w) => [w, w.findIndex((e) => e.who === stop.who)]).filter(([w, i]) => i > 0 &&
           w[0].d >= monday).map(([w, i]) => w.slice(0, i)).filter((w) => rate(w) >= 2 && w.length < MOST).sort((a, b) => rate(b) - rate(a));
         for (const w of down.slice(0, 4)) if (!told) { const says = w.map(deed); if (says.includes(null)) continue;
-          told = w.map((e, i) => ({ e, says: [says[i], since(c, e, monday)], ask: `${i === w.length - 1 ? 'And who' : 'Who'} taught ${
-            firstName(i === w.length - 1 ? stop.who : e.who)}?` }));
+          told = w.map((e, i) => ({ e, says: [says[i], since(c, e, monday)], ask: i === w.length - 1 ? taught(own[0], stop.who)
+            : `Who taught ${firstName(e.who)}?` }));
           way = w; asks = `Who copied ${firstName(stop.who)}?`; root = own[0]; } }
       if (!told) continue;
       found = idea; worth = rate(way); root ??= way.at(-1); for (const { e, says, ask } of told) add(e.who, e, says, ask);
@@ -129,7 +132,7 @@ export function follow(stop, { log, play, book }) {
         add(s.seller, s, [c.make('card.deed', { fills: { n: c.count({ ...q, get: 'sum', of: 'n' }, { good, a: true }), who: c.count({ ...q,
           get: 'distinct', of: 'buyer' }, { unit: 'person' }) }, refs: [s] }, 'Sold {n} to {who} that week.'),
         c.make('card.price', { fills: { price: c.money(s, 'price') }, refs: [s] }, 'Took {price} for each.')],
-        `And who taught ${firstName(root.who)}?`, { hour: s.slot }); } }
+        taught(root, root.who), { hour: s.slot }); } }
     // Whoever borrowed for the inspector left somebody with nothing in the house for two hours.
     const loan = found === 'lend' && c.all('LEND', { good, d: days }).find((l) => l.to === stop.who);
     if (loan && steps.length < MOST) { worth++; steps.unshift({ who: loan.from, ref: `E${loan.id}`, day: loan.d, hour: loan.outSlot,
@@ -225,9 +228,13 @@ export function createThread({ stage, director, result, log, root, paper, reduce
   const houses = [0, 1].map(() => { const o = { held: null }; o.set = createDirector({ stage: { shot() {},
     capture: () => Promise.resolve(null), apply(s) { o.held = s; s.thread = wool; if (showing) stage.apply(s); } }, reduced: true, phone,
     log, code, problem }); return o; });
+  const walked = new Map();                      // the people already met on other threads this term: the same walk twice is a dull one
+  const card = (s) => `${result()?.week} ${s.id}`;                                // a card may be printed again, better; it stays that card
+  const stale = (c, s) => { const l = c.steps.filter((x) => x.who >= 0).slice(1);
+    return l.length > 0 && l.every((x) => (walked.get(`${x.who} ${x.ref}`) ?? card(s)) !== card(s)); };
   let known = null, seen = new Map(), chain = null, stop = null, at = -1, t = 0, leg = 0, from = null, still = [], spun = [], opener = null;
   const find = (s) => { const r = result(); if (r !== known) { known = r; seen = new Map(); } if (!r?.play || !s) return null;
-    if (!seen.has(s.id)) seen.set(s.id, chainFor(s, r, log())); return seen.get(s.id); };
+    if (!seen.has(s.id)) { const c = chainFor(s, r, log()); seen.set(s.id, c && stale(c, s) ? null : c); } return seen.get(s.id); };
   const step = () => chain.steps[at];
 
   /** The town at the hour of this step, not yet shown: the first of a few hours at which nothing and nobody hides them. And where. */
@@ -311,6 +318,7 @@ export function createThread({ stage, director, result, log, root, paper, reduce
     offer(s) { try { const c = find(s); return c ? { ask: c.ask, steps: c.steps.length } : null; } catch { return null; } },
     open(s) {
       const c = find(s); if (!c || chain) return false; chain = c; stop = s; at = -1; spun = [];
+      for (const x of c.steps) if (x.who >= 0 && !walked.has(`${x.who} ${x.ref}`)) walked.set(`${x.who} ${x.ref}`, card(s));
       const p = director().snapshot?.people; from = p && s.who >= 0 ? { x: p.x[s.who], z: p.z[s.who] } : null;
       // The card stays where it lies, underneath, and out of reach.
       still = [...root.children].filter((el) => el !== slip.el && el !== style && !el.inert); opener = document.activeElement;

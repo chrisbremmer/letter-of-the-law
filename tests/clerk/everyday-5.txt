@@ -26,7 +26,7 @@ Sailors must stay out of the market | ban enter who=sailor at=market
 Only sailors may enter the docks | ban enter at=docks un.who=sailor
 no one goes out after nine at night | ban loiter at=street h=21-6
 Curfew from 10pm until 5am | ban loiter at=street h=22-5
-No singing after midnight | ban music h=0-6
+No singing after midnight | ban music h=0-6 || ban custom words="sing" h=0-6
 Noise is forbidden after 10pm | ban noise h=22-6
 Everyone must own a bucket | require own bucket amt=1i || require own bucket
 each household must keep two cats | require own cat amt=2i#household
@@ -50,7 +50,7 @@ Pay the weavers 4 shillings a week | subsidise who=weaver amt=4c/week || floor e
 workers must be paid 5 shillings a day | floor pay amt=5c/day || floor pay amt=5c/day ; cap pay amt=5c/day
 No worker shall earn less than 3 shillings a day | floor pay amt=3c/day
 Nobody may be fired | ban dismiss
-No shop may raise its prices | ban raise goods || cap sell goods amt=100%@now
+No shop may raise its prices | ban raise goods || ban raise goods who=shopkeeper || cap sell goods amt=100%@now
 landlords can't raise rents | ban raise house who=landlord || ban raise house
 No one may export fish | ban export fish
 keep the grain here | ?

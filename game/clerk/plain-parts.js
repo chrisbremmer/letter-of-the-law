@@ -6,7 +6,7 @@ import { all, BEASTS, LEAST, MOST, OVER, UNDER } from './plain-verbs.js';
 export const omit = (o, ...ks) => { const q = { ...o }; for (const k of ks) delete q[k]; return q; };
 export const each = { each: 'household' }, HOUSE = '(house|household|home|family|houses|households|homes|families)';
 /** Words for a law that stands in the book, and the kinds of rule each can mean. */
-export const kindOf = { tax: ['tax'], bounty: ['bounty', 'subsidise'], reward: ['bounty', 'subsidise'], ban:
+export const kindOf = { taxes: ['tax'], bounties: ['bounty', 'subsidise'], rewards: ['bounty', 'subsidise'], licences: ['license'], bans: ['ban', 'schedule', 'cap', 'ration'], fines: null, tax: ['tax'], bounty: ['bounty', 'subsidise'], reward: ['bounty', 'subsidise'], ban:
   ['ban', 'schedule', 'cap', 'ration'], curfew: ['ban'], limit: ['cap', 'ration', 'schedule'], fine: null, law: null, rule: null, laws:
   null, rules: null, licence: ['license'], subsidy: ['subsidise', 'bounty'] };
 
@@ -28,7 +28,7 @@ export const PARTS = {
     ['nobody (at all|in (the)? town|here)?', () => ({ no: true })],
       ['(no|not a) (single)? {folk}', ({ folk: f }) => ({ no: true, ...f })], [`no ${HOUSE}`, () => ({ no: true, ...each })],
     ['nobody {thoseat}', ({ thoseat: f }) => ({ no: true, ...f })], ['(everyone|all)', () => ({ every: true })],
-      ['(anyone|people|all of you|you all|we|they|you)', () => ({})], ['{folk}', ({ folk: f }) => f], ['{homes}', () => ({ ...each })],
+      ['(anyone|people|all of you|you all|we|they|you|(all)? neighbours|neighbour)', () => ({})], ['{folk}', ({ folk: f }) => f], ['{homes}', () => ({ ...each })],
       ['{premises}', ({ premises: p }) => p], ['no {premises}', ({ premises: p }) => ({ no: true, ...p })],
       ['only {premises}', ({ premises: p }) => ({ only: p })],
     ['(only|just) {folk}', ({ folk: f }) => ({ only: f })], ['{folk} (only|alone)', ({ folk: f }) => ({ only: f })],
@@ -38,7 +38,7 @@ export const PARTS = {
     ['{those}', ({ those: f }) => f], ['{folk} (who (is|are)|if) {state}', ({ folk: f, state }) => (f.is ? null : { ...f, is: [state] })],
   ],
   premises: [['{shop1}', ({ shop1: s }) => (s.obj ? { who: ['shopkeeper'], shop: true } : s.who ? { ...s, shop: true } : null)]],
-  payer: [['{premises}', ({ premises: p }) => omit(p, 'shop')], ['(everyone|people|each person|you all)', () => ({})],
+  payer: [['{premises}', ({ premises: p }) => omit(p, 'shop')], ['(everyone|people|each person|you all|you|we|they|all of you)', () => ({})],
     ['{folk}', ({ folk: f }) => omit(f, 'age')], ['{those}', ({ those: f }) => f], [HOUSE, () => null]],
   mode: [
     ['(must|shall|should|will|ought to|better|had better) (always|now|all|each|also)?', () => ({ m: 'must' })],
@@ -49,7 +49,7 @@ export const PARTS = {
       () => ({ m: 'ban' })], ['(is|are) (not|no longer|never) (allowed|permitted|supposed|able|legally allowed) to (ever)?',
       () => ({ m: 'ban' })], ['(is|are) forbidden to', () => ({ m: 'ban' })], ['(can|may|must) no longer', () => ({ m: 'ban' })],
       ['(is|are) not to', () => ({ m: 'ban' })],
-    ['(may|can|could)', () => ({ m: 'may' })], ['(is|are|shall be|will be) (allowed|permitted|free) to', () => ({ m: 'may' })],
+    ['(may|can|could)', () => ({ m: 'may' })], ['(is|are|shall be|will be) (allowed|permitted|free) to', () => ({ m: 'may' })], ['(is|are) compulsory to', () => ({ m: 'must' })],
       ['(may|can|must|should|shall|will) only (ever)?', () => ({ m: 'only' })],
       ['(is|are) only (allowed|permitted) to', () => ({ m: 'only' })],
   ],
@@ -61,7 +61,7 @@ export const PARTS = {
     'streets))',
     () => ({})]],
   sacked: [['(sacked|fired|dismissed|laid off)', () => true]], under: [[UNDER, () => true]], least: [[LEAST, () => true]],
-  q: QTY, ask: [['more', () => true]], tune: [['music', () => true]], pots: [['(wages|income|earnings|pay|profit|profits)', () => true]],
+  q: QTY, ask: [['more', () => true]], tune: [['music', () => true]], pots: [['(wages|wage|income|earnings|pay|profit|profits|takings|salary|gains|winnings)', () => true]],
     rents: [['(rent|rents)', () => true]],
   season: [['(spring|summer|autumn|winter)', (c, i, j, T) => T[i].w], ['fall', () => 'autumn']], span:
     [['(day|days)', () => 0], ['(week|weeks)', () => 7], ['(night|nights)', () => 0], ['(month|months)', () => 30]],
@@ -71,13 +71,14 @@ export const PARTS = {
     ['(imported|brought in by (sea|ship|boat)|(brought|let|allowed|shipped) (into|to|onto) (the)? (town|island|port|harbour)|landed)',
     () => 'import'],
     ['(exported|shipped out|sent away|taken off the island|sent abroad)', () => 'export'], ['smuggled', () => 'smuggle'],
-      ['stolen', () => 'steal'], ['(drunk|served)', () => 'drink'], ['lit', () => 'light'], ['(cleaned|swept)', () => 'clean'],
+      ['stolen', () => 'steal'], ['(harmed|hurt|touched|hunted|slaughtered)', () => 'kill'], ['(caught|trapped)', () => 'catch'], ['(drunk|served)', () => 'drink'], ['lit', () => 'light'], ['(cleaned|swept)', () => 'clean'],
       ['fed', () => 'feed'], ['given away', () => 'give'], ['swapped', () => 'swap'], ['repaired', () => 'repair'],
       ['worn', () => 'wear']],
   how: [['(they|he|you|people|that (they|you|is|are)|which is)? (handed in|turned in|brought (in|to (me|us|the (courthouse|town|' +
     'clerk)))|delivered|hand in|bring (in|me|us)?|deliver)',
     () => 'surrender'], ['(they|you|people|that (they|you|is|are))? (killed|kill)', () => 'kill'],
-    ['(they|you|people|that (they|you|is|are))? (caught|catch)', () => 'catch'],
+    ['(they|you|people|that (they|you|is|are))? (caught|catch)', () => 'catch'], ['(stolen)', () => 'steal'],
+      ['(given|given away|given to the poor)', () => 'give'],
     ['(they|you|people|that (they|you|is|are))? (sold|sell)', () => 'sell'],
       ['(they|you|people|that (they|you|is|are))? (made|make|baked|bake|brewed|brew|produce|produced)', () => 'make'],
       ['(they|you|people|that (they|you|is|are))? (own|keep|have|owned|kept)', () => 'own'],
@@ -90,7 +91,7 @@ export const PARTS = {
     ['{sum} (at least|minimum)', ({ sum }) => ({ op: 'least', m: sum })],
     ['(exactly|only|just)? {sum}', ({ sum }) => ({ op: 'is', m: sum })]],
   levy: [['{money}', ({ money }) => ({ m: money })], ['{pct}', ({ pct }) => ({ n: pct, unit: 'pct' })],
-    ['{n} (each)?', ({ n }) => ({ m: { p: n * 12 } })]],
+    ['{n} (each)?', ({ n }) => ({ m: { p: n * 12 } })], [', {money}', ({ money }) => ({ m: money })], [', {pct}', ({ pct }) => ({ n: pct, unit: 'pct' })]],
   priced: [['(the|a)? (price|cost|prices) of {it}', ({ it }) => (it.obj === 'house' ? null : { obj: it.obj })],
     ['(all)? prices', () => ({ obj: 'goods' })], ['(the|all|every)? {thing} (price|prices)', ({ thing }) => ({ obj: thing.obj })],
     ['(the|all|their|your|my)? (rent|rents)', () => ({ rent: true })],
@@ -126,9 +127,10 @@ export const PARTS = {
       { dos: [{ act: 'own', obj: q.obj, ...(q.lim && { lim: q.lim }) }], who: {}, caught: true } : q.lim ? null :
       { dos: [{ act: 'own', obj: q.obj }], who: {} })],
   ],
-  crook: [['(all|every|a|any)? (thief|thieves|robber|robbers|burglars)', () => 'thief'],
+  crook: [['(all|every|a|any)? (thief|thieves|robber|robbers|burglars)', () => 'thief'], ['(all|every|a|any)? (hoarder|hoarders)', () => 'hoarder'], ['(all|every|a|any)? (gambler|gamblers)', () => 'gambler'],
+    ['(all|every|a|any)? (cheat|cheats|swindler|swindlers)', () => 'cheat'],
     ['(all|every|a|any)? (smuggler|smugglers)', () => 'smuggler'], ['(all|every|a|any)? (beggar|beggars)', () => 'beggar']],
-  affair: [['(loud)? music', () => ({ act: 'music' })], ['(loud)? (noise|noises|shouting and singing)', () => ({ act: 'noise' })],
+  affair: [['school', () => ({ act: 'goto', at: ['school'] })], ['(loud)? music', () => ({ act: 'music' })], ['(loud)? (noise|noises|shouting and singing)', () => ({ act: 'noise' })],
     ['(work|working|labour)', () => ({ act: 'work' })], ['(trade|trading|business)', () => ({ act: 'sell', obj: 'goods' })],
     ['(evictions|eviction)', () => ({ act: 'evict' })], ['(theft|thefts|robbery|burglary)', () => ({ act: 'steal' })],
     ['(fights|brawls|violence)', () => ({ act: 'fight' })], ['(loans)', () => ({ act: 'lend' })],
@@ -144,7 +146,7 @@ export const PARTS = {
     ['(the|all|every|each|any|all the)? (taverns|tavern|pubs|pub|inns|inn|bars)', () => ({ who: ['tavernkeeper'] })],
     ['(the)? (market|markets)', () => ({ at: ['market'] })],
     ['(the|all|every)? (bakery|bakeries|bakers shop)', () => ({ who: ['baker'] })], ['(the)? docks', () => ({ at: ['docks'] })],
-    ['everything', () => ({})], ['(the)? loophole', () => ({ who: ['tavernkeeper'] })]],
+    ['(everything|all)', () => ({})], ['(the)? loophole', () => ({ who: ['tavernkeeper'] })]],
   closed: [['(must|should|shall|will|has to|have to|is to|are to|ought to|need to)? (all)? (be|stay|remain|keep)? (closed|shut)',
     () => ({})], ['(must|should|shall|will|has to|have to|is to|are to|ought to|need to)? (all)? (close|closes|shut|shuts) (down|up)?',
     () => ({})], ['(is|are) (to be|to stay)? (closed|shut)', () => ({})]],
@@ -168,6 +170,10 @@ export const TIMES = {
     ['weekly', () => 'week'], ['(a|per|each|every) month', () => 'month'], ['monthly', () => 'month'],
     ['(a|per|each|every) year', () => 'year']],
   when: [
+    ['(until|till)? late (at night)?', at(20, 0)], ['allday', () => ({ time: { all: true } })], ['at all times', () => ({ time: { all: true } })], ['(when|if|while|whenever) (it is|there is|it)? (rains|raining|rain|wet)', () => ({ weather: 'rain' })],
+    ['(in|during) (the)? (rain|storm|snow)', (c, i, j, T) => ({ weather: T[j - 1].w })],
+    ['(when|if|while|whenever) (there is|it is|it)? (a)? (storm|stormy|snows|snowing|snow)', (c, i, j, T) => ({ weather: /^sn/.test(T[j - 1].w) ? 'snow' : 'storm' })],
+    ['(all|through|throughout) (the)? night (long)?', at(18, 6)],
     ['(after|from|past|beyond) {hour}', ({ hour }) => ({ time: { from: hour } })],
       ['from {hour} (on|onwards)', ({ hour }) => ({ time: { from: hour } })],
       ['(before|until|earlier than) {hour}', ({ hour }) => ({ time: { to: hour } })],
@@ -178,7 +184,7 @@ export const TIMES = {
       ['before {hour:b} (and|or) after {hour:a}', ({ a, b }) => ({ time: { from: a, to: b } })],
     ['(at|by|during the|in the|each|every|all|through the)? night', at(20, 6)],
       ['(by day|during the day|in the day|in the daytime|during the daytime|during daylight)', at(6, 20)], ['overnight', at(20, 6)],
-    ['(in the|during the|every|each) (morning|mornings)', at(6, 12)],
+    ['(at|over|during) (lunch|lunchtime|dinnertime|midday)', at(12, 13)], ['(in the|during the|every|each) (morning|mornings)', at(6, 12)],
       ['(in the|during the|every|each) (afternoon|afternoons)', at(12, 18)],
       ['(in the|during the|every|each) (evening|evenings)', at(18, 22)],
     ['(in|during|over) (the)? {season}', ({ season }) => ({ season })],

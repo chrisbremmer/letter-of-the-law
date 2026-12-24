@@ -5,9 +5,13 @@
 import { canon, findLaws, validateChange, validateRule } from './rules.js';
 import { learn, PEOPLE, PLACES, STATES, THINGS, tokens, UNITS } from './plain-words.js';
 import { DAYLIST, dayOf, FILL, FREES, LAWS, PARTS, PEN, PRICED, SCOPES, TAILS, TIMES, VERBS } from './plain-laws.js';
+import { MORE, MOREPARTS } from './plain-more.js';
+import { swung } from './plain-turns.js';
+import { leaveBe } from './plain-spelling.js';
+import { CLOTHES, HABIT_WORDS, habitSlots } from './plain-habits.js';
 
 const J = JSON.stringify, uniq = (l) => [...new Set(l)], cat = (l) => l.flat();
-let T = [], memo = new Map(), BOOK = [];
+let T = [], memo = new Map(), BOOK = [], DOWN = false;
 const words = new Set();
 
 // ---- patterns ------------------------------------------------------------------------------------------------------------
@@ -65,13 +69,22 @@ function many(one, i, most = 6) {
       else if (is(k, ',')) { go(k + 1, m); if (is(k + 1, 'and', 'or', 'nor')) go(k + 2, m); } } };
   go(i, []); return o;
 }
-const THAT = { stray: 'loose', loose: 'loose', stolen: 'stolen', smuggled: 'smuggled', unsold: 'unsold' };
+/** After the name of a thing: "rats that are wild", "that nobody bred". And a part for the whole: a rat's tail is a dead rat. */
+const WILD = /^(?:(?:that|which|who) (?:is|are|was|were|has been|have been) |caught )?(?:wild|stray|in the wild|from the wild|not (?:bred|kept|owned|farmed|raised|tame)(?: by (?:anyone|people|anybody|hand))?|without an owner|with no owner)(?= |$)|^(?:that|which) (?:nobody|no one) (?:has )?(?:bred|owns|own|keeps|raised|owned|kept|farmed)(?= |$)|^nobody (?:bred|owns|keeps|raised)(?= |$)/,
+  PARTOF = /^(?:tail|tails|head|heads|corpse|corpses|body|bodies|skin|skins|carcass|carcasses)$/;
+/** "Nobody may sell bread or give it away": it is the bread. */
+function meant(i) { for (let k = i - 1; k >= 0; k--) { const l = spot(IT, k).filter(([j, o]) => j <= i && o !== 'goods'); if (l.length) return l.sort((a, b) => b[0] - a[0])[0][1]; } return null; }
+const THAT = { stray: 'loose', loose: 'loose', wild: 'loose', stolen: 'stolen', smuggled: 'smuggled', unsold: 'unsold' };
 /** A thing, without its article: { obj, that?, unit?, dead?, many }. */
 function noun(i) {
   const that = THAT[T[i]?.w], dead = is(i, 'dead') && 'dead', live = is(i, 'live', 'living') && 'live', j = that || dead || live ?
     i + 1 : is(i, 'single', 'whole', 'pet') ? i + 1 : i;
-  return spot(IT, j).map(([k, obj, name]) => [k, { obj, ...(that && { that }), ...((dead || live) && { state: dead || live }),
-    ...(UNITS.has(name) && { unit: true }), ...(/s$|ves$|geese|fish|mice/.test(name) && { many: true }) }]);
+  if (is(i, 'it', 'them')) { const obj = meant(i); return obj ? [[i + 1, { obj }]] : []; }
+  return spot(IT, j).flatMap(([k, obj, name]) => {
+    if (PARTOF.test(T[k]?.w) && /^(?:rat|goose|gull|cat|dog|pig|chicken|duck|goat)$/.test(obj)) return [[k + 1, { obj, state: 'dead', ...(/s$/.test(T[k].w) && { many: true }) }]];
+    const w = !that && WILD.exec(T.slice(k, k + 7).map((t) => t.w).join(' ')), o = [k, { obj, ...(that && { that }), ...((dead || live) && { state: dead || live }),
+    ...(UNITS.has(name) && { unit: true }), ...(/s$|ves$|geese|fish|mice/.test(name) && { many: true }) }];
+    return w ? [o, [k + w[0].split(' ').length, { ...o[1], that: 'loose' }]] : [o]; });
 }
 const ones = (l) => { const o = uniq(l.map((x) => x.obj)); return o.length > 1 ? o : o[0]; };
 /** Several things as one object of a law. Things of different kinds of "that" are not mixed. */
@@ -83,8 +96,8 @@ const things = (i) => many(noun, i).flatMap(([j, l]) => (l.some((x) => x.that !=
 /** Somebody: { who } or { is } or { if }. No article. */
 function folk(i) {
   const o = []; for (const [j, who] of spot(THEY, i)) o.push([j, { who: [who] }],
-    ...(is(j, 'people', 'families') ? [[j + 1, { who: [who] }]] : []));
-  for (const [j, s] of spot(SO, i)) { o.push([j, { is: [s] }]); if (is(j, 'people')) o.push([j + 1, { is: [s] }]);
+    ...(is(j, 'people', 'families', 'person', 'man', 'men', 'woman', 'women', 'one') ? [[j + 1, { who: [who] }]] : []));
+  for (const [j, s] of spot(SO, i)) { o.push([j, { is: [s] }]); if (is(j, 'people', 'person', 'man', 'men', 'woman', 'women', 'one')) o.push([j + 1, { is: [s] }]);
     for (const [k, who] of spot(THEY, j)) o.push([k, { who: [who], is: [s] }]); }
   if (is(i, 'child', 'children') && is(i + 1, 'under', 'below') &&
     T[i + 2]?.w === '#') o.push([i + 3, T[i + 2].n >= 10 && T[i + 2].n <= 18 ? { who: ['child'], age: T[i + 2].n } :
@@ -105,6 +118,8 @@ const THOSE = ready([
   ['who (is|are)? (over|above|older than) {n}', ({ n }) => ({ if: [{ k: 'age', op: 'gt', n }] })],
   ['(who (has|have)|with) (more than|over) {money}', ({ money }) => (money.p % 12 ? null :
     { if: [{ k: 'wealth', op: 'gt', n: money.p / 12 }] })],
+  ['(who (has|have)|with) (more than|over) {n}', ({ n }) => ({ if: [{ k: 'wealth', op: 'gt', n }] })],
+  ['(who (has|have)|with) (none|nothing|no (money|coin|coins|shillings|cash))', () => ({ if: [{ k: 'wealth', op: 'lt', n: 1 }] })],
   ['(who (has|have)|with) (less than|under) {money}', ({ money }) => (money.p % 12 ? null :
     { if: [{ k: 'wealth', op: 'lt', n: money.p / 12 }] })],
 ]);
@@ -141,14 +156,14 @@ const SLOTS = {
   shops: (i) => many((j) => slot('shop1', j), i, 3),
   why: (i) => { if (!is(i, 'because', 'since') && !(is(i, 'so') && is(i + 1, 'that', 'people', 'we', 'they', 'the'))) return [];
     let j = i + 1; while (T[j] && !/^[.;!]$/.test(T[j].w)) j++; return j - i < 2 ? [] : [[j, [T[i].a, T[j - 1].b]]]; },
-  /** Words that are none of ours, for a habit. */
-  habit: (i) => habit(i),
+  /** Anything at all, to the next stop. */
+  any: (i) => { const o = [], said = []; for (let j = i; j < T.length && j - i < 8 && !T[j].stop; j++) { said.push(T[j].w); o.push([j + 1, said.join(' ')]); } return o; },
 };
 const PRICES = ready(PRICED), PENS = ready(PEN), SCOPE = ready(SCOPES), LICENCE = ready(FREES), ONEDAY = ready([[DAYLIST.one, () => 1]]),
   SPAN = ready(DAYLIST.range.map((x) => [x, (c) => c]));
-for (const [k, l] of Object.entries(PARTS)) { const p = ready(l); SLOTS[k] = (i) => attempt(p, i); }
+for (const [k, l] of Object.entries({ ...PARTS, ...MOREPARTS })) { const p = ready(l); SLOTS[k] = (i) => attempt(p, i); }
 SLOTS.d1 = SLOTS.d2 = (i) => oneDay(i);
-const PER = ready(TIMES.per), TIME = ready(TIMES.when), TAIL = ready(TAILS), LAW = ready(LAWS);
+const PER = ready(TIMES.per), TIME = ready(TIMES.when), TAIL = ready(TAILS), LAW = ready([...LAWS, ...MORE]);
 
 /** One day by name, and lists of them: "on Mondays and Fridays", "monday to friday". */
 const oneDay = (i) => attempt(ONEDAY, i).map(([j]) => { let k = i; while (!dayOf([T[k].w])) k++; return [j, dayOf([T[k].w])]; });
@@ -158,7 +173,7 @@ const dayList = (i) => [...many(oneDay, i, 7).map(([j, l]) => [j, uniq(l)]),
     Array.from({ length: ((b - a + 7) % 7) + 1 }, (_, k) => w[(a + k) % 7])]]; })];
 /** Several deeds: "buying or selling bread", "sell gin or ale". A deed that names nothing takes the thing of the one after it. */
 const several = (i, one) => many(one, i, 3).map(([j, l]) => [j,
-  l.map((v, k) => (v.bare && l[k + 1]?.obj && !l[k + 1].bare ? { act: v.act, obj: l[k + 1].obj } : v)).map((v) => (l.length > 1 &&
+  l.map((v, k) => { const q = v.bare && l.slice(k + 1).find((x) => x.obj && !x.bare); return q ? { act: v.act, obj: q.obj } : v; }).map((v) => (l.length > 1 &&
   T.slice(i, j).some((t) => t.w === 'or') ? { ...v, or: true } : v))]);
 
 // ---- what people do ------------------------------------------------------------------------------------------------------------
@@ -176,18 +191,10 @@ const DEEDS = [0, 1, 2, 3].map((f) => ready(VERBS.flatMap(([verbs, rest, make, o
     if (!form || (only && !only.includes(f))) return [];
   return [[`${form} ${rest}`, (c, i, j) => make({ ...c, verb: base }, i, j)]]; }))));
 const deeds = (f, i) => attempt(DEEDS[f], i);
-const OURS = new Set([...THINGS, ...PEOPLE, ...PLACES].flatMap(([, l]) => l)),
-  LIGHT = new Set('a an the their his her your our my on in at to of with and or one like up down for every each all'.split(' '));
+const OURS = new Set([...THINGS, ...PEOPLE, ...PLACES].flatMap(([, l]) => l)); OURS.delete('magistrate'); for (const w of CLOTHES) OURS.delete(w);
 const VERB = new Set(VERBS.flatMap(([l]) => l.split(' ').map((v) => v.split(':')[0])));
-/** A habit holds nothing that a law could take hold of, or it would only look obeyed. */
-function habit(i) {
-  const o = []; let ours = false; if (VERB.has(T[i]?.w) || is(i, 'be', 'not', 'get', 'only')) return o;
-    for (let j = i; j < T.length && j - i < 8 && !T[j].stop; j++) { const w = T[j].w;
-    if (/^#(?:money|pct|hour)/.test(w) || is(j, 'not', 'unless', 'except', 'without', 'only', 'if', 'pay', 'more', 'less', 'be',
-    'nobody', 'no')) break;
-    if (OURS.has(w) && w !== 'magistrate') ours = true; if (j - i > 0 || !LIGHT.has(w)) o.push([j + 1, { a: T[i].a, b: T[j].b, ours }]); }
-  return o;
-}
+const DOINGS = VERBS.flatMap(([l]) => l.split(' ').map((v) => v.split(':')).map(([v, odd]) => odd?.split('/')[1] ?? forms(v)[1]));
+Object.assign(SLOTS, habitSlots(() => T, OURS, VERB, new Set(DOINGS))); leaveBe([...HABIT_WORDS, ...CLOTHES]);
 
 // ---- hours ---------------------------------------------------------------------------------------------------------------------
 const SET = { noon: 12, midday: 12, midnight: 0, dawn: 6, sunrise: 6, sunup: 6, daybreak: 6, dusk: 18, sunset: 18, sundown: 18,
@@ -236,10 +243,11 @@ function hoursOf(t, r, only) {
 // ---- from what was heard to rules ----------------------------------------------------------------------------------------------
 /** A sum in the rule language. The clerk keeps his books in sixpences and says so. */
 function sum(m, notes) {
-  const six = Math.ceil(m.p / 6);
+  const six = DOWN ? Math.max(1, Math.floor(m.p / 6)) : Math.ceil(m.p / 6); if (m.p && Math.abs(six * 6 - m.p) > m.p / 5) notes.rough = true;
     if (m.p % 6) notes.add(`I keep the books in sixpences. I have put ${six === 1 ? 'sixpence' : six % 2 ? `${six} sixpences` : six === 2 ? 'a shilling' : `${six / 2} shillings`}.`);
   if (m.abroad) notes.add('I keep the books in shillings.'); return six % 2 ? { n: six, unit: 'sixpence' } : { n: six / 2, unit: 'coin' };
 }
+/** Pence are rounded up to sixpence, or down for the other choice. Further off than a fifth, and it is a question. */
 const omit = (o, ...ks) => { const q = { ...o }; for (const k of ks) delete q[k]; return q; };
 /**
  * Puts the tails of a clause (when, where, unless, the fine) on what it says, and decides what "only" belongs to.
@@ -255,14 +263,20 @@ function settleOn(d, tails, notes) {
   }
   if (g.nightly && !g.time) return []; if (g.by && (d.mode === 'fix' || !d.passive || d.subject)) return [];
   // must open by eight: from eight on. May not shut before six: open until the evening
-  if (d.opening && g.time && !g.time.set && !(g.time.from && g.time.to)) g.time = { from:
+  if (d.opening && g.time && !g.time.set && !g.time.all && !(g.time.from && g.time.to)) g.time = { from:
     { ...(g.time.from ?? g.time.to), early: true } };
   if (d.till && g.time?.to && !g.time.from) g.time = { to: { ...g.time.to,
     ...(!g.time.to.sure && g.time.to.h < 12 && { h: g.time.to.h + 12, sure: true }) } };
   if (g.other && d.rules.some((r) => r.obj !== 'goods')) return []; if (d.whole && (g.days || g.time)) return [];
   if (d.closing && g.time?.to && !g.time.from) g.time = { from: g.time.to };
+  // a nap is two hours
+  if (g.time?.from && !g.time.to && d.rules.some((x) => x.short)) { const { h, sure } = g.time.from, a = sure || (h > 6 && h < 12) ? h : (h % 12) + 12;
+    g.time = { set: [a, (a + 2) % 24] }; notes.add('You did not say for how long. I have put two hours.'); }
     if (g.time?.from?.point || (g.time?.point && !d.closing)) return [];
-  const need = { elsewhere: g.at && !['tavern', 'market'].includes(g.at[0]), time: g.time, per: g.per || g.daily, share: g.each || g.per,
+  if (g.time?.all && only) return [];
+  // "the tavern shall never close"
+  if (d.till && !g.time && !g.days && !g.season && d.rules.every((r) => r.act === 'open')) g.time = { all: true };
+  const need = { allday: g.time?.all, elsewhere: g.at && !['tavern', 'market'].includes(g.at[0]), time: g.time && !g.time.all, per: g.per || g.daily, share: g.each || g.per,
     nopoint: !g.time?.point, weeks: g.weeks, notime: !g.time }[d.needs ?? ''];
   if (d.needs && !need) return []; if (d.plainOnly && (g.time || g.days || g.at || g.to || g.price)) return [];
     if (d.span && !(g.time || g.days)) return [];
@@ -287,7 +301,7 @@ function finish(r, d, g, what, notes) {
   if (r.act === 'home') { if (r.do === 'require' ) { r.do = 'ban'; r.act = 'loiter'; r.at = ['street']; } else return []; }
   if (r.act === 'goto') { r.act = r.do === 'require' ? 'attend' : 'enter';
     if (r.at?.join() === 'street') { if (r.do === 'require') return []; r.act = 'loiter'; } }
-  if (r.act === 'noise' && r.quiet) { if (r.do !== 'require') return []; r.do = 'ban'; } delete r.quiet;
+  if (r.act === 'noise' && r.quiet) { if (r.do !== 'require') return []; r.do = 'ban'; } delete r.quiet; delete r.short;
   if (d.weekly && r.amt && !g.per && !g.daily) { r.amt.per = 'week';
     if (!d.notes?.length) notes.add('You did not say how often. I have put every week.'); }
   if (d.licence) { if (r.do !== 'ban') return []; r.do = 'license'; if (d.licence.p) r.amt = sum(d.licence, notes); }
@@ -296,8 +310,9 @@ function finish(r, d, g, what, notes) {
   if (g.per) { if (!r.amt || r.amt.per || r.amt.of) return [];
     if (g.per === 'day' && r.act === 'work' && r.amt.unit !== 'hour') return [];
     if (r.act === 'sell' && r.amt.unit !== 'item' && r.do !== 'tax' && r.do !== 'bounty') return []; r.amt = { ...r.amt, per: g.per }; }
+  if (g.dead !== undefined) { if (!['catch', 'surrender', 'kill'].includes(r.act)) return []; if (g.dead) r.act = 'kill'; }
   if (g.daily) { if (r.do === 'require' && r.amt === undefined &&
-    ['buy', 'sell', 'make', 'drink', 'give', 'catch', 'kill'].includes(r.act) && r.obj) r.amt = { n: 1, unit: 'time', per: 'day' };
+    (r.act === 'custom' || (['buy', 'sell', 'make', 'drink', 'give', 'catch', 'kill'].includes(r.act) && r.obj))) r.amt = { n: 1, unit: 'time', per: 'day' };
     else if (r.amt && !r.amt.per && !r.amt.of && ['cap', 'ration', 'require', 'floor', 'subsidise'].includes(r.do) &&
       r.amt.unit === 'item') r.amt.per = 'day'; }
   if (g.often) { if (r.amt || g.per || g.daily) return []; const { n, per } = g.often, amt = { n, unit: 'time', per };
@@ -318,16 +333,20 @@ function finish(r, d, g, what, notes) {
     else if (k === 'by') un.push(g.by);
   const p = d.pen ?? g.pen; if (d.pen && g.pen) return []; if (p) { r.pen = penOf(p, notes); if (!r.pen) return []; }
     if (g.reward) r.reward = sumOr(g.reward, notes); if (g.weeks) { if (r.weeks) return []; r.weeks = g.weeks; }
-  if (r.age) { notes.add('A child is anybody under 12, in this office.'); delete r.age; }
-  if (g.season) r.when = { ...r.when, season: g.season }; let days = g.days, alts = [r];
+  if (g.age) r.age ??= g.age; if (r.age) { notes.add('A child is anybody under 12, in this office.'); delete r.age; }
+  if (g.weather) r.when = { ...r.when, weather: g.weather }; if (g.season) r.when = { ...r.when, season: g.season }; let days = g.days, alts = [r];
   if (what.includes('days') || what.includes('time')) {
     if (r.do !== 'ban') return [];
-    const hs = what.includes('time') ? (g.time.from && !g.time.to ? hoursOf({ to: g.time.from }, r, true).map((h) => ['ban', h]) :
+    const hs = what.includes('time') && days && what.includes('days') ? hoursOf(g.time, r, true).map((h) => ['schedule', h]) : what.includes('time') ? (g.time.from && !g.time.to ? hoursOf({ to: g.time.from }, r, true).map((h) => ['ban', h]) :
       g.time.to && !g.time.from ? hoursOf({ from: g.time.to }, r, true).map((h) => ['ban', h])
       : hoursOf(g.time, r, true).map((h) => ['schedule', h])) : [['schedule', null]];
     alts = hs.map(([how, h]) => ({ ...r, do: how, when: { ...r.when, ...(h && { hours: h }), ...(days && { days }) } })); days = null;
     if (g.time && !what.includes('time')) return [];
-  } else if (g.time) { alts = hoursOf(g.time, r).map((h) => ({ ...r, when: { ...r.when, hours: h } })); if (!alts.length) return []; }
+  } else if (g.time?.all) { if (r.do === 'require' && r.act === 'open') { const o = [[6, 18], [18, 6]].map((hours) =>
+    ({ ...r, when: { ...r.when, ...(days && { days }), hours } })); return un.length ? [] : [o]; }
+  } else if (g.time) { const { from, to } = g.time;
+    if (r.do === 'require' && r.act !== 'open' && !g.time.set && !(from && to)) notes.add('You gave one hour. I have chosen the other.');
+    alts = hoursOf(g.time, r).map((h) => ({ ...r, when: { ...r.when, hours: h } })); if (!alts.length) return []; }
   if (days) alts = alts.map((x) => ({ ...x, when: { ...x.when, days } }));
   const outs = alts.map((x) => { const u = un.map((s) => { if (!s.time) return s; const h = hoursOf(s.time, x)[0];
     return { ...omit(s, 'time'), when: { ...s.when, hours: h } }; });
@@ -383,7 +402,9 @@ function clauses(i, last, depth) {
 function lawsAt(i, last, but) {
   const l = attempt(LAW, i).flatMap(([j, v]) => (Array.isArray(v) ? v : [v]).map((d) => [j, d]));
     if (!last) return l.filter(([, d]) => !d.follows);
-  return l.flatMap(([j, d]) => { if (!d.follows) return [[j, d]]; if (but && d.bare) return []; const v = d.follows(last);
+  // "at most five rats", after a reward for rats, is about the reward
+  const paid = last.rules?.[0]?.do === 'bounty' && last.rules[0].obj;
+  return l.flatMap(([j, d]) => { if (!d.follows) return paid && d.rules?.[0]?.do === 'cap' && d.rules[0].act === 'own' && d.rules[0].obj === paid ? [] : [[j, d]]; if (but && d.bare) return []; const v = d.follows(last);
     return v ? [[j, v]] : []; });
 }
 /** "No noise and no drinking after ten": is the noise forbidden all day? Both ways are kept, and the player is asked. */
@@ -401,26 +422,48 @@ const same = (a, b) => J(a.rules.map(canon)) === J(b.rules.map(canon)) && J(a.ch
  * One option: that is what it says. More: it can be read more than one way. left: the player's own words, not used. say: 'noLaw' when it
  * speaks of a law that the book does not hold.
  */
-export function plain(text, { book = [] } = {}) {
-  const t = tokens(text); if (!t?.length || t.length > 60) return null; T = t; memo = new Map(); BOOK = book;
+/** The clerk's own way of writing a habit, typed back to him: must do this on Sundays: “sing”. */
+const QUOTED = /\b(do|does|doing) this\b([^:“”"]*?):?\s*[“"]([^”"]+)[”"]/i;
+export function plain(text, how = {}) {
+  const q = QUOTED.exec(text), words = q?.[3].replace(/[.,;:!?]+$/, '').trim();
+  if (words && words.split(/\s+/).length <= 8) {
+    const verb = { do: 'whistle', does: 'whistles', doing: 'whistling' }[q[1].toLowerCase()], r = plain(text.replace(q[0], `${verb} ${q[2]}`).replace(/\s+/g, ' '), how);
+    for (const o of r?.options ?? []) for (const x of o.rules) if (x.words) { x.words = words; o.soft = false; o.known = true; } return r;
+  }
+  const t = tokens(text); if (!t?.length || t.length > 60) return null; let first = parse(text, t, how); if (first) return first;
+  // "the law about rats is over": here "the law" is no mere opening
+  for (let k = LEDS - 1; k >= 0; k--) { first = parse(text, t, how, k); if (first) return first; }
+  for (const l of swung(t)) { const r = parse(text, l, how); if (r) return r; } return null;
+}
+let LEDS = 0;
+function parse(text, t, { book = [], down = false }, most = 6) {
+  T = t; memo = new Map(); BOOK = book; DOWN = down;
   const asked = T.at(-1).w === '?'; while (T.at(-1) && (STOP.has(T.at(-1).w) || T.at(-1).w === '?')) T = T.slice(0, -1);
   if (T.some((x) => x.w === '?')) return null;
-  let i = past(0), begged = false; for (let k = 0; k < 6; k++) { const hit = attempt(FILLS, i).sort((a, b) => b[0] - a[0])[0];
-    if (!hit) break; begged ||= hit[1].ask; i = past(hit[0]); }
+  let i = past(0), begged = false; LEDS = 0; for (let k = 0; k < most; k++) { const hit = attempt(FILLS, i).sort((a, b) => b[0] - a[0])[0];
+    if (!hit) break; begged ||= hit[1].ask; i = past(hit[0]); LEDS++; }
   if (asked && !begged) return null; if (i >= T.length) return null;
-  const options = []; let say = ''; const all = clauses(i, null, 0), least = Math.min(...all.map((l) => l.length));
+  const options = [], allow = []; let say = '', stands = null; const all = clauses(i, null, 0).map(freed).filter(Boolean), least = Math.min(...all.map((l) => l.length));
   for (const list of all.filter((l) => l.length === least || l.every((c) => !c.d.said)).flatMap(shared)) {
+    if (list.every((c) => c.d.free)) { let l = [[]]; for (const { d, tails } of list) { const notes = new Set(), not = !d.free.order && tails.filter((x) => x.unless), rest = tails.filter((x) => !x.unless);
+      // "by all means fish, but not in the harbour" forbids it there
+      if (not?.length === 1 && list.length === 1) { const u = not[0].unless; if (u.length === 1 && !u[0].free && !u[0].obj) { const { when, who, ...x } = u[0];
+        for (const r of settleOn({ ...d.free, ...(who && { rules: d.free.rules.map((q) => ({ ...q, who })) }), text }, [...rest, { ...x, ...(when?.days && { days: when.days }) }], notes)) options.push({ rules: r.map(tidy), changes: [], left: [], guesses: [...notes], own: false }); } }
+      const ways = settleOn({ ...d.free, text }, tails, notes);
+      l = l.flatMap((a) => ways.map((x) => [...a, ...x])); } for (const x of l) allow.push({ rules: x.map(tidy), order: Boolean(list[0].d.free.order) }); continue; }
+    if (list.length === 1 && list[0].d.change?.op === 'stands') { stands = list[0].d.change.find; continue; }
+    if (list.some((c) => c.d.free || c.d.change?.op === 'stands')) continue;
     let alts = [{ rules: [], changes: [], left: [], notes: new Set() }];
     for (const { d, tails } of list) {
       const left = tails.filter((x) => x.why).map((x) => text.slice(...x.why).trim());
-      if (d.change) { const notes = new Set(), c = tails.some((x) => !x.fill && !x.why) ? null : inBook(d.change, notes);
+      if (d.change) { const notes = new Set(), found = inBook(d.change, notes), c = tails.some((x) => !x.fill && !x.why) && !found?.missing ? null : found;
         if (!c) { alts = []; break; }
+        if (c.rule) { alts = alts.map((a) => ({ ...a, rules: [...a.rules, c.rule], left: [...a.left, ...left] })); continue; }
         if (c.missing) say = 'noLaw'; alts = alts.map((a) =>
           ({ ...a, changes: [...a.changes, c], left: [...a.left, ...left], notes: new Set([...a.notes, ...notes]), missing: a.missing ||
           c.missing })); continue; }
       const notes = new Set(d.notes ?? []), ways = settleOn({ ...d, text }, tails, notes);
-      alts = alts.flatMap((a) => ways.map((r) => ({ ...a, rules: [...a.rules, ...r], left: [...a.left, ...left], notes:
-        new Set([...a.notes, ...notes]) })));
+      alts = alts.flatMap((a) => ways.map((r) => ({ ...a, rules: [...a.rules, ...r], left: [...a.left, ...left], notes: joined(a.notes, notes) })));
     }
     // a fine at the end speaks for the clauses before it
     const fine = list.length > 1 && list.at(-1).tails.find((x) => x.pen)?.pen;
@@ -429,17 +472,45 @@ export function plain(text, { book = [] } = {}) {
       for (const r of a.rules) if (r.pen && !FINED.has(r.do)) delete r.pen, a.bad = true;
       const rules = a.rules.map(tidy); if (a.bad || rules.length > 4 || a.changes.length > 2 ||
         rules.some((r) => validateRule(r).length) || a.changes.some((c) => validateChange(c).length)) continue;
-      const o = { rules, changes: a.changes, left: uniq(a.left), guesses: [...a.notes], own: rules.some((r) => r.act === 'custom') };
+      const o = { rules, changes: a.changes, left: uniq(a.left), guesses: [...a.notes], own: rules.some((r) => r.act === 'custom'),
+        ...(list.some((c) => c.d.soft) && { soft: true }), ...(list.some((c) => c.d.guess) && { guess: true }),
+        ...(list.every((c) => !c.d.custom || c.d.known) && { known: true }), ...(a.notes.rough && { rough: true }) };
         if (o.rules.length + o.changes.length && !options.some((x) => same(x, o))) options.push(o);
     }
   }
+  // the reading that has an exception, before the one that lost it
+  const bald = (o) => J(o.rules.map((r) => omit(r, 'unless'))); for (let k = options.length; k--;) if (options.some((x) => x !== options[k] && options[k].rules.length && options[k].rules.every((r) => !r.unless) &&
+    x.rules.some((r) => r.unless) && bald(x) === bald(options[k]))) options.splice(k, 1);
   // the player's own words are kept only when nothing of ours will do
   if (options.some((o) => !o.own)) for (let k = options.length; k--;) if (options[k].own) options.splice(k, 1);
   // "brush their teeth twice a day": twice a day is no part of the habit when it can be a count
   const said = options.map((o) => o.own && o.rules.length === 1 && o.rules[0].words);
     if (options.length > 1 && said.every(Boolean)) { const least = said.reduce((a, b) => (b.length < a.length ? b : a));
     if (said.every((w) => w.startsWith(least))) for (let k = options.length; k--;) if (said[k] !== least) options.splice(k, 1); }
-  return options.length ? { options: options.map((o) => omit(o, 'own')), say: '' } : say ? { options: [], say } : null;
+  // "jail for a week": the week is the prisoner's, not the law's
+  const days = (r) => [].concat(r.pen ?? []).some((p) => p.kind === 'jail' && p.n), open = (r) => r.weeks && [].concat(r.pen ?? []).some((p) => p.kind === 'jail' && !p.n);
+  if (options.some((o) => o.rules.some(days))) for (let k = options.length; k--;) if (options[k].rules.some(open)) options.splice(k, 1);
+  // what he would swear to goes before what he only offers
+  if (options.every((o) => o.guess || (stands && o.soft)) && (allow.length || stands || say)) options.length = 0;
+  if (options.some((o) => !o.soft)) for (let k = options.length; k--;) if (options[k].soft) options.splice(k, 1);
+  if (options.length) return { options: options.map((o) => omit(o, 'own')), say: '' };
+  if (allow.length) return { options: [], say: 'allow', ...allow[0] }; if (stands) return { options: [], say: 'stands', find: stands };
+  return say ? { options: [], say } : null;
+}
+const joined = (a, b) => { const o = new Set([...a, ...b]); if (a.rough || b.rough) o.rough = true; return o; };
+/** Clauses that only allow something, among clauses that order: "a licence costs three shillings", "but you may fish on Fridays",
+ * "or midnight on Saturdays". They belong to the clause before, or say nothing new. Null when they fit nowhere. */
+function freed(list0) {
+  const list = []; for (const c of list0) { const { d } = c, was = list.at(-1);
+    if (d.fee) { if (!was?.d.licence) return null; was.d = { ...was.d, licence: d.fee }; continue; }
+    if (d.free === null) { if (!was) return null; continue; }
+    if (d.free && was && !was.d.free && was.d.rules?.length === 1 && d.free.rules.length === 1 && !d.free.order) {
+      const [a, b] = [was.d.rules[0], d.free.rules[0]], scope = {}; if (was.d.mode !== 'ban' || a.act !== b.act || J(a.obj) !== J(b.obj) || b.amt) return null;
+      for (const t of c.tails) { if (t.fill || t.why) continue; for (const [k, v] of Object.entries(t)) if (k === 'days') scope.when = { days: v }; else if (k === 'at' || k === 'time') scope[k] = v; else return null; }
+      if (b.who) scope.who = b.who; if (!Object.keys(scope).length) return null; was.tails = [...was.tails, { unless: [scope] }]; continue; }
+    if (d.apart && was) was.tails = [...was.tails, { unless: [{ when: { days: d.apart } }] }];
+    list.push({ ...c }); }
+  return list.length ? list : null;
 }
 const FINED = new Set(['ban', 'require', 'cap', 'floor', 'ration', 'schedule', 'license']);
 /** Key order and leavings. */
@@ -450,10 +521,13 @@ function tidy(r0) {
   if (r.at?.join() === 'town') delete r.at; if (r.who?.join() === 'everyone') delete r.who; return r;
 }
 /** The law in the book that this speaks of: "scrap the tax on gin", "double the bounty". missing: there is none. */
-function inBook({ op, find, set }, notes) {
+function inBook({ op, find, set, scope, that }, notes) {
   const { do: kinds, ...rest } = find, tries = kinds ? kinds.map((k) => ({ do: k, ...rest })) : Object.keys(rest).length ? [rest] :
     BOOK.length === 1 ? [{ id: BOOK[0].id }] : []; if (!tries.length) return BOOK.length ? null : { missing: true };
-  const f = tries.find((x) => findLaws(x, BOOK).length); if (!f) return { missing: true }; if (!set) return { op, find: f };
+  const f = tries.find((x) => findLaws(x, BOOK).length); if (!f) return { missing: true };
+  // the same law again, for the wild ones only: it takes the old one's place
+  if (that) { const r = findLaws(f, BOOK).flatMap((l) => l.rules).find((x) => x.do === f.do); return r ? { rule: { ...structuredClone(r), that } } : null; } if (!set) return { op, find: f, ...(scope && { scope }) };
+  if (set.when) return { op, find: f, set };
   const old = findLaws(f, BOOK).flatMap((l) => l.rules).find((r) => (!f.do || r.do === f.do) && r.amt)?.amt;
     if (!old || !['coin', 'sixpence'].includes(old.unit)) return null;
   const amt = set.amt ? sum(set.amt.m, notes) : sum({ p: Math.max(6, (old.unit === 'coin' ? old.n * 12 : old.n * 6) * set.times) },

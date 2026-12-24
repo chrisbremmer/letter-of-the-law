@@ -245,7 +245,9 @@ export function mount(root, game, stage) {
     tray.hidden = !open; if (!open) { shown = null; set.replaceChildren(); return; }
     const list = Array.isArray(panel.data) ? panel.data : null, sign = `${open}${panel.busy}${list && id(list)}`;
     if (sign === shown) return; shown = sign;
-    ask.textContent = open === 'hours' && !word('until') ? 'When?' : ASK[open] ?? 'What instead?';
+    // with large text the tray pushes the sentence out of sight, so the word that is being changed is named here again
+    ask.replaceChildren(open === 'hours' && !word('until') ? 'When?' : ASK[open] ?? 'What instead?', ' ',
+      h('span', { class: 'sb-now' }, `Now: ${slots.find((s) => s.key === open)?.text ?? ''}`));
     tray.setAttribute('aria-busy', String(!list));
     wait.hidden = Boolean(list && list.length > 1); wait.textContent = !list
       ? 'The clerk is looking through the drawer.' : 'Nothing else fits here. Change another word first.';

@@ -58,7 +58,7 @@ No strangers in town after dark | ban loiter who=visitor h=20-6 || ban enter who
 no noise between ten and six | ban noise h=22-6
 No bells before 7am | ban noise h=0-7
 No music in the market on Sundays | ban music at=market d=sun
-Singing is banned in the taverns | ban music at=tavern
+Singing is banned in the taverns | ban music at=tavern || ban custom words="sing" at=tavern
 quiet hours are 10pm to 7am | ban noise h=22-7
 workers get Sundays off | ban work who=worker d=sun || ban work d=sun
 No one under 14 can work | ban work who=child || ban work if=age<14

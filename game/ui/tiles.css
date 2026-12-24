@@ -34,8 +34,9 @@
 @keyframes sb-lay{from{transform:translateY(-.6rem);opacity:0}}
 .sb-tray header{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.1rem .1rem 0}
 .sb-tray h3{font:italic 400 1.19rem/1.2 var(--book);color:var(--red2)}
+.sb-now{color:var(--ink);white-space:nowrap}
 .sb-wait{padding:.4rem .2rem;font-size:1rem;font-style:italic;color:var(--ink2)}
-.sb-set{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(5.6rem,50%),1fr));max-height:max(17rem,42dvh);overflow:hidden auto;
+.sb-set{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(5.6rem,50%),1fr));max-height:min(max(17rem,42dvh),48dvh);overflow:hidden auto;
   overscroll-behavior:contain;background:#fffaf0;border:2px dotted #2b1c1577;border-width:2px 0 0 2px;scrollbar-width:thin;
   scrollbar-color:#6a53417a #0000}
 .sb-tile{display:flex;flex-direction:column;align-items:center;gap:.25rem;min-height:5.8rem;padding:.5rem .3rem .45rem;text-align:center;

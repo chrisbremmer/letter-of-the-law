@@ -7,6 +7,8 @@ import { seaSdf, swell, SWELL_GLSL, SEA_FRONT } from './layout.js';
 
 /** Boats take their light from the texture of site lamps, after the 64 sites. */
 export const BOAT_LAMP = 64;
+/** The painted sky is a round wall: its middle and its radius. */
+const SKY = { z: 33, R: 62 };
 export function buildStage(b, rig, hi) { // b: moving things (bones)
   const r = rng(5), M = { boats: [], waves: [], clouds: [], gears: [], gulls: [], puffs: [] }; const on = (o, f) => { b.bone = o.idx; f(); };
   // ---- boats: one ship, four fishing boats, four rowing boats, in the order show/ numbers them (snapshot.boats.kind)
@@ -48,7 +50,15 @@ export function buildStage(b, rig, hi) { // b: moving things (bones)
   b.bone = 0; return M;
 }
 // chims: { p, site } from town.js
-export function smoke(b, rig, chims, n = 5) { const r = rng(9), out = []; chims.forEach(({ p, site }) => { for (let k = 0; k < n; k++) { const o = rig.add(); b.bone = o.idx; b.felt(0xfffaf4); b.ball(0.23, 10, 6, { flute: 0.08, fn: 5 }); b.at(0.15, 0.06, 0.05, () => b.ball(0.16, 8, 5)); b.at(-0.13, -0.05, 0.08, () => b.ball(0.15, 8, 5)); b.at(0.0, 0.1, -0.12, () => b.ball(0.16, 8, 5)); o.sleep = true; o.scale.setScalar(1e-4); out.push({ o, p, site, ph: (k + r() * 0.5) / n, s: r() * 6 }); } }); b.bone = 0; return out; }
+/** Wool, a string of tufts to each chimney, big enough to hang together: smoke, not popcorn. */
+export function smoke(b, rig, chims, n = 5) {
+  const r = rng(9), out = []; chims.forEach(({ p, site }) => { for (let k = 0; k < n; k++) {
+    const o = rig.add(); b.bone = o.idx; b.felt(k % 2 ? 0xe4ddd6 : 0xeee8e0); b.ball(0.25, 11, 7, { flute: 0.05, fn: 5, sy: 0.86 });
+    b.at(0.17, 0.05, 0.06, () => b.ball(0.19, 9, 6)); b.at(-0.16, -0.05, 0.09, () => b.ball(0.18, 9, 6));
+    b.at(0.02, 0.1, -0.14, () => b.ball(0.18, 9, 6));
+    o.sleep = true; o.scale.setScalar(1e-4); out.push({ o, p, site, ph: (k + r() * 0.3) / n, s: r() * 6 }); } });
+  b.bone = 0; return out;
+}
 
 export function apron(b) { // static woodwork in front: roller, stage lip, footlights, gear box
   const z0 = SEA_FRONT + 0.75; b.walnut(0x5c3620, 0.36); b.wear = 0.3; b.at(0, -4.0, z0 + 4.6, () => b.box(130, 3.6, 8.7, { b: 0.08 })); b.at(0, -0.42, z0 + 0.33, () => b.box(130, 0.2, 0.36, { b: 0.06 })); b.brass(0xc79642); b.at(0, -0.24, z0 + 0.33, () => b.box(130, 0.05, 0.12, { b: 0.015 }));
@@ -88,7 +98,7 @@ export function makeSea(hi) {
         vec3 T=normalize(vec3(1.,0.,0.)-n*n.x), H=normalize(uKeyDir+V); float th=dot(T,H), an=pow(max(0.,1.-th*th),24.)*pow(max(dot(n,H),0.),11.); vec3 sat=vec3(.80,.92,.90)*gK*an*mix(.30,.15,uMix)*smoothstep(.05,.5,uKeyDir.y); float af=1.-.88*min(1.,uGlow.r); sat+=af*uRimCol*pow(max(dot(n,normalize(uRimDir+V)),0.),14.)*.35;
         // the town, mirrored softly
         vec3 bn=normalize(mix(nb,vec3(0.,1.,0.),.62)); vec3 R=reflect(-V,bn); R.y=abs(R.y)+.02; vec4 mr=trace(vP+vec3(0.,.35,0.),normalize(R)); float fr=.05+.95*pow(1.-max(dot(normalize(mix(n,vec3(0.,1.,0.),.25)),V),0.),4.); vec3 skyc=mix(uSky*1.25,uFog.rgb*1.1,exp(-R.y*3.)); c+=mix(skyc,mr.rgb*mix(1.0,1.5,uMix),mr.a)*(fr*1.15+.04);
-        if(uWin>.01){ vec3 b2=normalize(mix(nb,vec3(0.,1.,0.),.62)); for(int i=0;i<LN;i++){ vec3 ld=uLan[i].xyz-vP; float l2=dot(ld,ld); vec3 hh=normalize(ld*inversesqrt(l2)+V); vec2 hq=vec2(hh.x-b2.x*.8,hh.z-b2.z*.8); float g=exp(-(hq.x*hq.x/.0042+hq.y*hq.y/.060)); c+=vec3(1.,.44,.12)*g*uWin*uLan[i].w*3.6/(2.+l2*.045); } }
+        if(uWin>.01){ vec3 b2=normalize(mix(nb,vec3(0.,1.,0.),.62)); /* a lamp on water is a ladder of short bright strokes, not a glowing cloud: only folds that lean our way catch it */ float lean=n.z*V.z+n.x*V.x, br=smoothstep(.02,.20,lean), much=uWin*mix(.10,1.,uNight); for(int i=0;i<LN;i++){ vec3 ld=uLan[i].xyz-vP; float l2=dot(ld,ld); vec3 hh=normalize(ld*inversesqrt(l2)+V); vec2 hq=vec2(hh.x-b2.x*.8,hh.z-b2.z*.8); float g=exp(-(hq.x*hq.x/.0026+hq.y*hq.y/.060)); c+=vec3(1.,.40,.09)*g*(.10+1.3*br)*much*uLan[i].w*3.0/(2.+l2*.045); } }
         c+=spc*.5*af+sat;
         // needlework, kept close to things: a lace of foam at the waterline, one running stitch outside it, a few couched threads on crests
         float bd=boatD(p), dd=min(d,bd+.03); float al=p.x+p.y, wob=.05*sin(al*2.1+uTime*.5)+.05*sin(al*.9-uTime*.35), fw=fwidth(dd)+1e-4;
@@ -114,20 +124,77 @@ export function makeSky(renderer, size = 2048) {
         for(int i=0;i<15;i++){ float f=float(i),h1=hs(vec2(f,1.7)),h2=hs(vec2(f,4.1)); float far=step(8.5,f); vec2 cc=vec2(-58.+f*8.4+h1*5.-far*62.,mix(12.5+h2*8.,5.2+h2*1.5,far)); vec4 k=cumulus(p,cc,mix(4.2+h1*3.2,2.6+h1*1.6,far),mix(2.6+h2*1.5,1.1,far),f*3.7+1.); vec3 lit=uN<.5?mix(vec3(1.,.95,.84),vec3(1.,.86,.72),far):vec3(.20,.27,.40),sh=uN<.5?mix(vec3(.62,.62,.76),vec3(.80,.70,.70),far):vec3(.045,.07,.15); vec3 cl=mix(sh,lit,k.x); c=mix(c,cl,k.w*mix(.93,.6,far)*(uN<.5?1.:.8)); }
         float dS=length(p-vec2(-15.5,14.6)); if(uN<.5) c+=vec3(1.,.66,.32)*.34*exp(-dS*.20); else { c+=vec3(.42,.52,.66)*.24*exp(-dS*.24); vec2 sg=p*.85,si=floor(sg),cc=si+.2+.6*vec2(hs(si),hs(si+3.)); float R=.04+.09*pow(hs(si+7.),6.); vec2 dq=abs(sg-cc); float sd=min(dq.x+dq.y,length(dq)*1.05); c+=vec3(1.,.84,.56)*step(.45,hs(si+1.))*(smoothstep(R,R*.3,sd)*1.2+.05*exp(-length(dq)*9.))*smoothstep(.1,.35,y); }
         o=vec4(sqrt(clamp(c,0.,1.)),1.); }` });
-  const g = new THREE.CylinderGeometry(62, 62, 56, 72, 1, true, Math.PI * 0.52, Math.PI * 0.96), m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { ...U, tD: { value: T[0] }, tNt: { value: T[1] } }, side: THREE.DoubleSide,
+  const g = new THREE.CylinderGeometry(SKY.R, SKY.R, 56, 72, 1, true, Math.PI * 0.52, Math.PI * 0.96), m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { ...U, tD: { value: T[0] }, tNt: { value: T[1] } }, side: THREE.DoubleSide,
     vertexShader: 'precision highp float; in vec3 position; uniform mat4 modelMatrix,viewMatrix,projectionMatrix; out vec3 vP; void main(){ vec4 p=modelMatrix*vec4(position,1.); vP=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }',
     fragmentShader: `precision highp float; precision highp sampler2DArray; in vec3 vP; out vec4 o; uniform sampler2DArray tA; uniform sampler2D tD,tNt; uniform float uMix,uOver; uniform vec4 uGlow; uniform vec3 uZenith;
       void main(){ vec2 v=vec2((vP.x+62.)/124.,(vP.y+10.)/56.); vec3 c=mix(texture(tD,v).rgb,texture(tNt,v).rgb,uMix); c*=c; float l=dot(c,vec3(.3,.55,.15)); c=mix(c,mix(vec3(.50,.55,.62),vec3(.10,.13,.20),uMix)*(.45+l*mix(.9,3.,uMix)),uOver); vec2 p=vP.xy; /* first and last light, painted over the blue: amber at the horizon, plum above it, clouds lit from below */ float hh=max(0.,p.y-3.), nr=exp(-pow((p.x-uGlow.w)/30.,2.)), ga=max(uGlow.r,uGlow.b); if(ga>.003){ vec3 gc=uGlow.rgb/ga; float e=exp(-pow(hh/mix(7.,11.,nr),1.3)); vec3 band=mix(uZenith,gc*.92,e)+vec3(.10,.0,.02)*e*(1.-e)*4.; float cl=smoothstep(.12,.55,l)*(.25+.75*nr); c=mix(c,band*(.92+.16*l)+gc*cl*.22,min(1.,ga)*mix(.80,.94,nr)); } c*=.86+.22*texture(tA,vec3(p*.23,4.)).a; float batt=mix(1.,.72,smoothstep(3.,30.,p.y))*mix(.62,1.,exp(-pow((p.x+6.)/34.,2.))); o=vec4(c*batt*mix(1.05,.95,uMix),1.); }` });
-  U.uOver ??= { value: 0 }; m.uniforms.uOver = U.uOver; const s = new THREE.Mesh(g, m); s.position.set(0, 18, 33.0); s.frustumCulled = false;
+  U.uOver ??= { value: 0 }; m.uniforms.uOver = U.uOver; const s = new THREE.Mesh(g, m); s.position.set(0, 18, SKY.z); s.frustumCulled = false;
   // painted once, when `brush` has been compiled
   s.userData.brush = brush; s.userData.paint = () => { for (const n of [0, 1]) { brush.uniforms.uN.value = n; renderer.setRenderTarget(RT[n]); renderer.render(quad, cam); } renderer.setRenderTarget(null); brush.dispose(); quad.geometry.dispose(); };
   return s;
 }
 
+// ---- the coast beyond the town, house right: flats in three rows, each standing along the sky, paler the further off
+const HAZE = 0xa9b6c8, COAST = [ // radius, colour of the land, how much haze, foot, height, houses, trees
+  [60.4, 0x6f8fa0, 0.62, 0, 9.4, 9, 0], [58.6, 0x6d8c66, 0.36, 0, 5.9, 8, 5], [56.9, 0x5a7644, 0.1, 0, 2.9, 3, 9]];
+/** Part of the fixed town, in both copies of it. It has random numbers of its own, so nothing else in the town moves. */
+export function coast(b) {
+  const keep = b.r, r = b.r = rng(611), A0 = 0.43, A1 = 1.14;
+  COAST.forEach(([R, land, haze, foot, tall, homes, trees], k) => {
+    const put = (a, y, d, f) => b.at(Math.sin(a) * (R - d), y, SKY.z - Math.cos(a) * (R - d), -a, f), tone = (c) => mixc(c, HAZE, haze);
+    // the skyline falls towards the sea, in steps, like the hill the town stands on
+    const sky = (t) => { const q = 1 - t; return foot + tall * (0.3 + 0.7 * q * q * (3 - 2 * q)) + tall * 0.10 * Math.sin(t * 17 + k * 2) +
+      tall * 0.05 * Math.sin(t * 41 + k); };
+    const n = 13, W = 2 * R * Math.tan((A1 - A0) / n / 2) + 0.05; for (let i = 0; i < n; i++) put(A0 + (A1 - A0) * (i + 0.5) / n, 0, 0, () => {
+      for (let q = 0; q < 2; q++) { // two sawn boards to each length, the front one lower
+        const top = [], e = q * 0.7; for (let j = 0; j <= 8; j++) { const h = sky((i + j / 8) / n + q * 0.03) - e - q * tall * 0.16;
+          top.push([W * (j / 8 - 0.5), Math.round(h * 2.6) / 2.6 * 0.55 + h * 0.45]); }
+        b.mt(vary(tone(q ? land : mixc(land, 0x3c5a3a, 0.22)), r, 0.02), k ? L.FELT : L.PAINT, 0.85, 0, 0);
+        b.at(0, 0, q * 0.36, () => b.cut([[W / 2, -1], ...top.reverse(), [-W / 2, -1]], 0.12, { b: 0.03, back: false })); } });
+    for (let i = 0; i < homes; i++) { const t = (i + 0.3 + r() * 0.5) / homes * (k === 2 ? 0.5 : 0.8), w = r.r(1.5, 2.2) * (k ? 0.85 : 1),
+      h = r.r(1.3, 2.4) * (k ? 0.8 : 1), g = r.r(0.7, 1.2), wall = tone(r.pick([0xf0e2c4, 0xe9a08c, 0x9fc4c0, 0xb9a4cf, 0xe8c765])),
+        cap = tone(r.pick([0xb5492c, 0xc8663a, 0x5f7488])); put(A0 + (A1 - A0) * t, sky(t) - 0.75, 0.15, () => { // between the two boards
+        b.mt(wall, L.PAINT, 0.7, 0, 0.3); b.cut([[w / 2, -2.6], [w / 2, h], [0, h + g], [-w / 2, h], [-w / 2, -2.6]], 0.1,
+          { b: 0.02, back: false }); b.mt(cap, L.PAINT, 0.7, 0, 0.3); b.at(0, 0, 0.07, () => b.cut([[w / 2 + 0.16, h - 0.18],
+          [w / 2 + 0.1, h + 0.12], [0, h + g + 0.2], [-w / 2 - 0.1, h + 0.12], [-w / 2 - 0.16, h - 0.18], [0, h + g - 0.12]], 0.08,
+          { b: 0.02, back: false }));
+        for (let q = 0; q < 2; q++) { const x = (q - 0.5) * w * 0.46, y = h - 0.7; b.mt(0xffffff, L.GLASS, 0.2, 0, 0); b.ou = b.ov = 0;
+          b.seed = r(); const f = [[-0.14, 0], [0.14, 0], [0.14, 0.38], [-0.14, 0.38]].map(([a, c]) => b.vert([x + a, y + c, 0.07],
+            [0, 0, 1], a, c, 0, a + 0.14, c, 0.28, 0.38)); b.tri(f[0], f[1], f[2]); b.tri(f[0], f[2], f[3]); } }); }
+    for (let i = 0; i < trees; i++) { const t = (i + r()) / trees * 0.9, h = r.r(1.5, 2.5); put(A0 + (A1 - A0) * t, sky(t) - 1.1, 0.62, () => {
+      b.felt(vary(tone(0x44683f), r, 0.08)); const e = [[0.1, 0], [0.1, 0.4]]; for (let q = 0; q < 3; q++) e.push([0.62 - q * 0.16,
+        0.4 + q * h * 0.27], [0.26 - q * 0.08, 0.4 + (q + 1) * h * 0.27]); e.push([0, 0.6 + h]);
+      b.cut([...e, ...e.slice(0, -1).reverse().map(([x, y]) => [-x, y])], 0.1, { b: 0.03, back: false }); }); }
+  });
+  // the quay runs on behind the last house: a coping along its front, timber laid up to dry and a boat being tarred
+  for (let x = 31.6; x < 46;) { const w = r.r(0.9, 1.4); b.mt(vary(0xd8ccb8, r, 0.1), L.GOUGE, 0.66, 0, 0.25);
+    b.at(x + w / 2, 0.86, -6.1, () => b.box(w - 0.025, 0.23, 0.56, { b: 0.035, j: 0.012 })); x += w; }
+  b.mt(0x978b7d, L.ASHLAR, 0.7, 0, 0); b.quad([31.5, -1.4, -5.85], [46, -1.4, -5.85], [46, 0.95, -5.85], [31.5, 0.95, -5.85], [0, 0, 1], 0, false);
+  for (const [x, z, m] of [[32.6, -8.0, 4], [33.8, -11.2, 3]]) for (let j = 0; j < m; j++) for (let i = 0; i < m - j; i++) {
+    b.mt(vary(0x9a6b3e, r, 0.12), L.WALNUT, 0.6, 0, 0); b.at(x + (i + j / 2 - m / 2) * 0.33 + (r() - 0.5) * 0.03, 1.17 + j * 0.28, z + r.r(-0.1, 0.1),
+      0.25, Math.PI / 2, 0, 1, () => b.cyl(0.155, 2.4, 9, { b: 0 })); }
+  b.at(35.4, 1.5, -7.6, 0.5, () => { const w = (u) => 0.72 * Math.pow(Math.max(0, Math.sin(Math.PI * Math.min(1, u * 0.96 + 0.04))), 0.6);
+    b.paint(0x2f6f78, 0.5); b.grid((u, v) => { const a = (v - 0.5) * Math.PI; return [(u - 0.5) * 3.6, Math.cos(a) * 0.62 * (0.5 + 0.5 * w(u)),
+      Math.sin(a) * w(u)]; }, 18, 9, { su: 3.6, sv: 1.6, flip: true }); b.walnut(); b.beam([-1.75, 0.3, 0], [1.75, 0.34, 0], 0.07, 0.62);
+    for (const x of [-1, 1]) for (const z of [-0.45, 0.45]) b.at(x, -0.5, z, () => b.box(0.09, 0.55, 0.09, { b: 0.01 })); });
+  b.r = keep;
+}
+
 // ---- velvet wings on two bones, so they can slide off when the camera comes round
 export function drapes(b, rig) {
-  const out = []; for (const [sd, parts] of [[-1, [[-56, -31.5, 14, 8], [-62, -33.5, -10, 9]]], [1, [[35, 58, 14, 8], [35.5, 62, -10, 9]]]]) { const o = rig.add(); b.bone = o.idx; out.push({ o, sd });
-    parts.forEach(([x0, x1, z, folds], k) => { const col = k ? 0x5a101c : 0x86181e, fx = (u, a, q) => x0 + (x1 - x0) * u + 0.18 * Math.sin(a * 0.5) * q, fz = (a, q) => z + (0.62 * Math.sin(a) + 0.22 * Math.sin(a * 2.3 + 1)) * q; b.mt(col, L.VELVET, 0.85, 0, 0); b.grid((u, v) => { const a = u * folds * Math.PI * 2, q = 1 - 0.35 * v; return [fx(u, a, q), 0.3 + 40 * v, fz(a, q)]; }, folds * 12, 8, { su: Math.abs(x1 - x0) * 2, sv: 40, double: true }); b.brass(0xc79642, 0.4); b.layer = L.LINEN; b.metal = 0.5; b.grid((u, v) => { const a = u * folds * Math.PI * 2; return [fx(u, a, 1), -0.2 + 0.5 * v, fz(a, 1) + 0.03]; }, folds * 12, 2, { su: Math.abs(x1 - x0) * 6, sv: 0.5, double: true }); }); }
+  // the back pair hangs along the painted sky, a few steps in front of it: hung straight, the sky cut them in two and showed beside them
+  const out = [], flat = (x0, x1, z) => (u, q, n, w) => [x0 + (x1 - x0) * u + w, z + n], bow = (R, a0, a1) => (u, q, n, w) => {
+    const a = a0 + (a1 - a0) * u; return [Math.sin(a) * (R - n) + Math.cos(a) * w, SKY.z - Math.cos(a) * (R - n)]; };
+  for (const [sd, parts] of [[-1, [[flat(-56, -31.5, 14), 24.5, 8], [bow(54.2, -1.2, -0.665), 29, 10]]],
+    [1, [[flat(35, 58, 14), 23, 8], [bow(54.2, 0.702, 1.2), 27, 10]]]]) {
+    const o = rig.add(); b.bone = o.idx; out.push({ o, sd }); parts.forEach(([line, wide, folds], k) => {
+      const at = (u, q) => { const a = u * folds * Math.PI * 2; return line(u, q, (0.62 * Math.sin(a) + 0.22 * Math.sin(a * 2.3 + 1)) * q,
+        0.18 * Math.sin(a * 0.5) * q); };
+      b.mt(k ? 0x5a101c : 0x86181e, L.VELVET, 0.85, 0, 0);
+      b.grid((u, v) => { const p = at(u, 1 - 0.35 * v); return [p[0], 0.3 + 40 * v, p[1]]; }, folds * 12, 8, { su: wide * 2, sv: 40, double: true });
+      b.brass(0xc79642, 0.4); b.layer = L.LINEN; b.metal = 0.5;
+      b.grid((u, v) => { const p = at(u, 1); return [p[0], -0.2 + 0.5 * v, p[1] + 0.03]; }, folds * 12, 2,
+        { su: wide * 6, sv: 0.5, double: true }); }); }
   b.bone = 0; return out;
 }
 
@@ -167,7 +234,10 @@ export function moveScenery(M, puffs, snapshot, t, dt) {
   const S = snapshot?.sites.smoke; for (const p of puffs) {
     const want = S && p.site >= 0 ? S[p.site] / 255 : 0; p.k = (p.k ?? want) + (want - (p.k ?? want)) * Math.min(1, dt * 0.8);
     if (p.k < 0.02) { if (!p.o.sleep) { if (p.o.scale.x > 1e-3) p.o.scale.setScalar(1e-4); else p.o.sleep = true; } continue; }
-    const u = (t * 0.075 + p.ph) % 1; p.o.sleep = false; p.o.position.set(p.p.x + u * u * (0.9 + 0.8 * p.k) + Math.sin(t * 0.8 + p.s) * 0.06, p.p.y + u * (1.1 + p.k), p.p.z);
-    p.o.scale.setScalar((0.66 + 0.4 * p.k) * Math.min(1, u * 9) * (0.52 + 0.85 * Math.sqrt(u)) * (1 - Math.max(0, u - 0.82) * 5.5)); p.o.rotation.y = p.s + t * 0.2;
+    // swells as it climbs, leans into the wind, and thins away over the second half of its road
+    const u = (t * 0.062 + p.ph) % 1, out = Math.max(0, (u - 0.5) * 2), k = p.k; p.o.sleep = false;
+    p.o.position.set(p.p.x + u * u * (1.0 + 0.9 * k) + Math.sin(t * 0.5 + p.s - u * 4) * 0.13 * u, p.p.y + 0.08 + u * (1.35 + k) - u * u * 0.3,
+      p.p.z + Math.cos(t * 0.4 + p.s * 0.2 - u * 3) * 0.1 * u);
+    p.o.scale.setScalar(Math.max(1e-4, -0.08 + (0.78 + 0.4 * k) * Math.min(1, u * 8) * (0.72 + 1.0 * u) * (1 - out * out * (3 - 2 * out)))); p.o.rotation.y = p.s + t * 0.2;
   }
 }

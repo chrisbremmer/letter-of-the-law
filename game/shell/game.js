@@ -9,35 +9,43 @@ import { createHostClient } from './host-client.js';
 import { createSaves } from './save.js';
 import { randomTown } from './town-code.js';
 
-const ALL = 400, DODGING = 8, WRITING = ['writing', 'reading', 'offers', 'change'], WEEK = ['playing', 'card', 'sunday'];
+const ALL = 400, DODGING = 8, READ = ['reading', 'offers', 'change'], WRITING = ['writing', ...READ], WEEK = ['playing', 'card', 'sunday'];
 const RECOPIED = 'The archive has been recopied. Some details may differ.';
 const JAMMED = 'That law jammed the machinery. It is back on your desk, unsealed.';
+/** What is printed when the press breaks: the masthead, the verdict and the statute book, which the page has without it. */
+const BLANK = { headline: null, lead: null, pairs: [], best: null, correction: null, ads: [], verdict: null, hook: null, later: [], shot: null,
+  copyText: '' };
 const EMPTY = { screen: 'curtain', code: null, week: 1, of: 5, monday: null, draft: '', reading: null, offer: null, result: null,
   stops: [], stop: 0, sunday: null,
-  letters: [], paper: null, ending: null, busy: null, slot: null, panel: null, claude: 'off',
+  letters: [], paper: null, ending: null, busy: null, slot: null, panel: null,
+  claude: 'off',            // 'off' | 'ready' | 'thinking' | 'slow' (offer the clerk's own book) | 'slip': his answer lies beside the sheet
+  slip: null,               // the reading Claude gave, until it is used or withdrawn
   pinned: null,             // a tested patch picked during the week, waiting for Monday: { text, sheet }
   progress: 0,              // 0..1 while a town is being founded or replayed
   note: null,               // one line the player should see once
   fault: null };            // { op, text } when the simulation failed: the recovery curtain, and then recover()
 
 /**
- * host: createHostClient(). saves: createSaves(). claude is not used before week two and arrives with wave 2.
- * check and opening are for tests, and for the film of wave 2. Nothing happens until begin().
+ * host: createHostClient(). saves: createSaves(). claude: { status, consult(question) }, or lend() it later. Never used before week two.
+ * check is for tests. opening: every new town begins with the film, unless begin() is told otherwise. Nothing happens until begin().
+ * edition: a function that loads story/paper.js. Without it, as for the bots, no newspaper is set.
  * trials: the worker also lives each week without its laws, for UP and PAID FOR BY. Bots do without: it costs up to three weeks a week.
  */
 export function createGame({ host, saves, claude = null, now = () => performance.now(), check = checkClaim, opening = false,
-  trials = false }) {
+  trials = false, edition = null }) {
   let S = Object.freeze({ ...EMPTY, settings: saves.settings });
   let log = createLog([]), older = null, prologue = [], weeks = [], history = [], hashes = [], sim = '', live = null, printed = [];
   let life = 0, asked = 0, opened = 0, loaded = false, waiting = null, cried = false, typed = false, spared = null, jams = 0;
   const hears = new Set(), stats = { badClaims: 0, errors: 0, bad: [], faults: [], firstConsequenceMs: null, afterSealMs: null };
-  let sealedAt = 0;
+  let sealedAt = 0, have = [], call = null, tried = null;
 
   // ---- state and saves -----------------------------------------------------------------------------
   function set(patch) {
     const moved = patch.screen && patch.screen !== S.screen;
-    S = Object.freeze({ ...S, ...(moved ? { panel: null } : {}), ...patch });
+    if (moved && !READ.includes(patch.screen)) hangUp();
+    S = Object.freeze({ ...S, ...(moved ? { panel: null } : {}), ...patch }); if (!call && !S.slip) offerClaude();
     if (moved && patch.screen !== 'curtain') keep();
+    if (moved && patch.screen === 'ending' && edition) print();
     for (const fn of [...hears]) { try { fn(S); } catch (e) { slip(`listener: ${e?.message}`); } }
     return S;
   }
@@ -66,7 +74,7 @@ export function createGame({ host, saves, claude = null, now = () => performance
 
   // ---- a town: from the start, or from a save ---------------------------------------------------------
   /** Founds the town, or rebuilds it from the player's own laws. The curtain stays down until this and `loaded` are both done. */
-  async function begin({ code, save = null, note = null }) {
+  async function begin({ code, save = null, note = null, film = opening }) {
     const mine = ++life; asked++; opened++; if (save?.code !== code) save = null;
     log = createLog([]); older = null; prologue = []; weeks = []; history = []; hashes = []; printed = []; waiting = null; cried = false;
     spared = null; live = save?.live ?? null;
@@ -78,10 +86,10 @@ export function createGame({ host, saves, claude = null, now = () => performance
     const again = past.length > 0 && !resigned && [...WEEK, 'letters', 'ending'].includes(back);
     try {
       const start = await host.send('boot', { code, history: again ? past.slice(0, -1) : past, trials }); if (mine !== life) return S;
-      sim = start.simVersion; prologue = start.prologue; weeks = [...start.weeks]; history = past.slice(0, weeks.length);
+      sim = start.simVersion; have = start.have ?? []; prologue = start.prologue; weeks = [...start.weeks]; history = past.slice(0, weeks.length);
       hashes = weeks.map((w) => w.hash);
       log = createLog([...prologue, ...weeks.map((w) => w.log)]);
-      let to = { screen: opening && !save ? 'opening' : 'problem' };
+      let to = { screen: film && !save ? 'opening' : 'problem' };
       if (weeks.at(-1)?.over) to = await finish();
       else {
         const monday = await newWeek(); if (mine !== life) return S;
@@ -188,7 +196,7 @@ export function createGame({ host, saves, claude = null, now = () => performance
   /** Runs one question to the clerk. A newer question makes this one's answer worthless, and a failed one still leaves something to seal.
    * */
   async function ask(get, more = {}) {
-    const mine = ++asked, l = life; spared = null; set({ busy: 'read' });
+    hangUp(); const mine = ++asked, l = life; spared = null; set({ busy: 'read' });
     let reading;
     try { reading = await get(); } catch (e) {
       if (mine !== asked || l !== life) return S;
@@ -200,9 +208,9 @@ export function createGame({ host, saves, claude = null, now = () => performance
     return mine === asked && l === life ? set({ offer: null, ...more, busy: null, reading, screen: screenOf(reading) }) : S;
   }
   /** A ready-made law becomes the reading. The others stay behind Not what I meant. */
-  function propose(offer, via, i = null, others = []) {
+  function propose(offer, via, i = null, others = [], named = true) {
     const sheet = { ...offer.sheet, via: offer.sheet.via ?? via };
-    if (!typed) S = Object.freeze({ ...S, draft: (sheet.typed || offer.text || '').slice(0, ALL) });
+    if (!typed && named) S = Object.freeze({ ...S, draft: (sheet.typed || offer.text || '').slice(0, ALL) });
     return ask(async () => { const r = await rebuild(sheet); return r.did?.length ? r
       : { ...r, did: others.filter((o) => o !== offer).slice(0, 3) }; }, { offer: i });
   }
@@ -216,7 +224,8 @@ export function createGame({ host, saves, claude = null, now = () => performance
     if ((!changes.length && !r.sheet.rules.length) || changes.length > 2) return S;
     return ask(() => rebuild({ ...r.sheet, changes }), { offer: S.offer }).then((s) => { spared = { from, out }; return s; });
   }
-  function mend({ stop, i }) {
+  function mend({ stop, i, pinned }) {
+    if (pinned) return S.pinned && WRITING.includes(S.screen) ? propose(S.pinned, 'mend') : S;
     const id = typeof stop === 'number' ? S.stops[stop]?.id : stop?.id ?? stop, tried = S.panel?.kind === 'mend' && S.panel.data;
     const list = tried || (S.monday?.mend ?? []).filter((m) => id == null || m.stop === id);
     if (i === undefined || i === null) return WEEK.includes(S.screen) ? open('mend', id ?? S.stops[S.stop]?.id) : S;
@@ -224,6 +233,57 @@ export function createGame({ host, saves, claude = null, now = () => performance
     if (WRITING.includes(S.screen)) return propose({ text: m.text, sheet: m.sheet }, 'mend');
     if (!WEEK.includes(S.screen)) return S;
     S = Object.freeze({ ...S, pinned: { text: m.text, sheet: m.sheet }, panel: null }); keep(); return set({});
+  }
+
+  /** The rule the sentence-builder works on: the sheet's first, or the first one the clerk offers (as in ui/tiles.js). */
+  const onDesk = () => (S.reading?.sheet ? S.reading.sheet.rules[0]
+    : S.reading?.offers?.find((o) => o.sheet.rules.length)?.sheet.rules[0]) ?? null;
+  /** One word of the sentence is changed. The other rules on the sheet stay, and so do its changes to the book. */
+  function build(slot, value) {
+    const rule = onDesk(), { rules = [], changes = [], keepBoth = false } = S.reading?.sheet ?? {}; if (!rule || typeof slot !== 'string') return S;
+    return ask(async () => {
+      const x = await host.send('change', { rule, slot, value }); if (rules.length < 2 && !changes.length) return x.reading;
+      const r = await host.send('rules', { rules: [x.rule, ...rules.slice(1)], changes, text: '', via: 'builder' });
+      return r.sheet ? { ...r, sheet: { ...r.sheet, keepBoth } } : r;
+    }, { offer: null, panel: null });
+  }
+
+  // ---- live Claude, from week two ------------------------------------------------------------------------
+  /** Whether the paper may mention him. Not in week one, not where he is absent, and not twice for the same words. */
+  function offerClaude() {
+    const on = claude?.status === 'ready' && S.settings.claude !== false && S.week > 1 && !(READ.includes(S.screen) && tried === S.draft);
+    if (S.claude !== (on ? 'ready' : 'off')) S = Object.freeze({ ...S, claude: on ? 'ready' : 'off' });
+  }
+  /** The question goes with the reading it was about. */
+  function hangUp() {
+    call?.abort(); call = null; if (S.slip || ['thinking', 'slow'].includes(S.claude)) S = Object.freeze({ ...S, slip: null, claude: 'off' });
+  }
+  async function consult() {
+    if (S.claude !== 'ready' || !S.draft.trim() || S.busy) return S;
+    const mine = call = new AbortController(), text = S.draft; tried = text; set({ claude: 'thinking' });
+    const r = await claude.consult({ text, have, book: S.monday.book, signal: mine.signal, log: (code, why) => slip(`claude ${code}: ${why}`),
+      onPhase: (p) => { if (call === mine && /slow/i.test(p)) set({ claude: 'slow' }); } });
+    if (call !== mine) return S; call = null;
+    if (r.ok) return set({ claude: 'slip', slip: r.reading });
+    if (r.next === 'again' || r.next === 'later') tried = null;                       // the same words may well work the next time
+    return set({});
+  }
+
+  // ---- the newspaper -------------------------------------------------------------------------------------
+  /** Set once the ending is on the screen, because it takes a moment. A line the log does not bear out is not printed. */
+  async function print() {
+    const mine = life; let paper = null;
+    try {
+      const { ready, compose } = await edition(); await ready(); if (mine !== life || S.screen !== 'ending') return;
+      const { ending } = S, p = compose({ log, book: weeks.at(-1)?.book ?? S.monday?.book ?? [], ending, code: S.code, weeks });
+      const [headline, lead, best, correction, verdict, hook] = ['headline', 'lead', 'best', 'correction', 'verdict', 'hook'].map((k) => vet(p[k]));
+      const pairs = p.pairs.map((x) => ({ ...x, did: vet(x.did) }));
+      paper = { ...p, headline, lead, best, correction, verdict, hook, pairs, ads: p.ads.map(vet).filter(Boolean),
+        later: p.later.map(vet).filter(Boolean) };
+      // the words for a friend were made from the same lines
+      if ((p.headline && !headline) || pairs.some((x, i) => p.pairs[i].did && !x.did)) paper.copyText = '';
+    } catch (e) { slip(`paper: ${e?.message ?? e}`); paper = BLANK; }
+    if (mine === life && S.screen === 'ending') set({ paper });
   }
 
   // ---- panels --------------------------------------------------------------------------------------------
@@ -251,8 +311,10 @@ export function createGame({ host, saves, claude = null, now = () => performance
       mend: () => host.send('patches', { stopId: id }), claim: () => facts(refsOf(id)), goose: () => facts(refsOf(id)),
       counter: () => facts(((S.screen === 'sunday' ? S.result.after
         : S.monday?.counters)?.causes?.[id] ?? []).flatMap((c) => c.claim?.refs ?? [])),
+      tray: () => host.send('choices', { rule: onDesk(), slot: id }),
       book: () => null, residents: () => null, menu: () => null, built: () => null }[kind];
-    if (!get || S.screen === 'curtain' || (kind === 'person' && !Number.isInteger(id))) return S;
+    if (!get || S.screen === 'curtain' || (kind === 'person' && !Number.isInteger(id))
+      || (kind === 'tray' && (typeof id !== 'string' || !READ.includes(S.screen) || !onDesk()))) return S;
     const mine = ++opened; set({ panel: { kind, id, data: null, busy: true } });
     let data = null; try { data = await get(); } catch (e) { slip(`open ${kind}: ${e?.message ?? e}`);
       if (mine === opened) return set({ panel: null }); }
@@ -263,9 +325,9 @@ export function createGame({ host, saves, claude = null, now = () => performance
   const WHERE = { loaded: ['curtain'], skip: ['opening'], write: ['problem'], next: ['card', 'sunday', 'letters'],
     reword: ['reading', 'offers', 'change'], leave: ['writing'], type: ['writing'], read: ['writing'],
     ticket: ['writing', 'offers'], offer: ['offers', 'reading', 'change'], did: ['reading', 'change', 'offers'],
-      keepBoth: ['reading', 'change'], spare: ['change'], seal: ['reading', 'change'],
+      keepBoth: ['reading', 'change'], spare: ['change'], build: READ, consult: READ, useClaude: READ, seal: ['reading', 'change'],
     arrive: ['playing'], ended: ['opening', 'playing'], cried: ['sealing'], again: ['ending'],
-      resign: ['problem', ...WRITING, ...WEEK, 'letters'] };
+      resign: ['problem', ...WRITING, ...WEEK, 'letters'], quit: ['problem', ...WRITING, ...WEEK, 'letters'] };
   // While these are under way, anything that would leave the screen is refused. A reading may always be asked again.
   const FIXED = ['seal', 'monday', 'boot', 'resign'], FREE = new Set(['type', 'open', 'close', 'set', 'loaded', 'cried']);
   const DO = {
@@ -273,7 +335,7 @@ export function createGame({ host, saves, claude = null, now = () => performance
     skip: () => set({ screen: 'writing' }), ended: () => (S.screen === 'opening' ? set({ screen: 'writing' })
       : set({ screen: 'sunday', sunday: tally(), slot: null })),
     write: () => (S.pinned ? propose(S.pinned, 'mend') : set({ screen: 'writing' })),
-    reword: () => { asked++; return set({ screen: 'writing', reading: null, offer: null, busy: null, pinned: null }); },
+    reword: () => { asked++; return set({ screen: 'writing', reading: null, offer: null, busy: null }); },
     leave: () => { asked++; return seal(null); },
     type: ({ text }) => { const draft = String(text ?? '').slice(0, ALL); if (draft === S.draft) return S; typed = draft.trim() !== '';
       set({ draft }); saves.later(keep); return S; },
@@ -283,7 +345,9 @@ export function createGame({ host, saves, claude = null, now = () => performance
     did: ({ i }) => { const o = S.reading?.did ?? []; return o[i] ? propose(o[i], 'did', i, o) : S; },
     keepBoth: ({ on }) => (S.reading?.sheet ? saveAfter(set({ reading: { ...S.reading,
       sheet: { ...S.reading.sheet, keepBoth: on !== false } } })) : S),
-    spare: ({ law, on }) => spare(law, on),
+    spare: ({ law, on }) => spare(law, on), build: ({ slot, value }) => build(slot, value),
+    consult, useClaude: () => { const reading = S.slip; if (!reading) { hangUp(); return set({}); }              // his own book will do
+      hangUp(); asked++; spared = null; return set({ reading, offer: null, busy: null, screen: screenOf(reading) }); },
     mend,
     seal: () => (S.reading?.sheet && S.busy !== 'read' ? seal(S.reading.sheet) : S),
     cried: () => { cried = true; return S.result ? set({ screen: 'playing' }) : S; },
@@ -304,6 +368,8 @@ export function createGame({ host, saves, claude = null, now = () => performance
     set: ({ key, value }) => { if (!(key in S.settings)) return S; saves.settings = { ...S.settings, [key]: value };
       return set({ settings: saves.settings }); },
     resign: () => { asked++; return move('resign', async () => ({ screen: 'ending', ending: await closing('resign') })); },
+    /** Another town, from the middle of this one: no ending, no newspaper. */
+    quit: ({ kind }) => DO.again({ kind }),
     again: ({ kind }) => { const code = kind === 'same' ? S.code : randomTown(kind === 'ten'); saves.drop(S.code);
       return begin({ code }); },
   };
@@ -326,7 +392,9 @@ export function createGame({ host, saves, claude = null, now = () => performance
       later(m);
       const i = S.stops.findIndex((s) => s.id === m.stop?.id); if (i < 0 || m.week !== S.result?.week
         || (S.screen === 'card' && S.stop === i) || i < S.stop) return;
-      const [better] = vetStops([m.stop]); if (better) set({ stops: S.stops.map((s, k) => (k === i ? better : s)) });
+      const [better] = vetStops([m.stop]);
+      if (better) S.result.stops = S.result.stops.map((s) => (s.id === better.id ? better : s));                  // the newspaper reads it there
+      if (better) set({ stops: S.stops.map((s, k) => (k === i ? better : s)) });
     }
   });
   return {
@@ -337,7 +405,9 @@ export function createGame({ host, saves, claude = null, now = () => performance
     at(slot) { if (!(slot >= 0)) return; const s = Math.max(0, Math.min(83, Math.floor(slot))); if (s !== S.slot
       && (S.screen === 'playing' || S.screen === 'card')) set({ slot: s }); },
     /** A sheet without its sentence, for bots that write shorthand. The worker tests it like any other. */
-    propose: (sheet) => (S.screen === 'writing' ? propose({ text: sheet.typed, sheet }, sheet.via) : Promise.resolve(S)),
+    propose: (sheet) => (S.screen === 'writing' ? propose({ text: sheet.typed, sheet }, sheet.via, null, [], false) : Promise.resolve(S)),
+    /** Live Claude, once the page has him, and again whenever he comes or goes. */
+    lend(c) { claude = c; if (S.screen !== 'curtain') set({}); },
   };
 }
 
@@ -355,6 +425,7 @@ function viewOf(game, last, rnd) {
 }
 async function decide(game, d, shorthand) {
   const go = (action) => game.do(action); let refused = false;
+  if (game.state.screen === 'opening') await go('skip');
   await go('write');
   if (d.type === 'none') { if (game.state.screen !== 'writing') await go('reword'); await go('leave'); return refused; }
   if (d.type === 'ticket') await go({ do: 'ticket', i: d.i });
@@ -385,7 +456,8 @@ export async function drive(game, player, { weeks = 10, fast = true } = {}) {
     rules: list.filter((l) => !isChange(l)).flatMap(fromShort), changes: list.filter(isChange).map(changeFromShort) }; };
   const halt = () => { if (game.state.fault) throw new Error(`the game stopped: ${game.state.fault.op}: ${game.state.fault.text}`); };
   for (let n = 0; n < weeks && game.state.screen !== 'ending'; n++) {
-    await until(game, (s) => s.fault || s.screen === 'problem' || s.screen === 'ending'); halt(); if (game.state.screen === 'ending') break;
+    await until(game, (s) => s.fault || ['problem', 'ending', 'opening'].includes(s.screen) || (n === 0 && s.screen === 'writing')); halt();
+    if (game.state.screen === 'ending') break;
     const sealed = decide(game, await player.decide(viewOf(game, last, rnd)) ?? { type: 'none' }, shorthand);
     if (fast) { await Promise.race([until(game, (s) => s.fault || s.screen === 'sealing'), sealed]); await game.do('cried'); }
     if (await sealed) out.refusals++;

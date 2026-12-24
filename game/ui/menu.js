@@ -88,9 +88,10 @@ export function mount(root, game, stage) {
   const doubt = h('section', 'mn-view', { hidden: true }, asked, warned, yes, link('Stay here', () => show('main', true)));
   async function leave() {
     if (wait) return; wait = true; yes.setAttribute('aria-disabled', 'true'); tell('One moment.');
+    // a new town straight from here, without the ending of the old one in between
     const kind = S.of === 10 ? 'ten' : 'new', before = game.state.code;
-    if (game.state.screen !== 'ending') await game.do({ do: 'resign' });
-    const over = game.state.screen === 'ending'; if (over && leaving === 'new') await game.do({ do: 'again', kind });
+    await game.do(leaving === 'new' ? { do: game.state.screen === 'ending' ? 'again' : 'quit', kind } : { do: 'resign' });
+    const over = game.state.screen === 'ending' || game.state.code !== before;
     wait = false; yes.removeAttribute('aria-disabled');
     tell(over && (leaving === 'resign' || game.state.code !== before) ? '' : 'That cannot be done just now. Try again in a moment.');
   }

@@ -37,12 +37,14 @@ export function hollow(byCode) {
  * Lives one week three times: as the term lives it, from a fork with the recorder off, and from a fork without last week's book.
  * It watches town.enact during the seal, so the forks get exactly the laws the term gave. town() is the term's town; seal() returns { hash }.
  */
-export async function thrice({ Town, forkTown }, town, seal) {
+export async function thrice({ Town, forkTown }, town, seal, outside = () => null) {
   const enact = Town.prototype.enact, calls = []; let week;
   Town.prototype.enact = function (laws, changed) { if (this === town()) calls.push({ laws, changed, off: forkTown(this), bare: forkTown(this) }); return enact.call(this, laws, changed); };
   try { week = await seal(); } finally { Town.prototype.enact = enact; }
   const at = calls.at(-1); if (!at) return { hash: week.hash, fault: 'no enact was seen at the seal, so nothing was compared' };
-  const live = (t, ...a) => { t.enact(...a); t.run(1); return t.hash(); }, off = live(at.off, at.laws, at.changed), bare = live(at.bare, at.laws);
+  // what came from outside, day by day: people noticing an idle Monday, and Ottilie's sale on Tuesday
+  const more = outside(week.week), live = (t, ...a) => { t.enact(...a);
+    for (let k = 0; k < 84; k++) { if (k % 12 === 0) more?.(t, k / 12 + 1); t.stepSlot(); } return t.hash(); }, off = live(at.off, at.laws, at.changed), bare = live(at.bare, at.laws);
   const fault = off === week.hash && bare === week.hash ? null : off === bare ? 'both forks moved. Either recording matters, or the term changes the town between enact and Sunday'
     : [off !== week.hash && 'the hash moves with the recorder off', bare !== week.hash && "the hash moves without last week's book"].filter(Boolean).join('; ');
   return { hash: week.hash, fault };

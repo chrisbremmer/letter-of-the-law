@@ -11,7 +11,7 @@ const weeks = o.hitch ? Math.max(3, o.weeks) : o.weeks, limits = o.hitch ? LIMIT
 const file = `week-fps${o.phone ? '-phone' : ''}${o.cpu ? `-cpu${o.cpu}` : ''}${o.hitch ? '-hitch' : ''}${o['no-worker'] ? '-no-worker' : ''}`, before = machine();
 const free = await gpu(), srv = await server(), browser = await launch('chrome'); let got = null, facts = {}, stopped = null;
 try {
-  const page = await visit(browser, 'chrome', `${srv.url}/game/index.html#town-${o.code}-test${o.phone ? '' : '-high'}`, { size: o.size, phone: o.phone, cpu: o.cpu, init: o['no-worker'] ? [() => { window.Worker = function () { throw new DOMException('no', 'SecurityError'); }; }] : [] });
+  const page = await visit(browser, 'chrome', `${srv.url}/game/index.html#town-${o.code}-test-skip${o.phone ? '' : '-high'}`, { size: o.size, phone: o.phone, cpu: o.cpu, init: o['no-worker'] ? [() => { window.Worker = function () { throw new DOMException('no', 'SecurityError'); }; }] : [] });
   const jam = await ready(page); if (jam) throw new Error(jam); await page.waitForFunction(() => document.getElementById('curtain').classList.contains('gone')); const h = hands(page, { wait: 150000 }); await h.on('problem');
   await page.evaluate(recorder);                                  // from here on every frame counts
   for (let w = 0; w < weeks; w++) { await h.write({ type: 'ticket', i: w % 3 }); await h.watch(); if (w + 1 < weeks && (await h.onwards()).screen === 'ending') break; }

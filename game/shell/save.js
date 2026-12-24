@@ -2,7 +2,7 @@
 // proto/platform/save.js.
 // A save holds what the player did, never what the town became. Used by main.js and shell/game.js.
 // Nothing here throws. Storage may be missing, full, or throw on the very first property read.
-const PREFIX = 'lotl.v1.town-', SETTINGS = 'lotl.v1.settings', MAX = 60_000;
+const PREFIX = 'lotl.v1.town-', SETTINGS = 'lotl.v1.settings', SEEN = 'lotl.v1.seen', MAX = 60_000;
 const SCREENS = new Set('curtain opening problem writing reading offers change sealing playing card sunday letters ending'.split(' '));
 // fixed: settings a test option forces on this visit. They are used and never stored.
 const DEFAULTS = { sound: true, motion: true, text: 1, claude: true };
@@ -74,6 +74,9 @@ export function createSaves({ store = () => globalThis.localStorage, hot = () =>
     drop(code) { mem.delete(code); if (now === code) raw = now = null; ls((s) => s.removeItem(PREFIX + code)); },
     get settings() { return Object.freeze({ ...mine, ...fixed }); },
     set settings(v) { mine = clean({ ...mine, ...v }); ls((s) => s.setItem(SETTINGS, encode(mine))); },
+    /** The opening film has been seen in this browser. It is shown once, and never to a returning player. */
+    get seen() { return ls((s) => s.getItem(SEEN)) === '1'; },
+    see() { ls((s) => s.setItem(SEEN, '1')); },
     /** Calls start(save or null) exactly once, with what claude.hot kept. If the host never answers, the game still opens. */
     boot(start, patience = 1500) {
       let done = false, timer = 0;

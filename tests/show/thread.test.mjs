@@ -13,6 +13,11 @@ const TERMS = [
   [2210, 'Stop paying. Every house must keep a cat.', 'No tavern may open after eight at night.', 'Four shillings for every bucket brought to the courthouse.', 'Nobody may sell cake.'],
   [3105, 'Pay one shilling, not two.', 'No tavern may open on the quay.', 'No house may keep more than one log.'],
   [4021, 'Nobody may keep rats.', 'Taverns pay 10 shillings to open after eight.', 'Everyone must keep a goose.'],
+  [1604, 'Nobody may sell ale or gin. Fine: 60 shillings.', null],
+  [2614, 'Nobody may sell ale, cordial or gin. Fine: 30 shillings.', 'Twelve shillings for anyone who reports a law breaker.', null],
+  [2412, 'Anyone who sells bread goes to the stocks.', 'Anyone caught selling ale is banished.', null],
+  [2008, 'A tavern needs a licence, at 40 shillings.', 'Nobody may sell ale. Fine: 60 shillings.', null],
+  [2311, 'Half a crown for every loaf sold.', null],
   [1777, null]];
 const weeks = TERMS.flatMap(([code, ...laws]) => { const t = play({ code, laws }); return t.weeks.map((w, i) => ({ name: `${code} week ${i + 1}: ${laws[i]}`, law: laws[i], result: w.result, log: t.log })); });
 const found = weeks.flatMap((w) => w.result.stops.map((stop) => ({ ...w, stop, chain: chainFor(stop, w.result, w.log) })).filter((x) => x.chain));
@@ -107,4 +112,13 @@ test('back goes back, back from the first slip leaves, and drop leaves without t
 test('a stop without a chain offers nothing and opens nothing', () => {
   const w = weeks.find((x) => x.result.stops.some((s) => !chainFor(s, x.result, x.log))), stop = w.result.stops.find((s) => !chainFor(s, w.result, w.log)), t = theatre({ ...w, stop });
   assert.equal(t.thread.offer(stop), null); assert.equal(t.thread.open(stop), false); assert.equal(t.thread.on, false); assert.equal(t.thread.offer(undefined), null);
+});
+test('"And who taught X?" is asked only where the last sheet says that nobody did', () => {
+  for (const { name, chain } of found) if (chain.steps.some((s) => /^And who taught/.test(s.ask ?? '')))
+    assert.match(chain.steps.at(-1).says[0]?.text ?? '', /^Nobody taught /, name);
+});
+test('people met on one thread are not walked past again on a later card, but the same card keeps its thread', () => {
+  const p = page(), t = theatre(long); let now = long.result; const thread = createThread({ stage: t.stage, director: () => t.director, result: () => now, log: () => long.log, root: p.root, paper: p.paper });
+  assert.ok(thread.offer(long.stop)); thread.open(long.stop); thread.drop(); assert.ok(thread.offer(long.stop)); assert.ok(thread.open(long.stop)); thread.drop();
+  now = { ...long.result, stops: [...long.result.stops] }; assert.ok(thread.offer({ ...long.stop }), 'the card came again, better'); now = { ...long.result, week: 9 }; assert.equal(thread.offer(long.stop), null);
 });

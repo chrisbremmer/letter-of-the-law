@@ -1,8 +1,8 @@
 {
  "gate": "determinism",
  "result": "PARTIAL",
- "text": "9 of 10 runs, 4 of 5 towns replayed from forks, 0 faults",
- "date": "2026-12-24T05:45",
+ "text": "6 of 100 runs, 1 of 20 towns replayed from forks, 0 faults",
+ "date": "2026-12-24T09:13",
  "missing": [],
  "bad": [],
  "player": "careless"

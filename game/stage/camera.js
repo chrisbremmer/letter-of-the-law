@@ -1,7 +1,8 @@
 // The house camera. Named shots, drag to orbit, wheel or pinch to come closer, follow somebody. Limits keep the wings of the
 // stage out of sight: never let another module move the camera past them. Made by stage.js, which calls update() once a frame.
 import * as THREE from 'three';
-export const LIMITS = { az: [-0.72, 0.46], el: [0.17, 1.02], d: [6.5, 74], x: [-23, 27], z: [-17, 13] };
+import { LIMITS, EYE, FREE } from './eye.js';
+export { LIMITS };
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, [a, b]) => Math.min(b, Math.max(a, v)),
   ss = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 // az 0 looks straight at the stage; negative stands house left. d is for a 30 degree lens. ap = lens blur.
@@ -36,13 +37,23 @@ export class StageCamera {
     this.cam = new THREE.PerspectiveCamera(30, 1.6, 3, 170); this.name = 'wide'; this.k = 1; this.ms = 2400;
       this.off = { az: 0, el: 0, zoom: 1, x: 0, z: 0 }; this.follow = null; this.aim = null; this.cur = null; this.tall = false;
     this.motion = matchMedia('(prefers-reduced-motion: reduce)'); this.inset = { x: 0, y: 0, k: 1 }; this.want = { x: 0, y: 0, k: 1 };
-      this.w = this.h = 1; this.stop = el ? this.listen(el) : () => 0;
+      this.w = this.h = 1; this.climb = 0; this.stop = el ? this.listen(el) : () => 0;
   }
   get calm() { return this.motion.matches || document.documentElement.dataset.motion === 'off'; }
   shot() { return (this.tall ? TALL : SHOTS)[this.name]; }
+  /** The shots without a place of their own: the director writes in eye.js where they stand, and may think again while they are on. */
+  free(dt) {
+    const e = EYE[this.name], q = this.freshEye || this.calm ? 1 : Math.min(1, dt * 2.6), f = (this.own ??= { t: V(0, 0, 0), az: 0, el: 0,
+      d: 9,
+      fov: 30, ap: 0.3, focus: 0, drift: 0.012, lean: 0 }); this.freshEye = false;
+    if (this.name === 'close' && q < 1) return f;                                // whoever watches a company is not dragged to another
+    f.t.x += (e.x - f.t.x) * q; f.t.y += (e.y - f.t.y) * q; f.t.z += (e.z - f.t.z) * q;
+      for (const n of ['az', 'el', 'd', 'fov', 'ap']) f[n] += (e[n] - f[n]) * q; return f; }
   /** aim: a point on the ground { x, y, z }, or something with a root to keep up with, or null */
   go(name, { aim = null, ms = 2400, cut = false } = {}) {
-    this.name = SHOTS[name] ? name : 'play'; this.from = this.cur && { ...this.cur, t: this.cur.t.clone() };
+    if (FREE.has(this.name) && this.name === name && !cut) return;              // it is there already, and eases by itself
+    this.name = SHOTS[name] || FREE.has(name) ? name : 'play'; this.freshEye = true; this.climb = EYE.climb; EYE.climb = 0;
+      this.from = this.cur && { ...this.cur, t: this.cur.t.clone() };
       this.off = { az: 0, el: 0, zoom: 1, x: 0, z: 0 }; this.aim = aim; this.fresh = true; this.ms = Math.max(1, ms);
       this.k = cut || this.calm || !this.from ? 1 : 0;
   }
@@ -73,7 +84,8 @@ export class StageCamera {
       this.want.k = Math.max(1, Math.min(1.35, this.tall ? 0.8 / fh : 0.9 / Math.min(fw * 1.25, fh * 1.1))); this.cam.aspect = w / h;
   }
   update(t, dt) {
-    const w = this.shot(), o = this.off, tgt = (this.tgt ??= V(0, 0, 0)).copy(w.t); this.k = Math.min(1, this.k + dt * 1000 / this.ms);
+    const free = FREE.has(this.name) || (this.name === 'close' && EYE.close.on), w = free ? this.free(dt) : this.shot(), o = this.off,
+      tgt = (this.tgt ??= V(0, 0, 0)).copy(w.t); this.k = Math.min(1, this.k + dt * 1000 / this.ms);
       let up = 0;
     const a = this.follow ?? this.aim; if (a) {
       const e = a.root?.matrixWorld.elements, x = e ? e[12] : a.x, y = e ? e[13] : a.y, z = e ? e[14] : a.z,
@@ -90,15 +102,20 @@ export class StageCamera {
       t: V(0, 0, 0) });
     if (F) g.t.copy(F.t).lerp(tgt, e); else g.t.copy(tgt); g.az = mix(F?.az, w.az + o.az); g.el = mix(F?.el, e0 + o.el);
       g.d = F ? Math.exp(mix(Math.log(F.d), Math.log(d1))) : d1; for (const n of KEYS) g[n] = mix(F?.[n], w[n]);
+    // the free shots know how large they want their subject, so paper moves them aside but does not send them back
+    g.back = mix(F?.back ?? 1, free ? 0 : 1); const hump = F ? 4 * e * (1 - e) * this.climb : 0;
     const I = this.inset, W = this.want, q = this.set ? Math.min(1, dt * 4) : 1; this.set = true; I.x += (W.x - I.x) * q;
       I.y += (W.y - I.y) * q; I.k += (W.k - I.k) * q;
-    const dr = this.calm ? 0 : g.drift, az = g.az + Math.sin(t * 0.07) * dr, el = g.el + Math.sin(t * 0.05 + 1) * dr * 0.2, D = g.d * I.k,
+    const dr = this.calm ? 0 : g.drift, az = g.az + Math.sin(t * 0.07) * dr, el = Math.min(1.2,
+      g.el + hump * 0.55) + Math.sin(t * 0.05 + 1) * dr * 0.2,
+      D = g.d * (1 + (I.k - 1) * g.back) * (1 + hump * 0.7),
       c = this.cam;
     c.position.set(g.t.x + Math.sin(az) * Math.cos(el) * D, Math.max(1.9, g.t.y + Math.sin(el) * D),
       g.t.z + Math.cos(az) * Math.cos(el) * D); c.lookAt(g.t); c.fov = g.fov;
     if (Math.abs(I.x) + Math.abs(I.y) > 1e-3) c.setViewOffset(this.w, this.h, I.x * this.w, I.y * this.h, this.w, this.h);
       else if (c.view?.enabled) c.clearViewOffset(); else c.updateProjectionMatrix(); c.updateMatrixWorld(); g.dist = D; g.turn = az;
-      return g;
+    const N = EYE.now; N.at = true; N.x = c.position.x; N.y = c.position.y; N.z = c.position.z; N.tx = g.t.x; N.ty = g.t.y; N.tz = g.t.z;
+      N.az = g.az; N.el = g.el; N.d = g.d; return g;
   }
 }
 const KEYS = ['fov', 'ap', 'focus', 'drift'];

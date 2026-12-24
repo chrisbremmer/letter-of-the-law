@@ -168,7 +168,7 @@ export function createCast(b, rig, opt = {}) {
         if (it.hidden) { it.hidden = false; it.changed = true; P.root.sleep = false; fresh[i] = 1; }
         let ps = p.pose[i] < names.length ? p.pose[i] : 0; if (p.speed[i] > 0.12 && !AFOOT[ps]) ps = 0; pose[i] = ps;
           const cap = wants(i, snap);
-        dress(P, cap || (p.marks[i] & HATLESS && !TIED.has(P.s.hat)) ? 0 : 1,
+        dress(P, cap || (p.marks[i] & HATLESS && !TIED.has(P.s.hat)) || (P.hood && damp[i] > 0.4 && P.s.hat !== 'sou') ? 0 : 1,
           damp[i] > 0 || (env.wet > 0.3 && !!(P.um || P.hood)) ? 1 : 0, mood[p.face[i]] ?? 0);
       }
       pool.settle(env.cam); for (let i = 0; i < count; i++) if (people[i] && !people[i].item.hidden) act(i, snap, dt, env);

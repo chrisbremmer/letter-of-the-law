@@ -94,7 +94,8 @@ export function createStaging({ play, log = null, routes = ROUTES, look = ROSTER
   const state = new Uint8Array(N).fill(IN), goal = i16(-1), goalExit = i16(), exit = i16(), next = i16(-1), kind = i16(),
     fresh = new Uint8Array(N), step = i16(), done = new Uint8Array(N);
   const ways = new Array(N).fill(null), along = f32(), owner = new Int16Array(PLACES.n).fill(-1), busy = new Float32Array(EX.length),
-    home = i16(-1), cue = i16(), moved = new Uint8Array(N), lentX = f32(), lentZ = f32(), saidX = f32(), saidZ = f32(), lastDoor = i16(-1);
+    home = i16(-1), cue = i16(), moved = new Uint8Array(N), led = new Uint8Array(N), still0 = new Uint8Array(N), lentX = f32(),
+      lentZ = f32(), saidX = f32(), saidZ = f32(), lastDoor = i16(-1);
   const exitOf = new Int16Array(SITES.length).fill(-1), backOf = new Int16Array(SITES.length).fill(-1);
     EX.forEach((e, i) => { if (e.back) backOf[e.site] = i; else exitOf[e.site] = i; });
   SITES.forEach((s, i) => { if (exitOf[i] < 0) exitOf[i] = routes.exitNear(s.door.x, s.door.z); });
@@ -301,7 +302,7 @@ export function createStaging({ play, log = null, routes = ROUTES, look = ROSTER
       cues.get(s)?.includes(i)) return;
     if (seat ? hash(i, s >> 1) > 0.36 : since[i] < 1 + hash(i, 15) * 9 || hash(i, 16) > 0.8 || left < 3.5) return;
     since[i] = 0; const u = hash(i, Math.floor(clock * 7) + s), list = L.stand[u < 0.5 ? 8 : u < 0.65 ? 14 : u < 0.86 ? 1 : 3],
-      from = Math.floor(hash(i, s + 5) * list.length); let p = -1;
+      from = u < 0.5 ? 0 : Math.floor(hash(i, s + 5) * list.length); let p = -1;                 // the square fills company by company
     for (let k = 0; k < list.length && p < 0; k++) { const q = list[(from + k) % list.length]; if (owner[q] < 0) p = q; } if (p < 0) return;
     take(i, p); fresh[i] = 2; wait[i] = seat ? hash(i, 17) * 0.8 : 0; load[i] = LOADS[Math.floor(hash(i, s) * LOADS.length)] ?? 0; out++; }
   /** Back to the firm: by its own door if there is time, by the nearest if not. */
@@ -335,9 +336,10 @@ export function createStaging({ play, log = null, routes = ROUTES, look = ROSTER
       z = p[i - 1] + dz * l * u + dx * off;
     addBeast(sn, k, x, z, Math.atan2(o.back ? -dx : dx, o.back ? -dz : dz) + (still && !o.cat ? Math.sin(clock * 5 + o.j) * 0.4 : 0), v,
       still ? (o.cat ? 2 : 1) : 0); }
-  function round(sn, k, j, cx, cz, R) { const q = clock * (k === 3 ? 0.16 : 0.24) + j * 2.4 + k, x = cx + Math.sin(q) * R,
-    z = cz + Math.sin(q * 1.7 + j) * R * 0.75, peck = Math.sin(q * 3.1 + j * 1.3) > 0.55 ? 1 : 0;
-    addBeast(sn, k, x, z, Math.atan2(Math.cos(q) * R, Math.cos(q * 1.7 + j) * R * 1.27), 0.22, peck); }
+  /** A flock goes round in step, each on their own share of the ring, so that nobody walks through anybody. of: how many share it. */
+  function round(sn, k, j, of, cx, cz, R) { const q = clock * (k === 3 ? 0.1 : 0.14) + j * TAU / of + k * 2,
+    r = R * (0.78 + 0.22 * Math.sin(j * 2.1 + clock * 0.21)), peck = Math.sin(clock * 0.7 + j * 1.9) > 0.45 ? 1 : 0;
+    addBeast(sn, k, cx + Math.sin(q) * r, cz + Math.cos(q) * r * 0.85, Math.atan2(Math.cos(q), -Math.sin(q) * 0.85), 0.14, peck); }
   function herd(sn, s, dt, mode) {
     const at = s * 5, fast = mode === 'sweep' ? 3 : 1;
       for (let k = 0; k < 5; k++) { const n = Math.min(MOST[k], play.loose[at + k]); if (mode !== 'hold' || first) shown[k] = n; }
@@ -346,9 +348,10 @@ export function createStaging({ play, log = null, routes = ROUTES, look = ROSTER
       for (const o of beasts) if (runs.length) { o.run = o.j % runs.length; o.d = hash(o.j, 51) * runs[o.run].len; o.back = o.j % 2 === 0;
       o.go = hash(o.j, 52) - 0.3; } }
     for (const o of beasts) scurry(o, mode === 'cut' ? 0 : dt, fast, sn, o.cat ? o.j - 56 < shown[1] : o.j < shown[0]);
-    const H = L.herd; for (let j = 0; j < shown[4]; j++) { const g = H[Math.floor(j / 6) % H.length]; round(sn, 4, j, g.x, g.z, 0.5); }
+    const H = L.herd; for (let j = 0; j < shown[4]; j++) { const g = H[j % H.length], of = Math.ceil((shown[4] - j % H.length) / H.length);
+      round(sn, 4, Math.floor(j / H.length), of, g.x, g.z, of < 3 ? 0.55 : 0.4 + of * 0.09); }
     for (const [k, sites] of [[2, [46, 47, 48]], [3, [47, 48, 46]]]) for (let j = 0; j < shown[k]; j++) {
-      const p = L.work[sites[j % 3]], q = p[1 + (Math.floor(j / 3) % (p.length - 1))]; round(sn, k, j, PLACES.x[q], PLACES.z[q], 0.34); }
+      const p = L.work[sites[j % 3]], q = p[1 + (Math.floor(j / 3) % (p.length - 1))]; round(sn, k, j, 5, PLACES.x[q], PLACES.z[q], 0.42); }
   }
 
   // ---- houses and boats ----------------------------------------------------------------------------------------------------------
@@ -392,8 +395,9 @@ export function createStaging({ play, log = null, routes = ROUTES, look = ROSTER
       b.lamp[j + 1] = 0; }); }
 
   /**
-   * Others may draw somebody elsewhere than staging put them. A gag runs a lender from door to door, wherever staging has her; the director
-   * leads the one a card is about up to four steps aside, counted from where staging has them. Meanwhile life goes on here as if nothing
+   * Others may draw somebody elsewhere than staging put them. A gag runs a lender from door to door, wherever staging has her; show/lead.js
+   * leads whoever a shot needs, and whoever stands in its way, up to four steps aside (led), counted from where staging has them.
+   * Meanwhile life goes on here as if nothing
    * had
    * happened. When they stop, whoever was left far from their place walks on from there.
    * saidX, saidZ: what the last fill wrote. A lender is written where the gag left her, so that she does not flicker in its last frame.
@@ -401,7 +405,7 @@ export function createStaging({ play, log = null, routes = ROUTES, look = ROSTER
   function lent(p, i) {
     const x = p.x[i], z = p.z[i], d = Math.hypot(x - X[i], z - Z[i]);
     if (Math.abs(x - saidX[i]) + Math.abs(z - saidZ[i]) > 0.02) {
-      moved[i] = state[i] !== IN && (d > 4.1 || !(p.marks[i] & (MARKS.CHOSEN | MARKS.CULPRIT))) ? 2 : 1; lentX[i] = x; lentZ[i] = z;
+      moved[i] = state[i] !== IN && (d > 4.4 || !led[i]) ? 2 : 1; lentX[i] = x; lentZ[i] = z;
         return; }
     if (!moved[i]) return; moved[i] = 0; if (Math.hypot(lentX[i] - X[i], lentZ[i] - Z[i]) < 0.12) return;
     X[i] = lentX[i]; Z[i] = lentZ[i]; stirred = true;
@@ -428,7 +432,7 @@ export function createStaging({ play, log = null, routes = ROUTES, look = ROSTER
         if (!land && snapshot.night < 0.5) { const h = s % 12;
         if (h < 4 || h > 9) s = Math.max(0, Math.min(end, s - h + (h < 4 ? 5 : 8))); } }
     if (cut) { state.fill(IN); load.fill(-1); owner.fill(-1); goal.fill(-1); lines.clear(); moved.fill(0); } else for (let i = 0; i < N;
-      i++) lent(p, i);
+      i++) lent(p, i); still0.set(led); led.fill(0);
     if (cut || s !== now && (!sweep || land || sinceSet > 0.8)) assign(s, cut);
     if (!sweep && !card) for (const l of lines.values()) if (l.who.length && now === whole) serve(l,
       Math.min(Math.max(0, l.who.length - 2), Math.floor(Math.min(0.62, slot - whole) * Math.min(7, l.who.length * 1.3))));
@@ -441,8 +445,9 @@ export function createStaging({ play, log = null, routes = ROUTES, look = ROSTER
       since[i] += dt; if (fresh[i] === 2) { wait[i] -= dt; if (wait[i] <= 0 && (state[i] === IN || searches < most)) depart(i, sweep); }
       if (state[i] === GOING || state[i] === LEAVING) walk(i, dt, sweep);
         else if (state[i] === HERE && goal[i] >= 0) { ease(i, PLACES.x[goal[i]], PLACES.z[goal[i]], fresh[i] ? 0 : dt * 0.8);
-        if (!sweep && !fresh[i]) { if (load[i] >= 0) back(i); else stroll(i); }
-          } else if (state[i] === IN && !sweep && !fresh[i]) errand(i);
+        // nobody the camera needs goes for a stroll, and nobody sets off while a face fills the picture
+        if (!sweep && !fresh[i] && !still0[i] && !plan?.quiet) { if (load[i] >= 0) back(i); else stroll(i); }
+          } else if (state[i] === IN && !sweep && !fresh[i] && !plan?.quiet) errand(i);
     }
     // who stands with whom: only when somebody has come or gone
     if (stirred) { stirred = false; byGroup.clear();
@@ -497,7 +502,10 @@ export function createStaging({ play, log = null, routes = ROUTES, look = ROSTER
     p.yaw[i] = yaw[i]; p.pose[i] = ps; p.prop[i] = h; p.marks[i] = m;
   }
   let nightNow = 0; const run = (sn, slot, dt, mode, plan) => { nightNow = sn.night; fill(sn, slot, dt, mode, plan); };
-  return { fill: run, home: (who) => (who < N ? home[who] : -1), at: (who) => ({ x: X[who], z: Z[who], hidden: state[who] === IN }) };
+  return { fill: run, home: (who) => (who < N ? home[who] : -1), led,
+    /** Where somebody is, and the place they are on their way to, if they have one. */
+    at: (who) => { const g = who < N ? goal[who] : -1; return { x: X[who], z: Z[who], hidden: state[who] === IN,
+      goal: g >= 0 ? { x: PLACES.x[g], z: PLACES.z[g] } : null }; } };
 }
 
 /**

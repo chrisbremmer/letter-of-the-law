@@ -38,7 +38,7 @@ children should not work at night | ban work who=child h=20-6
 No kids at the docks after dark | ban enter who=child at=docks h=20-6
 anyone out after curfew goes to jail | ?
 Anyone found drunk pays 2 shillings | ?
-Anyone who swears must pay a shilling | ban insult pen=fine:1
+Anyone who swears must pay a shilling | ban insult pen=fine:1 || ban custom words="swear" pen=fine:1
 fighting = 10 shilling fine | ban fight pen=fine:10
 Fighting will be punished by a week in jail | ban fight pen=jail:7
 5 shilling fine for selling bread on Sunday | ban sell bread d=sun pen=fine:5
