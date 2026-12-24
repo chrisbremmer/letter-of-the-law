@@ -13,3 +13,4 @@
 - The design-and-contracts tail of the first workflow is replaced by a new `lotl-build-plan` workflow, because it was written before the economy, script and refined look existed.
 - "Fair or honestly declined" was a weak target: live reading scored 93% while refusing 81 of 150 laws. Added two harder targets that count refusals, widened the rule language (geese, relative amounts, rewards in kind, recipients, states, wages owed), and changed the clerk from judge to helper.
 - Any prompt that starts CPU work must name `tools/heavy.mjs`. The law-reading prompts did not, and one agent ran four training jobs at once.
+- The build plan sat finished for over an hour because its workflow was also waiting for a slow, unrelated agent. Later workflows pass work on as each piece lands, and the orchestrator watches milestones and not only whole workflows.
