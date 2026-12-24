@@ -55,7 +55,7 @@ export function createAudio(ctx, { seed = 1, worker = true, ahead = AHEAD } = {}
   function chunk() { const t = performance.now(), c = local.chunk(N); busy += performance.now() - t; place(c, local.band.bars.splice(0)); }
   function inPage() { // no worker: do the same work on the page, in small pieces
     if (local || dead) return; w = null; sent = got; inFlight = 0; local = new Stream(sr, seed); local.set(state);
-    const it = bake(sr); (function next() { if (dead) return; const { value, done } = it.next(); if (done) return; if (value.ready) markReady(true); else shot(value); setTimeout(next, 30); })();
+    const it = bake(sr); (function next() { if (dead) return; const { value, done } = it.next(); if (done) return; if (value?.ready) markReady(true); else if (value) shot(value); setTimeout(next, value ? 30 : 5); })();
   }
   if (offline) local = new Stream(sr, seed);
   else {
@@ -121,7 +121,7 @@ export function createAudio(ctx, { seed = 1, worker = true, ahead = AHEAD } = {}
     },
     // For tests: fills an OfflineAudioContext. steps: [[seconds, fn(api, at), needsSounds], ...] run on the chunk that reaches them.
     prerender(seconds, steps = []) {
-      if (steps.some(([, , sounds]) => sounds)) for (const s of bake(sr)) if (!s.ready) shot(s);
+      if (steps.some(([, , sounds]) => sounds)) for (const s of bake(sr)) if (s?.ch) shot(s);
       const q = [...steps]; base = 0; while (time(got) < seconds) { while (q.length && q[0][0] <= time(got)) { const [at, fn] = q.shift(); fn(api, at); } sent++; inFlight++; chunk(); }
     },
     stats: () => ({ busyMs: busy, seconds: got * N / sr, late, nodes: live.size, stinging: !!sting, held: heldUntil > ctx.currentTime, mode: w ? 'worker' : 'page', sounds: Object.keys(bank).length }), log() { return local ? (local.band.log ??= []) : []; },

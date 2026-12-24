@@ -52,7 +52,8 @@ const finish = (L, R, peak, sr) => { let m = 1e-9; for (const c of [L, R]) for (
 // 'sour': low trust, so A becomes A flat. 'crisis': the same, moved down to D minor.
 export const MODES = ['sour', 'crisis'];
 export const modeOf = (name, mode) => mode && ST[name] && !ST[name].fixed && !(mode === 'sour' && ST[name].chromatic) ? `${name}~${mode}` : name;
-// First everything in the home key, then { ready: true }, then the other keys.
+// First everything in the home key, then { ready: true }, then the other keys. A null in between only means "still working":
+// whoever runs this can use the pause to keep the music going.
 export function* bake(sr, seed = 77) {
   yield* home(sr, seed); yield { ready: true }; for (const mode of MODES) yield* stingers(sr, seed, mode);
 }
@@ -67,7 +68,7 @@ function* stingers(sr, seed, mode) {
     if (mode && modeOf(name, mode) === name) continue; const key = (x) => { const m = midi(x) - (mode && !s.chromatic && midi(x) % 12 === 9 ? 1 : 0) - (mode === 'crisis' ? 3 : 0); return m < 31 ? m + 12 : m; }, W = (t) => t + (s.slow ?? 0) * t * t;
     const b = new Band(sr, seed + name.length); b.free = true; const n = Math.round(s.sec * sr), lead = 0.02 * sr, at = (t) => lead + W(t) * sr + gauss(r) * 0.003 * sr, lasts = (t, d) => (W(t + d) - W(t)) * sr, ms = (x) => x.split(' ').map(key);
     let fol = null; const g = { c: (t, d, m, v, o) => b.clar.note(Math.max(0, at(t) - 0.016 * sr), lasts(t, d), key(m), v, o), b: (t, d, m, v, o) => b.bass.note(at(t), lasts(t, d), key(m), v, o), a: (t, d, m, v, reg = 'chop') => ms(m).forEach((x) => b.acc.note(at(t), lasts(t, d), x, v, { reg })), d: (t, k, v, m = 'F2') => b.drum.hit(at(t), k, v, key(m)), f: (fn) => { fol = blank(sr, s.sec); const x = blank(sr, s.sec); fn(x, sr, r); fol.set(x.subarray(0, n - lead), lead); }, sag: (t) => { b.sagAt = W(t) * sr; } }; s.play(g);
-    const L = new Float32Array(n), R = new Float32Array(n), hall = new Hall(sr); for (let i = 0; i < n; i += BLOCK) { const k = Math.min(BLOCK, n - i); if (b.sagAt && i > b.sagAt) { b.acc.sag = Math.min(1, (i - b.sagAt) / sr / 2.8); b.acc.leak = b.acc.sag * 1.3; } b.block(L.subarray(i, i + k), R.subarray(i, i + k), k); }
-    for (const c of [L, R]) for (let i = 0; i < n; i++) c[i] *= 2.2; if (fol) { for (let i = 0; i < n; i++) { L[i] += fol[i] * 0.5; R[i] += fol[i] * 0.5; } hall.render(fol.map((v) => v * 0.2), L, R, n); } yield { name: modeOf(name, mode), ch: hold(finish(L, R, s.peak, sr), sr) };
+    const L = new Float32Array(n), R = new Float32Array(n), hall = new Hall(sr); for (let i = 0; i < n; i += BLOCK) { if (i % (BLOCK * 100) === 0) yield null; const k = Math.min(BLOCK, n - i); if (b.sagAt && i > b.sagAt) { b.acc.sag = Math.min(1, (i - b.sagAt) / sr / 2.8); b.acc.leak = b.acc.sag * 1.3; } b.block(L.subarray(i, i + k), R.subarray(i, i + k), k); }
+    for (const c of [L, R]) for (let i = 0; i < n; i++) c[i] *= 2.2; if (fol) { for (let i = 0; i < n; i++) { L[i] += fol[i] * 0.5; R[i] += fol[i] * 0.5; } hall.render(fol.map((v) => v * 0.2), L, R, n); } yield null; yield { name: modeOf(name, mode), ch: hold(finish(L, R, s.peak, sr), sr) };
   }
 }

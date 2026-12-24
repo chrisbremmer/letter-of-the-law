@@ -61,15 +61,19 @@ Original, but not checked against a tune database. The pompous decree (C C A-C F
 
 - No clipping or isolated clicks in eight states, or in 18 s of random changes.
 - Six seals in 150 ms are as loud as one.
-- Loudest stinger rises 4.0 dB over the band (`seal`).
+- The biggest stinger jump over the band is `seal`: 4.0 dB in the critic's script, 5.6 dB in `check.mjs`, which compares with a quieter passage.
 - Desk sounds stand 5 to 9 dB above the day band in their best frequency band. `hover` is only just audible in a crisis (+0.3 dB).
 - **A crisis is heard 1.2 to 1.9 s after `setState`** in all three live browsers. In the score, nightfall takes up to 2.2 s and morning up to 3.2 s; add about 0.8 s of queue.
-- Loudness agrees within 0.4 dB across Chrome, WebKit and Firefox.
+- Offline loudness agrees within 0.4 dB across Chrome, WebKit and Firefox.
 
 | | Chrome | WebKit | Firefox |
 |---|---|---|---|
-| Worker, live, % of a core | 2.4 | 2.4 | 4.1 to 6.5 |
-| Sounds ready, s | 1.5 | 1.8 | 1.9 to 3.3 |
+| Worker, live, % of a core | 2.4 to 2.5 | 2.4 | 4.1 to 6.5 |
+| Sounds ready, s | 1.5 to 2.1 | 1.8 to 2.3 | 1.9 to 3.3 |
+
+`check.mjs` passes in all three. **Two Firefox runs failed while the Mac was badly overloaded** (load average 65 to 500; sounds took 9 to 13 s). In one the music started late and a crisis took up to 2.6 s. That led to a fix: baking now pauses often to let the music through. In the other, after the fix, the band dropped out during the half-second freezes and then came back. A repeat passed, but a slow phone could show the same.
+
+The levels in WebKit and Firefox were measured just before that fix, which does not change the sound; Chrome's were measured again after it and match.
 
 These vary with load on a shared Mac. Sounds hold 29 MB of memory. Code is 32 KB compressed.
 
@@ -93,6 +97,7 @@ These vary with load on a shared Mac. Sounds hold 29 MB of memory. Code is 32 KB
 
 ## Weak or untested
 
+- Slow or overloaded machines: see the Firefox note above.
 - Real phones, real Safari, iOS interruptions, hidden tabs and long sessions.
 - The tune is 59% leaps: memorable, but hard to hum.
 - In the evening, one two-bar passage returns with the same notes after 79 s, though with new timing.
