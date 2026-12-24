@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="icon" href="data:,"><title>Shanty chamber: listening bench</title>
+<style>body{font:16px/1.4 Georgia,serif;background:#e9d9b4;color:#2b2018;max-width:44rem;margin:2rem auto;padding:0 1rem}button{font:inherit;margin:.2rem;padding:.4rem .7rem;background:#c79a63;border:1px solid #6b4526;border-radius:4px}label{display:grid;grid-template-columns:7rem 1fr 3rem;gap:.6rem}fieldset{margin:1rem 0;border:1px solid #6b4526}</style>
+<h1>Shanty chamber: listening bench</h1>
+<p>Nobody has heard this yet. Serve the repo root with <code>node tools/serve.mjs</code>, open this page and press Start.</p>
+<button id="go">Start</button><button id="stop">Suspend</button><p id="st" role="status">Silent</p>
+<fieldset><legend>Town</legend><div id="state"></div></fieldset>
+<fieldset><legend>Volume</legend><div id="vol"></div></fieldset>
+<fieldset><legend>Stingers</legend><div id="stings"></div></fieldset>
+<fieldset><legend>Interface</legend><div id="ui"></div></fieldset>
+<script type="module">
+import { createAudio, STINGERS, INTERFACE } from './audio.js';
+const $ = (id) => document.getElementById(id), town = { hour: 11, trust: 0.7, treasury: 0.8, dodge: 0, crisis: 0, rain: 0 };
+const ctx = new AudioContext(), audio = window.audio = createAudio(ctx, { state: town });
+function slider(box, name, max, value, change) {
+  const label = document.createElement('label'), input = document.createElement('input'), out = document.createElement('output');
+  Object.assign(input, { type: 'range', min: 0, max, step: 0.05 }); input.value = value; out.textContent = value;
+  input.oninput = () => { out.textContent = input.value; change(Number(input.value)); };
+  label.append(name, input, out); box.append(label);
+}
+for (const k in town) slider($('state'), k, k === 'hour' ? 23.95 : 1, town[k], (v) => audio.setState({ [k]: v }));
+for (const g of ['master', 'music', 'ambience', 'stingers', 'interface']) slider($('vol'), g, 1, 1, (v) => audio.setVolume(g, v));
+for (const [box, names] of [['stings', STINGERS], ['ui', INTERFACE]]) for (const n of names) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => audio.play(n); $(box).append(b); }
+$('go').onclick = async () => { $('st').textContent = 'Tuning up'; await audio.resume(); await audio.ready; $('st').textContent = 'Playing'; };
+$('stop').onclick = async () => { await audio.suspend(); $('st').textContent = 'Suspended'; };
+</script></html>

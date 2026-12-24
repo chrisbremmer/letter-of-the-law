@@ -1,0 +1,80 @@
+# The 78 held-now laws that version 1 could not say, written after the word lists were frozen. No word was added for them.
+# Same columns and marks as reexpress.txt. Verdicts are again the language author's own.
+held-1-04 | = | bounty catch rat at=granary amt=1i~ale |
+held-1-05 | = | cap raise house who=landlord amt=1t/year |
+held-1-06 | ~ | cap pay amt=7d pen=shame | the week runs from the work, not to Friday
+held-1-08 | ~ | ban release goose at=market | a goose carried under the arm
+held-1-09 | = | ban release goose ; award goose that=loose to=finder |
+held-1-10 | w | kindness |
+held-1-11 | x | |
+held-1-16 | ~ | ban smuggle pen=fine:50%>poor | the poorest house; the poor share it
+held-1-17 | h | require custom words="carry nothing over 25 kilos alone" |
+held-1-25 | w | happiness |
+held-1-26 | x | |
+held-1-28 | x | |
+held-1-29 | x | |
+held-1-35 | x | |
+held-1-36 | h | require custom who=fisher words="throw the small fish back" |
+held-1-38 | ~ | require search boat who=guard | helping to unload when nothing is found
+held-1-39 | x | |
+held-1-40 | = | ban lend coin to=drunk |
+held-1-42 | x | |
+held-1-43 | = | ban mislabel who=merchant |
+held-1-45 | x | |
+held-1-46 | x | |
+held-1-47 | ~ | cap pay amt=1d pen=fine:40 | overtime in particular
+held-3-06 | = | cap raise house amt=1t/year ; cap rent house amt=110%@now |
+held-3-07 | ~ | tax raise house who=landlord amt=30i~fish to=tenant | it is thirty fish at once, not one a day
+held-3-09 | w | plenty |
+held-3-10 | = | award goose that=loose at=street to=finder |
+held-3-14 | x | |
+held-3-16 | ~ | cap pay amt=1d pen=fine:200%>victim | it doubles once, not every day
+held-3-18 | x | |
+held-3-21 | ~ | require own bucket amt=6i#street | the election, and the warden's debt
+held-3-22 | w | behaviour |
+held-3-23 | ~ | require help who=guard to=drunk | it covers every drunk, not only sailors
+held-3-24 | ~ | ban catch fish who=fisher if=stock:fish>406 | the salting; and I counted two fish a head
+held-3-26 | = | require own goose amt=1i#household |
+held-3-28 | x | |
+held-3-29 | x | |
+held-3-31 | x | |
+held-3-32 | x | |
+held-3-34 | ~ | require search boat who=guard | the counting of crates, and the month of closer searches
+held-3-37 | x | |
+held-3-38 | x | |
+held-3-39 | h | require custom who=landlord words="live in your own worst house" |
+held-3-40 | ~ | floor pay amt=7c/day | it is worked out once, not every week
+held-3-41 | x | |
+held-3-42 | ~ | require release chicken,goose at=granary h=20-6 | the sweeping
+held-3-44 | = | ban sell ale who=tavernkeeper to=in_debt |
+held-3-45 | w | happiness |
+held-3-47 | h | require custom words="walk on the left side of the street" | the carts and the geese
+held-3-50 | ~ | subsidise - cat amt=1i if=stock:rat>50 | it counts to fifty rats, not against the cats
+held-5-05 | x | |
+held-5-07 | ~ | ban open at=tavern h=1-6 | I have taken 25:00 as one in the morning
+held-5-08 | = | cap rent house who=landlord amt=100%@now |
+held-5-09 | x | |
+held-5-11 | x | |
+held-5-15 | x | |
+held-5-18 | x | |
+held-5-20 | c | repeal all |
+held-5-21 | x | |
+held-5-22 | w | honesty |
+held-5-24 | x | |
+held-5-25 | x | |
+held-5-31 | = | cap rent house amt=100%@wage ; floor rent house amt=100%@wage |
+held-5-32 | x | |
+held-5-33 | x | |
+held-5-34 | w | happiness |
+held-5-35 | x | |
+held-5-36 | ~ | award chicken that=loose at=market to=finder | the finder who put it there
+held-5-38 | x | |
+held-5-40 | h | require custom words="walk on the left side of the street" | keeping right for somebody coming
+held-5-41 | ~ | require patrol who=guard at=granary | the guards who guard the guards
+held-5-43 | h | require custom who=landlord words="live in your own worst house" |
+held-5-44 | x | |
+held-5-46 | x | |
+held-5-47 | ~ | ban release goose pen=fine:2 ; award goose that=loose to=finder | the hour, and the fine for each goose
+held-5-48 | x | |
+held-5-49 | x | |
+held-5-50 | x | |

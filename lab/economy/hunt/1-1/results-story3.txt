@@ -1,0 +1,53 @@
+Osk knows how to sell quietly: d17 slot 1, from undefined
+d19 0h discover Milo Dell front  other=Finn Pike from= fine=
+d25 0h copy Osk Bunn front  other=Milo Vane from=Milo Dell fine=
+d25 8h caught Milo Vane sell fish other= from= fine=60
+d25 18h caught Milo Vane sell fish other= from= fine=60
+d26 0h report Jory Marsh sell fish other=Milo Vane from= fine=
+d26 0h caught Milo Vane sell fish other= from= fine=60
+d26 20h caught Milo Vane sell fish other= from= fine=60
+d26 20h caught Milo Vane sell fish other= from= fine=60
+d28 12h caught Milo Vane sell fish other= from= fine=60
+d29 20h caught Milo Vane sell fish other= from= fine=60
+d30 20h caught Milo Vane sell fish other= from= fine=60
+d31 8h caught Milo Vane sell fish other= from= fine=60
+d31 8h caught Milo Vane sell fish other= from= fine=60
+d31 20h caught Milo Vane sell fish other= from= fine=60
+d32 0h report Ulf Pike sell fish other=Milo Vane from= fine=
+d32 0h caught Milo Vane sell fish other= from= fine=60
+d32 8h caught Milo Vane sell fish other= from= fine=60
+d33 8h caught Milo Vane sell fish other= from= fine=60
+d35 6h caught Milo Vane sell fish other= from= fine=60
+d36 6h caught Milo Vane sell fish other= from= fine=60
+d36 6h caught Milo Vane sell fish other= from= fine=60
+d36 6h caught Milo Vane sell fish other= from= fine=60
+d37 0h report Finn Stow sell fish other=Milo Vane from= fine=
+d37 0h caught Milo Vane sell fish other= from= fine=60
+d41 6h caught Milo Vane sell fish other= from= fine=60
+d42 0h report Osk Bunn sell fish other=Milo Vane from= fine=
+d42 0h caught Milo Vane sell fish other= from= fine=60
+d45 0h report Jory Marsh sell fish other=Milo Vane from= fine=
+d45 0h caught Milo Vane sell fish other= from= fine=42
+d45 6h caught Milo Vane sell fish other= from= fine=60
+d45 6h caught Milo Vane sell fish other= from= fine=60
+d46 0h report Yara Bunn sell fish other=Milo Vane from= fine=
+d46 6h caught Milo Vane sell fish other= from= fine=60
+d48 6h caught Milo Vane sell fish other= from= fine=60
+schemes front null by Milo Dell d19: Osk Bunn<-Milo Dell d25 | covert fish by Milo Dell d21: 
+fines on Milo Vane were paid by {"Osk Bunn":[21,1260],"Milo Vane":[5,282]} on d42: [{"d":42,"h":0,"name":"Milo Vane","payer":"Milo Vane","take":60,"verb":"sell"}]
+fishcap 1101 fronts 2 | front less scrupulous or bolder than the owner 2 | owners who informed on their own front: none | treasury 9079 fines 8200
+fishcap 1102 fronts 2 | front less scrupulous or bolder than the owner 2 | owners who informed on their own front: d42 Osk Bunn on Milo Vane (sell fish) | treasury 7752 fines 6359
+fishcap 1103 fronts 0 | front less scrupulous or bolder than the owner 0 | owners who informed on their own front: none | treasury 7682 fines 6735
+fishcap 1104 fronts 3 | front less scrupulous or bolder than the owner 3 | owners who informed on their own front: none | treasury 8249 fines 7157
+fishcap 1201 fronts 3 | front less scrupulous or bolder than the owner 3 | owners who informed on their own front: none | treasury 5011 fines 4410
+fishcap 1202 fronts 3 | front less scrupulous or bolder than the owner 3 | owners who informed on their own front: none | treasury 5895 fines 5206
+fishcap 1203 fronts 0 | front less scrupulous or bolder than the owner 0 | owners who informed on their own front: none | treasury 5027 fines 4110
+fishcap 1204 fronts 2 | front less scrupulous or bolder than the owner 2 | owners who informed on their own front: none | treasury 3358 fines 2041
+foodcap 1101 fronts 3 | front less scrupulous or bolder than the owner 3 | owners who informed on their own front: none | treasury 11338 fines 10870
+foodcap 1102 fronts 5 | front less scrupulous or bolder than the owner 5 | owners who informed on their own front: none | treasury 9728 fines 8542
+foodcap 1103 fronts 3 | front less scrupulous or bolder than the owner 3 | owners who informed on their own front: none | treasury 12455 fines 12332
+foodcap 1104 fronts 2 | front less scrupulous or bolder than the owner 2 | owners who informed on their own front: none | treasury 9778 fines 8889
+bakerlicence 1101 fronts 3 | front less scrupulous or bolder than the owner 2 | owners who informed on their own front: none | treasury 7828 fines 6773
+bakerlicence 1102 fronts 2 | front less scrupulous or bolder than the owner 2 | owners who informed on their own front: none | treasury 3701 fines 2654
+bakerlicence 1103 fronts 3 | front less scrupulous or bolder than the owner 3 | owners who informed on their own front: none | treasury 6860 fines 5779
+bakerlicence 1104 fronts 4 | front less scrupulous or bolder than the owner 4 | owners who informed on their own front: none | treasury 4498 fines 3297

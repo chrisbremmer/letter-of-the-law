@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="icon" href="data:,"><title>Letter of the Law: listening bench</title>
+<style>body{font:17px/1.45 Georgia,serif;background:#e9d9b4;color:#2b2018;max-width:46rem;margin:2rem auto;padding:0 1rem}button{font:inherit;margin:.2rem .2rem .2rem 0;padding:.5rem .8rem;min-height:44px;background:#c79a63;border:1px solid #6b4526;border-radius:4px;cursor:pointer}label{display:grid;grid-template-columns:7rem 1fr 3rem;gap:.6rem}fieldset{margin:1rem 0;border:1px solid #6b4526}li{margin:.7rem 0}</style>
+<h1>Listening bench</h1>
+<p>No agent can hear, so a person has to judge this. Serve the repo root with <code>node tools/serve.mjs</code>, open this page, press Start, then work down the list. Use a phone speaker as well as headphones.</p>
+<button id="go">Start</button><button id="stop">Suspend</button> <span id="st" role="status">Silent</span>
+<ol id="tour"></ol>
+<fieldset><legend>Town</legend><div id="state"></div></fieldset><fieldset><legend>Volume</legend><div id="vol"></div></fieldset><fieldset><legend>Sounds</legend><div id="one"></div></fieldset>
+<script type="module">
+import { createAudio, NAMES, GROUPS } from './audio.js';
+const $ = (i) => document.getElementById(i), CALM = { hour: 11, trust: 0.6, trouble: 0, dodge: 0, crisis: 0, rain: 0, crowd: 0.5 }, state = { ...CALM }, vol = Object.fromEntries(GROUPS.map((g) => [g, 1])), inputs = {}; let a = null;
+async function start() { if (a) await a.resume(); else { const ctx = new AudioContext(); a = createAudio(ctx); a.setState(state); for (const g in vol) a.setVolume(g, vol[g]); a.resume(); await a.ready; } $('st').textContent = 'Playing'; }
+const set = (s) => { Object.assign(state, CALM, s); a?.setState(state); for (const k in state) { inputs[k].value = state[k]; inputs[k].oninput.show(); } };
+const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
+const TOUR = [
+  ['Daytime tune, one minute', 'Does the clarinet sound like a clarinet, or like a buzzer? Would you hum the tune? Does it remind you of a tune you know?', () => set({})],
+  ['Crisis', 'The most crowded state. Tense and clear, or muddy and tiring?', () => set({ hour: 14, trust: 0.4, crisis: 1 })],
+  ['Night', 'Calm, with a tune you can still follow? Are the crickets, owl and buoy believable?', () => set({ hour: 1, crowd: 0.2 })],
+  ['Trust slipping, then gone', 'First one letter of the tune changes (A to A flat), then it turns sour. Sad and funny, or simply out of tune?', async () => { set({ trust: 0.4 }); await wait(20); set({ trust: 0.1 }); }],
+  ['Broke', 'No accordion, coins counted down, a clarinet key that only clicks. Does it read as poor, or as broken?', () => set({ trouble: 1 })],
+  ['Dodging', 'Tiptoeing bass and muttered slides. Sly, or fussy?', () => set({ dodge: 1 })],
+  ['Discovery, then stamp', 'The band stops, waits in silence for 6 seconds, and returns after the stamp. Is the joke clear?', async () => { set({ dodge: 1 }); await wait(5); a.play('loophole', { hold: true }); await wait(6); a.play('stamp'); }],
+  ['Air only', 'Gulls, crowd and waves with the band turned down. The crowd and gulls are the likeliest to sound false.', async () => { set({ hour: 11, crowd: 1 }); a.setVolume('music', 0); await wait(25); a.setVolume('music', vol.music); }],
+  ['Room for the crier', 'Everything drops 6 dB for 5 seconds, then returns. Smooth?', async () => { a.duck(true); await wait(5); a.duck(false); }],
+  ['The end: loss, then win', 'Is the loss touching and the win a proper finish?', async () => { a.play('loss'); await wait(11); a.play('win'); }],
+];
+for (const [name, ask, run] of TOUR) { const li = document.createElement('li'), b = document.createElement('button'), p = document.createElement('div'); b.textContent = name; p.textContent = ask; b.onclick = async () => { await start(); run(); }; li.append(b, p); $('tour').append(li); }
+const slide = (box, k, max, v, fn) => { const l = document.createElement('label'), i = document.createElement('input'), o = document.createElement('output'); Object.assign(i, { type: 'range', min: 0, max, step: 0.05 }); i.value = v; const show = () => { o.textContent = i.value; }; i.oninput = () => { show(); fn(+i.value); }; i.oninput.show = show; show(); l.append(k, i, o); box.append(l); return i; };
+for (const k in state) inputs[k] = slide($('state'), k, k === 'hour' ? 23.9 : 1, state[k], (v) => { state[k] = v; a?.setState({ [k]: v }); });
+for (const g of GROUPS) slide($('vol'), g, 1, 1, (v) => { vol[g] = v; a?.setVolume(g, v); });
+for (const n of NAMES) { const b = document.createElement('button'); b.textContent = n; b.onclick = async () => { await start(); a.play(n); }; $('one').append(b); }
+$('go').onclick = start; $('stop').onclick = async () => { await a?.suspend(); $('st').textContent = 'Suspended'; };
+</script></html>

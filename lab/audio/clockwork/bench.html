@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Clockwork: listening bench</title>
+<style>
+:root{--pine:#c79a63;--cream:#e9d9b4;--dark:#3a2417;--brass:#c99a2e;--red:#8a181a}*{box-sizing:border-box}
+body{margin:0;padding:24px 16px 48px;background:#2a1a12;color:var(--dark);font:17px/1.5 "Old Standard TT",Georgia,serif}main{max-width:760px;margin:auto;background:var(--cream);border:10px solid var(--pine);padding:20px}
+h1{margin:0;font-size:30px;line-height:1.15}h2{font-size:19px;margin:26px 0 8px}p{margin:8px 0}button{font:inherit;min-height:44px;padding:6px 14px;margin:0 6px 8px 0;border:2px solid var(--dark);background:var(--pine);color:var(--dark);cursor:pointer}button:hover{background:#d8b07c}button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#go{background:var(--red);color:var(--cream)}label{display:grid;grid-template-columns:90px 1fr 48px;gap:10px;align-items:center;min-height:40px}input{width:100%;accent-color:var(--red)}output{text-align:right;font-variant-numeric:tabular-nums}.top{display:flex;gap:20px;align-items:center}svg{width:84px;flex:none}#now{min-height:1.5em;font-variant-numeric:tabular-nums}
+</style><main><div class="top"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#dc9f52" stroke="#3a2417" stroke-width="4"/><g stroke="#3a2417" stroke-width="4"><path d="M50 8v9M92 50h-9M50 92v-9M8 50h9"/></g><path id="hand" d="M50 56V20" stroke="#8a181a" stroke-width="5" stroke-linecap="round"/></svg><div><h1>Clockwork: listening bench</h1><p>No agent that built this can hear. Please listen, and say what is wrong.</p></div></div>
+<p><button id="go">Start sound</button><button id="stop">Stop</button></p><p id="now"></p><h2>Scenes</h2><div id="scenes"></div><h2>State of the town</h2><div id="state"></div><h2>Volume</h2><div id="vol"></div><h2>Stingers</h2><div id="stingers"></div><h2>Interface</h2><div id="ui"></div></main>
+<script type="module">
+if (!location.search.includes('quiet')) {
+  const { createAudio, SOUNDS } = await import('./index.js'), $ = (i) => document.getElementById(i), ctx = new AudioContext(), a = createAudio(ctx, { phone: matchMedia('(max-width:600px)').matches });
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const BASE = { hour: 10, trust: 0.7, trouble: 0, dodge: 0, crisis: 0, sea: 0.5, rain: 0 }, S = { ...BASE }, sl = {};
+  const slider = (box, k, max, step, v, f) => { const l = document.createElement('label'), i = document.createElement('input'), o = document.createElement('output'); i.type = 'range'; i.max = max; i.step = step; i.value = v; o.value = v; i.oninput = () => { o.value = i.value; f(+i.value); }; l.append(k, i, o); $(box).append(l); return (x) => { i.value = x; o.value = x; }; };
+  const button = (box, name, f) => { const b = document.createElement('button'); b.textContent = name; b.onclick = f; $(box).append(b); };
+  for (const k in S) sl[k] = slider('state', k, k === 'hour' ? 23.9 : 1, k === 'hour' ? 0.1 : 0.05, S[k], (v) => { S[k] = v; a.setState({ [k]: v }); });
+  for (const g of ['master', 'music', 'ambience', 'stingers', 'ui']) slider('vol', g, 1, 0.05, 1, (v) => a.setVolume(g, v));
+  for (const [n, s] of Object.entries({ Day: {}, Dusk: { hour: 20 }, Night: { hour: 1 }, Distrust: { trust: 0.1 }, 'Treasury trouble': { trouble: 1, trust: 0.5 }, 'Law dodged': { dodge: 1 }, Crisis: { crisis: 1, trust: 0.3 }, Rain: { rain: 1 } })) button('scenes', n, () => { Object.assign(S, BASE, s); for (const k in S) sl[k](S[k]); a.setState(S); });
+  for (const n of SOUNDS.stingers) button('stingers', n, () => a.play(n, { n: 3 })); for (const n of SOUNDS.ui) button('ui', n, () => a.play(n));
+  $('go').onclick = () => a.resume(); $('stop').onclick = () => a.suspend(); a.setState(S);
+  const draw = () => { const c = a.clock(), on = ctx.state === 'running'; $('now').textContent = on ? `Bar ${c.form + 1} of 48, ${Math.round(c.bpm)} beats a minute, ${a.stats().voices} notes sounding` : 'Silent.'; if (!still) $('hand').setAttribute('transform', `rotate(${(c.bar * 4 + Math.floor(c.beat)) * 30} 50 50)`); requestAnimationFrame(draw); }; draw();
+}
+</script></html>

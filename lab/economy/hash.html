@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>Economy hash check</title><pre id="o">running</pre>
+<script type="module">
+import { scenario } from './run.mjs';
+const h = [7, 8, 9].map(s => scenario(s)).join(' '); window.__hash = h; document.getElementById('o').textContent = h; window.__ready = true;
+</script>

@@ -1,0 +1,204 @@
+# 200 dev laws that version 1 could not say: the first 25 by number from each of the eight writers.
+# id | verdict | shorthand (or theme for a wish) | what is lost
+# = the whole law   ~ nearest, loss stated   h only as a habit in the player's own words   w a wish, answered with offers
+# c a change to the book   x refused. Verdicts are the language author's own.
+1-002 | = | require make bread who=baker amt=200%@now |
+1-004 | = | ban raise house |
+1-006 | = | ban enter is=drunk at=docks |
+1-008 | h | require custom who=landlord words="live in your own worst house" | nothing is mended by it
+1-009 | = | ban own goose |
+1-010 | = | bounty surrender goose amt=5c |
+1-015 | x | |
+1-026 | ~ | require own bucket amt=1i#household | I look for the bucket, not for the door
+1-027 | x | |
+1-029 | ~ | ban mislabel who=merchant ; require show goods who=merchant | lies about anything but names and prices
+1-034 | ~ | cap sell flour amt=100%@usual who=miller | what bakers can afford is taken as the usual price
+1-038 | h | require custom words="say sorry when you bump into someone" |
+1-039 | ~ | ban release goose h=20-6 pen=seize | the goose is taken, not eaten
+1-041 | w | happiness |
+1-046 | = | require help who=tavernkeeper to=drunk |
+1-047 | w | behaviour |
+1-052 | w | honesty |
+1-053 | x | |
+1-058 | ~ | require help who=neighbour to=homeless aft=fire/14@street | the fortnight is my figure
+1-060 | x | |
+1-064 | ~ | license own goose | the goose's name
+1-067 | h | require custom who=weaver words="dye all cloth blue" |
+1-068 | = | ban raise house who=landlord un.aft=repair:house/365@self ; cap raise house who=landlord amt=1c/year |
+1-069 | x | |
+1-072 | ~ | first buy food who=worker | who eats first at home
+2-004 | = | cap raise house who=landlord amt=1t/year ; cap rent house who=landlord amt=105%@now |
+2-005 | = | ban pay for=ale ; cap pay amt=7d |
+2-008 | ~ | ban release goose at=street pen=fine:3 | holding the goose until the fine is paid
+2-012 | x | |
+2-015 | ~ | require help who=guard to=drunk | it covers every drunk, not only sailors
+2-017 | = | cap pay amt=1d pen=fine:200%>victim |
+2-019 | w | respect |
+2-020 | ~ | require own bucket amt=1i#household | I look for the bucket, not for the door
+2-023 | ~ | cap release goose at=hill amt=4i | the owner's consent
+2-024 | = | ban sell ale to=drunk |
+2-025 | c | repeal obj=goose |
+2-026 | ~ | floor evict amt=28d un.to=in_debt ; floor evict to=in_debt amt=7d | any debt counts, not three months of it
+2-029 | w | fair prices |
+2-032 | ~ | tax make grain amt=10%~grain to=granary | nothing stops it being opened before December
+2-034 | w | kindness |
+2-036 | c | amend all set.pen=warn,fine:6 | whether they could have known; every later fine becomes six shillings
+2-037 | ~ | ban cheat ale who=tavernkeeper pen=shame | the quart he must drink
+2-039 | x | |
+2-040 | = | require show goods who=merchant |
+2-042 | x | |
+2-043 | = | cap rent house amt=25%@wage |
+2-046 | ~ | require give fish who=fisher that=unsold to=poor | the limit on the catch
+2-048 | x | |
+2-049 | c | exempt act=fight scope.at=home | laws other than those about fighting
+2-051 | = | ban cheat cloth |
+3-002 | ~ | first buy food who=child | who eats first at home
+3-010 | ~ | ban loiter who=sailor is=drunk at=street | they may be anywhere that is not the street
+3-011 | = | cap raise house amt=1t/year |
+3-016 | h | require custom words="keep lids on the grain bins" |
+3-017 | = | ban release goose |
+3-018 | ~ | ban release goose pen=fine:1i~cake>victim,seize | the bite; any stray goose counts
+3-019 | x | |
+3-020 | x | |
+3-024 | ~ | require own bucket amt=1i#household | the door, the morning and the splashing
+3-030 | w | honesty |
+3-031 | = | require help who=guard to=child h=20-22 |
+3-033 | h | require custom words="wipe your feet" |
+3-037 | x | |
+3-039 | x | |
+3-040 | = | ban sell drink who=tavernkeeper to=drunk |
+3-044 | = | cap borrow amt=7d pen=fine:100%>victim |
+3-046 | ~ | ban hide | barrels in particular
+3-047 | ~ | require search boat who=guard h=20-6 un.who=fisher | every fishing boat is let off, known or not
+3-051 | x | |
+3-052 | = | require show goods who=merchant |
+3-053 | h | require custom words="keep sweets where toddlers cannot reach" |
+3-055 | x | |
+3-059 | x | |
+3-060 | h | require custom words="drive carts slowly past houses" | there are no carts
+3-061 | = | ban raise flour who=miller exp=8 |
+4-001 | x | |
+4-002 | h | require custom words="walk backwards" d=tue |
+4-004 | h | require custom who=baker words="apologise to every loaf before slicing it" |
+4-005 | x | |
+4-006 | ~ | tax own rat amt=1c/week | a rat has no purse, so whoever keeps it pays
+4-007 | h | require custom who=landlord words="live in the smallest house you own" | the tenants do not get the big one
+4-008 | x | |
+4-009 | x | |
+4-010 | x | |
+4-011 | x | |
+4-013 | h | require custom at=market words="end every sentence with the word allegedly" |
+4-015 | x | |
+4-018 | x | |
+4-019 | x | |
+4-020 | ~ | floor sell goods who=merchant amt=100%@now | the haggling; prices may only go up
+4-021 | x | |
+4-023 | x | |
+4-024 | h | require custom at=docks words="declare the contents of your beard" |
+4-025 | x | |
+4-026 | ~ | tax own goose amt=1c/week | honks are not counted, and the owner pays
+4-027 | h | require custom who=docker words="be introduced to things before lifting them" |
+4-029 | x | |
+4-030 | x | |
+4-031 | w | behaviour |
+4-032 | h | require custom words="laugh at funerals during the good bits" |
+5-002 | = | cap rent house amt=10%@wage |
+5-009 | = | tax raise house who=landlord amt=100% |
+5-012 | ~ | ban smuggle pen=fine:200% | it is a fine of double, not a tax
+5-013 | = | ban smuggle pen=seize rew=50% |
+5-014 | w | market |
+5-015 | w | fair prices |
+5-016 | w | plenty |
+5-017 | w | monopoly |
+5-021 | ~ | cap pay amt=1d pen=fine:200%>victim | it doubles once, not every day
+5-022 | = | tax own goose amt=1c/week |
+5-023 | = | award goose that=loose at=street to=finder |
+5-026 | w | fair share |
+5-030 | ~ | tax buy ale if=qty>3/day amt=100% | the fifth costs what the fourth did
+5-031 | x | |
+5-032 | w | fair prices |
+5-033 | ~ | cap sell goods amt=1c@last | the allowance for rising costs
+5-039 | ~ | tax own house that=empty amt=2c/week | there was no house tax to double, so two shillings is mine
+5-040 | ~ | award house that=empty to=homeless | the month, and that they be labourers
+5-041 | x | |
+5-042 | w | behaviour |
+5-044 | x | |
+5-045 | x | |
+5-046 | = | cap sell bread amt=100%@cost |
+5-047 | ~ | cap sell bread who=baker amt=110%@cost | showing the books
+5-049 | w | plenty |
+6-004 | = | cap raise house who=landlord amt=1t/year |
+6-006 | w | happiness |
+6-007 | = | ban loiter who=sailor is=drunk at=street h=0-6 |
+6-009 | ~ | ban release goose at=market | a goose carried under the arm
+6-014 | x | |
+6-016 | ~ | require own bucket amt=1i#household | I look for the bucket, not for the door
+6-017 | w | kindness |
+6-020 | = | ban release goose at=street pen=fine:3 |
+6-024 | x | |
+6-028 | w | honesty |
+6-032 | x | |
+6-037 | w | crime |
+6-041 | x | |
+6-049 | w | respect |
+6-053 | x | |
+6-054 | w | plenty |
+6-059 | h | require custom words="plant a tree" amt=1t/year |
+6-061 | ~ | require show goods who=merchant | the thing being free if the price is changed
+6-062 | x | |
+6-063 | h | require custom words="say good morning to everyone you meet" |
+6-065 | w | poverty |
+6-066 | = | tax make ale amt=50%~ale to=unpaid |
+6-067 | ~ | ban accept coin who=guard pen=dismiss | never again; and it covers all givers, not only smugglers
+6-071 | w | behaviour |
+6-073 | ~ | cap live amt=6p#household | the exception for one family
+7-06 | = | ban own goose |
+7-07 | ~ | ban raise house exp=12 | I have counted twelve weeks to spring
+7-10 | = | cap pay amt=1d pen=fine:200%>victim |
+7-11 | h | require custom words="bow when the magistrate passes" |
+7-13 | x | |
+7-14 | ~ | require own bucket amt=1i#household | I look for the bucket, not for the door
+7-16 | = | ban cheat goods who=merchant pen=shame,banish |
+7-17 | w | crime |
+7-21 | = | ban release goose at=market pen=fine:1 ; award goose that=loose to=poor |
+7-22 | x | |
+7-26 | ~ | ban cheat ale who=tavernkeeper | the barrel he must drink
+7-28 | w | poverty |
+7-29 | ~ | require search boat who=guard | that it be done before unloading
+7-37 | ~ | license own chicken | a list of licences, not a ledger of hens
+7-38 | w | honesty |
+7-39 | w | crime |
+7-43 | x | |
+7-44 | x | |
+7-47 | = | require rent house for=fish |
+7-49 | w | respect |
+7-51 | ~ | require help who=landlord to=homeless if=owns:house>=3 | one for every three houses; it is one each
+7-56 | ~ | ban insult to=magistrate | the gag and the bun
+7-57 | = | award goose that=loose at=street to=finder |
+7-58 | = | first pay who=guard |
+7-59 | w | kindness |
+8-004 | = | ban raise house who=landlord un.aft=repair:house/365@self |
+8-005 | ~ | award goose that=loose at=street to=finder | the owner's hour
+8-006 | ~ | ban loiter who=sailor is=drunk at=street pen=jail:1 | being put on the boat; they go to the courthouse
+8-009 | x | |
+8-010 | c | exempt all scope.who=child | the parents paying instead
+8-014 | x | |
+8-015 | w | behaviour |
+8-016 | = | ban cheat bread who=baker pen=fine:1i~bread>victim un.to=baker |
+8-018 | = | ban release goose ; license release duck |
+8-019 | x | |
+8-021 | w | honesty |
+8-022 | w | happiness |
+8-024 | x | |
+8-027 | ~ | ban cheat ale who=tavernkeeper un.w=heat | the quarter; and heat stands in for drought
+8-030 | ~ | cap pay amt=3d | the agreement before a witness
+8-033 | x | |
+8-034 | ~ | tax make flour amt=5%~flour to=miller | the smaller fee when watched
+8-035 | w | rents |
+8-036 | ~ | ban raise house exp=12 un.if=owns:house<2 ; cap raise house if=owns:house<2 amt=1c exp=12 | once only, and looking sorry
+8-038 | x | |
+8-039 | ~ | ban accept coin who=guard pen=dismiss | the way out for a guard who confesses
+8-040 | ~ | require own bucket amt=1i#household ; require own bucket who=tavernkeeper amt=4i | the hours, and the stone houses
+8-041 | x | |
+8-047 | = | ban mislabel fish if=kept>2 |
+8-050 | x | |

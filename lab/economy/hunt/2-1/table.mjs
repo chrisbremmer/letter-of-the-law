@@ -1,0 +1,11 @@
+// node lab/economy/hunt/2-1/table.mjs <out.json> [top=12] [ids]   what moved the same way on every seed, and by more than the law that does nothing moved it
+import { readFileSync } from 'node:fs'; import { HUNT } from './laws.mjs';
+const res = JSON.parse(readFileSync(process.argv[2])), top = +process.argv[3] || 12, only = process.argv[4]?.split(','), f = x => Math.round(x * 10) / 10, mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+const diffs = id => { const v = Object.values(res[id]).filter(x => x.on), keys = new Set(v.flatMap(x => [...Object.keys(x.on), ...Object.keys(x.off)])); for (const k of ['over', 'bad', 'hungryWeeks']) keys.delete(k); return [...keys].map(k => { const on = v.map(x => x.on[k] || 0), off = v.map(x => x.off[k] || 0); return { k, on: mean(on), off: mean(off), d: on.map((x, i) => x - off[i]) }; }); };
+const noise = {}; if (res.null) for (const x of diffs('null')) noise[x.k] = Math.max(...x.d.map(Math.abs));
+for (const h of HUNT) { if (!res[h.id] || (only && !only.includes(h.id))) continue; const v = Object.values(res[h.id]), ok = v.filter(x => x.on);
+  console.log(`\n## ${h.id}: ${h.text} [${ok.length}/${v.length} seeds${h.crisis ? ', crisis ' + h.crisis : ''}] over ${v.map(x => (x.on?.over || '-') + '/' + (x.off?.over || '-')).join(' ')} bad ${v.flatMap(x => x.bad || []).slice(0, 3).join(';') || 'none'} log ${v.map(x => x.log)} cpu ${v.map(x => x.cpu)}`);
+  const all = diffs(h.id), key = all.filter(x => (x.d.every(y => y > 0) || x.d.every(y => y < 0)) && Math.abs(mean(x.d)) > 1.2 * (noise[x.k] || 0) && Math.abs(mean(x.d)) > 0.15).map(x => ({ ...x, s: Math.abs(x.on - x.off) / (Math.abs(x.off) + 3) })).sort((a, b) => b.s - a.s).slice(0, top);
+  console.log(key.map(x => `${x.k} ${f(x.off)}>${f(x.on)}`).join(' | ') || 'NOTHING CONSISTENT'); const d = Object.fromEntries(all.map(x => [x.k, x]));
+  console.log('  always:', ['hungry', 'end', 'trust', 'price bread', 'price cake', 'price fish', 'home bread', 'fines', 'tax', 'paid', 'working', 'money'].map(k => d[k] ? `${k} ${f(d[k].off)}>${f(d[k].on)}` : '').join(' | '));
+  for (const [s, x] of Object.entries(res[h.id])) console.log('  ', s, x.crash || `${x.schemes.join('; ')} CAUGHT ${JSON.stringify(x.caught)} hungry ${x.on.hungryWeeks} vs ${x.off.hungryWeeks}`); }

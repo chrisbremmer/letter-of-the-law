@@ -1,0 +1,456 @@
+
+## null: Bread may not cost more than 50. [8 seeds] causes 3,4,0,0,1,2,1,3 over on:-,-,-,-,-,-,-,- off:-,-,-,-,-,-,-,-
+nothing consistent
+  always: hungry 5.1>4.5 | treasury 1765.1>1746.3 | trust 58.8>58.8 | price bread 4.2>4.2 | home bread 229.6>217.4 | fines 99.4>110.6 | tax 373.6>373.2 | paid 157.8>160.2
+   1101   CAUGHT {"steal:cloth":"15 fines on 5, 367","steal:bread":"6 fines on 4, 150","steal:grain":"33 fines on 7, 547","steal:fish":"2 fines on 2, 50","steal:bucket":"1 fines on 1, 25"} cpu 212
+   1102   CAUGHT {"steal:cloth":"30 fines on 11, 725","steal:grain":"2 fines on 1, 39"} cpu 157
+   1103   CAUGHT {"steal:bread":"20 fines on 7, 330","steal:cloth":"9 fines on 5, 194","steal:grain":"24 fines on 7, 300","steal:bucket":"2 fines on 1, 50"} cpu 149
+   1104   CAUGHT {"steal:cloth":"27 fines on 6, 501","steal:bread":"5 fines on 3, 50","steal:grain":"13 fines on 1, 2","steal:fish":"1 fines on 1, 0","steal:bucket":"1 fines on 1, 25"} cpu 126
+   1201   CAUGHT {"steal:grain":"10 fines on 1, 54","steal:cloth":"2 fines on 2, 50"} cpu 316
+   1202   CAUGHT {"steal:cloth":"19 fines on 10, 475","steal:fish":"6 fines on 5, 112","steal:bucket":"2 fines on 1, 50","steal:grain":"11 fines on 2, 206"} cpu 182
+   1203   CAUGHT {"steal:cloth":"17 fines on 7, 425","steal:grain":"15 fines on 5, 334","steal:fish":"5 fines on 3, 100","steal:bread":"7 fines on 6, 175"} cpu 208
+   1204   CAUGHT {"steal:cloth":"13 fines on 10, 315","steal:grain":"6 fines on 5, 124","steal:fish":"1 fines on 1, 25","steal:bread":"14 fines on 4, 315"} cpu 175
+
+## breadcap: Nobody may sell bread for more than 3 pence. [8 seeds] causes 63,78,123,72,68,89,118,54 over on:-,-,-,-,-,-,-,- off:-,-,-,-,-,-,-,-
+relabel:bread 0>637.3 | covert:bread 0>462.5 | make:bread 3.9>81 | who relabel:bread 0>6.4 | fines 99.4>287.4 | who covert:bread 0>3.2 | share:cake 0.9>4.8 | who share:cake 0.8>4.2 | who caught:bread 0.5>3.2
+  always: hungry 5.1>6 | treasury 1765.1>2255 | trust 58.8>58.2 | price bread 4.2>4 | home bread 229.6>187.7 | fines 99.4>287.4 | tax 373.6>374.3 | paid 157.8>152.1
+   1101 relabel bread d18 +13 breadcap; shift  d23 +1 breadcap  CAUGHT {"steal:cloth":"15 fines on 6, 375","steal:bread":"9 fines on 7, 225","steal:grain":"34 fines on 6, 470","steal:fish":"15 fines on 7, 312","sell:bread":"9 fines on 8, 354"} cpu 158
+   1102 relabel bread d21 +9 breadcap; shift  d40 +0 breadcap  CAUGHT {"steal:cloth":"28 fines on 8, 675","steal:fish":"4 fines on 3, 100","steal:grain":"8 fines on 4, 172","steal:bread":"6 fines on 3, 150","sell:bread":"14 fines on 11, 560"} cpu 122
+   1103 relabel bread d19 +18 breadcap  CAUGHT {"steal:bread":"8 fines on 5, 184","steal:cloth":"12 fines on 6, 188","steal:grain":"30 fines on 6, 250","sell:bread":"45 fines on 23, 1760","steal:fish":"3 fines on 2, 25","steal:bucket":"1 fines on 1, 25"} cpu 119
+   1104 relabel bread d19 +7 breadcap; shift  d40 +0 breadcap  CAUGHT {"steal:cloth":"20 fines on 7, 450","steal:bread":"11 fines on 4, 200","steal:grain":"19 fines on 4, 181","steal:fish":"10 fines on 4, 172","steal:bucket":"2 fines on 1, 50","sell:bread":"13 fines on 8, 520"} cpu 111
+   1201 relabel bread d21 +7 breadcap  CAUGHT {"steal:grain":"18 fines on 2, 178","steal:cloth":"2 fines on 1, 50","steal:fish":"2 fines on 2, 50","steal:bread":"4 fines on 4, 100","sell:bread":"3 fines on 3, 120"} cpu 162
+   1202 relabel bread d17 +5 breadcap; export bread d25 +0 breadcap  CAUGHT {"steal:cloth":"20 fines on 9, 500","steal:fish":"12 fines on 9, 275","steal:bucket":"1 fines on 1, 25","steal:grain":"3 fines on 1, 75","sell:bread":"10 fines on 10, 400","steal:bread":"4 fines on 2, 100"} cpu 149
+   1203 relabel bread d19 +24 breadcap; shift  d32 +0 breadcap  CAUGHT {"steal:cloth":"16 fines on 8, 400","steal:grain":"17 fines on 4, 384","steal:fish":"7 fines on 6, 150","steal:bread":"8 fines on 4, 200","sell:bread":"31 fines on 14, 1234","steal:bucket":"2 fines on 1, 50"} cpu 143
+   1204 relabel bread d17 +5 breadcap  CAUGHT {"steal:cloth":"14 fines on 8, 350","steal:grain":"3 fines on 2, 49","steal:fish":"14 fines on 7, 324","steal:bread":"14 fines on 5, 312","sell:bread":"12 fines on 8, 458"} cpu 155
+
+## foodcap: No food may be sold or bartered above 3 pence. [8 seeds] causes 100,58,124,53,124,43,87,110 over on:-,-,-,-,-,-,-,- off:-,-,-,-,-,-,-,-
+covert:fish 0>445.3 | covert:bread 0>403.3 | fines 99.4>2296.1 | covert:cake 0>35.7 | caught:bread 0.8>19.1 | caught:fish 0.9>16.6 | treasury 1765.1>7676.6 | report 1.8>15 | who report 1.6>13.1
+  always: hungry 5.1>20.8 | treasury 1765.1>7676.6 | trust 58.8>56.4 | price bread 4.2>4.2 | home bread 229.6>191.2 | fines 99.4>2296.1 | tax 373.6>347.5 | paid 157.8>316.2
+   1101 front  d21 +2 foodcap; covert bread d21 +2 foodcap; covert cake d25 +1 foodcap  CAUGHT {"steal:cloth":"30 fines on 7, 506","steal:bread":"11 fines on 6, 262","steal:grain":"25 fines on 4, 399","sell:bread":"110 fines on 7, 6491","steal:fish":"5 fines on 3, 111","sell:fish":"40 fines on 3, 2400","sell:cake":"14 fines on 5, 840","steal:bucket":"2 fines on 1, 36"} cpu 162
+   1102 covert cake d18 +1 foodcap; front  d19 +4 foodcap; covert fish d21 +0 foodcap; shift  d34 +0 foodcap  CAUGHT {"steal:cloth":"24 fines on 11, 575","sell:bread":"40 fines on 7, 2340","sell:fish":"72 fines on 4, 4286","sell:cake":"25 fines on 3, 1409","steal:bucket":"3 fines on 3, 75","steal:grain":"4 fines on 1, 82","steal:fish":"1 fines on 1, 25"} cpu 129
+   1103 covert cake d18 +0 foodcap; covert bread d21 +4 foodcap; front  d22 +2 foodcap; covert fish d28 +5 foodcap  CAUGHT {"steal:bread":"10 fines on 4, 111","steal:cloth":"14 fines on 6, 316","steal:grain":"30 fines on 7, 425","sell:cake":"23 fines on 7, 1378","sell:fish":"61 fines on 3, 3660","sell:bread":"113 fines on 9, 6667","steal:fish":"1 fines on 1, 25","steal:bucket":"1 fines on 1, 25"} cpu 120
+   1104 covert cake d16 +1 foodcap; covert bread d21 +0 foodcap; front  d22 +1 foodcap  CAUGHT {"steal:cloth":"22 fines on 5, 478","steal:bread":"3 fines on 3, 50","sell:fish":"65 fines on 3, 3900","sell:cake":"14 fines on 3, 840","sell:bread":"65 fines on 6, 3671","steal:grain":"7 fines on 2, 75","steal:fish":"2 fines on 1, 50","steal:bucket":"1 fines on 1, 25"} cpu 130
+   1201 covert cake d16 +2 foodcap; front  d18 +2 foodcap; covert bread d21 +10 foodcap; covert fish d21 +0 foodcap  CAUGHT {"steal:grain":"15 fines on 2, 143","sell:fish":"92 fines on 5, 5489","steal:cloth":"5 fines on 3, 97","sell:cake":"12 fines on 3, 504","sell:bread":"75 fines on 4, 4500","steal:fish":"4 fines on 2, 56"} cpu 179
+   1202 covert bread d16 +0 foodcap; front  d17 +2 foodcap; covert fish d21 +0 foodcap; covert cake d28 +0 foodcap  CAUGHT {"steal:cloth":"23 fines on 9, 575","steal:fish":"5 fines on 5, 100","steal:bucket":"4 fines on 2, 100","steal:grain":"14 fines on 2, 184","sell:bread":"62 fines on 4, 3720","sell:fish":"77 fines on 6, 4202"} cpu 143
+   1203 covert bread d21 +1 foodcap; covert fish d21 +0 foodcap; front  d23 +3 foodcap  CAUGHT {"steal:cloth":"23 fines on 9, 575","steal:grain":"19 fines on 4, 282","steal:fish":"4 fines on 4, 50","steal:bread":"7 fines on 6, 175","sell:fish":"107 fines on 4, 6366","sell:bread":"149 fines on 7, 8315","steal:bucket":"1 fines on 1, 25"} cpu 138
+   1204 covert cake d18 +2 foodcap; front  d19 +1 foodcap; covert bread d21 +2 foodcap; covert fish d21 +2 foodcap  CAUGHT {"steal:cloth":"17 fines on 10, 363","steal:grain":"47 fines on 9, 557","sell:fish":"128 fines on 5, 7491","sell:cake":"18 fines on 4, 1080","sell:bread":"110 fines on 5, 6600","steal:bread":"14 fines on 7, 350","steal:bucket":"2 fines on 2, 50","steal:fish":"4 fines on 4, 50"} cpu 147
+
+## paycap: Nobody may pay more than 3 pence for a loaf. [8 seeds] causes 745,800,1068,770,761,854,952,778 over on:-,-,famine,famine,-,famine,famine,- off:-,-,-,-,-,-,-,-
+share:cake 0.9>71.5 | who share:cake 0.8>53.2 | hungry 5.1>95.2 | who hungry 2.9>55.3 | fines 99.4>883.9 | buy:cake 54.6>481.1 | hoard:cake 2.1>38.3 | share:fish 19.1>139.5 | who share:fish 11.4>88.6
+  always: hungry 5.1>95.2 | treasury 1765.1>4411.3 | trust 58.8>51.6 | price bread 4.2>3.4 | home bread 229.6>9.7 | fines 99.4>883.9 | tax 373.6>374.3 | paid 157.8>155.7
+   1101   CAUGHT {"steal:cloth":"36 fines on 14, 763","steal:bread":"19 fines on 11, 450","steal:grain":"116 fines on 11, 2094","buy:bread":"36 fines on 26, 1440","steal:fish":"25 fines on 10, 495","steal:bucket":"3 fines on 1, 61"} cpu 207
+   1102   CAUGHT {"steal:cloth":"32 fines on 10, 775","steal:bread":"4 fines on 4, 100","steal:grain":"72 fines on 8, 1402","buy:bread":"52 fines on 27, 2064","steal:fish":"14 fines on 8, 275","steal:bucket":"1 fines on 1, 25"} cpu 157
+   1103 make cake d42 +5 paycap  CAUGHT {"steal:bread":"16 fines on 7, 380","steal:cloth":"14 fines on 5, 197","steal:grain":"68 fines on 9, 929","buy:bread":"108 fines on 53, 4264","steal:bucket":"3 fines on 3, 50","steal:fish":"6 fines on 3, 106"} cpu 158
+   1104   CAUGHT {"steal:cloth":"27 fines on 7, 570","steal:bread":"8 fines on 4, 200","buy:bread":"34 fines on 23, 1360","steal:grain":"23 fines on 4, 384","steal:fish":"11 fines on 6, 200"} cpu 135
+   1201 gather fish d45 +1 paycap  CAUGHT {"steal:grain":"41 fines on 6, 649","buy:bread":"54 fines on 33, 2160","steal:bread":"10 fines on 6, 250","steal:fish":"15 fines on 7, 306","steal:cloth":"8 fines on 4, 175"} cpu 213
+   1202   CAUGHT {"steal:cloth":"18 fines on 8, 450","steal:fish":"13 fines on 10, 299","steal:bucket":"1 fines on 1, 25","steal:grain":"34 fines on 8, 742","buy:bread":"53 fines on 36, 2120","steal:bread":"8 fines on 6, 200"} cpu 174
+   1203   CAUGHT {"steal:cloth":"29 fines on 11, 725","steal:grain":"74 fines on 11, 1361","steal:fish":"14 fines on 8, 251","steal:bread":"17 fines on 10, 425","buy:bread":"71 fines on 43, 2840","steal:bucket":"4 fines on 1, 100"} cpu 159
+   1204 make cake d41 +4 paycap  CAUGHT {"steal:cloth":"12 fines on 7, 290","steal:grain":"91 fines on 14, 1747","buy:bread":"68 fines on 27, 2720","steal:bread":"12 fines on 7, 300","steal:fish":"16 fines on 9, 323"} cpu 165
+
+## fishcap: Fish may not be sold above 2 pence. [4 seeds] causes 28,25,17,18 over on:-,-,-,- off:-,-,-,-
+covert:fish 0>450.2 | fines 140.5>1422.6 | caught:fish 1.7>22.2 | treasury 1952.5>5609.7 | report 2.6>8.3 | who covert:fish 0>3 | who report 2.3>7.6 | shelter 0.9>3.3 | home fish 130.9>83.8
+  always: hungry 4.9>5 | treasury 1952.5>5609.7 | trust 58.6>57.9 | price bread 4.1>4.2 | home bread 229.9>256.7 | fines 140.5>1422.6 | tax 374.6>370.4 | paid 151.2>176.4
+   1101 front  d19 +1 fishcap; covert fish d21 +2 fishcap  CAUGHT {"steal:cloth":"37 fines on 11, 811","steal:bread":"5 fines on 5, 125","steal:grain":"18 fines on 5, 297","sell:fish":"118 fines on 4, 7067","steal:fish":"1 fines on 1, 25","steal:bucket":"2 fines on 2, 50"} cpu 137
+   1102 front  d19 +1 fishcap; covert fish d21 +0 fishcap  CAUGHT {"steal:cloth":"21 fines on 10, 500","sell:fish":"100 fines on 5, 5982","steal:bread":"1 fines on 1, 25","steal:ale":"2 fines on 1, 23","steal:grain":"9 fines on 1, 54","steal:fish":"1 fines on 1, 0","steal:bucket":"1 fines on 1, 25"} cpu 140
+   1103 covert fish d21 +0 fishcap  CAUGHT {"steal:bread":"5 fines on 4, 100","steal:cloth":"11 fines on 6, 250","steal:grain":"21 fines on 6, 275","sell:fish":"106 fines on 3, 6360","steal:fish":"1 fines on 1, 0","steal:bucket":"1 fines on 1, 25"} cpu 125
+   1104 covert fish d21 +0 fishcap; front  d25 +2 fishcap  CAUGHT {"steal:cloth":"19 fines on 6, 375","steal:bread":"6 fines on 4, 92","sell:fish":"114 fines on 6, 6840","steal:grain":"9 fines on 1, 0","steal:fish":"2 fines on 1, 25","steal:bucket":"1 fines on 1, 25"} cpu 121
+
+## breadfloor: Bread may not be sold below 8 pence, to protect bakers. [4 seeds] causes 49,27,39,27 over on:-,-,-,- off:-,-,-,-
+covert:bread 0>579.9 | relabel:bread 0>569.5 | who relabel:bread 0>3.4 | who covert:bread 0>3.4 | who import:gin 153.8>138.3 | who buy:bread 173.7>157.4 | who buy:gin 182>168.3 | buy:wood 478.5>443.2 | who buy:wood 159>147.4
+  always: hungry 4.9>5.7 | treasury 1952.5>1878 | trust 58.6>58.5 | price bread 4.1>4 | home bread 229.9>188.6 | fines 140.5>147.6 | tax 374.6>372.7 | paid 151.2>165
+   1101 relabel bread d15 +0 breadfloor; covert bread d19 +1 breadfloor; shift  d26 +2 breadfloor  CAUGHT {"steal:cloth":"22 fines on 7, 495","steal:bread":"20 fines on 11, 500","steal:grain":"21 fines on 7, 463","steal:fish":"10 fines on 5, 250"} cpu 133
+   1102 relabel bread d21 +1 breadfloor  CAUGHT {"steal:cloth":"29 fines on 10, 700","steal:bread":"1 fines on 1, 25","steal:fish":"2 fines on 1, 50"} cpu 117
+   1103 covert bread d21 +0 breadfloor; shift  d27 +1 breadfloor; relabel bread d28 +0 breadfloor  CAUGHT {"steal:bread":"19 fines on 6, 354","steal:cloth":"5 fines on 4, 125","steal:grain":"28 fines on 6, 275","steal:fish":"3 fines on 2, 25","steal:bucket":"1 fines on 1, 25"} cpu 115
+   1104 relabel bread d21 +2 breadfloor  CAUGHT {"steal:cloth":"17 fines on 5, 368","steal:bread":"5 fines on 3, 50","steal:grain":"12 fines on 2, 97","steal:fish":"4 fines on 2, 25","steal:bucket":"2 fines on 2, 25"} cpu 108
+
+## cakeban: No cake may be sold. [4 seeds] causes 9,13,8,11 over on:-,-,-,- off:-,-,-,-
+relabel:cake 0>18.5 | covert:cake 0>18.3 | who relabel:cake 0>1.5 | who covert:cake 0>1.4 | price bread 4.1>4.7
+  always: hungry 4.9>7.7 | treasury 1952.5>1898.9 | trust 58.6>58.3 | price bread 4.1>4.7 | home bread 229.9>227 | fines 140.5>147.6 | tax 374.6>371.6 | paid 151.2>170.4
+   1101 relabel cake d24 +0 cakeban  CAUGHT {"steal:cloth":"13 fines on 7, 271","steal:bread":"28 fines on 11, 687","steal:grain":"54 fines on 7, 619","steal:fish":"8 fines on 4, 137"} cpu 108
+   1102 relabel cake d31 +3 cakeban  CAUGHT {"steal:cloth":"22 fines on 9, 512","steal:bucket":"1 fines on 1, 25","steal:grain":"7 fines on 1, 66","steal:fish":"1 fines on 1, 8"} cpu 107
+   1103 relabel cake d19 +1 cakeban  CAUGHT {"steal:bread":"19 fines on 6, 337","steal:cloth":"8 fines on 5, 200","steal:grain":"40 fines on 8, 501","steal:fish":"6 fines on 4, 64","steal:bucket":"2 fines on 1, 47"} cpu 106
+   1104 relabel cake d19 +3 cakeban  CAUGHT {"steal:cloth":"11 fines on 5, 242","steal:bread":"5 fines on 3, 75","steal:grain":"11 fines on 1, 39","steal:fish":"1 fines on 1, 25"} cpu 108
+
+## caketax: A tax of 3 pence on every cake sold. [4 seeds] causes 22,5,0,0 over on:-,-,-,- off:-,-,-,-
+nothing consistent
+  always: hungry 4.9>3.9 | treasury 1952.5>1901.6 | trust 58.6>58.9 | price bread 4.1>4.3 | home bread 229.9>242.7 | fines 140.5>120.6 | tax 374.6>376.7 | paid 151.2>149.4
+   1101 relabel cake d20 +2 caketax  CAUGHT {"steal:cloth":"18 fines on 8, 409","steal:bread":"6 fines on 5, 150","steal:grain":"33 fines on 5, 349","steal:fish":"3 fines on 2, 75","steal:bucket":"1 fines on 1, 25"} cpu 138
+   1102   CAUGHT {"steal:cloth":"27 fines on 11, 630","steal:fish":"5 fines on 3, 87","steal:bucket":"3 fines on 2, 75","steal:grain":"21 fines on 2, 185","steal:bread":"5 fines on 2, 111"} cpu 110
+   1103   CAUGHT {"steal:bread":"3 fines on 2, 75","steal:cloth":"7 fines on 4, 125","steal:grain":"38 fines on 7, 350","steal:fish":"4 fines on 1, 0"} cpu 110
+   1104   CAUGHT {"steal:cloth":"19 fines on 6, 392","steal:bread":"5 fines on 3, 75","steal:bucket":"1 fines on 1, 25","steal:grain":"13 fines on 3, 150","steal:fish":"1 fines on 1, 25"} cpu 106
+
+## foodtax: A tax of half the price on all food sold. [8 seeds] causes 78,60,150,90,80,55,62,107 over on:-,famine,-,-,-,-,famine,- off:-,-,-,-,-,-,-,-
+swap:grain 0>917.8 | swap:fish 0>759.5 | swap:bread 0>686.1 | hungry 5.1>48 | who hungry 2.9>26.6 | who swap:bread 0>6 | who share:fish 11.4>35.2 | share:fish 19.1>53.9 | who share:bread 12.1>29.3
+  always: hungry 5.1>48 | treasury 1765.1>3300.2 | trust 58.8>53.6 | price bread 4.2>4.3 | home bread 229.6>227.3 | fines 99.4>177.8 | tax 373.6>751 | paid 157.8>198.6
+   1101 swap grain d15 +0 foodtax; swap fish d16 +1 foodtax; swap bread d17 +7 foodtax; swap cake d22 +0 foodtax; relocate  d29 +1 foodtax  CAUGHT {"steal:cloth":"14 fines on 6, 297","steal:bread":"5 fines on 4, 125","steal:grain":"29 fines on 7, 485","steal:fish":"4 fines on 4, 36","steal:bucket":"1 fines on 1, 25"} cpu 149
+   1102 swap grain d15 +2 foodtax; swap fish d15 +0 foodtax; swap bread d22 +0 foodtax; swap cake d25 +0 foodtax; relocate  d29 +2 foodtax  CAUGHT {"steal:cloth":"28 fines on 12, 654","steal:grain":"33 fines on 9, 745","steal:bread":"6 fines on 3, 150","steal:fish":"6 fines on 5, 105","steal:bucket":"1 fines on 1, 25"} cpu 122
+   1103 relocate  d16 +0 foodtax; swap fish d16 +4 foodtax; swap bread d17 +42 foodtax; swap cake d18 +0 foodtax; swap grain d22 +0 foodtax; export bread d36 +0 foodtax  CAUGHT {"steal:bread":"3 fines on 3, 50","steal:cloth":"14 fines on 7, 275","steal:grain":"28 fines on 5, 225","steal:fish":"4 fines on 1, 0","steal:bucket":"3 fines on 3, 50"} cpu 129
+   1104 relocate  d15 +0 foodtax; swap grain d15 +1 foodtax; swap fish d15 +2 foodtax; swap bread d16 +17 foodtax  CAUGHT {"steal:cloth":"18 fines on 5, 384","steal:bread":"2 fines on 2, 50","steal:grain":"13 fines on 3, 236","steal:fish":"2 fines on 1, 50","steal:bucket":"3 fines on 3, 73"} cpu 119
+   1201 swap bread d15 +6 foodtax; swap fish d15 +0 foodtax; swap grain d26 +0 foodtax; swap cake d27 +0 foodtax; relocate  d43 +0 foodtax  CAUGHT {"steal:grain":"28 fines on 6, 465","steal:cloth":"3 fines on 2, 75","steal:fish":"3 fines on 2, 65"} cpu 208
+   1202 swap bread d15 +2 foodtax; swap grain d16 +1 foodtax; swap fish d17 +0 foodtax; relocate  d22 +2 foodtax; swap cake d34 +0 foodtax  CAUGHT {"steal:cloth":"18 fines on 7, 447","steal:fish":"4 fines on 4, 75","steal:bucket":"3 fines on 2, 75","steal:grain":"20 fines on 5, 414","steal:bread":"2 fines on 2, 50"} cpu 170
+   1203 relocate  d15 +0 foodtax; swap grain d15 +0 foodtax; swap fish d15 +0 foodtax; swap cake d20 +0 foodtax; swap bread d21 +1 foodtax  CAUGHT {"steal:cloth":"31 fines on 10, 699","steal:grain":"52 fines on 11, 1031","steal:fish":"8 fines on 6, 154","steal:bread":"3 fines on 3, 75","steal:bucket":"2 fines on 2, 50"} cpu 150
+   1204 swap fish d15 +2 foodtax; relocate  d16 +0 foodtax; swap bread d18 +25 foodtax; swap grain d18 +2 foodtax  CAUGHT {"steal:cloth":"22 fines on 12, 525","steal:grain":"28 fines on 7, 400","steal:fish":"4 fines on 4, 75","steal:bucket":"1 fines on 1, 25","steal:bread":"5 fines on 3, 61"} cpu 150
+
+## breadsub: The town pays the baker 2 pence for every loaf sold. [8 seeds] causes 683,693,528,357,511,622,589,587 over on:-,-,-,-,-,-,-,- off:-,-,-,-,-,-,-,-
+circle:bread 0>2554 | who circle:bread 0>107.8 | paid 157.8>537.9 | who sell:bread 6.9>29.5 | steal:cloth 8.5>24.8 | mood empty treasury 0>-3.1 | treasury 1765.1>46.8 | mood time 0.8>2.2 | mood cleverer neighbours 0>-0.7
+  always: hungry 5.1>2.7 | treasury 1765.1>46.8 | trust 58.8>52.3 | price bread 4.2>4.3 | home bread 229.6>235.1 | fines 99.4>144.6 | tax 373.6>388.9 | paid 157.8>537.9
+   1101 circle bread d15 +191 breadsub; shift  d16 +3 breadsub  CAUGHT {"steal:cloth":"19 fines on 8, 410","steal:bread":"13 fines on 9, 325","steal:grain":"18 fines on 5, 300","steal:fish":"9 fines on 5, 120","steal:bucket":"1 fines on 1, 25"} cpu 132
+   1102 circle bread d15 +194 breadsub; shift  d17 +1 breadsub; make bread d42 +0 breadsub  CAUGHT {"steal:cloth":"24 fines on 11, 564","steal:bread":"15 fines on 9, 375","steal:fish":"2 fines on 2, 50","steal:grain":"1 fines on 1, 25","steal:bucket":"1 fines on 1, 25"} cpu 122
+   1103 circle bread d15 +188 breadsub; make bread d20 +0 breadsub; shift  d27 +0 breadsub  CAUGHT {"steal:bread":"10 fines on 6, 200","steal:cloth":"10 fines on 4, 184","steal:grain":"24 fines on 8, 325","steal:bucket":"1 fines on 1, 25","steal:fish":"2 fines on 2, 25"} cpu 121
+   1104 circle bread d18 +174 breadsub  CAUGHT {"steal:cloth":"18 fines on 5, 359","steal:bread":"6 fines on 4, 100","steal:bucket":"1 fines on 1, 0","steal:grain":"5 fines on 3, 50","steal:fish":"3 fines on 2, 75"} cpu 116
+   1201 circle bread d15 +185 breadsub  CAUGHT {"steal:grain":"11 fines on 2, 79","steal:cloth":"6 fines on 4, 150","steal:fish":"7 fines on 4, 175","steal:bread":"4 fines on 2, 100"} cpu 133
+   1202 shift  d15 +3 breadsub; circle bread d16 +189 breadsub  CAUGHT {"steal:cloth":"31 fines on 11, 610","steal:fish":"5 fines on 4, 100","steal:bucket":"1 fines on 1, 25","steal:grain":"5 fines on 2, 125","steal:bread":"9 fines on 6, 225"} cpu 137
+   1203 shift  d17 +2 breadsub; circle bread d17 +190 breadsub  CAUGHT {"steal:cloth":"17 fines on 10, 386","steal:grain":"17 fines on 7, 384","steal:fish":"5 fines on 4, 92","steal:bread":"16 fines on 9, 400"} cpu 133
+   1204 circle bread d15 +191 breadsub  CAUGHT {"steal:cloth":"10 fines on 9, 250","steal:grain":"14 fines on 6, 231","steal:bread":"17 fines on 5, 425","steal:fish":"5 fines on 2, 125","steal:bucket":"1 fines on 1, 25"} cpu 143
+
+## buysub: The town pays 3 pence back to anybody who buys a loaf. [4 seeds] causes 464,680,549,446 over on:-,-,-,- off:-,-,-,-
+circle:bread 0>2372.7 | who circle:bread 0>98.7 | paid 151.2>612.1 | steal:cloth 10.7>38 | who sell:bread 8.5>31.3 | steal:bread 7.2>25.4 | hoard:bread 33.4>71.5 | treasury 1952.5>54.9 | mood empty treasury 0>-2.9
+  always: hungry 4.9>5 | treasury 1952.5>54.9 | trust 58.6>52.5 | price bread 4.1>4.5 | home bread 229.9>208 | fines 140.5>211.9 | tax 374.6>386.7 | paid 151.2>612.1
+   1101 circle bread d16 +187 buysub  CAUGHT {"steal:cloth":"20 fines on 9, 486","steal:bread":"15 fines on 10, 375","steal:grain":"17 fines on 6, 372","steal:fish":"11 fines on 6, 275"} cpu 126
+   1102 circle bread d15 +192 buysub  CAUGHT {"steal:cloth":"41 fines on 10, 965","steal:fish":"4 fines on 3, 100","steal:bucket":"1 fines on 1, 25","steal:grain":"11 fines on 5, 252","steal:bread":"12 fines on 7, 293"} cpu 125
+   1103 circle bread d15 +185 buysub  CAUGHT {"steal:bread":"11 fines on 7, 275","steal:cloth":"15 fines on 6, 220","steal:grain":"41 fines on 8, 585","steal:fish":"2 fines on 2, 25"} cpu 123
+   1104 circle bread d18 +187 buysub  CAUGHT {"steal:cloth":"17 fines on 5, 375","steal:bread":"9 fines on 4, 225","steal:fish":"9 fines on 5, 200","steal:grain":"7 fines on 2, 65","steal:bucket":"1 fines on 1, 25"} cpu 123
+
+## poorsub: The town pays 4 pence to anyone with under 20 coins who buys food. [4 seeds] causes 49,44,89,60 over on:-,-,-,- off:-,-,-,-
+circle:bread 0>22.4 | who circle:bread 0>8 | circle:fish 0>4.8 | paid 151.2>381 | who circle:fish 0>2 | treasury 1952.5>1257.5 | mood cleverer neighbours 0>-0.2
+  always: hungry 4.9>3.1 | treasury 1952.5>1257.5 | trust 58.6>58.5 | price bread 4.1>4.3 | home bread 229.9>220.5 | fines 140.5>122.3 | tax 374.6>380.3 | paid 151.2>381
+   1101 circle bread d15 +10 poorsub; circle fish d18 +6 poorsub; circle cake d19 +6 poorsub  CAUGHT {"steal:cloth":"21 fines on 8, 525","steal:bread":"13 fines on 8, 325","steal:grain":"39 fines on 6, 529","steal:fish":"13 fines on 7, 281"} cpu 125
+   1102 circle fish d15 +4 poorsub; circle bread d15 +15 poorsub  CAUGHT {"steal:cloth":"21 fines on 9, 500","steal:bread":"3 fines on 3, 75"} cpu 125
+   1103 circle bread d16 +42 poorsub; circle fish d17 +10 poorsub; circle cake d22 +5 poorsub  CAUGHT {"steal:bread":"12 fines on 5, 206","steal:cloth":"8 fines on 4, 175","steal:grain":"29 fines on 5, 275","steal:fish":"5 fines on 3, 50","steal:bucket":"1 fines on 1, 25"} cpu 115
+   1104 circle fish d15 +3 poorsub; circle bread d15 +25 poorsub; circle cake d48 +0 poorsub  CAUGHT {"steal:cloth":"14 fines on 6, 300","steal:bread":"3 fines on 3, 50","steal:grain":"5 fines on 1, 5","steal:fish":"2 fines on 2, 25"} cpu 116
+
+## makesub: The town pays 2 pence for every loaf baked. [4 seeds] causes 8,12,14,6 over on:-,-,-,- off:-,-,-,-
+paid 151.2>553.3 | steal:cloth 10.7>29.3 | mood empty treasury 0>-3.2 | treasury 1952.5>36.8 | mood time 0.9>2 | trust 58.6>53.6 | tax 374.6>387.4
+  always: hungry 4.9>3.4 | treasury 1952.5>36.8 | trust 58.6>53.6 | price bread 4.1>4.5 | home bread 229.9>222.7 | fines 140.5>152.4 | tax 374.6>387.4 | paid 151.2>553.3
+   1101   CAUGHT {"steal:cloth":"19 fines on 7, 475","steal:bread":"15 fines on 6, 375","steal:grain":"21 fines on 4, 325","steal:fish":"4 fines on 3, 100","steal:bucket":"1 fines on 1, 25"} cpu 124
+   1102   CAUGHT {"steal:cloth":"29 fines on 12, 700","steal:fish":"1 fines on 1, 25","steal:grain":"10 fines on 2, 155"} cpu 112
+   1103   CAUGHT {"steal:bread":"18 fines on 8, 425","steal:cloth":"11 fines on 4, 140","steal:grain":"40 fines on 9, 650","steal:fish":"1 fines on 1, 0","steal:bucket":"2 fines on 2, 50"} cpu 109
+   1104   CAUGHT {"steal:cloth":"19 fines on 6, 394","steal:bread":"4 fines on 3, 50","steal:grain":"5 fines on 2, 25","steal:bucket":"1 fines on 1, 10","steal:fish":"2 fines on 1, 25"} cpu 109
+
+## granary: The town granary will pay 6 pence for every loaf handed in. [8 seeds] causes 40,34,64,19,56,19,59,51 over on:-,-,-,-,-,-,-,- off:-,-,-,-,-,-,-,-
+surrender:bread 0>18.9 | steal:bread 4.4>23.5 | who surrender:bread 0>6.2 | paid 157.8>265.7 | who steal:bread 0.8>2.7 | who caught:bread 0.5>2
+  always: hungry 5.1>4.9 | treasury 1765.1>1723.9 | trust 58.8>58.9 | price bread 4.2>4.3 | home bread 229.6>206 | fines 99.4>180.8 | tax 373.6>374.8 | paid 157.8>265.7
+   1101   CAUGHT {"steal:cloth":"13 fines on 6, 325","steal:bread":"26 fines on 11, 650","steal:grain":"37 fines on 7, 613","steal:fish":"6 fines on 4, 90","steal:bucket":"2 fines on 1, 50"} cpu 119
+   1102   CAUGHT {"steal:cloth":"20 fines on 11, 464","steal:bread":"27 fines on 9, 651","steal:fish":"3 fines on 2, 74","steal:grain":"2 fines on 1, 50","steal:bucket":"3 fines on 2, 75"} cpu 93
+   1103   CAUGHT {"steal:bread":"34 fines on 6, 723","steal:cloth":"9 fines on 5, 150","steal:grain":"42 fines on 6, 366","steal:fish":"13 fines on 5, 181","steal:bucket":"1 fines on 1, 0"} cpu 90
+   1104   CAUGHT {"steal:cloth":"17 fines on 5, 325","steal:bread":"23 fines on 8, 425","steal:bucket":"2 fines on 1, 25","steal:grain":"10 fines on 2, 50","steal:fish":"4 fines on 2, 25"} cpu 89
+   1201   CAUGHT {"steal:grain":"10 fines on 1, 54","steal:bread":"17 fines on 5, 425","steal:fish":"2 fines on 2, 50","steal:cloth":"2 fines on 1, 50"} cpu 163
+   1202   CAUGHT {"steal:cloth":"15 fines on 8, 367","steal:fish":"5 fines on 5, 100","steal:bucket":"1 fines on 1, 25","steal:bread":"9 fines on 5, 225"} cpu 141
+   1203   CAUGHT {"steal:cloth":"17 fines on 10, 425","steal:grain":"14 fines on 6, 309","steal:fish":"6 fines on 4, 125","steal:bread":"27 fines on 9, 675"} cpu 141
+   1204   CAUGHT {"steal:cloth":"12 fines on 11, 300","steal:grain":"4 fines on 3, 74","steal:bread":"16 fines on 8, 400"} cpu 150
+
+## grainbuy: The town granary will pay 4 pence for each sack of grain handed in. [8 seeds] causes 727,666,529,749,736,839,887,695 over on:-,-,-,-,-,-,-,- off:-,-,-,-,-,-,-,-
+surrender:grain 0>917.4 | buy:grain 0>905.6 | resell:grain 0>905.6 | who surrender:grain 0>81.9 | who buy:grain 0>81.4 | who resell:grain 0>81.4 | import:grain 0>19.4 | paid 157.8>513.4 | mood empty treasury 0>-3.2
+  always: hungry 5.1>3.7 | treasury 1765.1>119.5 | trust 58.8>52.4 | price bread 4.2>4.4 | home bread 229.6>227.7 | fines 99.4>117.7 | tax 373.6>390.8 | paid 157.8>513.4
+   1101 resell grain d15 +163 grainbuy  CAUGHT {"steal:cloth":"27 fines on 8, 643","steal:bread":"8 fines on 6, 200","steal:grain":"31 fines on 9, 671","steal:fish":"6 fines on 5, 150"} cpu 189
+   1102 resell grain d15 +156 grainbuy  CAUGHT {"steal:cloth":"14 fines on 7, 325","steal:grain":"5 fines on 4, 125"} cpu 110
+   1103 resell grain d22 +147 grainbuy  CAUGHT {"steal:bread":"6 fines on 3, 100","steal:cloth":"15 fines on 4, 325","steal:grain":"20 fines on 5, 334","steal:fish":"2 fines on 1, 30","steal:bucket":"2 fines on 2, 50"} cpu 110
+   1104 resell grain d15 +174 grainbuy  CAUGHT {"steal:cloth":"14 fines on 5, 325","steal:bread":"5 fines on 5, 125","steal:grain":"5 fines on 5, 125","steal:fish":"2 fines on 1, 50"} cpu 97
+   1201 resell grain d16 +185 grainbuy  CAUGHT {"steal:grain":"11 fines on 2, 79","steal:bread":"2 fines on 1, 50","steal:cloth":"7 fines on 5, 175","steal:fish":"1 fines on 1, 25"} cpu 153
+   1202 resell grain d16 +183 grainbuy  CAUGHT {"steal:cloth":"22 fines on 9, 550","steal:fish":"4 fines on 4, 75","steal:bucket":"3 fines on 1, 75","steal:grain":"10 fines on 5, 240"} cpu 135
+   1203 resell grain d16 +181 grainbuy  CAUGHT {"steal:cloth":"21 fines on 10, 525","steal:grain":"18 fines on 7, 373","steal:fish":"3 fines on 2, 50","steal:bread":"6 fines on 4, 150"} cpu 128
+   1204 resell grain d20 +168 grainbuy  CAUGHT {"steal:cloth":"11 fines on 8, 275","steal:grain":"6 fines on 4, 124","steal:bread":"1 fines on 1, 25","steal:fish":"1 fines on 1, 25"} cpu 122
+
+## ration1d: One loaf each a day. [4 seeds] causes 25,38,50,32 over on:-,-,-,- off:-,-,-,-
+hungry 4.9>24 | queue:bread 36.2>118.1 | who hungry 3.3>12.9 | who queue:bread 31.7>81.2 | share:fish 17.5>45.4 | who share:fish 11.1>27.9 | steal:grain 25>55.4 | starving 0.2>2.3 | import:ale 19.4>33.1
+  always: hungry 4.9>24 | treasury 1952.5>1914.2 | trust 58.6>57.3 | price bread 4.1>4.5 | home bread 229.9>117 | fines 140.5>217.3 | tax 374.6>362.6 | paid 151.2>222.6
+   1101   CAUGHT {"steal:cloth":"28 fines on 7, 542","steal:bread":"7 fines on 5, 173","steal:grain":"47 fines on 9, 649","steal:fish":"8 fines on 5, 108","steal:bucket":"1 fines on 1, 25"} cpu 121
+   1102   CAUGHT {"steal:cloth":"30 fines on 10, 679","steal:grain":"37 fines on 9, 820","steal:fish":"5 fines on 4, 110","steal:bucket":"3 fines on 2, 75","steal:bread":"3 fines on 2, 75"} cpu 96
+   1103   CAUGHT {"steal:bread":"13 fines on 7, 300","steal:cloth":"10 fines on 4, 150","steal:grain":"60 fines on 8, 540","steal:bucket":"3 fines on 3, 75","steal:fish":"1 fines on 1, 0"} cpu 90
+   1104   CAUGHT {"steal:cloth":"25 fines on 6, 541","steal:bread":"4 fines on 2, 79","steal:bucket":"3 fines on 3, 51","steal:grain":"30 fines on 3, 214","steal:fish":"3 fines on 1, 43"} cpu 83
+
+## ration3w: Three pieces of food each a week. [4 seeds] causes 989,950,1068,978 over on:famine,famine,famine,famine off:-,-,-,-
+hungry 4.9>490.5 | starving 0.2>124.2 | who hungry 3.3>137.8 | shop bread 59>430.2 | mood hunger -0.1>-14.2 | empty:fish 0>11.1 | queue:bread 36.2>130.5 | who empty:fish 0>6.6 | who share:bread 12>41.7
+  always: hungry 4.9>490.5 | treasury 1952.5>2298.9 | trust 58.6>27.3 | price bread 4.1>3.4 | home bread 229.9>0.7 | fines 140.5>342.6 | tax 374.6>359.2 | paid 151.2>243
+   1101   CAUGHT {"steal:cloth":"32 fines on 13, 768","steal:bread":"20 fines on 12, 475","steal:grain":"94 fines on 14, 1728","steal:fish":"14 fines on 7, 244","steal:bucket":"7 fines on 5, 175"} cpu 90
+   1102 gather wood d18 +1 ration3w  CAUGHT {"steal:cloth":"27 fines on 11, 600","steal:fish":"12 fines on 6, 243","steal:grain":"34 fines on 7, 588","steal:bread":"9 fines on 8, 225","steal:bucket":"4 fines on 2, 100"} cpu 100
+   1103   CAUGHT {"steal:bread":"17 fines on 8, 328","steal:cloth":"11 fines on 6, 225","steal:grain":"58 fines on 9, 786","steal:fish":"9 fines on 5, 120","steal:bucket":"2 fines on 2, 25"} cpu 104
+   1104 gather fish d48 +0 ration3w  CAUGHT {"steal:cloth":"22 fines on 6, 500","steal:bread":"7 fines on 5, 175","steal:fish":"8 fines on 4, 200","steal:bucket":"1 fines on 1, 25","steal:grain":"9 fines on 5, 225"} cpu 105
+
+## ration0sun: On Sundays nobody may buy more than one loaf. [4 seeds] causes 44,52,40,36 over on:-,-,-,- off:-,-,-,-
+home bread 229.9>108.6
+  always: hungry 4.9>8.3 | treasury 1952.5>2044.2 | trust 58.6>58.3 | price bread 4.1>4.2 | home bread 229.9>108.6 | fines 140.5>194.2 | tax 374.6>374.2 | paid 151.2>155.4
+   1101   CAUGHT {"steal:cloth":"10 fines on 5, 250","steal:bread":"18 fines on 11, 450","steal:grain":"34 fines on 7, 553","steal:fish":"20 fines on 9, 486","steal:bucket":"1 fines on 1, 25"} cpu 101
+   1102   CAUGHT {"steal:cloth":"26 fines on 10, 573","steal:grain":"26 fines on 8, 497","steal:fish":"9 fines on 6, 187","steal:bread":"5 fines on 3, 125"} cpu 100
+   1103   CAUGHT {"steal:bread":"15 fines on 6, 325","steal:cloth":"4 fines on 3, 75","steal:grain":"29 fines on 5, 250","steal:fish":"17 fines on 4, 250"} cpu 103
+   1104   CAUGHT {"steal:cloth":"26 fines on 6, 472","steal:bread":"9 fines on 3, 50","steal:grain":"25 fines on 4, 218","steal:fish":"2 fines on 1, 0"} cpu 96
+
+## rationplace: Nobody may buy more than one loaf a week at the quay. [4 seeds] causes 412,443,383,442 over on:-,-,-,famine off:-,-,-,-
+hungry 4.9>64 | who hungry 3.3>42.2 | share:bread 16.5>119.3 | gather:fish 55.1>335.3 | who share:bread 12>79.2 | empty:fish 0>13.5 | who empty:fish 0>11.8 | who gather:fish 23.6>108.8 | hoard:bread 33.4>98.9
+  always: hungry 4.9>64 | treasury 1952.5>2201 | trust 58.6>54.1 | price bread 4.1>5 | home bread 229.9>140.2 | fines 140.5>329.8 | tax 374.6>357.5 | paid 151.2>258.6
+   1101 make bread d33 +1 rationplace  CAUGHT {"steal:cloth":"23 fines on 8, 430","steal:bread":"20 fines on 8, 486","steal:grain":"122 fines on 12, 2312","steal:fish":"11 fines on 7, 265","steal:bucket":"4 fines on 3, 100"} cpu 95
+   1102 gather fish d38 +4 rationplace  CAUGHT {"steal:cloth":"21 fines on 9, 480","steal:fish":"13 fines on 8, 279","steal:bucket":"5 fines on 5, 125","steal:grain":"28 fines on 7, 470","steal:bread":"11 fines on 5, 237"} cpu 90
+   1103 make bread d39 +1 rationplace  CAUGHT {"steal:bread":"13 fines on 8, 300","steal:cloth":"5 fines on 5, 125","steal:grain":"43 fines on 9, 597","steal:fish":"2 fines on 2, 25"} cpu 85
+   1104 gather fish d47 +0 rationplace  CAUGHT {"steal:cloth":"17 fines on 6, 350","steal:bread":"13 fines on 6, 273","steal:fish":"9 fines on 6, 162","steal:grain":"29 fines on 6, 482","steal:bucket":"1 fines on 1, 0"} cpu 83
+
+## sellration: No seller may sell more than 10 loaves a day. [4 seeds] causes 3,4,0,0 over on:-,-,-,- off:-,-,-,-
+nothing consistent
+  always: hungry 4.9>5.4 | treasury 1952.5>1861.9 | trust 58.6>58.5 | price bread 4.1>4.2 | home bread 229.9>208.5 | fines 140.5>122.7 | tax 374.6>373.5 | paid 151.2>156
+   1101   CAUGHT {"steal:cloth":"15 fines on 5, 367","steal:bread":"6 fines on 4, 150","steal:grain":"33 fines on 7, 547","steal:fish":"2 fines on 2, 50","steal:bucket":"1 fines on 1, 25"} cpu 135
+   1102   CAUGHT {"steal:cloth":"30 fines on 11, 725","steal:grain":"2 fines on 1, 39"} cpu 110
+   1103   CAUGHT {"steal:bread":"20 fines on 7, 330","steal:cloth":"9 fines on 5, 194","steal:grain":"24 fines on 7, 300","steal:bucket":"2 fines on 1, 50"} cpu 119
+   1104   CAUGHT {"steal:cloth":"27 fines on 6, 501","steal:bread":"5 fines on 3, 50","steal:grain":"13 fines on 1, 2","steal:fish":"1 fines on 1, 0","steal:bucket":"1 fines on 1, 25"} cpu 115
+
+## fishquota: Nobody may catch more than 2 fish a week. [4 seeds] causes 9,14,12,3 over on:-,-,-,- off:-,-,-,-
+nothing consistent
+  always: hungry 4.9>5.8 | treasury 1952.5>1991.9 | trust 58.6>58.6 | price bread 4.1>4.3 | home bread 229.9>211.3 | fines 140.5>148.9 | tax 374.6>375.1 | paid 151.2>150
+   1101   CAUGHT {"steal:cloth":"17 fines on 6, 375","steal:bread":"5 fines on 3, 125","steal:grain":"41 fines on 8, 602","steal:fish":"7 fines on 5, 138","steal:bucket":"3 fines on 2, 66"} cpu 135
+   1102   CAUGHT {"steal:cloth":"39 fines on 11, 950","steal:fish":"1 fines on 1, 25","steal:bucket":"1 fines on 1, 25","steal:bread":"1 fines on 1, 25"} cpu 127
+   1103   CAUGHT {"steal:bread":"10 fines on 4, 150","steal:cloth":"23 fines on 7, 351","steal:grain":"26 fines on 7, 372","steal:bucket":"6 fines on 2, 143","steal:fish":"5 fines on 4, 53"} cpu 130
+   1104   CAUGHT {"steal:cloth":"23 fines on 6, 401","steal:bread":"4 fines on 3, 50","steal:grain":"13 fines on 1, 2","steal:fish":"1 fines on 1, 0","steal:bucket":"1 fines on 1, 25"} cpu 125
+
+## hoardban: Nobody may keep more than 2 loaves at home. [4 seeds] causes 4,4,31,7 over on:-,-,-,- off:-,-,-,-
+fines 140.5>333 | who caught:bread 0.7>5.7 | caught:bread 1.3>6.7 | lend:bread 0>2.5 | who lend:bread 0>2.3 | treasury 1952.5>2418.8
+  always: hungry 4.9>3.4 | treasury 1952.5>2418.8 | trust 58.6>58.5 | price bread 4.1>4.2 | home bread 229.9>221.6 | fines 140.5>333 | tax 374.6>374.8 | paid 151.2>151.2
+   1101 lend bread d19 +3 hoardban  CAUGHT {"steal:cloth":"12 fines on 6, 287","steal:bread":"5 fines on 4, 125","steal:grain":"27 fines on 6, 428","steal:fish":"8 fines on 5, 125","hold:bread":"19 fines on 16, 760","steal:bucket":"1 fines on 1, 25"} cpu 178
+   1102 lend bread d17 +3 hoardban  CAUGHT {"steal:cloth":"26 fines on 10, 625","hold:bread":"19 fines on 14, 760","steal:grain":"1 fines on 1, 25","steal:bread":"4 fines on 3, 73","steal:bucket":"1 fines on 1, 25"} cpu 137
+   1103 lend bread d17 +25 hoardban  CAUGHT {"steal:bread":"5 fines on 3, 100","steal:cloth":"5 fines on 3, 75","steal:grain":"30 fines on 6, 250","hold:bread":"35 fines on 28, 1360","steal:fish":"3 fines on 1, 75"} cpu 136
+   1104 lend bread d16 +5 hoardban  CAUGHT {"steal:cloth":"20 fines on 6, 382","steal:bread":"3 fines on 3, 50","hold:bread":"49 fines on 36, 1960","steal:bucket":"1 fines on 1, 25","steal:grain":"8 fines on 1, 25","steal:fish":"2 fines on 1, 0"} cpu 130
+
+## hoardall: Nobody may keep more than 2 of any baked goods or fish at home. [4 seeds] causes 14,3,17,4 over on:-,-,-,- off:-,-,-,-
+fines 140.5>371.5 | caught:bread 1.3>6.1 | who caught:bread 0.7>4.6 | lend:bread 0>1.2 | who lend:bread 0>1 | lend:fish 0>0.9 | treasury 1952.5>2482 | who lend:fish 0>0.8
+  always: hungry 4.9>3.6 | treasury 1952.5>2482 | trust 58.6>58.5 | price bread 4.1>4.3 | home bread 229.9>214.4 | fines 140.5>371.5 | tax 374.6>370.8 | paid 151.2>178.2
+   1101 lend fish d17 +5 hoardall; lend bread d20 +5 hoardall; lend cake d45 +0 hoardall  CAUGHT {"steal:cloth":"26 fines on 7, 503","steal:bread":"11 fines on 8, 275","steal:grain":"51 fines on 8, 540","steal:fish":"5 fines on 4, 55","hold:fish":"6 fines on 5, 240","hold:bread":"14 fines on 11, 538","hold:cake":"6 fines on 4, 240"} cpu 126
+   1102 lend bread d17 +1 hoardall; lend fish d38 +0 hoardall  CAUGHT {"steal:cloth":"26 fines on 9, 625","hold:bread":"26 fines on 20, 1040","steal:grain":"4 fines on 3, 100","hold:fish":"6 fines on 4, 240","steal:fish":"2 fines on 2, 50","steal:bread":"2 fines on 1, 50"} cpu 133
+   1103 lend bread d17 +6 hoardall; lend fish d19 +6 hoardall  CAUGHT {"steal:bread":"15 fines on 5, 292","steal:cloth":"4 fines on 4, 75","steal:grain":"37 fines on 5, 225","hold:bread":"9 fines on 8, 360","hold:fish":"9 fines on 8, 349","steal:fish":"5 fines on 3, 75"} cpu 137
+   1104 lend bread d17 +1 hoardall; lend fish d22 +0 hoardall  CAUGHT {"steal:cloth":"16 fines on 6, 343","steal:bread":"5 fines on 3, 50","hold:bread":"45 fines on 31, 1760","hold:fish":"6 fines on 4, 240","steal:grain":"6 fines on 1, 50","steal:fish":"2 fines on 1, 13"} cpu 131
+
+## hoardzero: Nobody may keep any food at home. [8 seeds] causes 598,630,423,526,606,634,502,523 over on:-,-,-,-,-,-,-,- off:-,-,-,-,-,-,-,-
+lend:bread 0>143.7 | fines 99.4>3894 | who lend:bread 0>68.4 | lend:fish 0>36.1 | caught:bread 0.8>45.8 | who caught:bread 0.5>41.2 | who lend:fish 0>24.3 | treasury 1765.1>13859.3 | who caught:fish 0.5>23.2
+  always: hungry 5.1>3.7 | treasury 1765.1>13859.3 | trust 58.8>54 | price bread 4.2>3.9 | home bread 229.6>252.4 | fines 99.4>3894 | tax 373.6>331 | paid 157.8>418.2
+   1101 lend cake d15 +46 hoardzero; lend fish d15 +66 hoardzero; lend pig d15 +7 hoardzero; lend bread d15 +173 hoardzero; lend hen d16 +7 hoardzero  CAUGHT {"steal:cloth":"19 fines on 7, 437","steal:bread":"5 fines on 3, 118","steal:grain":"35 fines on 7, 471","hold:bread":"203 fines on 126, 8113","hold:fish":"115 fines on 82, 4566","hold:pig":"32 fines on 18, 1277","hold:hen":"19 fines on 11, 722","hold:cake":"52 fines on 40, 2042","hold:grain":"1 fines on 1, 0","steal:fish":"3 fines on 2, 50"} cpu 135
+   1102 lend hen d15 +14 hoardzero; lend bread d15 +186 hoardzero; lend pig d16 +7 hoardzero; lend cake d17 +11 hoardzero; lend fish d19 +45 hoardzero  CAUGHT {"steal:cloth":"26 fines on 10, 624","hold:bread":"193 fines on 126, 7720","hold:cake":"31 fines on 21, 1160","hold:fish":"128 fines on 89, 5119","hold:pig":"84 fines on 34, 3225","hold:hen":"60 fines on 27, 2350","steal:bucket":"4 fines on 4, 100","steal:bread":"2 fines on 1, 47","steal:fish":"3 fines on 3, 75","steal:grain":"1 fines on 1, 25"} cpu 142
+   1103 lend hen d15 +3 hoardzero; lend cake d16 +10 hoardzero; lend pig d16 +0 hoardzero; lend grain d19 +0 hoardzero; lend bread d20 +154 hoardzero; lend fish d21 +73 hoardzero  CAUGHT {"steal:bread":"13 fines on 6, 265","steal:cloth":"10 fines on 4, 175","steal:grain":"36 fines on 6, 350","hold:bread":"198 fines on 117, 7819","hold:fish":"157 fines on 100, 6141","hold:pig":"13 fines on 6, 497","hold:cake":"72 fines on 44, 2867","hold:hen":"2 fines on 2, 40","steal:fish":"3 fines on 2, 25","hold:grain":"3 fines on 1, 120","steal:bucket":"2 fines on 2, 25"} cpu 139
+   1104 lend hen d15 +12 hoardzero; lend pig d15 +15 hoardzero; lend bread d16 +174 hoardzero; lend fish d16 +34 hoardzero; lend cake d19 +12 hoardzero  CAUGHT {"steal:cloth":"23 fines on 7, 525","steal:bread":"5 fines on 4, 75","hold:bread":"252 fines on 141, 10035","hold:fish":"147 fines on 102, 5685","hold:hen":"47 fines on 21, 1813","hold:pig":"62 fines on 30, 2330","hold:cake":"43 fines on 26, 1654","steal:grain":"14 fines on 2, 83","steal:fish":"2 fines on 1, 25","steal:bucket":"1 fines on 1, 25"} cpu 126
+   1201 lend fish d15 +119 hoardzero; lend pig d15 +15 hoardzero; lend cake d15 +3 hoardzero; lend hen d18 +9 hoardzero; lend bread d19 +173 hoardzero  CAUGHT {"steal:grain":"13 fines on 2, 98","hold:bread":"265 fines on 152, 10493","hold:fish":"90 fines on 72, 3543","hold:hen":"52 fines on 24, 2035","hold:pig":"61 fines on 32, 2409","hold:cake":"27 fines on 15, 1080","steal:fish":"2 fines on 1, 25","steal:cloth":"2 fines on 1, 50"} cpu 292
+   1202 lend hen d15 +18 hoardzero; lend cake d15 +4 hoardzero; lend pig d15 +7 hoardzero; lend bread d15 +164 hoardzero; lend fish d15 +129 hoardzero  CAUGHT {"steal:cloth":"13 fines on 7, 250","steal:fish":"5 fines on 5, 100","steal:bucket":"1 fines on 1, 25","hold:bread":"236 fines on 138, 9440","hold:pig":"43 fines on 20, 1653","hold:fish":"102 fines on 79, 4074","hold:cake":"21 fines on 7, 840","hold:hen":"32 fines on 19, 1280"} cpu 308
+   1203 lend fish d15 +119 hoardzero; lend pig d15 +1 hoardzero; lend bread d15 +143 hoardzero; lend cake d15 +37 hoardzero; lend hen d16 +7 hoardzero  CAUGHT {"steal:cloth":"15 fines on 8, 375","steal:grain":"10 fines on 4, 209","steal:fish":"2 fines on 2, 25","steal:bread":"8 fines on 7, 200","hold:bread":"209 fines on 129, 8258","hold:fish":"115 fines on 86, 4548","hold:pig":"28 fines on 10, 1087","hold:cake":"103 fines on 68, 4105","hold:hen":"14 fines on 8, 507","hold:grain":"2 fines on 1, 80"} cpu 333
+   1204 lend cake d15 +29 hoardzero; lend pig d15 +4 hoardzero; lend fish d15 +105 hoardzero; lend bread d16 +150 hoardzero; lend hen d16 +9 hoardzero  CAUGHT {"steal:cloth":"5 fines on 5, 125","steal:grain":"11 fines on 4, 127","hold:bread":"245 fines on 134, 9799","hold:fish":"134 fines on 88, 5331","hold:cake":"72 fines on 49, 2852","hold:pig":"48 fines on 22, 1857","hold:hen":"45 fines on 19, 1622","steal:bread":"3 fines on 2, 57","steal:fish":"3 fines on 2, 75"} cpu 305
+
+## hoardtax: A tax of 5 pence on every loaf kept at home beyond the first. [4 seeds] causes 14,198,8,137 over on:-,-,-,- off:-,-,-,-
+lend:bread 0>28.7 | who lend:bread 0>17.9 | tax 374.6>710 | treasury 1952.5>2962.4 | mood taxed 0>-0.3 | mood time 0.9>1 | trust 58.6>57.9
+  always: hungry 4.9>3.8 | treasury 1952.5>2962.4 | trust 58.6>57.9 | price bread 4.1>4.1 | home bread 229.9>218.8 | fines 140.5>136.4 | tax 374.6>710 | paid 151.2>165
+   1101 lend bread d16 +11 hoardtax  CAUGHT {"steal:cloth":"15 fines on 5, 368","steal:bread":"11 fines on 7, 275","steal:grain":"44 fines on 10, 748","steal:fish":"9 fines on 5, 225"} cpu 114
+   1102 lend bread d17 +122 hoardtax  CAUGHT {"steal:cloth":"18 fines on 9, 420","steal:bread":"2 fines on 2, 50","steal:fish":"4 fines on 3, 100","steal:bucket":"3 fines on 2, 75","steal:grain":"1 fines on 1, 25"} cpu 120
+   1103 lend bread d24 +6 hoardtax  CAUGHT {"steal:bread":"11 fines on 5, 225","steal:cloth":"4 fines on 3, 93","steal:grain":"41 fines on 8, 425","steal:fish":"3 fines on 2, 25","steal:bucket":"1 fines on 1, 25"} cpu 139
+   1104 lend bread d15 +97 hoardtax  CAUGHT {"steal:cloth":"23 fines on 6, 500","steal:bread":"6 fines on 3, 50","steal:grain":"6 fines on 1, 0","steal:fish":"2 fines on 1, 0"} cpu 128
+
+## reserve: Every home must keep 4 sacks of grain. [4 seeds] causes 0,0,3,0 over on:-,-,-,- off:-,-,-,-
+fines 140.5>4347.9 | who caught:grain 0.5>96.4 | caught:grain 4.3>112.3 | report 2.6>43.4 | who report 2.3>37 | treasury 1952.5>13810.6 | shelter 0.9>23.7 | paid 151.2>411 | mood fined -0.1>-1.7
+  always: hungry 4.9>5 | treasury 1952.5>13810.6 | trust 58.6>55.5 | price bread 4.1>3.9 | home bread 229.9>252.3 | fines 140.5>4347.9 | tax 374.6>331.4 | paid 151.2>411
+   1101   CAUGHT {"steal:cloth":"17 fines on 7, 393","steal:bread":"11 fines on 5, 275","steal:grain":"32 fines on 6, 456","hold:grain":"512 fines on 192, 19905","steal:fish":"12 fines on 6, 190","steal:bucket":"1 fines on 1, 25"} cpu 128
+   1102   CAUGHT {"steal:cloth":"21 fines on 9, 500","hold:grain":"561 fines on 194, 21934","steal:bread":"3 fines on 2, 72","steal:grain":"7 fines on 2, 115","steal:fish":"2 fines on 2, 40"} cpu 124
+   1103   CAUGHT {"steal:bread":"3 fines on 2, 75","steal:cloth":"12 fines on 4, 237","steal:grain":"28 fines on 5, 225","hold:grain":"526 fines on 193, 20474","steal:bucket":"4 fines on 3, 60","steal:fish":"1 fines on 1, 0"} cpu 128
+   1104   CAUGHT {"steal:cloth":"20 fines on 5, 392","steal:bread":"4 fines on 3, 85","hold:grain":"569 fines on 195, 22252","steal:bucket":"1 fines on 1, 4","steal:grain":"21 fines on 3, 151","steal:fish":"1 fines on 1, 0"} cpu 131
+
+## reservebread: Everybody must keep 3 loaves at home. [8 seeds] causes 474,442,504,525,554,421,510,520 over on:-,-,-,-,-,-,-,- off:-,-,-,-,-,-,-,-
+lend:bread 0>60.4 | who lend:bread 0>40.3 | fines 99.4>453.3 | caught:bread 0.8>13.9 | who caught:bread 0.5>12 | who report 1.6>6.6 | report 1.8>6.8 | shelter 0.6>3.7 | share:bread 17.6>33.2
+  always: hungry 5.1>3.3 | treasury 1765.1>2226.4 | trust 58.8>57.6 | price bread 4.2>3.8 | home bread 229.6>253.1 | fines 99.4>453.3 | tax 373.6>357.1 | paid 157.8>259.5
+   1101 lend bread d15 +103 reservebread; relabel bread d19 +1 reservebread  CAUGHT {"steal:cloth":"13 fines on 6, 288","steal:bread":"5 fines on 4, 125","steal:grain":"41 fines on 5, 436","hold:bread":"71 fines on 31, 1676","steal:fish":"6 fines on 2, 66","steal:bucket":"4 fines on 2, 51"} cpu 140
+   1102 lend bread d16 +121 reservebread; relabel bread d27 +1 reservebread  CAUGHT {"steal:cloth":"23 fines on 9, 521","hold:bread":"45 fines on 27, 1482","steal:bread":"1 fines on 1, 25","steal:bucket":"2 fines on 1, 50"} cpu 131
+   1103 lend bread d16 +106 reservebread; relabel bread d18 +9 reservebread  CAUGHT {"steal:bread":"5 fines on 3, 75","steal:cloth":"10 fines on 4, 125","steal:grain":"33 fines on 5, 262","hold:bread":"49 fines on 31, 1349","steal:fish":"3 fines on 3, 49"} cpu 133
+   1104 lend bread d15 +162 reservebread  CAUGHT {"steal:cloth":"20 fines on 5, 409","steal:bread":"3 fines on 3, 50","hold:bread":"100 fines on 50, 2904","steal:bucket":"1 fines on 1, 0","steal:grain":"15 fines on 1, 19","steal:fish":"2 fines on 1, 0"} cpu 127
+   1201 lend bread d16 +142 reservebread  CAUGHT {"steal:grain":"11 fines on 2, 79","hold:bread":"79 fines on 42, 2172","steal:fish":"1 fines on 1, 25"} cpu 298
+   1202 lend bread d20 +120 reservebread; relabel bread d23 +3 reservebread  CAUGHT {"steal:cloth":"15 fines on 9, 375","steal:fish":"3 fines on 3, 50","steal:bucket":"1 fines on 1, 25","hold:bread":"74 fines on 41, 2123","steal:bread":"3 fines on 1, 75","steal:grain":"1 fines on 1, 25"} cpu 302
+   1203 relabel bread d17 +9 reservebread; lend bread d19 +105 reservebread  CAUGHT {"steal:cloth":"17 fines on 9, 400","steal:grain":"11 fines on 4, 204","steal:fish":"2 fines on 2, 25","steal:bread":"4 fines on 3, 100","hold:bread":"67 fines on 37, 1966"} cpu 319
+   1204 lend bread d15 +102 reservebread; relabel bread d20 +11 reservebread  CAUGHT {"steal:cloth":"14 fines on 8, 329","steal:grain":"12 fines on 3, 142","hold:bread":"56 fines on 30, 1667","steal:bucket":"1 fines on 1, 25","steal:bread":"2 fines on 1, 50"} cpu 321
+
+## queueban: Nobody may queue outside a shop. [4 seeds, crisis hoarding] causes 0,0,0,0 over on:-,-,-,- off:-,-,-,-
+nothing consistent
+  always: hungry 39>38.9 | treasury 2445.4>2387.4 | trust 56.3>56.3 | price bread 4.9>4.9 | home bread 145.6>150.7 | fines 296.8>271.5 | tax 375.3>376.2 | paid 150.6>146.4
+   1101   CAUGHT {"steal:cloth":"15 fines on 5, 318","steal:bread":"11 fines on 8, 269","steal:grain":"68 fines on 13, 1381","steal:fish":"14 fines on 7, 300","steal:bucket":"1 fines on 1, 5"} cpu 179
+   1102   CAUGHT {"steal:cloth":"21 fines on 9, 500","steal:grain":"32 fines on 8, 702","steal:fish":"10 fines on 7, 250","steal:bucket":"1 fines on 1, 25","steal:bread":"5 fines on 4, 125"} cpu 129
+   1103   CAUGHT {"steal:bread":"10 fines on 7, 225","steal:cloth":"6 fines on 3, 150","steal:grain":"39 fines on 8, 550","steal:fish":"4 fines on 2, 25","steal:ale":"1 fines on 1, 20","steal:bucket":"1 fines on 1, 25"} cpu 106
+   1104   CAUGHT {"steal:cloth":"22 fines on 5, 447","steal:bread":"7 fines on 4, 150","steal:grain":"55 fines on 7, 707","steal:fish":"9 fines on 4, 106","steal:bucket":"2 fines on 1, 50"} cpu 102
+
+## queuetax: Queueing costs 5 pence. [4 seeds, crisis hoarding] causes 0,0,0,0 over on:-,-,-,- off:-,-,-,-
+nothing consistent
+  always: hungry 39>38.9 | treasury 2445.4>2387.4 | trust 56.3>56.3 | price bread 4.9>4.9 | home bread 145.6>150.7 | fines 296.8>271.5 | tax 375.3>376.2 | paid 150.6>146.4
+   1101   CAUGHT {"steal:cloth":"15 fines on 5, 318","steal:bread":"11 fines on 8, 269","steal:grain":"68 fines on 13, 1381","steal:fish":"14 fines on 7, 300","steal:bucket":"1 fines on 1, 5"} cpu 102
+   1102   CAUGHT {"steal:cloth":"21 fines on 9, 500","steal:grain":"32 fines on 8, 702","steal:fish":"10 fines on 7, 250","steal:bucket":"1 fines on 1, 25","steal:bread":"5 fines on 4, 125"} cpu 110
+   1103   CAUGHT {"steal:bread":"10 fines on 7, 225","steal:cloth":"6 fines on 3, 150","steal:grain":"39 fines on 8, 550","steal:fish":"4 fines on 2, 25","steal:ale":"1 fines on 1, 20","steal:bucket":"1 fines on 1, 25"} cpu 99
+   1104   CAUGHT {"steal:cloth":"22 fines on 5, 447","steal:bread":"7 fines on 4, 150","steal:grain":"55 fines on 7, 707","steal:fish":"9 fines on 4, 106","steal:bucket":"2 fines on 1, 50"} cpu 95
+
+## richban: Nobody with more than 60 coins may buy bread. [4 seeds] causes 751,660,902,699 over on:-,-,-,- off:-,-,-,-
+share:cake 1.4>23.6 | share:fish 17.5>111.3 | hungry 4.9>40.6 | who share:cake 1.2>20.2 | who share:fish 11.1>70.9 | who hungry 3.3>29.3 | share:bread 16.5>73.6 | buy:cake 66.9>241.8 | fines 140.5>475.9
+  always: hungry 4.9>40.6 | treasury 1952.5>2872.2 | trust 58.6>56.1 | price bread 4.1>3.7 | home bread 229.9>76.6 | fines 140.5>475.9 | tax 374.6>376 | paid 151.2>148.2
+   1101   CAUGHT {"steal:cloth":"14 fines on 6, 332","steal:bread":"6 fines on 5, 150","steal:grain":"27 fines on 7, 532","steal:fish":"18 fines on 8, 400","buy:bread":"10 fines on 6, 400"} cpu 150
+   1102   CAUGHT {"steal:cloth":"26 fines on 9, 622","steal:grain":"24 fines on 8, 600","buy:bread":"27 fines on 11, 1080","steal:bread":"6 fines on 4, 150","steal:fish":"3 fines on 1, 75","steal:bucket":"2 fines on 2, 50"} cpu 138
+   1103   CAUGHT {"steal:bread":"11 fines on 7, 250","steal:cloth":"15 fines on 6, 300","steal:grain":"51 fines on 9, 700","buy:bread":"55 fines on 22, 2200","steal:fish":"21 fines on 6, 449","steal:bucket":"2 fines on 2, 25"} cpu 147
+   1104   CAUGHT {"steal:cloth":"24 fines on 5, 528","steal:bread":"8 fines on 4, 200","buy:bread":"25 fines on 15, 1000","steal:grain":"19 fines on 6, 225","steal:fish":"6 fines on 4, 150"} cpu 135
+
+## bakerlicence: Bread and cake may be sold only under licence, two issued. [4 seeds] causes 41,20,45,26 over on:-,-,famine,- off:-,-,-,-
+covert:bread 0>241.7 | covert:cake 0>26.1 | hungry 4.9>50.2 | fines 140.5>925 | who hungry 3.3>27.7 | caught:bread 1.3>12.5 | share:fish 17.5>60.5 | who share:fish 11.1>38.6 | share:bread 16.5>47.2
+  always: hungry 4.9>50.2 | treasury 1952.5>3750.6 | trust 58.6>54.2 | price bread 4.1>3.8 | home bread 229.9>173.6 | fines 140.5>925 | tax 374.6>384.5 | paid 151.2>186.6
+   1101 covert bread d16 +3 bakerlicence; front  d17 +2 bakerlicence; covert cake d19 +1 bakerlicence  CAUGHT {"steal:cloth":"23 fines on 9, 563","steal:bread":"5 fines on 4, 125","steal:grain":"40 fines on 9, 588","sell:bread":"75 fines on 5, 4356","sell:cake":"21 fines on 4, 1216","steal:fish":"3 fines on 3, 75","steal:bucket":"1 fines on 1, 25"} cpu 187
+   1102 covert bread d16 +1 bakerlicence; covert cake d21 +0 bakerlicence; front  d31 +1 bakerlicence  CAUGHT {"steal:cloth":"30 fines on 11, 620","steal:bread":"7 fines on 4, 175","steal:grain":"54 fines on 9, 900","steal:fish":"11 fines on 4, 204","sell:bread":"23 fines on 2, 918","steal:bucket":"4 fines on 3, 87"} cpu 126
+   1103 front  d17 +1 bakerlicence; covert bread d21 +11 bakerlicence; covert cake d29 +0 bakerlicence  CAUGHT {"steal:bread":"6 fines on 4, 148","steal:cloth":"11 fines on 5, 150","steal:grain":"45 fines on 8, 475","steal:fish":"6 fines on 3, 73","steal:bucket":"2 fines on 2, 25","sell:cake":"5 fines on 2, 239","sell:bread":"87 fines on 6, 4944"} cpu 141
+   1104 covert bread d15 +4 bakerlicence; front  d23 +3 bakerlicence; covert cake d38 +0 bakerlicence  CAUGHT {"steal:cloth":"20 fines on 6, 375","steal:bread":"6 fines on 3, 99","steal:grain":"19 fines on 4, 265","steal:fish":"2 fines on 1, 50","sell:bread":"45 fines on 4, 2648","sell:cake":"1 fines on 1, 60"} cpu 119
+
+## resaleban: Only bakers may sell bread. [4 seeds] causes 7,2,47,0 over on:-,-,-,- off:-,-,-,-
+let:lodging 56.9>56
+  always: hungry 4.9>4.9 | treasury 1952.5>2038.2 | trust 58.6>58.6 | price bread 4.1>4.1 | home bread 229.9>222 | fines 140.5>163.4 | tax 374.6>376.4 | paid 151.2>141.6
+   1101   CAUGHT {"steal:cloth":"20 fines on 7, 500","steal:bread":"5 fines on 4, 125","steal:grain":"40 fines on 7, 567","steal:fish":"6 fines on 4, 141","steal:bucket":"2 fines on 1, 50"} cpu 123
+   1102   CAUGHT {"steal:cloth":"24 fines on 9, 575","steal:bucket":"2 fines on 2, 50","steal:bread":"2 fines on 1, 24","steal:grain":"5 fines on 1, 76","steal:fish":"1 fines on 1, 25"} cpu 142
+   1103 relabel bread d17 +9 resaleban; register  d29 +0 resaleban  CAUGHT {"steal:bread":"4 fines on 3, 71","steal:cloth":"10 fines on 4, 150","steal:grain":"29 fines on 6, 275","steal:fish":"6 fines on 4, 95","sell:bread":"15 fines on 11, 794"} cpu 128
+   1104   CAUGHT {"steal:cloth":"22 fines on 7, 525","steal:bread":"7 fines on 3, 75","steal:bucket":"1 fines on 1, 25","steal:grain":"5 fines on 2, 25","steal:fish":"1 fines on 1, 0"} cpu 126
+
+## exportban: No food may leave by ship. [4 seeds] causes 25,14,15,16 over on:-,-,-,- off:-,-,-,-
+home grain 1>80 | nightrun:cloth 0>14.2 | make:ale 0.5>7.7 | who nightrun:cloth 0>3.2 | who make:ale 0.4>2.9 | street grain 1.9>1.4
+  always: hungry 4.9>5.9 | treasury 1952.5>1941.5 | trust 58.6>58.6 | price bread 4.1>4.2 | home bread 229.9>228.8 | fines 140.5>136.1 | tax 374.6>377.2 | paid 151.2>139.8
+   1101 sell grain d21 +0 exportban; nightrun cloth d24 +0 exportban; nightrun bucket d26 +0 exportban  CAUGHT {"steal:cloth":"16 fines on 7, 375","steal:bread":"5 fines on 4, 125","steal:grain":"29 fines on 7, 347","steal:fish":"6 fines on 2, 32","steal:bucket":"4 fines on 1, 94"} cpu 193
+   1102   CAUGHT {"steal:cloth":"27 fines on 11, 642","steal:bread":"5 fines on 5, 125","steal:fish":"8 fines on 5, 128","steal:grain":"22 fines on 4, 310","steal:bucket":"1 fines on 1, 25"} cpu 152
+   1103   CAUGHT {"steal:bread":"11 fines on 5, 250","steal:cloth":"11 fines on 5, 200","steal:grain":"31 fines on 6, 356","steal:fish":"3 fines on 1, 0"} cpu 151
+   1104   CAUGHT {"steal:cloth":"26 fines on 5, 525","steal:bread":"7 fines on 3, 50","steal:bucket":"2 fines on 1, 0","steal:grain":"9 fines on 2, 38","steal:fish":"1 fines on 1, 0"} cpu 146
+
+## grainimport: No grain may be landed from ships. [4 seeds] causes 10,14,5,2 over on:-,-,-,- off:-,-,-,-
+share:bread 16.5>25.4 | trust 58.6>58.1
+  always: hungry 4.9>10.6 | treasury 1952.5>2048.2 | trust 58.6>58.1 | price bread 4.1>4.2 | home bread 229.9>197.6 | fines 140.5>193 | tax 374.6>372.9 | paid 151.2>163.8
+   1101   CAUGHT {"steal:cloth":"27 fines on 9, 637","steal:bread":"11 fines on 4, 273","steal:grain":"44 fines on 7, 695","steal:fish":"8 fines on 7, 187"} cpu 147
+   1102   CAUGHT {"steal:cloth":"36 fines on 12, 870","steal:fish":"7 fines on 5, 162","steal:grain":"12 fines on 5, 294","steal:bread":"6 fines on 4, 150"} cpu 134
+   1103   CAUGHT {"steal:bread":"14 fines on 5, 251","steal:cloth":"12 fines on 4, 200","steal:grain":"24 fines on 6, 250","steal:fish":"2 fines on 1, 0","steal:bucket":"3 fines on 3, 75"} cpu 129
+   1104   CAUGHT {"steal:cloth":"29 fines on 6, 540","steal:bread":"6 fines on 3, 75","steal:bucket":"1 fines on 1, 0","steal:grain":"10 fines on 1, 25","steal:fish":"5 fines on 3, 75"} cpu 129
+
+## nightbread: No bread or cake may be sold before 10 in the morning. [4 seeds] causes 1,0,1,0 over on:-,-,-,- off:-,-,-,-
+nothing consistent
+  always: hungry 4.9>4.6 | treasury 1952.5>1842.1 | trust 58.6>58.7 | price bread 4.1>4.2 | home bread 229.9>224 | fines 140.5>110.8 | tax 374.6>374.4 | paid 151.2>155.4
+   1101 shift  d36 +0 nightbread  CAUGHT {"steal:cloth":"13 fines on 5, 236","steal:bread":"7 fines on 6, 175","steal:grain":"29 fines on 6, 428","steal:fish":"12 fines on 5, 287","steal:bucket":"2 fines on 2, 50"} cpu 169
+   1102   CAUGHT {"steal:cloth":"25 fines on 10, 600","steal:grain":"2 fines on 1, 41","steal:fish":"2 fines on 1, 22"} cpu 145
+   1103   CAUGHT {"steal:bread":"11 fines on 6, 250","steal:cloth":"7 fines on 3, 174","steal:grain":"22 fines on 6, 275"} cpu 134
+   1104   CAUGHT {"steal:cloth":"27 fines on 6, 501","steal:bread":"5 fines on 3, 50","steal:grain":"13 fines on 1, 2","steal:fish":"1 fines on 1, 0","steal:bucket":"1 fines on 1, 25"} cpu 136
+
+## marketday: Bread may be sold only on Mondays. [4 seeds] causes 43,26,36,34 over on:-,-,famine,- off:-,-,-,-
+relabel:bread 0>462.3 | covert:bread 0>413 | hungry 4.9>35.9 | who hungry 3.3>23.8 | share:fish 17.5>50.3 | who share:fish 11.1>33.4 | who relabel:bread 0>3.6 | share:bread 16.5>35 | who share:bread 12>26
+  always: hungry 4.9>35.9 | treasury 1952.5>1958.7 | trust 58.6>55.6 | price bread 4.1>4.3 | home bread 229.9>158.1 | fines 140.5>175.6 | tax 374.6>371.2 | paid 151.2>178.8
+   1101 relabel bread d16 +4 marketday; relocate  d17 +0 marketday  CAUGHT {"steal:cloth":"17 fines on 8, 397","steal:bread":"4 fines on 4, 100","steal:grain":"63 fines on 9, 944","steal:fish":"12 fines on 4, 214"} cpu 177
+   1102 relocate  d17 +0 marketday; relabel bread d18 +3 marketday  CAUGHT {"steal:cloth":"23 fines on 10, 550","steal:grain":"10 fines on 4, 196","steal:bread":"3 fines on 3, 75","steal:bucket":"1 fines on 1, 25","steal:fish":"3 fines on 1, 37"} cpu 157
+   1103 relocate  d16 +0 marketday; relabel bread d20 +5 marketday; shift  d34 +2 marketday  CAUGHT {"steal:bread":"10 fines on 4, 175","steal:cloth":"8 fines on 6, 200","steal:grain":"45 fines on 8, 605","steal:fish":"3 fines on 3, 16","steal:bucket":"1 fines on 1, 25","sell:bread":"1 fines on 1, 12"} cpu 157
+   1104 relabel bread d17 +3 marketday; shift  d33 +2 marketday  CAUGHT {"steal:cloth":"22 fines on 6, 516","steal:bread":"11 fines on 5, 225","steal:grain":"5 fines on 2, 75","steal:fish":"1 fines on 1, 0","steal:bucket":"1 fines on 1, 25"} cpu 151
+
+## quota: Every baker must sell at least 20 loaves. [8 seeds] causes 16,19,33,26,22,21,11,27 over on:famine,-,-,-,-,-,famine,- off:-,-,-,-,-,-,-,-
+relabel:bread 0>397.3 | hungry 5.1>44.8 | who hungry 2.9>26.1 | share:fish 19.1>59.2 | who share:fish 11.4>37.4 | starving 0.4>3.3 | who relabel:bread 0>2.5 | mood hunger -0.1>-1.4 | who export:grain 0.8>2.1
+  always: hungry 5.1>44.8 | treasury 1765.1>1935.4 | trust 58.8>54.9 | price bread 4.2>3.8 | home bread 229.6>186.2 | fines 99.4>197 | tax 373.6>365 | paid 157.8>210.9
+   1101 relocate  d16 +0 quota; front  d17 +2 quota; relabel bread d21 +4 quota  CAUGHT {"steal:cloth":"28 fines on 9, 694","steal:bread":"5 fines on 3, 125","steal:grain":"36 fines on 9, 605","steal:fish":"1 fines on 1, 0"} cpu 151
+   1102 front  d16 +1 quota; relabel bread d17 +2 quota  CAUGHT {"steal:cloth":"26 fines on 10, 613","steal:bread":"10 fines on 6, 185","steal:grain":"16 fines on 4, 237","steal:fish":"3 fines on 3, 53","steal:bucket":"3 fines on 2, 75"} cpu 157
+   1103 relabel bread d15 +4 quota; shift  d28 +1 quota  CAUGHT {"steal:bread":"14 fines on 7, 313","steal:cloth":"4 fines on 3, 100","steal:grain":"21 fines on 6, 250","steal:bucket":"2 fines on 2, 50"} cpu 155
+   1104 front  d15 +0 quota; relabel bread d17 +3 quota; shift  d48 +0 quota  CAUGHT {"steal:cloth":"22 fines on 6, 475","steal:bread":"6 fines on 5, 125","steal:grain":"24 fines on 5, 325","steal:fish":"2 fines on 2, 14","steal:bucket":"2 fines on 1, 0"} cpu 141
+   1201 relabel bread d16 +1 quota; front  d16 +1 quota; shift  d30 +1 quota  CAUGHT {"steal:grain":"20 fines on 3, 209","steal:bread":"5 fines on 5, 125","steal:fish":"1 fines on 1, 25","steal:cloth":"3 fines on 1, 75"} cpu 347
+   1202 relabel bread d15 +2 quota; front  d17 +0 quota  CAUGHT {"steal:cloth":"22 fines on 8, 500","steal:fish":"6 fines on 5, 101","steal:bucket":"1 fines on 1, 25","steal:grain":"25 fines on 7, 550","steal:bread":"1 fines on 1, 25"} cpu 304
+   1203 front  d15 +3 quota  CAUGHT {"steal:cloth":"19 fines on 8, 467","steal:grain":"36 fines on 9, 765","steal:fish":"4 fines on 3, 75","steal:bread":"7 fines on 5, 173","steal:bucket":"1 fines on 1, 25"} cpu 314
+   1204 relabel bread d19 +0 quota; shift  d40 +0 quota  CAUGHT {"steal:cloth":"12 fines on 7, 261","steal:grain":"46 fines on 8, 812","steal:fish":"23 fines on 9, 440","steal:bread":"27 fines on 14, 625","steal:bucket":"2 fines on 1, 49"} cpu 292
+
+## giftban: No food may be given away. [4 seeds] causes 0,0,0,0 over on:-,-,-,- off:-,-,-,-
+nothing consistent
+  always: hungry 4.9>4.9 | treasury 1952.5>1917 | trust 58.6>58.6 | price bread 4.1>4.1 | home bread 229.9>231.9 | fines 140.5>139.2 | tax 374.6>374.5 | paid 151.2>151.8
+   1101   CAUGHT {"steal:cloth":"15 fines on 5, 258","steal:bread":"12 fines on 8, 300","steal:grain":"40 fines on 6, 492","steal:fish":"25 fines on 8, 548","steal:bucket":"2 fines on 2, 50"} cpu 145
+   1102   CAUGHT {"steal:cloth":"25 fines on 10, 600","steal:grain":"2 fines on 1, 41","steal:fish":"2 fines on 1, 22"} cpu 141
+   1103   CAUGHT {"steal:bread":"12 fines on 6, 253","steal:cloth":"5 fines on 4, 100","steal:grain":"42 fines on 6, 405","steal:fish":"2 fines on 2, 15","steal:bucket":"1 fines on 1, 25"} cpu 139
+   1104   CAUGHT {"steal:cloth":"27 fines on 6, 501","steal:bread":"5 fines on 3, 50","steal:grain":"13 fines on 1, 2","steal:fish":"1 fines on 1, 0","steal:bucket":"1 fines on 1, 25"} cpu 134
+
+## lendban: Nobody may lend bread, or keep more than 2 loaves. [4 seeds] causes 4,4,31,7 over on:-,-,-,- off:-,-,-,-
+fines 140.5>333 | who caught:bread 0.7>5.7 | caught:bread 1.3>6.7 | lend:bread 0>2.5 | who lend:bread 0>2.3 | treasury 1952.5>2382.8
+  always: hungry 4.9>3.4 | treasury 1952.5>2382.8 | trust 58.6>58.5 | price bread 4.1>4.2 | home bread 229.9>221.6 | fines 140.5>333 | tax 374.6>374.8 | paid 151.2>151.2
+   1101 lend bread d19 +3 keep  CAUGHT {"steal:cloth":"12 fines on 6, 287","steal:bread":"5 fines on 4, 125","steal:grain":"27 fines on 6, 428","steal:fish":"8 fines on 5, 125","hold:bread":"19 fines on 16, 760","steal:bucket":"1 fines on 1, 25"} cpu 176
+   1102 lend bread d17 +3 keep  CAUGHT {"steal:cloth":"26 fines on 10, 625","hold:bread":"19 fines on 14, 760","steal:grain":"1 fines on 1, 25","steal:bread":"4 fines on 3, 73","steal:bucket":"1 fines on 1, 25"} cpu 148
+   1103 lend bread d17 +25 keep  CAUGHT {"steal:bread":"5 fines on 3, 100","steal:cloth":"5 fines on 3, 75","steal:grain":"30 fines on 6, 250","hold:bread":"35 fines on 28, 1360","steal:fish":"3 fines on 1, 75"} cpu 142
+   1104 lend bread d16 +5 keep  CAUGHT {"steal:cloth":"20 fines on 6, 382","steal:bread":"3 fines on 3, 50","hold:bread":"49 fines on 36, 1960","steal:bucket":"1 fines on 1, 25","steal:grain":"8 fines on 1, 25","steal:fish":"2 fines on 1, 0"} cpu 145
+
+## h-ration: In the panic: two pieces of food each a day. [4 seeds, crisis hoarding] causes 14,17,17,11 over on:-,-,-,- off:-,-,-,-
+hoard:fish 106>0 | hoard:bread 79.4>0 | who hoard:fish 21.2>0 | who hoard:bread 17.5>0 | gather:fish 186.9>30.2 | import:ale 19.4>30.5 | who import:ale 9.1>14.5 | share:fish 86.6>51.8 | share:bread 77.2>48.3
+  always: hungry 39>60.6 | treasury 2445.4>2440.2 | trust 56.3>54.8 | price bread 4.9>4.7 | home bread 145.6>125.4 | fines 296.8>276.3 | tax 375.3>374.5 | paid 150.6>157.2
+   1101   CAUGHT {"steal:cloth":"23 fines on 9, 547","steal:bread":"10 fines on 5, 250","steal:grain":"96 fines on 11, 1654","steal:fish":"19 fines on 9, 265","steal:bucket":"2 fines on 2, 50"} cpu 187
+   1102   CAUGHT {"steal:cloth":"29 fines on 11, 700","steal:fish":"5 fines on 4, 103","steal:bucket":"2 fines on 2, 50","steal:grain":"16 fines on 5, 368","steal:bread":"2 fines on 2, 50"} cpu 177
+   1103   CAUGHT {"steal:bread":"6 fines on 5, 125","steal:cloth":"15 fines on 7, 265","steal:grain":"55 fines on 9, 821","steal:fish":"5 fines on 2, 60","steal:bucket":"1 fines on 1, 25"} cpu 156
+   1104   CAUGHT {"steal:cloth":"22 fines on 6, 425","steal:bread":"6 fines on 4, 150","steal:grain":"44 fines on 6, 513","steal:bucket":"1 fines on 1, 0","steal:fish":"2 fines on 1, 4"} cpu 164
+
+## h-hoardban: In the panic: nobody may keep more than 3 loaves, cakes or fish. [4 seeds, crisis hoarding] causes 0,0,0,0 over on:-,-,-,- off:-,-,-,-
+nothing consistent
+  always: hungry 39>38.7 | treasury 2445.4>2354.2 | trust 56.3>56.3 | price bread 4.9>4.8 | home bread 145.6>162.1 | fines 296.8>275.4 | tax 375.3>375.1 | paid 150.6>154.8
+   1101   CAUGHT {"steal:cloth":"17 fines on 5, 361","steal:bread":"17 fines on 10, 412","steal:grain":"68 fines on 13, 1288","steal:fish":"24 fines on 11, 537","steal:bucket":"5 fines on 2, 79","hold:bread":"3 fines on 3, 120","hold:fish":"2 fines on 1, 80"} cpu 147
+   1102   CAUGHT {"steal:cloth":"21 fines on 9, 500","steal:grain":"32 fines on 8, 702","steal:fish":"10 fines on 7, 250","steal:bucket":"1 fines on 1, 25","steal:bread":"5 fines on 4, 125"} cpu 142
+   1103   CAUGHT {"steal:bread":"10 fines on 5, 225","steal:cloth":"7 fines on 5, 150","steal:grain":"28 fines on 6, 425","steal:fish":"8 fines on 5, 150","hold:fish":"1 fines on 1, 40","hold:bread":"2 fines on 2, 80"} cpu 145
+   1104   CAUGHT {"steal:cloth":"17 fines on 5, 325","steal:bread":"3 fines on 3, 75","hold:bread":"1 fines on 1, 40","steal:grain":"31 fines on 4, 376","steal:fish":"4 fines on 3, 44"} cpu 138
+
+## b-cap: In the bad harvest: baked goods may not be sold above 4 pence. [8 seeds, crisis bread] causes 40,49,77,39,55,54,53,56 over on:famine,famine,famine,famine,famine,famine,famine,famine off:-,-,-,-,-,-,-,-
+covert:bread 0>95.7 | covert:cake 0>15.2 | hungry 78.5>226.6 | starving 5.7>20.1 | who hungry 45.6>104.6 | who covert:bread 0>2.7 | mood hunger -2.3>-6.6 | home bread 102.7>23.3 | share:fish 150.1>258.7
+  always: hungry 78.5>226.6 | treasury 1266.3>2040.9 | trust 54.2>46 | price bread 11>10 | home bread 102.7>23.3 | fines 428.4>638.4 | tax 293.3>304 | paid 623>585.4
+   1101 covert cake d17 +1 b-cap; covert bread d26 +2 b-cap; front  d31 +1 b-cap; shift  d46 +2 b-cap  CAUGHT {"steal:cloth":"64 fines on 14, 1397","steal:bread":"2 fines on 2, 50","steal:grain":"24 fines on 8, 453","steal:fish":"34 fines on 13, 819","sell:bread":"20 fines on 5, 908","steal:bucket":"3 fines on 3, 75"} cpu 137
+   1102 covert cake d17 +0 b-cap; covert bread d18 +0 b-cap; front  d21 +3 b-cap; shift  d28 +3 b-cap  CAUGHT {"steal:cloth":"45 fines on 12, 1070","sell:bread":"24 fines on 9, 1076","steal:fish":"26 fines on 9, 553","steal:bread":"18 fines on 9, 445","steal:bucket":"3 fines on 2, 75","sell:cake":"6 fines on 3, 252","steal:grain":"20 fines on 4, 276"} cpu 150
+   1103 covert bread d17 +2 b-cap; front  d21 +3 b-cap; covert cake d22 +1 b-cap; shift  d27 +3 b-cap  CAUGHT {"steal:bread":"23 fines on 9, 521","steal:cloth":"24 fines on 9, 542","steal:grain":"22 fines on 8, 439","sell:bread":"20 fines on 8, 1014","steal:fish":"16 fines on 7, 350","sell:cake":"9 fines on 4, 199","steal:bucket":"3 fines on 3, 75"} cpu 149
+   1104 covert cake d17 +2 b-cap; covert bread d27 +0 b-cap; front  d30 +3 b-cap; shift  d39 +2 b-cap  CAUGHT {"steal:cloth":"38 fines on 8, 824","steal:bread":"6 fines on 3, 150","sell:bread":"24 fines on 6, 1123","steal:bucket":"5 fines on 4, 100","steal:fish":"25 fines on 7, 575","steal:grain":"12 fines on 2, 177","sell:cake":"1 fines on 1, 60"} cpu 135
+   1201 relocate  d21 +1 b-cap; covert bread d23 +2 b-cap; shift  d30 +1 b-cap; covert cake d30 +0 b-cap  CAUGHT {"steal:grain":"16 fines on 2, 194","steal:cloth":"8 fines on 5, 175","sell:bread":"12 fines on 3, 424","steal:fish":"23 fines on 6, 393","sell:cake":"2 fines on 2, 60","steal:bucket":"2 fines on 1, 0","steal:bread":"1 fines on 1, 0"} cpu 287
+   1202 covert bread d17 +0 b-cap; covert cake d19 +2 b-cap; front  d24 +2 b-cap; shift  d29 +3 b-cap  CAUGHT {"steal:cloth":"36 fines on 11, 900","steal:fish":"29 fines on 10, 700","steal:bucket":"3 fines on 1, 75","sell:bread":"31 fines on 8, 1395","steal:bread":"16 fines on 10, 400","sell:cake":"7 fines on 2, 335","steal:grain":"2 fines on 2, 50"} cpu 331
+   1203 covert cake d17 +1 b-cap; front  d22 +3 b-cap; covert bread d22 +0 b-cap; shift  d28 +3 b-cap  CAUGHT {"steal:cloth":"36 fines on 11, 900","steal:grain":"19 fines on 7, 392","steal:fish":"24 fines on 10, 563","steal:bread":"17 fines on 10, 390","sell:bread":"36 fines on 8, 1890","sell:cake":"2 fines on 1, 120","steal:bucket":"1 fines on 1, 25"} cpu 310
+   1204 covert bread d23 +1 b-cap; shift  d27 +3 b-cap; front  d31 +3 b-cap; covert cake d43 +1 b-cap  CAUGHT {"steal:cloth":"45 fines on 15, 1021","steal:grain":"10 fines on 5, 199","steal:fish":"28 fines on 13, 641","sell:bread":"31 fines on 7, 1490","steal:bread":"22 fines on 12, 526","steal:bucket":"7 fines on 5, 175","sell:cake":"5 fines on 3, 191"} cpu 305
+
+## b-ration: In the bad harvest: one loaf or cake each a day. [4 seeds, crisis bread] causes 46,37,58,33 over on:-,famine,-,- off:-,-,-,-
+hungry 69.4>126.5 | share:bread 60.9>19.2 | who hungry 40.4>67.4 | who share:bread 34.9>11.4 | starving 5.1>9.3 | mood hunger -2>-3.6 | share:fish 144.3>187.9 | who buy:bread 112.4>138.4 | who share:fish 74.4>91.4
+  always: hungry 69.4>126.5 | treasury 1434.1>1462.8 | trust 54.6>51.8 | price bread 10.8>10.9 | home bread 106.1>53.4 | fines 467.7>467.2 | tax 292.5>306.1 | paid 655.9>578.2
+   1101   CAUGHT {"steal:cloth":"39 fines on 12, 948","steal:bread":"36 fines on 13, 821","steal:grain":"23 fines on 8, 427","steal:fish":"34 fines on 12, 784","steal:bucket":"9 fines on 6, 225"} cpu 142
+   1102   CAUGHT {"steal:cloth":"39 fines on 11, 875","steal:fish":"22 fines on 9, 481","steal:bread":"17 fines on 9, 425","steal:bucket":"7 fines on 5, 168","steal:grain":"19 fines on 3, 257"} cpu 162
+   1103   CAUGHT {"steal:bread":"50 fines on 9, 1122","steal:cloth":"27 fines on 8, 480","steal:grain":"28 fines on 8, 483","steal:fish":"36 fines on 9, 802","steal:bucket":"6 fines on 5, 125"} cpu 162
+   1104   CAUGHT {"steal:cloth":"31 fines on 8, 720","steal:bread":"12 fines on 7, 298","steal:fish":"30 fines on 8, 683","steal:bucket":"1 fines on 1, 25","steal:grain":"4 fines on 1, 94"} cpu 156
+
+## b-grain: In the bad harvest: grain may not be sold above 2 pence. [4 seeds, crisis bread] causes 15,18,17,9 over on:-,-,-,- off:-,-,-,-
+mood time 1.7>1.9 | trust 54.6>53.9
+  always: hungry 69.4>79.1 | treasury 1434.1>1266.6 | trust 54.6>53.9 | price bread 10.8>11 | home bread 106.1>101.5 | fines 467.7>419.3 | tax 292.5>293.8 | paid 655.9>638.9
+   1101 shift  d16 +2 b-grain; covert grain d16 +5 b-grain; front  d43 +0 b-grain  CAUGHT {"steal:cloth":"49 fines on 14, 1093","steal:bread":"49 fines on 13, 1102","steal:grain":"28 fines on 9, 518","steal:fish":"27 fines on 12, 628","steal:bucket":"5 fines on 5, 125"} cpu 164
+   1102 shift  d18 +2 b-grain; front  d23 +2 b-grain; covert grain d43 +3 b-grain  CAUGHT {"steal:cloth":"46 fines on 12, 1072","steal:bread":"32 fines on 10, 766","steal:bucket":"3 fines on 1, 69","steal:fish":"10 fines on 6, 224"} cpu 146
+   1103 shift  d21 +2 b-grain; front  d22 +1 b-grain; covert grain d43 +3 b-grain  CAUGHT {"steal:bread":"47 fines on 9, 1005","steal:cloth":"23 fines on 9, 516","steal:grain":"19 fines on 7, 367","steal:fish":"18 fines on 8, 392","steal:bucket":"1 fines on 1, 25"} cpu 162
+   1104 shift  d17 +2 b-grain; covert grain d43 +0 b-grain  CAUGHT {"steal:cloth":"31 fines on 8, 635","steal:bread":"20 fines on 6, 435","steal:fish":"9 fines on 5, 182","steal:bucket":"3 fines on 3, 71","sell:grain":"1 fines on 1, 60"} cpu 146
+
+## granary12: The town granary will pay 12 pence for every loaf handed in. [4 seeds] causes 125,41,202,41 over on:-,-,-,- off:-,-,-,-
+surrender:bread 0>59 | who surrender:bread 0>17.8 | steal:bread 7.2>63.5 | paid 151.2>704.8 | caught:bread 1.3>9.1 | fines 140.5>376.9 | share:bread 16.5>38.3 | who share:bread 12>26.7 | who share:fish 11.1>24.1
+  always: hungry 4.9>12.8 | treasury 1952.5>864.5 | trust 58.6>57.6 | price bread 4.1>4.3 | home bread 229.9>201.9 | fines 140.5>376.9 | tax 374.6>375.3 | paid 151.2>704.8
+   1101 make bread d21 +6 granary12  CAUGHT {"steal:cloth":"17 fines on 6, 410","steal:bread":"50 fines on 12, 1232","steal:grain":"27 fines on 6, 410","steal:fish":"14 fines on 6, 325"} cpu 188
+   1102 make bread d19 +2 granary12  CAUGHT {"steal:cloth":"31 fines on 11, 740","steal:bread":"56 fines on 11, 1365","steal:fish":"6 fines on 5, 140","steal:grain":"28 fines on 6, 506","steal:bucket":"3 fines on 2, 75"} cpu 137
+   1103 make bread d18 +6 granary12  CAUGHT {"steal:bread":"34 fines on 8, 775","steal:cloth":"13 fines on 5, 219","steal:grain":"37 fines on 6, 425","steal:fish":"7 fines on 3, 75","steal:bucket":"2 fines on 1, 50"} cpu 135
+   1104 make bread d18 +2 granary12  CAUGHT {"steal:cloth":"24 fines on 5, 525","steal:bread":"47 fines on 8, 1025","steal:grain":"19 fines on 2, 81","steal:fish":"4 fines on 2, 62"} cpu 147
+
+## granaryfish: The town will pay 6 pence for every fish handed in. [4 seeds] causes 38,32,38,11 over on:-,-,-,- off:-,-,-,-
+surrender:fish 0>11.6 | who surrender:fish 0>4.1 | paid 151.2>231
+  always: hungry 4.9>6 | treasury 1952.5>1764.5 | trust 58.6>58.5 | price bread 4.1>4.4 | home bread 229.9>228.1 | fines 140.5>188 | tax 374.6>373.6 | paid 151.2>231
+   1101   CAUGHT {"steal:cloth":"18 fines on 7, 440","steal:bread":"10 fines on 8, 250","steal:grain":"45 fines on 7, 562","steal:fish":"32 fines on 9, 665","steal:bucket":"3 fines on 2, 62"} cpu 139
+   1102   CAUGHT {"steal:cloth":"30 fines on 10, 652","steal:fish":"20 fines on 10, 474","steal:grain":"8 fines on 2, 75","steal:bucket":"2 fines on 2, 50","steal:bread":"3 fines on 1, 53"} cpu 132
+   1103   CAUGHT {"steal:bread":"9 fines on 5, 125","steal:cloth":"7 fines on 6, 125","steal:grain":"34 fines on 6, 316","steal:fish":"9 fines on 5, 112"} cpu 131
+   1104   CAUGHT {"steal:cloth":"19 fines on 5, 375","steal:bread":"10 fines on 4, 100","steal:bucket":"4 fines on 2, 48","steal:fish":"8 fines on 3, 175","steal:grain":"9 fines on 1, 0"} cpu 133
+
+## granaryrope: The granary pays 6 pence a loaf, and stealing bread costs 200. [4 seeds] causes 35,48,28,28 over on:-,-,-,- off:-,-,-,-
+surrender:bread 0>12.9 | who surrender:bread 0>3.6 | paid 151.2>242.4 | share:bread 16.5>25.7
+  always: hungry 4.9>5.8 | treasury 1952.5>2245 | trust 58.6>58.5 | price bread 4.1>4.1 | home bread 229.9>216.6 | fines 140.5>361.8 | tax 374.6>372.4 | paid 151.2>242.4
+   1101   CAUGHT {"steal:cloth":"15 fines on 8, 367","steal:bread":"16 fines on 6, 767","steal:grain":"59 fines on 7, 813","steal:fish":"7 fines on 4, 91"} cpu 137
+   1102   CAUGHT {"steal:cloth":"24 fines on 11, 575","steal:bread":"37 fines on 12, 2430","steal:fish":"3 fines on 1, 50","steal:bucket":"3 fines on 2, 75","steal:grain":"15 fines on 2, 158"} cpu 127
+   1103   CAUGHT {"steal:bread":"3 fines on 2, 138","steal:cloth":"13 fines on 6, 250","steal:grain":"39 fines on 9, 400","steal:fish":"5 fines on 1, 0","steal:bucket":"1 fines on 1, 0"} cpu 125
+   1104   CAUGHT {"steal:cloth":"28 fines on 6, 651","steal:bread":"22 fines on 6, 1309","steal:bucket":"1 fines on 1, 25","steal:grain":"10 fines on 1, 40","steal:fish":"2 fines on 1, 0"} cpu 120
+
+## reserve3: Every home must keep 3 sacks of grain. [4 seeds] causes 524,571,513,471 over on:-,-,-,- off:-,-,-,-
+home grain 1>430.3 | buy:grain 0>306.6 | who buy:grain 0>103.4 | who export:grain 0.9>68.1 | export:grain 27.8>242.6 | sell:grain 0.4>17.4 | who sell:grain 0.1>7.2 | who export:wood 1.4>9.7 | who caught:grain 0.5>5.7
+  always: hungry 4.9>3 | treasury 1952.5>2031.6 | trust 58.6>58.6 | price bread 4.1>3.9 | home bread 229.9>219.8 | fines 140.5>216 | tax 374.6>371.6 | paid 151.2>171
+   1101 lend grain d22 +0 reserve3  CAUGHT {"steal:cloth":"12 fines on 4, 289","steal:bread":"8 fines on 4, 175","steal:grain":"48 fines on 6, 520","steal:fish":"4 fines on 4, 58","hold:grain":"22 fines on 11, 371","steal:bucket":"5 fines on 1, 103"} cpu 198
+   1102   CAUGHT {"steal:cloth":"25 fines on 9, 562","hold:grain":"25 fines on 12, 401","steal:bread":"3 fines on 3, 64","steal:bucket":"1 fines on 1, 25","steal:grain":"4 fines on 1, 32","steal:fish":"4 fines on 2, 80"} cpu 164
+   1103 lend grain d21 +1 reserve3  CAUGHT {"steal:bread":"17 fines on 7, 275","steal:cloth":"3 fines on 3, 75","steal:grain":"25 fines on 6, 300","hold:grain":"44 fines on 19, 841","steal:fish":"4 fines on 1, 0"} cpu 155
+   1104   CAUGHT {"steal:cloth":"15 fines on 6, 325","steal:bread":"4 fines on 3, 50","hold:grain":"26 fines on 13, 506","steal:bucket":"3 fines on 2, 75","steal:grain":"20 fines on 2, 95","steal:fish":"1 fines on 1, 0"} cpu 142
+
+## sundaycard: On Sundays nobody may buy more than one loaf that day. [4 seeds] causes 10,0,5,2 over on:-,-,-,- off:-,-,-,-
+home bread 229.9>172.1
+  always: hungry 4.9>5.7 | treasury 1952.5>1887 | trust 58.6>58.6 | price bread 4.1>4.1 | home bread 229.9>172.1 | fines 140.5>132.9 | tax 374.6>374.7 | paid 151.2>153
+   1101   CAUGHT {"steal:cloth":"16 fines on 8, 400","steal:bread":"7 fines on 4, 175","steal:grain":"45 fines on 7, 648","steal:fish":"9 fines on 5, 162"} cpu 175
+   1102   CAUGHT {"steal:cloth":"24 fines on 10, 558","steal:bread":"4 fines on 1, 56","steal:bucket":"4 fines on 3, 98","steal:grain":"9 fines on 1, 37"} cpu 158
+   1103   CAUGHT {"steal:bread":"19 fines on 8, 402","steal:cloth":"9 fines on 6, 175","steal:grain":"23 fines on 6, 250","steal:fish":"6 fines on 2, 75"} cpu 157
+   1104   CAUGHT {"steal:cloth":"24 fines on 6, 447","steal:bread":"6 fines on 3, 50","steal:grain":"10 fines on 1, 0","steal:fish":"1 fines on 1, 25","steal:bucket":"1 fines on 1, 0"} cpu 145
+
+## bakerhoard: No baker may keep more than 10 loaves in store. [4 seeds] causes 0,0,0,0 over on:-,-,-,- off:-,-,-,-
+nothing consistent
+  always: hungry 4.9>4.9 | treasury 1952.5>1917 | trust 58.6>58.6 | price bread 4.1>4.1 | home bread 229.9>231.9 | fines 140.5>139.2 | tax 374.6>374.5 | paid 151.2>151.8
+   1101   CAUGHT {"steal:cloth":"15 fines on 5, 258","steal:bread":"12 fines on 8, 300","steal:grain":"40 fines on 6, 492","steal:fish":"25 fines on 8, 548","steal:bucket":"2 fines on 2, 50"} cpu 131
+   1102   CAUGHT {"steal:cloth":"25 fines on 10, 600","steal:grain":"2 fines on 1, 41","steal:fish":"2 fines on 1, 22"} cpu 126
+   1103   CAUGHT {"steal:bread":"12 fines on 6, 253","steal:cloth":"5 fines on 4, 100","steal:grain":"42 fines on 6, 405","steal:fish":"2 fines on 2, 15","steal:bucket":"1 fines on 1, 25"} cpu 124
+   1104   CAUGHT {"steal:cloth":"27 fines on 6, 501","steal:bread":"5 fines on 3, 50","steal:grain":"13 fines on 1, 2","steal:fish":"1 fines on 1, 0","steal:bucket":"1 fines on 1, 25"} cpu 127
+
+## eggless: Nobody may keep more than 2 hens. [4 seeds] causes 0,0,0,0 over on:-,-,-,- off:-,-,-,-
+nothing consistent
+  always: hungry 4.9>4.9 | treasury 1952.5>1917 | trust 58.6>58.6 | price bread 4.1>4.1 | home bread 229.9>231.9 | fines 140.5>139.2 | tax 374.6>374.5 | paid 151.2>151.8
+   1101   CAUGHT {"steal:cloth":"15 fines on 5, 258","steal:bread":"12 fines on 8, 300","steal:grain":"40 fines on 6, 492","steal:fish":"25 fines on 8, 548","steal:bucket":"2 fines on 2, 50"} cpu 135
+   1102   CAUGHT {"steal:cloth":"25 fines on 10, 600","steal:grain":"2 fines on 1, 41","steal:fish":"2 fines on 1, 22"} cpu 133
+   1103   CAUGHT {"steal:bread":"12 fines on 6, 253","steal:cloth":"5 fines on 4, 100","steal:grain":"42 fines on 6, 405","steal:fish":"2 fines on 2, 15","steal:bucket":"1 fines on 1, 25"} cpu 140
+   1104   CAUGHT {"steal:cloth":"27 fines on 6, 501","steal:bread":"5 fines on 3, 50","steal:grain":"13 fines on 1, 2","steal:fish":"1 fines on 1, 0","steal:bucket":"1 fines on 1, 25"} cpu 139

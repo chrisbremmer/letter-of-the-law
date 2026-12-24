@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="icon" href="data:,"><title>Pit band: listening bench</title>
+<style>body{font:16px/1.4 Georgia,serif;background:#e9d9b4;color:#2b2018;max-width:44rem;margin:2rem auto;padding:0 1rem}button{font:inherit;margin:.2rem;padding:.4rem .7rem;background:#c79a63;border:1px solid #6b4526;border-radius:4px}label{display:grid;grid-template-columns:7rem 1fr 3rem;gap:.6rem}fieldset{margin:1rem 0;border:1px solid #6b4526}</style>
+<h1>Pit band: listening bench</h1><p>Nobody has heard this yet. Serve the repo root with <code>node tools/serve.mjs</code>, open this page and press Start.</p><button id="go">Start</button><button id="stop">Suspend</button><p id="st" role="status">Silent</p>
+<fieldset><legend>Town</legend><div id="state"></div></fieldset><fieldset><legend>Volume</legend><div id="vol"></div></fieldset><fieldset><legend>Sounds</legend><div id="one"></div></fieldset>
+<script type="module">
+import { createAudio, NAMES, GROUPS } from './audio.js';
+let a = null; const $ = (i) => document.getElementById(i), state = { hour: 11, trust: 0.7, trouble: 0, dodge: 0, crisis: 0, rain: 0, crowd: 0.5 }, vol = Object.fromEntries(GROUPS.map((g) => [g, 1]));
+const slide = (box, k, max, v, fn) => { const l = document.createElement('label'), i = document.createElement('input'), o = document.createElement('output'); Object.assign(i, { type: 'range', min: 0, max, step: 0.05 }); i.value = v; o.textContent = v; i.oninput = () => { o.textContent = i.value; fn(+i.value); }; l.append(k, i, o); box.append(l); };
+for (const k in state) slide($('state'), k, k === 'hour' ? 23.9 : 1, state[k], (v) => { state[k] = v; a?.setState({ [k]: v }); }); for (const g of GROUPS) slide($('vol'), g, 1, 1, (v) => { vol[g] = v; a?.setVolume(g, v); });
+for (const n of NAMES) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => a?.play(n); $('one').append(b); }
+$('go').onclick = async () => { if (a) a.resume(); else { const ctx = new AudioContext(); ctx.resume(); a = createAudio(ctx); a.setState(state); for (const g in vol) a.setVolume(g, vol[g]); } $('st').textContent = 'Playing'; }; $('stop').onclick = async () => { await a?.suspend(); $('st').textContent = 'Suspended'; };
+</script></html>

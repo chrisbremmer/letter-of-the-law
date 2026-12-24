@@ -1,0 +1,14 @@
+// Pull the raw log lines behind each candidate story. node stories.mjs [seed]
+import { LAWS } from './laws.mjs'; import { go } from './lib.mjs';
+const seed = +process.argv[2] || 611, run = (id, weeks) => go({ seed, laws: LAWS.find(l => l[0] === id)[2], weeks });
+const mk = t => { const who = i => i === undefined ? '' : i < 0 ? 'nobody' : t.R[i].name + '(' + t.R[i].trade + (t.R[i].firm >= 0 ? ',owns ' + t.F[t.R[i].firm].kind.kind : t.R[i].job >= 0 ? ',at ' + t.F[t.R[i].job].kind.kind : ',no job') + ')';
+  const say = d => d ? Object.entries(d).filter(([, v]) => v !== null && v !== undefined).map(([k, v]) => k + '=' + v).join(' ') : '';
+  return e => `d${e.day} ${e.slot * 2}:00 ${e.kind} ${who(e.who)}${e.firm ? ' [' + e.firm + e.firmId + ']' : ''} ${e.act || ''} ${e.good || ''} ${say(e.did)} ${e.other !== undefined ? '-> ' + who(e.other) : ''} ${e.from !== undefined ? 'learned from ' + who(e.from) : ''} ${e.fine !== undefined ? 'fine ' + e.fine : ''} ${e.to || ''} ${(e.laws || []).map(l => `[${l.law}: else ${say(l.instead)}, gain ${l.gain}]`).join('')}`.replace(/ +/g, ' '); };
+const show = (id, weeks, f, k = 40) => { const t = run(id, weeks), line = mk(t), a = t.log.filter(e => f(e, t)); console.log(`\n### ${id} seed ${seed}: ${a.length} lines`); a.slice(0, k).forEach(e => console.log(line(e))); return t; };
+{ let pair = null; const t = run('hire-bonus', 6), n = {}; for (const e of t.log) if (e.act === 'hire' && e.other >= 0) { const k = e.who + '>' + e.other; n[k] = (n[k] || 0) + 1; } pair = Object.entries(n).sort((a, b) => b[1] - a[1])[0][0].split('>').map(Number); const line = mk(t); console.log('### hire-bonus, busiest pair'); t.log.filter(e => pair.includes(e.who) || (e.who === pair[0] || e.other === pair[1])).slice(0, 40).forEach(e => console.log(line(e))); }
+show('fisher-grant', 6, e => e.act === 'register', 25);
+show('staff-ban-weavers', 6, e => ['front', 'register', 'split'].includes(e.act) || e.act === 'employ');
+{ const t = show('staff-min', 6, e => ['front', 'split', 'hire'].includes(e.act) || e.act === 'employ', 30); for (const e of t.log.filter(e => e.act === 'front')) console.log('nominee', t.R[e.other].name, 'daring', t.R[e.other].daring.toFixed(2), 'honesty', t.R[e.other].honesty.toFixed(2), '| owner', t.R[e.who].name, 'daring', t.R[e.who].daring.toFixed(2), 'honesty', t.R[e.who].honesty.toFixed(2)); }
+{ const t = show('staff-grant-small', 6, e => ['split', 'front'].includes(e.act), 40); const by = {}; for (const f of t.F) by[f.purse] = (by[f.purse] || 0) + 1; console.log('firms per real owner', Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([i, k]) => t.R[i].name + ' ' + k).join(', ')); }
+show('sunday-work', 3, (e, t) => e.kind === 'cause' && e.laws?.some(l => l.instead.act === 'work'), 12);
+show('rich-rest', 3, e => e.kind === 'caught' && e.act === 'work', 12);

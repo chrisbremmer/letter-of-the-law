@@ -1,0 +1,98 @@
+# Dev laws that neither labeller had put into version 2 words (reexpress.txt stops at 25 a writer). Written for this reader by its author.
+# id | verdict as in reexpress.txt | rules, or a theme, or a change. || between equally good readings
+1-075 | x |
+2-053 | x |
+2-054 | h | require custom words="sweep the chimney" amt=2t/year || require custom words="sweep the chimney"
+2-055 | x |
+2-058 | c | repeal do=tax obj=bread
+2-061 | w | monopoly || ban raise bread who=baker
+2-062 | ~ | ban release goose pen=fine:6>victim || ban release goose
+2-063 | = | ban cheat flour who=miller || ban mislabel flour who=miller
+2-064 | w | honesty
+2-065 | x |
+2-066 | x |
+2-068 | x |
+2-070 | x |
+2-073 | x |
+3-062 | ~ | cap pay amt=7d pen=fine:200%>victim || cap pay amt=1d pen=fine:200%>victim || require pay who=employer pen=labour:7 || require pay pen=labour:7
+3-065 | x |
+3-067 | ~ | require help to=child
+3-071 | ~ | first buy food who=elder,parent || first buy goods who=elder,parent || first buy food who=elder || first buy goods who=elder
+3-073 | w | kindness
+3-074 | = | ban accept goods who=guard || ban accept ale,goods who=guard || ban accept who=guard
+4-033 | x |
+4-034 | x |
+4-035 | h | ban custom who=miller,baker words="look at each other"
+4-037 | x |
+4-040 | ~ | require noise h=22-6 || require noise who=neighbour aft=noise@anyone h=22-6
+4-041 | ~ | floor pay amt=200%@now || floor pay amt=200%@now ; floor sell goods amt=300%@now
+4-042 | h | require custom who=guard words="carry the shortest guard"
+4-043 | x |
+4-045 | x |
+4-046 | x |
+4-047 | x |
+4-049 | x |
+4-050 | x |
+4-051 | x |
+4-053 | x |
+4-054 | h | require custom words="throw fish, never hand it over"
+4-055 | h | require custom who=married at=market words="settle arguments by arm wrestling" || require custom who=married words="settle arguments by arm wrestling"
+4-057 | x |
+4-058 | h | require custom words="put a surprise in every pie" || require custom who=baker words="put a surprise in every pie"
+4-060 | x |
+4-061 | ~ | require release chicken at=courthouse || require catch rat
+4-062 | x |
+4-063 | h | require custom words="wear shoes on hands, gloves on feet"
+4-064 | x |
+4-065 | x |
+4-067 | h | require custom words="cluck instead of talking"
+4-068 | h | require custom who=docker words="compliment every ship"
+4-069 | h | require custom words="bury the ale on the hill" || ban own ale
+4-070 | x |
+4-071 | x |
+4-074 | x |
+4-075 | x |
+5-050 | ~ | require show goods who=merchant
+5-051 | x |
+5-052 | = | subsidise who=guard amt=10c/week aft=!theft/7 || subsidise who=guard amt=10c/week
+5-053 | ~ | bounty report who=guard amt=2c || bounty report who=guard amt=1c || bounty report amt=2c
+5-055 | = | ban export grain if=price:bread>2
+5-058 | ~ | subsidise buy bread that=unsold amt=50% || award bread that=unsold to=poor || require give bread that=unsold to=poor || require give bread who=baker that=unsold to=poor
+5-059 | ~ | ban sell bread that=unsold || require dump food that=unsold || ban give bread that=unsold
+5-060 | w | jobs
+5-062 | x |
+5-063 | x |
+5-064 | ~ | tax enter at=market h=8-12 amt=1c || tax enter who=merchant at=market h=8-12 amt=1c
+5-066 | x |
+5-067 | w | monopoly
+5-068 | x |
+5-069 | w | market
+5-071 | w | happiness
+5-072 | ~ | floor sell ale amt=100%@cost who=tavernkeeper pen=fine:20 || floor sell ale amt=100%@cost
+5-073 | ~ | cap rent house amt=100%@now exp=52 || ban raise house exp=52 || ban raise house
+5-074 | c | repeal do=tax
+5-075 | ~ | require show grain || require show grain who=merchant
+6-074 | c | repeal obj=goose
+6-075 | ~ | require attend at=docks aft=fire || require attend at=docks
+7-61 | ~ | ban smuggle pen=banish || ban smuggle pen=seize,banish || ban smuggle pen=seize
+7-62 | x |
+7-63 | ~ | ban raise bread who=baker,miller || ban raise bread
+7-65 | h | require custom words="paint your house blue"
+7-67 | ~ | ban work is=unpaid || ban work who=labourer is=unpaid
+7-69 | x |
+7-72 | ~ | bounty kill rat amt=2c || subsidise catch rat amt=2c/day || subsidise kill rat amt=2c/day
+7-74 | c | repeal obj=goose
+7-75 | ~ | require help who=neighbour aft=fire || require help who=neighbour to=homeless aft=fire
+8-052 | x |
+8-053 | x |
+8-054 | = | require search boat who=guard || require search boat
+8-057 | h | require custom who=landlord words="live in one of your own houses" s=winter || require custom who=landlord words="live in one of your own houses"
+8-059 | x |
+8-064 | x |
+8-066 | c | exempt all scope.at=hill
+8-069 | ~ | ban kill rat
+8-070 | x |
+8-071 | ~ | require help who=neighbour aft=fire un.who=elder,child || require help who=neighbour aft=fire
+8-072 | x |
+8-073 | = | cap raise goods amt=1t/week
+8-074 | x |

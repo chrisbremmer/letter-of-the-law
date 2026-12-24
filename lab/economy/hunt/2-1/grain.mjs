@@ -1,0 +1,10 @@
+// node tools/heavy.mjs node lab/economy/hunt/2-1/grain.mjs <law id> <seed>   Do people carry their own supper to the ship? Follows every sack of grain bought for porridge.
+import { HUNT } from './laws.mjs'; import { town } from './hunt.mjs'; import { AX } from '../../actions.mjs';
+const [id, seed = 2101] = process.argv.slice(2), h = HUNT.find(h => h.id === id); const ev = [];
+const t = town({ seed: +seed, laws: h.laws, crisis: h.crisis, check: false, hook(t) { const c = t.commit, T = t.take, g0 = t.names.indexOf('grain'), S = t.supper;
+  t.commit = function (v, r, g, l, q, p, ...z) { if (g === g0 && r.id >= 0 && ['sell', 'export', 'surrender', 'swap'].includes(v) && r.firm < 0) ev.push({ day: this.day, h: this.slot * 2, who: r.id, did: v, q, p, food: this.foodIn(r) }); return c.call(this, v, r, g, l, q, p, ...z); };
+  t.take = function (r, o, q, hs) { const n = T.call(this, r, o, q, hs); if (n && o.g === g0 && r.id >= 0) ev.push({ day: this.day, h: this.slot * 2, who: r.id, did: 'buy', q: n, p: hs ?? o.price, food: this.foodIn(r), hunger: r.hunger }); return n; };
+  t.supper = function () { const was = this.R.map(r => r.hunger); S.call(this); this.R.forEach((r, i) => { if (r.hunger > was[i]) ev.push({ day: this.day, h: 18, who: i, did: 'HUNGRY' }); }); }; } });
+const by = {}; for (const e of ev) (by[e.who + '|' + e.day] ||= []).push(e); let sold = 0, loss = 0, days = 0, hungry = 0, shown = 0;
+for (const [k, l] of Object.entries(by)) { const b = l.findIndex(e => e.did === 'buy'), s = l.findIndex((e, i) => i > b && b >= 0 && ['export', 'sell'].includes(e.did)); if (b < 0) continue; days++; if (s < 0) continue; sold++; loss += l[s].q * (l[b].p - l[s].p); const hu = l.some(e => e.did === 'HUNGRY'); if (hu) hungry++; if ((hu || shown < 3) && shown++ < 8) console.log(t.R[l[0].who].name, JSON.stringify(l)); }
+console.log(id, seed, 'days somebody bought grain to eat', days, 'and then sold or shipped it the same day', sold, 'pence lost', Math.round(loss), 'went hungry that night', hungry);
