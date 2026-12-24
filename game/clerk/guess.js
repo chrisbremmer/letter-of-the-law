@@ -93,11 +93,21 @@ function row(text, book) {
   const o = l.map((t) => reading(t, book) ?? literal(t, hoursOf(book))[0]); if (o.some((x) => !x || x.rules.length !== 1)) return [];
   return [{ rules: o.map((x) => x.rules[0]), changes: [], left: o.flatMap((x) => x.left.filter((y) => !/^I count who/.test(y))), guesses: o.flatMap((x) => x.guesses), read: true, both: true }];
 }
+/** "Sailors may not drink, may not fight and must be gone by midnight": one who, and an order for every "may not" and "must". */
+function chain(text, book) {
+  const l = text.split(/(?:,? (?:and|but)|,) (?=(?:may not|must not|must|shall not|shall|cannot|can not|has to|have to) )/i);
+  const who = /^((?!no ?one|nobody|no )[a-z][a-z ]*?) (?:may not|must not|must|shall not|shall|cannot|can not|has to|have to) /i.exec(l[0])?.[1];
+  if (l.length < 3 || l.length > 4 || !who) return [];
+  const o = l.map((t, i) => (i ? `${who} ${t}` : t)).map((t) => reading(t, book) ?? literal(t, hoursOf(book))[0]);
+  if (o.some((x) => !x || x.rules.length !== 1)) return [];
+  return [{ rules: o.map((x) => x.rules[0]), changes: [], left: [...new Set(o.flatMap((x) => x.left))],
+    guesses: [...new Set(o.flatMap((x) => x.guesses))], read: true, both: true }];
+}
 function halves(text, book) {
   // what nobody has to do is no law: "the ill do not have to work, but must stay at home"
   const eased = /^(.+?) (?:(?:do|does)(?: not|n't|nt) (?:have|need) to|need not) ([^,.;]+)[,.;]? (?:but|and) (?:they )?((?:must|have to|has to|should|may not|cannot) .+)$/i.exec(text), rest1 = eased && `${eased[1]} ${eased[3]}`;
   if (eased) { const x = reading(rest1, book), l = x && !x.left.length ? x : literal(rest1, hoursOf(book))[0]; return l ? [{ ...l, left: [...l.left, `Nobody has to ${eased[2]} as it is.`], read: true, both: true, rest: rest1 }] : []; }
-  const all = row(text, book); if (all.length) return all;
+  const all = [row, chain].map((f) => f(text, book)).find((x) => x.length); if (all) return all;
   const out = []; for (const m of text.matchAll(SPLIT)) { const a = text.slice(0, m.index).trim(), b0 = text.slice(m.index + m[0].length).trim(); if (a.split(' ').length < 2 || b0.split(' ').length < 2) continue;
     // "no one goes hungry. If you have extra food give it away": the aim gets a law that serves it
     const aim = goal(a), l0 = aim?.laws[0], own = !aim && literal(a, hoursOf(book))[0];

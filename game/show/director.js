@@ -22,7 +22,8 @@ const { ACTIONS } = DATA, SLOTS = 84, END = SLOTS - 0.001, { HIDDEN, CULPRIT, CH
 // GOAL: how long a week should last with 0, 1, 2 or 3 stops, cards not counted
 const LONGEST = 30, FIRST_MS = 9000, GOAL = [30000, 38000, 46000, 52000];
 // SWEEP: how long the clock may run without anybody to look at. FACE: the last part of a stop, close to the one it is about
-const SWEEP = 1400, FACE = 2500;
+// LONG_ACT: how long one person is watched from further off. A street of doors has more to show
+const SWEEP = 1400, FACE = 2500, LONG_ACT = 5000;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = (x) => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
 
 /** How dark it is, 0..1, at an hour of the day: golden by seven, dark by nine. */
@@ -44,7 +45,8 @@ const CRIER = [ROSTER.findIndex((r) => r.role === 'constable'), ROSTER.findIndex
   BOX = { x: 14.4, z: 7 }, NAIL = { at: 4, x: -17.75, y: 2.42, z: -3.8, az: -0.1, el: 0.2 }, READ_MS = 1800, BOARD = { ...NAIL, d: 6.5 };
 const POSE = Object.keys(POSES).findIndex((n) => /^crier$/i.test(n)), SCROLL = PROPS.indexOf('scroll');
 // nobody has their portrait taken bent double, or from behind a stack of cages
-const POSE_AT = (n) => Object.keys(POSES).indexOf(n), BENT = new Set([POSE_AT('feed'), POSE_AT('crouch')]), UP = POSE_AT('stand'),
+const POSE_AT = (n) => Object.keys(POSES).indexOf(n), BENT = new Set(['feed', 'crouch', 'open', 'sweep', 'hammer',
+  'fish'].map(POSE_AT)), UP = POSE_AT('stand'), SHRUG = POSE_AT('shrug'), IDLE = new Set([UP, POSE_AT('listen'), POSE_AT('queue')]),
   BARROW = PROPS.indexOf('barrow'), CART = GAG_IDS.indexOf('barrows');
 /** Can somebody who stands here be seen from the front, from anywhere the camera may go? */
 export const inView = visible;
@@ -139,7 +141,7 @@ export function plan(week, stops, { reduced = false, gags = null, told = new Set
     const focus = focusOf(play, b.type === 'open' ? b.to : b.from, b.who, b.spot, b.type === 'look' ? null : b.place);
     if (b.type === 'open') { put('sweep', b.from, b.to, 2200, parts.length && b.who >= 0 ? 'act' : 'play', focus); continue; }
     if (b.type === 'look') { if (b.place) Object.assign(focus, b.place); go(b.from, 'act', focus);
-      flexible(put('hold', b.from, b.to, 4600, 'act', focus, { look: b.look }), 3600, 7000); continue; }
+      flexible(put('hold', b.from, b.to, 4600, 'act', focus, { look: b.look }), 3600, 6000); continue; }
     if (b.type === 'close') { go(b.from, 'play', focus);
       const seg = put('hold', b.from, b.to, count ? 3400 : 4600, 'play', focus); if (!count) flexible(seg, 4000, 7900); continue; }
     const { stop, cue } = b.part, first = i === 1, spread = stop.kind === 'spread' || stop.others?.length > 2 && stop.kind !== 'inventor',
@@ -149,8 +151,8 @@ export function plan(week, stops, { reduced = false, gags = null, told = new Set
     const room = first ? clamp(FIRST_MS - spent, 4400, 6300) : 6300, more = { stop: undefined, still: true };
     const act = Math.max(2400, room - FACE), mid = cue + (b.to - cue) * act / (act + FACE),
       seg = put('hold', cue, mid, act, 'act', focus, { ...more, ...road });
-    if (!first) flexible(seg, spread ? 4600 : 3400, 7900);
-    const last = put('hold', mid, b.to, room - act, 'hero', focus); if (!first) flexible(last, 2400, 3600);
+    if (!first) flexible(seg, spread ? 4600 : 3400, spread ? 7900 : LONG_ACT);
+    const last = put('hold', mid, b.to, room - act, 'hero', focus); if (!first) flexible(last, 2400, 3000);
     put('card', b.to, b.to, 0, 'hero', focus, { stop });
   }
   let need = GOAL[count] - spent; for (let round = 0; round < 3 && Math.abs(need) > 200; round++) {
@@ -308,8 +310,11 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     let place = null; if (one >= 0 && one < p.n) {
       place = lead.star(snap, crew, one, { on: true, site: siteAt(play, hour, one), held: held.has(one), sweep, cut,
         face: s.shot === 'hero' }, dt);
-      if (who === one && s.shot === 'hero' && p.speed[who] < 0.2) { if (BENT.has(p.pose[who])) p.pose[who] = UP;
+      if (who === one && s.shot === 'hero' && p.speed[who] < 0.2) { if (BENT.has(p.pose[who])) p.pose[who] = UP; facing(p, who);
         if (p.prop[who] === BARROW || pushes(who)) p.yaw[who] = EYE.hero.az + 0.95; }
+      // somebody who has nothing in hand and nothing to do says so
+      if (who === one && s.kind !== 'sweep' && p.speed[who] < 0.2 && !p.prop[who] && IDLE.has(p.pose[who]) && !held.has(who) &&
+        (s.shot === 'hero' || (s.still && ms > 900))) p.pose[who] = SHRUG;
       if (!(p.marks[one] & HIDDEN) && who === one) { p.marks[who] |= CHOSEN | BARE; const x = p.x[who], z = p.z[who];
         for (let j = 0; j < p.n; j++) {
           if (j === who || p.look[j] >= 0 || p.marks[j] & HIDDEN || p.speed[j] > 0.2) continue;
@@ -319,8 +324,10 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     const other = s.look?.who ?? -1; if (other >= 0 && !(p.marks[other] & HIDDEN) && (held.has(other) || !s.look.stays))
       place = { x: p.x[other], z: p.z[other] };
     if (row) lead.along(k); else if (place) lead.follow(snap, s.shot, place.x, place.z, dt, { who: s.focus?.who ?? -1, cut });
-    skip.clear(); for (const w of held) skip.add(w); if (s.shot !== 'hero') for (const w of open) skip.add(w); if (one >= 0) skip.add(one);
-    if (sweep) lead.home(snap, crew, dt, sweep, cut, skip); else lead.room(snap, crew, EYE[s.shot], s.shot === 'hero' ? 0.62 : 0.75, skip,
+    // on the card nothing is dearer than the face: then even a gag's customers step aside, if they are not on their way
+    const close = s.shot === 'hero'; skip.clear(); for (const w of held) if (!close || p.speed[w] > 0.2) skip.add(w);
+    if (!close) for (const w of open) skip.add(w); if (one >= 0) skip.add(one);
+    if (sweep) lead.home(snap, crew, dt, sweep, cut, skip); else lead.room(snap, crew, EYE[s.shot], close ? 0.62 : 0.75, skip,
       dt, sweep, cut);
   }
   /**
@@ -345,6 +352,15 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     if (was < READ_MS && cried.ms >= READ_MS) { Object.assign(EYE.hero, { x: NAIL.x - (ask(phone) ? 0.22 : 0), y: NAIL.y, z: NAIL.z, d: 6.5,
       fov: ask(phone) ? 16 : 12, ap: 0.1,
       az: NAIL.az, el: NAIL.el }); stage.shot('hero', { ms: 900, cut: true }); } }
+  /**
+   * On a card they look at the audience. A look goes to a person, by number, so somebody who is indoors, and not drawn, lends theirs:
+   * for this one picture their place is where the lens is. back() returns it before staging looks at it again.
+   */
+  const lent = { who: -1, x: 0, z: 0 };
+  function facing(p, who) {
+    if (!real || !EYE.now.at) return; let j = p.n - 1; while (j >= 0 && (!(p.marks[j] & HIDDEN) || lead.aside.has(j) || held.has(j))) j--;
+    if (j < 0) return; lent.who = j; lent.x = p.x[j]; lent.z = p.z[j]; p.x[j] = EYE.now.x; p.z[j] = EYE.now.z; p.look[who] = j; }
+  function back(p) { if (lent.who < 0) return; p.x[lent.who] = lent.x; p.z[lent.who] = lent.z; lent.who = -1; }
   /** Is there a barrow with a tower of cages in front of them? (gags.js says how a row of sets is read) */
   const pushes = (who) => { const q = snap.sets; for (let i = 0; i < q.n; i++) if (q.gag[i] === CART && q.b[i] % 256 === who) return true;
     return false; };
@@ -373,7 +389,7 @@ export function createDirector({ stage, staging = makeStaging, reduced = false, 
     if (state === 'play') { let j = at, time = s.ms - ms;
       if (s.kind === 'hold') while (segs[j + 1]?.kind === 'hold' && segs[j + 1].from === segs[j].to) time += segs[++j].ms;
       ahead.to = segs[j].to; ahead.left = time / quick; }
-    const p = snap.people, x = was.x ??= new Float32Array(p.n), z = was.z ??= new Float32Array(p.n);
+    const p = snap.people; back(p); const x = was.x ??= new Float32Array(p.n), z = was.z ??= new Float32Array(p.n);
     crew.fill(snap, slot, dt, mode, ahead); x.set(p.x); z.set(p.z); gags.fill(snap, slot, dt, state === 'card' ? 'card' : mode);
     // whoever a gag has put somewhere is in the middle of something: nobody leads them away from it
     held.clear(); for (let i = 0; i < p.n; i++) if (Math.abs(p.x[i] - x[i]) + Math.abs(p.z[i] - z[i]) > 0.02) held.add(i);

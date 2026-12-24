@@ -160,20 +160,26 @@ though still | strike out
 market | merchants
 obvs obviously simple strictly period exceptions exception clearly really properly immediately sharp annoying outright altogether further thereafter thereof therein herein aforesaid whatsoever said duly furthermore respectively same | .
 `;
-export const SAME = new Map(); for (const l of SAID.trim().split('\n')) { const [a, b] = [l.slice(0, l.indexOf(' | ')), l.slice(l.indexOf(' | ') + 3)]; for (const w of a.trim().split(/\s+/)) SAME.set(w, SAME.has(w) ? new RegExp(`${SAME.get(w).source}|${b}`) : new RegExp(b)); }
-const stem = (w) => w.toLowerCase().replace(/['’]s?$/, '').replace(/(?:ies|ied)$/, 'y').replace(/(?:([^s])s|es|ed|ing|er|ers|ly)$/, '$1').replace(/(.)\1$/, '$1').replace(/e$/, '');
+export const SAME = new Map(); for (const l of SAID.trim().split('\n')) { const [a, b] = [l.slice(0, l.indexOf(' | ')),
+  l.slice(l.indexOf(' | ') + 3)]; for (const w of a.trim().split(/\s+/)) SAME.set(w, SAME.has(w) ?
+    new RegExp(`${SAME.get(w).source}|${b}`) : new RegExp(b)); }
+const stem = (w) => w.toLowerCase().replace(/['’]s?$/, '').replace(/(?:ies|ied)$/, 'y').replace(/(?:([^s])s|es|ed|ing|er|ers|ly)$/,
+  '$1').replace(/(.)\1$/, '$1').replace(/e$/, '');
 const list = (s) => String(s).toLowerCase().replace(/[’‘]/g, "'").match(/[a-z]+(?:'[a-z]+)?|\d+/g) ?? [];
 
 /** Everything he shows beside the seal. */
-export const told = (r) => [...(r.parts ?? []).flatMap((p) => Object.values(p)), ...(r.left ?? []), ...(r.guesses ?? []), ...(r.figures ?? []), r.say, r.absent].filter(Boolean).join(' ');
+export const told = (r) => [...(r.parts ?? []).flatMap((p) => Object.values(p)), ...(r.left ?? []), ...(r.guesses ?? []), ...(r.figures ??
+  []), r.say, r.absent].filter(Boolean).join(' ');
 /** The words of the text that are nowhere on the sheet. */
 export function silent(text, r) {
-  const shown = told(r), has = new Set(list(shown).flatMap((w) => [w, stem(w)])), low = shown.toLowerCase(), T = tokens(text) ?? [], out = [];
+  const shown = told(r), has = new Set(list(shown).flatMap((w) => [w, stem(w)])), low = shown.toLowerCase(), T = tokens(text) ?? [],
+    out = [];
   const there = (w) => has.has(w) || has.has(stem(w)) || (SAME.get(w) ?? SAME.get(stem(w)))?.test(low);
   for (const m of String(text).matchAll(/[A-Za-z]+(?:['’][A-Za-z]+)?/g)) { const w = m[0].toLowerCase().replace(/’/g, "'");
     if (w.length < 2 || LITTLE.has(w) || LITTLE.has(w.replace(/'/g, '')) || there(w)) continue;
     // a slip of the pen: the word he took it for
-    const t = T.filter((x) => x.a <= m.index && x.b >= m.index + m[0].length); if (t.length && t.every((x) => x.w[0] === '#' || LITTLE.has(x.w) || there(x.w))) continue;
+    const t = T.filter((x) => x.a <= m.index && x.b >= m.index + m[0].length);
+      if (t.length && t.every((x) => x.w[0] === '#' || LITTLE.has(x.w) || there(x.w))) continue;
     out.push(w); }
   return out;
 }
@@ -183,14 +189,20 @@ export function unbound(text, r) {
   const pen = (r.parts ?? []).some((p) => p.fine && !/^fine: six shillings/i.test(p.fine));
   const low = String(text).toLowerCase().replace(/[’‘]/g, "'"), shown = told(r).toLowerCase(), out = [];
   // "fish, but not in the harbour" is held by a ban
-  if (/\b(?:unless|except|excluding|apart from|other than|but not|without)\b/.test(/\bno one may\b/.test(shown) ? low.replace(/\bbut not\b/g, ' ') : low) && !/cost of|\b(?:unless|except|left out|leaves? out|without|licence|only|not cover|all but|(?:have|has|keep|own) no)\b/.test(shown)) out.push('exception');
-  if (!pen && /\b(?:if|when|whenever|while|until|after|before|as long as|once (?!a\b|every))\b/.test(low) && !/\b(?:if|when|whenever|while|until|till|after|before|from .+ to|left out|leaves? out|for (?:each|every)|who|weeks?|during|on (?:mon|tues|wednes|thurs|fri|satur|sun)|stealing|drunk|owe|more than|at .+ o|on sundays|charge|cost)\b/.test(shown)) out.push('condition');
+  if (/\b(?:unless|except|excluding|apart from|other than|but not|without)\b/.test(/\bno one may\b/.test(shown) ?
+    low.replace(/\bbut not\b/g, ' ') : low) &&
+      !/cost of|\b(?:unless|except|left out|leaves? out|without|licence|only|not cover|all but|(?:have|has|keep|own) no)\b/.test(
+        shown)) out.push('exception');
+  if (!pen && /\b(?:if|when|whenever|while|until|after|before|as long as|once (?!a\b|every))\b/.test(low) &&
+    !/\b(?:if|when|whenever|while|until|till|after|before|from .+ to|left out|leaves? out|for (?:each|every)|who|weeks?|during|on (?:mon|tues|wednes|thurs|fri|satur|sun)|stealing|drunk|owe|more than|at .+ o|on sundays|charge|cost)\b/.test(shown)) out.push('condition');
   return out;
 }
 /** Every sentence there is: the ones with their law in tests/clerk/*.txt, and the fresh ones that nobody tuned the grammar to. */
 export function texts() {
   const here = new URL('./', import.meta.url), out = new Set();
-  for (const f of readdirSync(here)) { if (f.endsWith('.txt')) for (const l of readFileSync(new URL(f, here), 'utf8').split('\n')) { const t = l.split(' | ')[0].trim(); if (t && !t.startsWith('#')) out.add(t); }
-    if (/^(?:fresh|strangers).*\.json$/.test(f)) { const j = JSON.parse(readFileSync(new URL(f, here), 'utf8')); for (const x of Array.isArray(j) ? j : j.laws ?? []) if (x.text ?? typeof x === 'string') out.add(x.text ?? x); } }
+  for (const f of readdirSync(here)) { if (f.endsWith('.txt')) for (const l of readFileSync(new URL(f, here),
+    'utf8').split('\n')) { const t = l.split(' | ')[0].trim(); if (t && !t.startsWith('#')) out.add(t); }
+    if (/^(?:fresh|strangers).*\.json$/.test(f)) { const j = JSON.parse(readFileSync(new URL(f, here), 'utf8'));
+      for (const x of Array.isArray(j) ? j : j.laws ?? []) if (x.text ?? typeof x === 'string') out.add(x.text ?? x); } }
   return [...out];
 }

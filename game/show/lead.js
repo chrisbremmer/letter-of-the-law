@@ -9,15 +9,20 @@ import { ROSTER } from '../data/roster.js';
 import { ground } from '../stage/layout.js';
 import { EYE, FREE } from '../stage/eye.js';
 import { PROPS } from '../stage/props.js';
+import { POSES } from '../stage/people.js';
 import { GAG_IDS } from './gags.js';
 import { choose, climbOver } from './sight.js';
 
-const { HIDDEN } = MARKS, REACH = 4, TOWER = GAG_IDS.indexOf('barrows'), PUSHED = ['barrow', 'pram'].map((n) => PROPS.indexOf(n));
+const { HIDDEN } = MARKS, SIT = Object.keys(POSES).indexOf('sit'), REACH = 4, TOWER = GAG_IDS.indexOf('barrows'), PUSHED = ['barrow', 'pram'].map((n) => PROPS.indexOf(n));
 // how far each shot stands off, best first
 const FAR = { act: [10.5, 8.5, 12.5], hero: [6.5, 7] };
 // places that have been chosen by eye: by site, where to stand, and from where it looks best. The arch: beside the way the animals take
 const CHOSEN = { 39: { x: 16.9, z: -1, az: -0.48, el: 0.1, far: [8.5, 9.5, 7.5], room: 1.15, beside: 0.6 } };
 const LENS = { act: 30, hero: 28 };
+// how large a head is on a card, as a share of the picture's height: the lens is chosen for it, or children would be specks
+const HEAD = 0.185, lens = (name, d, k) => (name === 'hero' ? 360 / Math.PI * Math.atan(0.55 * k / (2 * HEAD * d)) : LENS.act);
+// from how high the eyes can still be seen under each hat (stage/people.js), with a little to spare for a nod
+const BRIM = { cap: 0.2, sou: 0.22, straw: 0.36, tricorne: 0.36 }, brimOf = (who) => BRIM[ROSTER[who]?.look?.hat] ?? 0.55;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const turnTo = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 /** The set pieces of a door stand beside it and along the wall: two posts, one on either hand. */
@@ -141,6 +146,8 @@ export function createLead({ phone = () => false } = {}) {
         if (walk(snap, crew, j, true, dt, sweep ? 6 : 2.6, cut) < 0.01 && !near) aside.delete(j); continue; }
       // in front of them, or in the very same place
       const inWay = (t > 0.35 && t < cut0 && Math.abs(off) < wide - t * 0.02) || (close && dx * dx + dz * dz < 0.36);
+      // nobody is pulled off a stool; whoever sits before a face is left out of this one picture
+      if (p.pose[j] === SIT) { if (close && inWay && Math.abs(off) < 0.5) p.marks[j] |= HIDDEN; continue; }
       // somebody else who did the same has been given a place already: another one, then
       if (a && !a.way) { if (close && inWay && !(Math.hypot(a.tx - a.x, a.tz - a.z) > 0.05)) { const q = beside(p, j, e, wide, cut0);
         if (q) { a.tx = a.x + q.x - p.x[j]; a.tz = a.z + q.z - p.z[j]; } } continue; }
@@ -180,17 +187,18 @@ export function createLead({ phone = () => false } = {}) {
     posts.length = soft.length = 0; if (snap) wood(snap, posts);
     if (p) for (let j = 0; j < p.n; j++) if (j !== who && !(p.marks[j] & HIDDEN) && p.speed[j] < 0.2 && Math.hypot(p.x[j] - x,
       p.z[j] - z) < 9) {
-      const y = ground(p.x[j], p.z[j]), wet = brolly(snap, j); soft.push([p.x[j], p.z[j], wet ? 0.75 : 0.3, y, y + (wet ? 2 : 1.4)]); }
+      const y = ground(p.x[j], p.z[j]), wet = brolly(snap, j); soft.push([p.x[j], p.z[j], wet ? 0.75 : 0.3, y, y + (wet ? 2 : 1.4),
+        name === 'hero' ? 1.5 : 0.6]); }
     const set = Object.values(CHOSEN).find((c) => Math.hypot(c.x - x, c.z - z) < 0.6), from = set ?? (keep ? { az: e.az,
       el: e.el } : name === 'hero' ? {
-      az: EYE.act.az, el: Math.min(0.34, EYE.act.el) } : { az: -0.16, el: 0.24 });
+      az: EYE.act.az, el: Math.min(0.2, EYE.act.el) } : { az: -0.16, el: 0.24 });
     let best = null; for (const [i, d] of (set && name === 'act' ? set.far : FAR[name]).entries()) {
-      const c = choose(x, z, { d, fov: LENS[name], from, wide: small ? 0.24 : 0.62, posts, soft, scale: k, hold: keep && !set ? 6 : 1,
-        brim: who >= 0 && snap && brolly(snap, who) }); c.cost += i * 0.9;
+      const c = choose(x, z, { d, fov: lens(name, d, k), from, wide: small ? 0.24 : 0.62, posts, soft, scale: k, hold: keep && !set ? 6 : 1,
+        brim: who >= 0 ? brimOf(who) : undefined, low: name === 'hero' ? 0.1 : undefined }); c.cost += i * 0.9;
         c.d = d;
       if (!best || c.cost < best.cost) best = c; }
     Object.assign(e, { x, z, y: ground(x, z) + (name === 'hero' ? 0.74 * k : 0.95), az: best.az, el: best.el, d: best.d,
-      fov: LENS[name], ap: name === 'hero' ? 0.3 : 0.2 });
+      fov: lens(name, best.d, k), ap: name === 'hero' ? 0.3 : 0.2 });
     place(e, name, x, z); solved = { x, z }; shot = name; space = set?.room ?? 0; about = who; spot = best; wait = 0; return best;
   }
   /**

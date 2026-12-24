@@ -30,7 +30,7 @@ const tuned = () => { const w = weekResult(); if (q.has('guilt')) { const text =
   if (q.get('guilt') === 'missing') s.card.words = { text: 'Two shillings for every rat.', from: null, to: 23, omitted: 'dead' }; }
 if (q.has('long')) w.stops[0].card.words = { text: LONG, from: null, to: null, omitted: null };
 return w; };
-const OPS = { boot: startOfTerm, monday: () => { const m = monday(); if (q.has('mend')) m.mend = [{ stop: 'S1', text: 'No noise at night.',
+const OPS = { boot: startOfTerm, history: () => [], monday: () => { const m = monday(); if (q.has('mend')) m.mend = [{ stop: 'S1', text: 'No noise at night.',
     sheet: R.law.sheet, was: 4, now: 0 }]; return m; }, about: ({ who }) => ({ ...about(who) }), seal: tuned,
   letters: () => (q.has('letters') ? [{ kind: 'loan', from: 2,
       text: 'I have put 300 shillings in the chest. My tenants need not hear of it.', claim: null }] : []), patches: () => [{ stop: 'S1',

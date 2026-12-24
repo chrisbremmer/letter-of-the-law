@@ -53,7 +53,7 @@ export const PROBLEMS = [
       { text: 'Sixpence for every rat.', short: ['bounty surrender rat amt=1s'], signer: CAST.NESSA },
       { text: 'Nobody may breed a rat.', short: ['ban breed rat pen=fine:10'], signer: CAST.HECTOR }] },
   { id: 'noise', title: 'Nobody can sleep', weeks: 6, spot: 9, petitioner: (town) => worst(town, (r) => r.fatigue),
-    crisis: { dials: { revel: 1, din: 1 } }, first: { dials: { revel: 1, din: 0.8 } }, long: { weeks: 2, dials: { revel: 1, din: 0.5 } },
+    crisis: { dials: { revel: 1, din: 1 } }, first: { dials: { revel: 1, din: 0.65 } }, other: { dials: { revel: 1, din: 0.8 } }, long: { weeks: 2, dials: { revel: 1, din: 0.5 } },
     line: 'I have not slept. I know all the songs now.',
     tickets: [
       { text: 'No noise after eight at night. Fine: 100 shillings.', short: ['ban noise h=20-0 pen=fine:100'], signer: CAST.HECTOR },
@@ -160,6 +160,27 @@ export const PROBLEMS = [
 ];
 export const problemOf = (id) => PROBLEMS.find((p) => p.id === id);
 /**
+ * What each petition is about, so that a law can be seen to answer it or to be about something else: what a rule names (obj, act, who), or a
+ * word that was typed. Generous on purpose: rats in bells are an answer to rats.
+ */
+const SUBJECT = {
+  rats: [['rat', 'cat', 'grain'], /\b(rats?|cats?|vermin|mice|granary|flour|grain)\b/i],
+  noise: [['noise', 'open', 'tavernkeeper', 'smith'], /\b(nois\w*|sing\w*|songs?|music|sleep\w*|quiet\w*|silen\w*|loud\w*|snor\w*|bed|bells?|taverns?|whistl\w*|drums?|shout\w*)\b/i],
+  blaze: [['bucket', 'wood', 'light'], /\b(fires?|buckets?|wood|logs?|burn\w*|candles?|smok\w*|flames?|chimneys?|water|dry)\b/i],
+  bread: [['bread', 'cake', 'grain', 'food', 'fish', 'baker', 'farmer'], /\b(bread|loaf|loaves|cakes?|grain|harvest|food|eat\w*|hungry|suppers?|meals?|bak\w+|farm\w*|fish)\b/i],
+  sailors: [['ale', 'gin', 'drink', 'cordial', 'sailor', 'tavernkeeper'], /\b(sailors?|strangers?|crews?|ships?|drink\w*|drunk\w*|ale|gin|rum|beer|taverns?|brawl\w*|fight\w*|docks?|quay)\b/i],
+  rents: [['house', 'rent', 'evict', 'landlord'], /\b(rents?|landlords?|lodg\w*|tenants?|evict\w*|rooms?|put out|thrown out)\b/i],
+  cove: [['gin', 'import', 'export', 'report'], /\b(smuggl\w*|gin|cove|boats?|land(ed|ing)|cargo\w*|ships?|lights?|lanterns?|report\w*)\b/i],
+  geese: [['goose'], /\b(goose|geese|gander\w*|feathers?|honk\w*)\b/i],
+  hoarding: [['bread', 'cake', 'grain', 'food', 'fish', 'hoard'], /\b(shel(f|ves)|hoard\w*|bread|loaf|loaves|cakes?|grain|food|queue\w*|rumou?rs?|shops?)\b/i],
+  unpaid: [['hire', 'dismiss', 'work', 'pay', 'employer', 'labourer'], /\b(wages?|work\w*|hire\w*|dismiss\w*|sack\w*|jobs?|labourers?|employ\w*|unpaid)\b/i],
+};
+/** Is a sheet about this petition? rules: all it sets down, and those of every law it changes. */
+export function answers(id, typed, rules) {
+  const [names, words] = SUBJECT[id], p = problemOf(id); if (p.tickets.concat(p.spare).some((t) => t.text === typed.trim())) return true;
+  return words.test(typed) || rules.some((r) => [r.act, ...[].concat(r.obj ?? [], r.who ?? [])].some((x) => names.includes(x)));
+}
+/**
  * Five-week towns from this code on are other towns: another granary, law and order of problems, and no film. 5000: there are none yet.
  * It becomes 3000 in the same step in which main.js and shell/town-code.js know the difference (tmp/requests/w1-join.md).
  */
@@ -172,7 +193,8 @@ export const isShort = (code) => code < 5000;
 /** The crisis this problem starts, as the engine takes it, or null if the prologue has begun it already. */
 export function crisisOf(p, code) {
   if (isFirstTerm(code) && p.first === null) return null;
-  const soft = (isFirstTerm(code) ? p.first : p.long) ?? {};
+  // the other five-week towns are richer than the first, and stand more noise
+  const soft = (isFirstTerm(code) ? p.first : isShort(code) && p.other ? p.other : p.long) ?? {};
   return { id: p.id, weeks: p.weeks, ...p.crisis, ...soft };
 }
 

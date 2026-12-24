@@ -1,19 +1,25 @@
 # State
 
-**Overnight run, from 23:00 on 23 December.** The owner is asleep and asked for work to go on all night without them. Do not wait for answers. Standing order: confirm everything fully and deliver one best version, not options.
+**Stopped by the owner on 24 December, about 09:25. Nothing is running. Do not start anything until they ask.**
 
-## Running now
-| Run | What | When it ends |
-|---|---|---|
-| `lotl-join-and-play` | Join the week; then testers on a frozen copy (`tmp/play-<n>`) while `w2:plug` connects the wave 2 pieces; fixes; up to three rounds. Replaces the end of `wf_e4393a0e-abe`, stopped at 02:28 because its last builder kept retesting code that others were changing. All builders' reports: `tmp/join/REPORTS.md` | Look at it, commit, make a private artifact |
-| `wf_0d434aa8-9b9` lotl-laws-matter-and-camera | `w3:consequences` and `w3:camera`, each with an independent checker. The first testers' two biggest complaints: typed laws leave no trace, and the camera hides the hero | Merge into the online version, then test with fresh players |
-| lotl-mend-the-gap | `w4:mend` (the town can run every mend a card hints at, first "every wild rat"), a checker that plays that loop, and the clerk: two fresh typists, `w4:plain-3`, a last fresh typist | Clerk's real figure for QUALITY.md |
-| `lotl-film-foes-finish` | Early wave 2: opening film, constable, schemer, motion, light, then speed and an art critic | Commit; pass the plug-in notes to the wave 2 joiner |
-| `lotl-plain-english` | A precise grammar in front of the statistical reader; honest doubt; two fresh typists. Also brings the tuned `lab/clerk` into `game/clerk` | Commit |
-| `lotl-five-weeks` | Loan, letters, mercy, weeks 2 to 5, schemer wired in, then a balance tester | Commit |
-| `lotl-any-law` | Punishments, then customs and places, then 120 fresh laws. Also makes the constable's four edits. Only 126 of 304 practice laws ran before it | Commit; `term` runs `tests/term/version.mjs --write` before release |
-| `lotl-records-gags-thread` | Remaining records, more gags (`stage/sets-more.js`), the thread, a critic | Commit; wave 2 joiner adds the import and the director's calls |
-| `wf_6662ea49-329` | Real instruments into `lab/audio/best`, tunes locked | Move the new instruments into `game/sound`, but keep that folder's own `audio.js` change (a sleeping context holds only the newest sound) and `cues.js`. Update the private listening page `b9208711-d9e6-4a28-bc5b-29c59f0a7d80` from `lab/audio/listen` |
+## Where it stands
+- **The owner's verdict on the online version: "I think the game kinda looks like shit. I wanted triple AAA graphics."** Our own judges had scored the look 8 of 10; they were wrong. This comes before everything else.
+- What is weak, seen again in the pictures of the online version: people like building blocks with one body 203 times, dot eyes, mitten hands; loud flat colours; light without depth; walls, bunting and backs of heads in the way; small print.
+- Sharpness, found in the code and not yet measured on a screen: `TIERS.high` in `game/stage/stage.js` draws at most 1.5 pixels per point, and `weigh()` in `game/main.js` can shed to 0.62 of that and almost never gives it back.
+- A plan was written and not approved: mend the sharpness, then three rebuilt looks (animated film, stop-motion set, realistic old harbour) of the same four real scenes, judged blind, then one for the whole town. Ask the owner first, also for a game whose look they love.
+
+## Stopped in the middle
+| Run | What was left |
+|---|---|
+| `wf_bdcebfa3-449` join and play | Check of the first repairs, then rounds two and three of testers |
+| `wf_0d434aa8-9b9` camera | The independent check of the camera; its edits in `game/show` and `stage/camera.js` are half done |
+| `wf_977afc85-b69` clerk | Fifth round half done; then a fresh typist and an independent marker. Last independent mark: 74 percent, target 85 |
+| `wf_c013d3b6-504` balance | Half done in `sim/term.js` and `sim/problems.js`. Whoever takes only what the game offers lost 8 of 8 rat towns before these edits; not measured since. Requests: `tmp/requests/w2-balance.md` |
+| `wf_6662ea49-329` band | The independent check. The new band is in `lab/audio/best`, not in the game and not on the listening page |
+
+Tests at the stop (all folders): 1,677 of 1,679 pass. Red: `tests/show` "three stops take 38 to 60 seconds" and `tests/qa/first-card.test.mjs`. Not played in a browser since these edits.
+
+The dashboard is no longer brought up to date. The online game is the 05:20 state and has none of the later repairs.
 
 ## The Mac's lid (24 December)
 Closed at 06:42; since then the machine sleeps and wakes for seconds at a time, and a keep-awake hold cannot prevent that. Running times and time-outs from 06:42 on mean nothing until it is open again; a test that "took" eight minutes slept. A phone notification could not be sent (Remote Control is off), so the owner reads it in the session. All agents' work up to 07:01 is pushed.

@@ -9,12 +9,15 @@ import { clerkWith, ctx, sound } from './help.mjs';
 const town = clerkWith(runs, translate);
 /** The first thing he puts before the player, and everything. */
 function said(text) {
-  const r = town.read(text, ctx); sound(r, text, runs); const own = r.sheet && `${r.parts.map((p) => `${p.law} ${p.fine ?? ''}`).join(' ')} ~ ${[...r.left, ...r.guesses, r.say].join(' ')}`;
-  const offers = r.offers.map((o) => `${o.text} ~ ${o.left.join(' ')}`); return { first: own ?? offers[0] ?? '', all: [own, ...offers].filter(Boolean).join('\n'), sure: Boolean(own) };
+  const r = town.read(text, ctx); sound(r, text, runs); const own = r.sheet && `${r.parts.map((p) => `${p.law} ${p.fine ??
+    ''}`).join(' ')} ~ ${[...r.left, ...r.guesses, r.say].join(' ')}`;
+  const offers = r.offers.map((o) => `${o.text} ~ ${o.left.join(' ')}`); return { first: own ?? offers[0] ?? '', all: [own,
+    ...offers].filter(Boolean).join('\n'), sure: Boolean(own) };
 }
 const check = (name, list) => test(name, () => {
   for (const line of list.trim().split('\n')) { const [text, want, not] = line.split(/ \| | ! /), s = said(text);
-    assert.match(s.first, new RegExp(want, 'i'), `${text}\n${s.all}`); if (not) assert.doesNotMatch(s.all, new RegExp(not, 'i'), `${text}\n${s.all}`); }
+    assert.match(s.first, new RegExp(want, 'i'), `${text}\n${s.all}`); if (not) assert.doesNotMatch(s.all, new RegExp(not, 'i'),
+      `${text}\n${s.all}`); }
 });
 
 check('a condition, an exception or a second clause is in the law, or is named', `
@@ -37,6 +40,7 @@ if the harbour is closed fishers get 3 shillings a day | three shillings a day.*
 No boat may leave the harbour after dark unless it carries a lantern | after dark unless it carries lantern
 no one under 16 may buy ale, except with a parent | under 16.*left out “except with a parent” ! “buy ale except with a parent”
 A master may not beat his apprentice, whatever he has done | beat his apprentice if a master”.*leaves out “whatever he has done”
+Sailors may not drink, may not fight and must be gone by midnight | Sailors may not.*drink.*Sailors may not fight.*Sailors must
 Bread is illegal. Toast is fine. | sell bread.*left out “Toast is fine”
 Laughing at a funeral is compulsory but only at the good bits. | funeral”.*left out “at the good bits”
 Wages are doubled! Prices are tripled! | wages.*left out “Prices are tripled”`);
@@ -81,10 +85,13 @@ subsidise bread 1 shilling a loaf | one shilling for every loaf of bread sold
 anyone who borrows money must pay back exactly what they borrowed, no interest of any kind | lend at more than 0 percent`);
 /** The same town with the reward for wild rats, or with one for reports beside it. */
 const inBook = (rules) => ({ ...ctx, book: [{ ...ctx.book[0], ...(rules ? { rules, text: 'The reward.' } : {}) }] });
-const wild = [{ do: 'bounty', act: 'surrender', obj: 'rat', that: 'loose', amt: { n: 2, unit: 'coin' } }], report = [{ do: 'bounty', act: 'report', amt: { n: 1, unit: 'coin' } }];
+const wild = [{ do: 'bounty', act: 'surrender', obj: 'rat', that: 'loose', amt: { n: 2, unit: 'coin' } }], report = [{ do: 'bounty', act:
+  'report', amt: { n: 1, unit: 'coin' } }];
 const mends = (name, rules, list) => test(name, () => {
-  for (const line of list.trim().split('\n')) { const [text, want] = line.split(' | '), r = town.read(text, inBook(rules)); sound(r, text, runs); assert.ok(r.sheet, `${text}: ${r.say} ${r.offers.map((o) => o.text)}`);
-    assert.match(`${r.parts.map((p) => `${p.law} ${p.fine ?? ''}`).join(' + ')} # ${r.sheet.changes.map((c) => c.op)} ~ ${r.left.join(' ')}`, new RegExp(want, 'i'), text); }
+  for (const line of list.trim().split('\n')) { const [text, want] = line.split(' | '), r = town.read(text, inBook(rules));
+    sound(r, text, runs); assert.ok(r.sheet, `${text}: ${r.say} ${r.offers.map((o) => o.text)}`);
+    assert.match(`${r.parts.map((p) => `${p.law} ${p.fine ??
+      ''}`).join(' + ')} # ${r.sheet.changes.map((c) => c.op)} ~ ${r.left.join(' ')}`, new RegExp(want, 'i'), text); }
 });
 mends('a reward with a rider is read whole', null, `
 Two shillings for every wild rat. Fine: 30 shillings. | wild rat handed in. Fine: 30 shillings
@@ -106,10 +113,12 @@ Nobody may keep, lend or hide a goose. | keep geese.*lend geese.*left.*hide
 Stop paying for rats. Nobody may let a rat go. | let rats loose.*# repeal
 Nobody may call cake bread. | cake under a false name
 Nobody may lie about what they sell. | anything under a false name`);
-mends('a fine for cheats goes on the reward that stands', wild, 'cheats are fined 10 shillings | wild rat handed in. Fine: ten shillings.*# amend');
+mends('a fine for cheats goes on the reward that stands', wild,
+  'cheats are fined 10 shillings | wild rat handed in. Fine: ten shillings.*# amend');
 mends('and a false report has its price', report, `
 Fine for false reports: 10 shillings. | reporting. Fine: ten shillings.*# amend
 Half a crown for every true report. | two shillings and sixpence.*reporting. Fine: ten`);
 test('a law that is on the wall already is not sealed again', () => {
-  const r = town.read('Two shillings for every rat.', ctx); sound(r, 'Two shillings for every rat.', runs); assert.equal(r.sheet, null); assert.match(r.say, /already/); assert.equal(r.offers.length, 3);
+  const r = town.read('Two shillings for every rat.', ctx); sound(r, 'Two shillings for every rat.', runs); assert.equal(r.sheet, null);
+    assert.match(r.say, /already/); assert.equal(r.offers.length, 3);
 });

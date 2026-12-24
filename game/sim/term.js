@@ -8,7 +8,7 @@ import { translate, translateAll, factsOf, keepFacts } from './translate.js';
 import { runs, HAVE } from './features.js';
 import { createPlayback, breadDays } from './playback.js';
 import { guilty, patching } from './guilt.js';
-import { PROLOGUE, problemOf, orderFor, inheritedFor, crisisOf, isFirstTerm, isShort } from './problems.js';
+import { PROLOGUE, problemOf, orderFor, inheritedFor, crisisOf, answers, isFirstTerm, isShort } from './problems.js';
 import { hear, letter as herLetter, sell, study, TUESDAY } from './schemes.js';
 import { GOODS, TOWN } from './data.js';
 import { fromShort, changeFromShort, applyChange, validateRule, validateChange } from '../clerk/rules.js';
@@ -20,7 +20,7 @@ import { gift, warningsOf, wordsThen } from './letters.js';
 import { stops as tell } from '../story/stops.js';
 
 /** Changes whenever the same laws could give another town. tests/term/version.mjs says if it is out of date, and writes it. */
-export const SIM_VERSION = '1e5b29e0';
+export const SIM_VERSION = '27a42a11';
 const SLOTS = 84, PEN = { chest: 1600, bread: 5 }, WIN = { purse: 0, bread: 2, trust: 40 }, TOLERATED = 46, MISSED = 52, RUNOUT = 25;
 /** What Dorcas lends, and what she takes for it each Monday if there is no law she would rather be let off. The ship: loaves. */
 const LOAN = 600, INTEREST = 40, RELIEF = 600;
@@ -35,6 +35,12 @@ const CHANCE = { coin: 1000, sleep: 90, purse: 40 };
  * do the rest, and in others. Each silent Monday straight after another costs a point more. One alone is forgiven.
  */
 const UNHEARD = [2.5, 4];
+/**
+ * What everybody thinks of a sheet, in a five-week term: better of a law about the week's petition, whatever it says, and worse of one about
+ * something else: in the town of the film, and in others. So a joke is free if it is about the trouble in hand, and a mend for last week is
+ * paid for with this week's petition.
+ */
+const HEED = [{ yes: 1.5, no: -1 }, { yes: 1, no: -2 }];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const clean = (l) => { const { untils, asLongAs, ...r } = l; return structuredClone(r); };
 
@@ -59,7 +65,7 @@ const FEELING = {
     'Friends who were fined'],
   'paid by the town': ['Money from “{law}”', 'Money from the town'], 'fed by the town': ['Meals from the town'],
   'cleverer neighbours': ['Neighbours who got round “{law}”', 'Neighbours who got round a law'], time: ['Time, which passes'],
-  unheard: ['Nothing written on Monday'], punished: ['Punishments under “{law}”', 'Punishments'],
+  unheard: ['Nothing written on Monday'], heard: ['A law about Monday’s petition'], 'passed over': ['Monday’s petition, passed over'], punished: ['Punishments under “{law}”', 'Punishments'],
   'punished friends': ['Friends punished under “{law}”', 'Friends who were punished'],
   'punished rivals': ['Rivals who were punished'] };
 const MADE = { bread: 'Bread baked', cake: 'Cakes baked', fish: 'Fish landed', grain: 'Grain brought in' };
@@ -255,11 +261,17 @@ export function createTerm({ code, history = [], without = [], trials = true }) 
     for (const e of log.list('TREASURY', last)) if (e.law) sums.set(e.law, (sums.get(e.law) ?? 0) - e.sum);
     const [id, sum] = [...sums].filter(([k]) => live().some((l) => l.id === k && !l.asleep)).sort((a, b) => b[1] - a[1] ||
       (a[0] < b[0] ? -1 : 1))[0] ?? [];
-    if (!id || sum < 200 || sum < now.purse * 0.7) return [];
+    // whoever owes cannot get back above nothing in a week on the rates alone, so then the way out brings some money as well
+    const owes = short && now.purse < 0 && !live().some((l) => l.rules.some((r) => r.do === 'tax' && r.act === 'live')),
+      dues = owes ? ['tax live amt=2c/week exp=1'] : [], also = owes ? ' Everybody pays two shillings, once.' : '';
+    // and there is a second: a law that has been mended may cost little from now on, and deserve to stand
+    const alone = owes ? [{ text: also.trim(), short: dues, signer: CAST.WILF }] : [];
+    if (!id || sum < 200 || sum < now.purse * 0.7) return alone;
     const l = live().find((x) => x.id === id), [r] = l.rules, thing = l.rules.length === 1 && r.do === 'bounty' && OBJ[[].concat(r.obj)[0]];
     const said = String(l.typed ?? '').replace(/[.!\s]+$/, ''), named = said && said.length <= 44 ? `Strike out “${said}”.` : null;
-    return [{ text: thing ? `Stop paying for ${thing.many}.` : named ?? 'Strike out the law that empties the chest.', short: [`repeal id=${id}`],
-      signer: CAST.DORCAS, law: id }];
+    return [{ text: (thing ? `Stop paying for ${thing.many}.` : named ?? 'Strike out the law that empties the chest.') + also,
+      short: [`repeal id=${id}`, ...dues],
+      signer: CAST.DORCAS, law: id }, ...alone];
   }
   /** The better laws found for last week's stops. A law that empties the chest is not mended by better words that go on paying. */
   const affordable = () => { const law = leaking()[0]?.law, stops = results.at(-1)?.stops ?? [];
@@ -286,6 +298,8 @@ export function createTerm({ code, history = [], without = [], trials = true }) 
       // nor is one offered that says what the book says already
       if (rules.length && !changes.length && rules.every(standsAs)) continue;
       const r = clerk.fromRules(rules, changes, t.text, 'ticket', ctx);
+      // nor one that promises to end a law there is not
+      if (r.sheet && (r.sheet.changes?.length ?? 0) < changes.length) continue;
       // and one that would lose a clause stands back for one that says all it says
       if (r.sheet) (r.left.length ? partly : tickets).push({ text: t.text, sheet: r.sheet, left: r.left, signer: t.signer }); }
     tickets.push(...partly.slice(0, 3 - tickets.length));
@@ -368,7 +382,10 @@ export function createTerm({ code, history = [], without = [], trials = true }) 
       // a ready-made law was written for whoever stood at the desk, so it is an answer to them
       if (sheet.via === 'ticket') rec.set(desk.petition, { answeredBy: sheet.rules?.length ? `L${next - 1}` : p.changed[0].law }); }
     const changed = [...pending.splice(0), ...(p ? p.changed : [])], stood = told(book, changed); enact(changed); lived = standing();
-    if (!p) unheard(town, week);
+    // whoever mends a law that stopped somebody last week was listening too, only to somebody else
+    const carded = p?.changed.some((c) => results.at(-1)?.stops?.some((s) => s.law === c.law)), heard = !p ? null : answers(desk.p.id, `${sheet.typed} ${sheet.toWit ?? ''}`, [...(sheet.rules ?? []),
+      ...p.changed.flatMap((c) => p.list.find((l) => l.id === c.law)?.history.at(-1)?.oldRules ?? [])]) || (carded && 'mended');
+    if (p) heed(town, heard); else unheard(town, week);
     const tape = createPlayback(town), daily = { purse: new Float32Array(7), bread: new Float32Array(7), trust: new Float32Array(7) };
     for (let s = 1; s <= SLOTS; s++) { tape.step();
       if (s % 12 === 0) { const i = s / 12 - 1; daily.purse[i] = town.treasury; daily.bread[i] = breadDays(town);
@@ -390,7 +407,7 @@ export function createTerm({ code, history = [], without = [], trials = true }) 
     again = { week, days, slice, changed: stood, laws: lived,
       then: { rec, R: town.R.map(({ id, money }) => ({ id, money })) },              // purses on Sunday, before Monday touches one
       due: trials ? aside(cards, were) : [], events: [] };
-    results.push({ ...result, play: null, log: null, sheet, reruns: again.events, excused: loan?.week === week ? loan.law : null });
+    results.push({ ...result, play: null, log: null, sheet, heard, reruns: again.events, excused: loan?.week === week ? loan.law : null });
       busy = false; if (!over) openWeek();
     return result;
   }
@@ -403,9 +420,11 @@ export function createTerm({ code, history = [], without = [], trials = true }) 
     let n = 0; while (results.some((r) => r.week === w - 1 - n && !r.sheet)) n++;
     for (const r of t.R) t.feel(r, -UNHEARD[first ? 0 : 1] - n, 'unheard');
   }
+  function heed(t, heard) { if (!short || heard === 'mended') return; const { yes, no } = HEED[first ? 0 : 1];
+    for (const r of t.R) t.feel(r, heard ? yes : no, heard ? 'heard' : 'passed over'); }
   /** What was done to the town from outside in that week, for a copy that is to live it: Ottilie's calls, and a Monday without a word. */
-  const visits = (w) => { const all = deals.filter((d) => d.week === w), idle = !results.find((r) => r.week === w)?.sheet;
-    return (copy, day) => { if (day === 1 && idle) unheard(copy, w); if (day === TUESDAY + 1) for (const d of all) sell(copy, d); }; };
+  const visits = (w) => { const all = deals.filter((d) => d.week === w), was = results.find((r) => r.week === w);
+    return (copy, day) => { if (day === 1) { if (was?.sheet) heed(copy, was.heard); else unheard(copy, w); } if (day === TUESDAY + 1) for (const d of all) sell(copy, d); }; };
   /** Lives last week once more without the next law on the list, writes what differed, and returns the cards that can now say more. */
   function* trying() {
     const x = again, job = x?.due[0]; if (!job) return [];
@@ -486,13 +505,16 @@ export function createTerm({ code, history = [], without = [], trials = true }) 
   }
   const drain = (g, onDay) => { let n = 0; for (;;) { const x = g.next(); if (x.done) return x.value; if (x.value) onDay?.(++n); } };
 
+  /** Forbidding everybody to sell bread does stop bakers from calling cake bread. It also left the town with a day of food. */
+  const starves = (r) => r.do === 'ban' && r.act === 'sell' && !r.who && !r.at && !r.when && !r.if?.length && [].concat(r.obj ?? []).some((o) =>
+    ['bread', 'food'].includes(o));
   /** Two better laws for a stop whose clause had a hole, each tried for a week on a copy of last Monday's town. Only once each. */
   function* mending(stopId) {
     if (mended.has(stopId)) return mended.get(stopId);
     const last = results.at(-1), stop = last?.stops.find((x) => x.id === stopId); if (!stop) throw new Error('patches: no such stop');
     const event = stop.card.did.refs.map((r) => log.get(r)).find((e) => e?.k === 'WHY'), l = last.book.find((x) => x.id === stop.law);
     const out = !stop.guilt || !event || !l || over ? [] : (yield* patching(before, event, l, { book: lived,
-      onDay: visits(last.week) })).map((m) => ({ ...m, stop: stopId }));
+      onDay: visits(last.week) })).filter((m) => !m.sheet.rules.some(starves)).map((m) => ({ ...m, stop: stopId }));
     mended.set(stopId, out); return out;
   }
   const patches = (stopId) => drain(mending(stopId));

@@ -94,10 +94,10 @@ export class StageCamera {
         tgt.y += (S.y + 0.85 - tgt.y) * lean; tgt.z += (S.z - tgt.z) * lean;
       // streets behind other houses are looked down into; the quay, the square and the court's terrace are open in front
       const hid = S.z < -6 && S.y < 8.4 ? 1 : S.z < -12 ? 0.8 : 0; up = (this.follow ? 0.3 : w.steep ?? 0) * hid; }
-    const cx = tgt.x, cz = tgt.z; tgt.x = clamp(tgt.x + o.x, LIMITS.x); tgt.z = clamp(tgt.z + o.z, LIMITS.z); o.x = tgt.x - cx;
+    const cx = tgt.x, cz = tgt.z; tgt.x = clamp(tgt.x + o.x, free ? wider(LIMITS.x, cx) : LIMITS.x); tgt.z = clamp(tgt.z + o.z, LIMITS.z); o.x = tgt.x - cx;
       o.z = tgt.z - cz;
     const e0 = w.el + up, d0 = this.follow ? Math.min(w.d, this.tall ? 20 : 15) : w.d; o.az = clamp(w.az + o.az, LIMITS.az) - w.az;
-      o.el = clamp(e0 + o.el, LIMITS.el) - e0; o.zoom = clamp(d0 * o.zoom, LIMITS.d) / d0;
+      o.el = clamp(e0 + o.el, free ? wider(LIMITS.el, e0) : LIMITS.el) - e0; o.zoom = clamp(d0 * o.zoom, LIMITS.d) / d0;
     const d1 = d0 * o.zoom, e = ss(this.k), F = this.k < 1 && this.from, mix = (p, q) => (F ? p + (q - p) * e : q), g = (this.cur ??= {
       t: V(0, 0, 0) });
     if (F) g.t.copy(F.t).lerp(tgt, e); else g.t.copy(tgt); g.az = mix(F?.az, w.az + o.az); g.el = mix(F?.el, e0 + o.el);
@@ -121,4 +121,6 @@ export class StageCamera {
       N.az = g.az; N.el = g.el; N.d = g.d; return g;
   }
 }
+/** The shots that show/lead.js has worked out may stand a little beyond the limits: from close by there is no edge to see. */
+const wider = ([a, b], v) => [Math.min(a, v), Math.max(b, v)];
 const KEYS = ['fov', 'ap', 'focus', 'drift'];
