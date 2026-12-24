@@ -8,7 +8,7 @@
 import { buildPrompt, buildRetry, openReply } from './prompt.mjs';
 const opts = { have, book };                       // have: Set of built features (FEATURES). book: [{ id, text }], laws in force
 sample(buildPrompt(text, opts), { modelTier: 'default', cache: false })
-const { ok, value, dropped, errors } = openReply(answer, opts);
+const { ok, value, dropped, errors, warnings } = openReply(answer, opts);
 ```
 
 - `ok` false: one retry with `buildRetry(text, answer, errors, opts)`, then the offline reader.
@@ -40,20 +40,22 @@ const { ok, value, dropped, errors } = openReply(answer, opts);
 
 | Features built | Bytes, before the player's text |
 |---|---|
-| all | 8,979 |
-| tiers 1 and 2 | 8,462 |
-| tier 1 | 7,398 |
-| none | 5,460 |
+| all | 11,202 |
+| tiers 1 and 2 | 10,631 |
+| tier 1 | 9,456 |
+| none | 7,044 |
 
 The player's text adds up to 400 characters, and the book up to 12 laws of 60 characters each.
 
 ## Checks
 
-`node tmp/clerk-live/check.mjs` (scratch, may be cleared). All pass:
+`node lab/clerk/prompt-test.mjs`. An earlier script, not kept here, also checked:
 
 - Every example passes the validator, with all features, tier 1, tiers 1 and 2, none, and with each feature missing in turn.
 - Hostile text (quotes, newlines, tags, 5,000 characters) stays inside one JSON string.
 - Broken replies are refused without an exception.
+
+**The prompt has been edited since the figures below. They describe the old one.** Newer figures: `NOTES.md`.
 
 ### 80 laws from `lab/laws/held-now`, drawn by seed
 
@@ -72,13 +74,6 @@ Where nothing acceptable was found:
 
 - **Tier 1 only:** unpaid wages and overtime, finders keeping geese, age ranges, old fish. Wages need `wages` and `delay`; finders need `strays` and `purse`.
 - **Any tier:** people by name, offices such as mayor, equal pay, seniority, and laws about themselves.
-
-## Read-backs to fix in `rules.mjs` (seen here, not changed)
-
-- `if qty>=1/day`: "beyond the first no in a day".
-- `if owns:bread>=2`: "if they own at least two bread". It should count loaves.
-- `cap own goose amt=0i`: "No one may keep more than no geese". Better read as a ban.
-- `award egg`: "Stray eggs belongs to".
 
 ## Still to do
 

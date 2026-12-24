@@ -101,7 +101,7 @@ export const buildRetry = (law, reply, errors, opts) => [         // at most one
   { role: 'user', content: buildPrompt(law, opts) }, { role: 'assistant', content: String(reply).slice(0, 3000) },
   { role: 'user', content: `The rule checker refused that: ${errors.slice(0, 5).join('; ')}. Send the corrected JSON object only.` }];
 
-const HABIT_NOTE = 'It is a habit: I count who does it, and it changes nothing else.', KEPT = /nothing else|only (?:a|the) (?:habit|act)|no(?:thing| \w+) (?:moves|happens|changes)/i;
+const HABIT_NOTE = 'It is a habit: I count who does it, and it changes nothing else.', HABIT_PART = 'The part in quotation marks is a habit: I count who does it, and it changes nothing else.', KEPT = /nothing else|\bhabits?\b|I can count who|only (?:a|the) (?:habit|act)|no(?:thing| \w+) (?:moves|happens|changes)/i;
 /** What code can put right and what code can be sure was not admitted. Nothing here changes what the law does, except that a short list is made a list. */
 function tidy(o) {
   const lost = Array.isArray(o.lost) ? o.lost.slice() : [], notes = [], q = { ...o };
@@ -113,7 +113,7 @@ function tidy(o) {
   });
   const rules = Array.isArray(q.rules) ? q.rules : [];
   try {
-    if (rules.some(r => r?.act === 'custom') && !lost.some(l => KEPT.test(l))) notes.push(HABIT_NOTE);
+    if (rules.some(r => r?.act === 'custom') && !lost.some(l => KEPT.test(l))) notes.push(rules.every(r => r?.act === 'custom') ? HABIT_NOTE : HABIT_PART);
     if (rules.some(r => [].concat(r?.pen ?? []).some(p => p?.kind === 'banish' && p.n))) notes.push('Banishment has no days. It is for good.');
     const gone = [...new Set(rules.flatMap(r => validateRule(r).length ? [] : absent(r)))].map(k => OBJ[k].many); if (gone.length && !lost.some(l => /\b(?:no|none|any)\b/i.test(l))) notes.push(`The town has no ${gone.slice(0, 3).join(', no ')}.`);
   } catch { /* the validator will say what is wrong */ }

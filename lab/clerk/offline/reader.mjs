@@ -36,6 +36,7 @@ function leftOut(H, E, cand) {
   for (const r of cand.rules) { for (const [i, ok] of cover(r, E, cand.use)) { tagged[i] = 1; if (ok) used[i] = 1; } if (r.act === 'custom') { const w = new Set(r.words.split(' ')); T.forEach((x, i) => { if (w.has(x.w)) used[i] = 1; }); } if (r.pen) T.forEach((x, i) => { if (H.seg[i] === 'pen') used[i] = 1; }); if (r.unless) T.forEach((x, i) => { if (H.seg[i] === 'exc' && !tagged[i]) used[i] = 1; }); }
   const F = new Set((JSON.stringify(cand.rules).match(/\d+/g) ?? []).map(Number)); for (const n of H.nums) if (F.has(n.n)) for (let i = n.i; i < (n.j ?? n.i + 1); i++) used[i] = 1; T.forEach((x, i) => { if (x.aside) used[i] = 1; if (H.seg[i] === 'why') used[i] = 1; });
   for (const t of H.tags) if (t.k === 'm') for (let i = t.i; i < t.j; i++) if (!tagged[i]) used[i] = 1; for (const t of H.times) if (cand.rules.some(r => r.when?.hours || r.unless?.some(u => u.when?.hours))) for (let i = t.i; i < t.j; i++) used[i] = 1;
+  if (cand.rules.some(r => r.if?.some(c => c.k === 'stock')) && E.cond.some(c => c.short)) T.forEach((x, i) => { if (/^(?:shortage|famine|short|scarce|starving|runs?|low|enough)$/.test(x.w)) used[i] = 1; });
   // an arrest is only in the law if a penalty is
   if (!cand.rules.some(r => r.pen)) T.forEach((x, i) => { if (/^(?:arrest|arrests|arrested|jail|jailed|punish|punished)$/.test(x.w)) used[i] = 0; });
   const out = []; let from = -1, to = -1; const end = () => { if (from >= 0) { const a = T[from].a, b = T[to].b; out.push({ a, b, text: H.text.slice(a, b) }); } from = -1; };

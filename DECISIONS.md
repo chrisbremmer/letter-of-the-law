@@ -18,3 +18,4 @@
 - Stopped the last four economy hunters early. The machine was at load 646, mostly from unrelated work, and they were queueing ahead of the game builders to test a version that has been replaced.
 - Sound is now judged against recordings of real instruments. Loudness, peaks and clarity all passed while the band sounded fake to its first human listener.
 - The town could act out only 126 of 304 practice laws when wave 1 was built. Widening that comes before more art.
+- Stop tuning the statistical reader: two rounds moved it from 53% to 59% on spent laws and not at all on unseen writers. Everyday laws go to a hand-written grammar.

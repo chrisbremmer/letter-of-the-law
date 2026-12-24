@@ -130,7 +130,7 @@ export function hear(text) {
   // a word after "the" that names a thing is not a deed: the sack, the catch
   for (let k = tags.length - 1; k >= 0; k--) { const t = tags[k]; if ((t.k === 'a' || t.k === 'm' && t.v === 'dismiss') && t.j - t.i === 1 && NOUN.test(T[t.i].w) && /^(?:the|a|an|that|this|their|his|her|your|my|each|every|per|of|[0-9]+)$/.test(T[t.i - 1]?.w ?? '')) tags.splice(k, 1); }
   // "in the bakery" is a place, not the baker; "lose at dice" is not a penalty
-  for (let k = tags.length - 1; k >= 0; k--) { const t = tags[k]; if (t.k === 'w' && t.v === 'baker' && /^bake(?:ry|house)$/.test(T[t.i].w) && /\b(?:in|at|near|inside|outside|from|to|by|except) (?:the |a )?$/.test(T.slice(Math.max(0, t.i - 2), t.i).map(x => x.w).join(' ') + ' ') || t.k === 'm' && t.v === 'seize' && /^los(?:e|es|ing)$/.test(T[t.i].w) && T[t.j]?.w === 'at') tags.splice(k, 1); }
+  for (let k = tags.length - 1; k >= 0; k--) { const t = tags[k]; if (t.k === 'w' && t.v === 'baker' && /^bake(?:ry|house)$/.test(T[t.i].w) && /\b(?:in|at|near|inside|outside|from|to|by|except) (?:the |a )?$/.test(T.slice(Math.max(0, t.i - 2), t.i).map(x => x.w).join(' ') + ' ') || t.k === 'm' && t.v === 'fine' && T[t.i].w === 'fine' && /^(?:is|are|be)$/.test(T[t.i - 1]?.w ?? '') && !/^\d+$/.test(T[t.j]?.w ?? '') || t.k === 'm' && t.v === 'seize' && /^los(?:e|es|ing)$/.test(T[t.i].w) && T[t.j]?.w === 'at') tags.splice(k, 1); }
   const nums = amounts(T, busy), seg = parts(T, tags); for (const x of [...tags, ...nums, ...clockT]) x.seg = seg[x.i];
   return { text: String(text ?? ''), T, tags, nums, times: clockT, seg, whole, odd };
 }

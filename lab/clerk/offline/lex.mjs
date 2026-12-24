@@ -283,7 +283,7 @@ m:back | instead of
 m:cost | cost to make, what it cost, own cost, below cost, over cost, profit
 m:last | last week, last weeks, in a week, yesterday, a week
 `;
-const DROP = /^(?:is|as|this|his|its|us|was|has|bus|gas|always|perhaps|news|less|unless|does|across|yes|princess|business|press|dress|glass|grass|boss|mess|pass|cross|loss|kiss|miss|class|guess|bless|harass|address|during|thing|something|anything|nothing|everything|king|ring|sing|bring|spring|morning|evening|string|wing|red|bed|need|feed|speed|weed|seed|indeed|hundred|shed|bread|dead|instead|ahead|used|wed|led|fed|bred|sled|building|clothes|series|species|sing|sting|ping|pudding|wedding|meeting|celling|ceiling|interest)$/;
+const DROP = /^(?:is|as|this|his|its|us|was|has|bus|gas|always|perhaps|news|less|unless|does|across|yes|princess|business|press|dress|glass|grass|boss|mess|pass|cross|loss|kiss|miss|class|guess|bless|harass|address|during|thing|something|anything|nothing|everything|king|ring|sing|bring|spring|morning|evening|string|wing|red|bed|need|feed|speed|weed|seed|indeed|hundred|shed|bread|dead|instead|ahead|used|wed|led|fed|bred|sled|building|clothes|rate|rates|hate|hates|here|bare|series|species|sing|sting|ping|pudding|wedding|meeting|celling|ceiling|interest)$/;
 /** Take the ending off a word, so that sells, selling and sell meet. Crude on purpose: both sides go through it. */
 export function stem(w) {
   if (w.length < 4 || DROP.test(w)) return w;

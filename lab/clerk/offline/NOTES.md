@@ -20,9 +20,11 @@ const r = read(text, { have, book, week });
 
 ## How it works
 
-`hear` (spelling, tags, times, amounts, clauses) then `offer.generate` (some hundred valid laws) then two small word models and a linear scorer (`model`) then three that differ. A law it cannot place is offered as a habit in the player's own words, at the latest third.
+`hear` (spelling, tags, times, amounts, clauses) then `offer.generate` (some hundred valid laws) then `audit` (what each law changes in what was typed) then two small word models and a linear scorer (`model`) then three that differ. A law it cannot place is offered as a habit in the player's own words, at the latest third.
 
 ## Results
+
+**The figures in this section are from before `audit.mjs`. Newer ones are in `../NOTES.md`: 53% by strict judges before the fixes, 59% by eye after them, not 71%.**
 
 "Near" is a strict automatic comparison with hand-written answers (`match.mjs`, 0.72 or more). Laws no labeller could express are left out of it.
 
@@ -42,7 +44,8 @@ So the target of 85% is **not met** without Claude or the builder. Outright refu
 ## Speed and size
 
 - After `ready()`, in a worker, on ten cores with a load of about 450: median 2.5 ms, 95th percentile 23, 99th 45, worst 109; 4 of 600 went over 50. Best of four tries, on the main thread: median 1.5, 99th 19, worst 35. Not measured on a quiet machine, on a phone or in a browser.
-- 79 KB gzipped for the files here that ship (`lex hear offer model reader builder worker weights`). `rules`, `words` and `wishes` are another 30 KB, which the game loads anyway: 109 KB for everything the first read needs. If the 80 KB limit was meant to include them, it is missed.
+- **93 KB gzipped, over the 80 KB limit**, for the files here that ship (`lex hear offer audit model reader builder worker weights`). `rules`, `words` and `wishes` are another 32 KB, which the game loads anyway: 125 KB for everything the first read needs.
+- The times above are from before `audit`, which adds about 2 ms a law.
 - `CUT=2.2` when writing saves several KB of weights and costs about 1.6 points among three on dev; `CUT=1` gains 0.8.
 
 ## What it still gets wrong

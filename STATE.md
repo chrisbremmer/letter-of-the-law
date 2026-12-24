@@ -11,7 +11,6 @@
 | `lotl-five-weeks` | Loan, letters, mercy, weeks 2 to 5, schemer wired in, then a balance tester | Commit |
 | `lotl-any-law` | Punishments, then customs and places, then 120 fresh laws. Also makes the constable's four edits. Only 126 of 304 practice laws ran before it | Commit; `term` runs `tests/term/version.mjs --write` before release |
 | `lotl-records-gags-thread` | Remaining records, more gags (`stage/sets-more.js`), the thread, a critic | Commit; wave 2 joiner adds the import and the director's calls |
-| `wf_418f131f-c09` | Last step: `clerk:fix` in `lab/clerk`, writes `NOTES.md` | `w2:plain` or `w2:plain-2` copies it into `game/clerk`; check that it happened |
 | `wf_6662ea49-329` | Real instruments into `lab/audio/best`, tunes locked | Move the new instruments into `game/sound`, but keep that folder's own `audio.js` change (a sleeping context holds only the newest sound) and `cues.js`. Update the private listening page `b9208711-d9e6-4a28-bc5b-29c59f0a7d80` from `lab/audio/listen` |
 
 ## Order of work until morning
@@ -45,4 +44,4 @@ Start no new round after 90% of the weekly allowance, or after 18:00 on 24 Decem
 `sim/constable.js` is done but off. To switch it on: `eye: null,` in `H` (`features.js`); in `laws.js`, `this.at = 0;` in the constructor after `this.telling = false;`, `this.at = place;` in `assess()` after `let out = null;`, and `* (H.eye === null ? 1 : H.eye(this, l, who, brain, slot, this.at))` at the end of `p` in `breach()`. The exact strings are in `tests/town/eye.mjs`. Then `walk(true)` before `makeTown`. Wait until `w1:features` has finished with those files. Balance over whole terms is untested. `tests/town/hooks.test.mjs` has one failure: it replaces `H.duty`, which now exists.
 
 ## Known weak spots
-Ten-week terms are too hard (careful play survived 0 of 5). The clerk without Claude misses its target. Phone start-up (5.4 s against 5) and night rain (16.6 ms) need a quiet machine. Motion has hardly been watched. Live Claude, real phones and the final sound need the owner.
+Ten-week terms are too hard (careful play survived 0 of 5). The clerk without Claude: 59% of 150 held laws enactable within two taps (target 85%); the grammar in `clerk/plain.js` is meant to close that. The live prompt scored 85% with an agent standing in for Claude, judged by its own mender; real Claude has never answered it. Phone start-up (5.4 s against 5) and night rain (16.6 ms) need a quiet machine. Motion has hardly been watched. Live Claude, real phones and the final sound need the owner.

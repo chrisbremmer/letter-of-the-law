@@ -10,7 +10,7 @@ const DOC = ['ban', 'require', 'cap', 'floor', 'ration', 'tax', 'subsidise', 'bo
 const hash = s => { let h = 7; for (const c of s) h = h * 31 + c.charCodeAt(0) | 0; return Math.abs(h); };
 export const known = () => { const c = new Map(); for (const w of [...DEV, ...Object.keys(EXTRA)]) for (const t of load(w)) for (const x of t.text.toLowerCase().match(/[a-z]+/g) ?? []) { const s = stem(x); c.set(s, (c.get(s) ?? 0) + 1); } return c; };
 /** The words worth keeping, so that spelling is only mended when a word is unknown. */
-const K = known(); for (const w of fs.readFileSync(new URL('real-words.txt', import.meta.url), 'utf8').split(/\s+/)) if (w) K.set(stem(w), 9); const LX = ready().words, spare = [...K].filter(([w, n]) => n > 1 && w.length > 4 && !LX.has(w) && [...LX].some(k => near(w, k))).map(x => x[0]); ready(spare);
+const K = known(); for (const w of fs.readFileSync(new URL('real-words.txt', import.meta.url), 'utf8').split(/\s+/)) if (w) K.set(stem(w), 9); const LX = ready().words, spare = [...K].filter(([w, n]) => n > 1 && w.length > 3 && !LX.has(w) && [...LX].some(k => near(w, k))).map(x => x[0]); ready(spare);
 const heard = t => { if (!t.H) { t.H = hear(t.text); t.f = wordsOf(t.H); } return t; };
 const goldDo = t => t.changes ? 'change' : t.v === 'w' ? 'wish' : t.accept.length ? fold[t.accept[0][0].do] ?? t.accept[0][0].do : 'none', goldAct = t => t.accept[0]?.[0]?.act ?? null;
 

@@ -346,6 +346,9 @@ function timeOf(w) {
 }
 const MORE = { gt: 'more than', gte: 'at least', lt: 'less than', lte: 'at most' }, FEWER = { gt: 'more than', gte: 'at least', lt: 'fewer than', lte: 'at most' };
 const NONE = c => c.op === 'lte' && c.n === 0 || c.op === 'lt' && c.n <= 1;
+/** With two sides in a law, "they" could be either. A condition is always about the one who acts, so say who that is. */
+const ACTOR = { sell: 'seller', rent: 'landlord', raise: 'landlord', evict: 'landlord', pay: 'employer', hire: 'employer', dismiss: 'employer', buy: 'buyer', lend: 'lender', give: 'giver', borrow: 'borrower' }, ONE = { own: 'owns', have: 'has', are: 'is' };
+const actor = (t, r) => r && r.to && r.act ? t.replace(/^if they (own|have|are)\b/, (_, v) => `if the ${ACTOR[r.act] ?? 'one who does it'} ${ONE[v]}`) : t;
 function condOf(c, act, free) {
   const o = c.obj && OBJ[c.obj], rel = c.of && `${MORE[c.op]} ${part(c.n)} ${c.of === 'now' ? 'today’s' : 'the usual'}`.replace('  ', ' ');
   switch (c.k) {
@@ -362,7 +365,7 @@ function afterText(a) {
   const me = (a.by ?? 'self') === 'self', d = fit(ACT[a.ev].ing, o); return a.none ? `${me ? 'without' : 'if nobody has been'} ${d}${me ? ' first' : ''}${n && `${me ? ',' : ''} in the last ${span}`}` : `${n ? `within ${n} of` : 'after'} ${me ? '' : 'anybody '}${d}`;
 }
 function tail(s, r) {
-  const o = []; if (s.at) o.push(['enter', 'leave', 'patrol'].includes(r.act) && s === r ? places(s.at).replace(/(^|, | or )(in|at|on) /g, '$1') : places(s.at)); if (s.when) o.push(timeOf(s.when)); for (const c of s.if ?? []) o.push(condOf(c, r.act, s !== r)); if (s.after) o.push(afterText(s.after)); return o.join(' ');
+  const o = []; if (s.at) o.push(['enter', 'leave', 'patrol'].includes(r.act) && s === r ? places(s.at).replace(/(^|, | or )(in|at|on) /g, '$1') : places(s.at)); if (s.when) o.push(timeOf(s.when)); for (const c of s.if ?? []) o.push(actor(condOf(c, r.act, s !== r), s === r && r)); if (s.after) o.push(afterText(s.after)); return o.join(' ');
 }
 const FIG = { price: 'price', wage: 'wage', hold: 'amount', count: 'amount', hours: 'hours' };
 /** An amount in words. `m` is what it measures, `r` the rule it belongs to. */
