@@ -73,7 +73,7 @@ export function squeeze(words, cond = '', left = []) {
   words = words.replace(/\b(in|into) the (?:sea|ocean|water)\b/, '$1 the harbour');
   const tidy = (l) => l.join(' ').replace(/[^A-Za-z0-9 ,'-]/g, '').replace(/ ,/g, ',').trim(); let w = words.split(' ').filter(Boolean), c = cond.split(' ').filter(Boolean);
   const ok = () => habitOk(tidy([...w, ...c])); if (ok()) return { words: tidy([...w, ...c]), left };
-  for (const l of [c, w]) for (let i = l.length - 1; i > 0; i--) if (SMALL.test(l[i]) && !(l === w && i === l.length - 1)) { l.splice(i, 1); if (ok()) return { words: tidy([...w, ...c]), left }; }
+  for (const l of [c, w]) for (let i = l.length - 1; i > 0; i--) if (SMALL.test(l[i]) && !(l === w && i === l.length - 1) && !(/^an?$/.test(l[i]) && /^(?:day|week|month|year|night|time)$/.test(l[i + 1])) && !(l[i] === 'the' && /^(?:old|rich|poor|sick|elderly|homeless|hungry|same|first|last|only)$/.test(l[i + 1]))) { l.splice(i, 1); if (ok()) return { words: tidy([...w, ...c]), left }; }
   const cut = /^(.{4,}?) ((?:at|in|on|to|for|from|with|by|of|so|until|because|and|or|without|during|as|like|that) .+)$/; const m = cut.exec(w.join(' '));
   if (m) { const parts = []; let s = w.join(' '); for (let i = w.length - 1; i > 1; i--) if (/^(?:at|in|on|to|for|from|with|by|so|until|because|and|or|without|during|as|like|that|which)$/.test(w[i])) { parts.unshift(s = w.slice(i).join(' ')); w = w.slice(0, i); if (ok()) return { words: tidy([...w, ...c]), left: [...left, `It leaves out “${s}”.`] }; } }
   if (c.length) { const s = c.join(' '); c = []; if (ok()) return { words: tidy(w), left: [...left, `It leaves out “${s}”.`] }; } return null;
@@ -98,6 +98,10 @@ const doing = (s) => { const [w, ...rest] = s.split(' '), v = DOING.get(w) ?? (/
 const verbed = (s0) => { const s = s0.replace(/^(?:the )?(export|import|sale|theft|purchase|killing|eating|use|consumption) of /, (a, w) => `${{ sale: 'sell', theft: 'steal', purchase: 'buy', killing: 'kill', eating: 'eat', consumption: 'eat' }[w] ?? w} `); return doing(s) ?? (BASE.has(s.split(' ')[0]) && !THING.has(s.split(' ')[0]) && !VERBOF[s.split(' ')[0]] && !CLOTHES.has(s.split(' ')[0]) || s !== s0 ? s : null); };
 /** The same order in the shape that heardIn knows. */
 const TURNS = [
+  // "if someone is sick their neighbour brings them soup"
+  [/^(?:if|when|whenever) (?:someone|somebody|anyone|a person) is (sick|ill|sad|lonely|old|poor|hungry|cold|hurt) ,? ?(?:then )?(?:their|the|his|her) (neighbou?r|friend|family|landlord|boss)s? (?:must |has to |have to |should |shall )?(\w+?)s? (?:them|him|her) (.+)$/, (a, is, who, v, x) => `${/^(?:landlord|boss)$/.test(who) ? `every ${who}` : 'everyone'} must ${v} ${x} to a ${is} ${/^(?:landlord|boss)$/.test(who) ? 'person' : who}`],
+  // "whoever finds lost property must return it"
+  [/^(?:whoever|any ?one who|any ?body who|people who|those who|if you|if someone) (?:finds?) (.+?) ,? ?(?:then )?(?:you )?(must|shall|has to|have to|should) (\w+) it\b(.*)$/, (a, x, m, v, r) => `everyone must ${v} ${x}${r}`],
   // "there must be music in the tavern"
   [/^there (?:must|shall|should|has to|have to) be (?:a |an |some )?(\w+)( .+)?$/, (a, x, r) => `everyone must ${VERBOF[x] ?? 'have'} ${x}${r ?? ''}`],
   [/ as (\w+) as (?:they|you|we|he|she|i) (?:want|like|please|wish|can)\b/, ' $1'],

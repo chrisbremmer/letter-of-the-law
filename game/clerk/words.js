@@ -75,7 +75,7 @@ lend      | lend | lending | lent | | !name |
 borrow    | borrow | borrowing | borrowed | | !name |
 return    | return | returning | returned | | !delay |
 accept    | accept | accepting | accepted | | gift !other |
-live      | live | living | lived | - | dwell |
+live      | live here | living here | lived | - | dwell |
 gather    | gather in a group | gathering in groups | gathered | - | !be |
 enter     | enter | entering | entered | - | !be |
 leave     | leave | leaving | left | - | !be |
@@ -238,7 +238,7 @@ fined | who have been fined before | has been fined before
 `, ([, many, one]) => ({ many, one }));
 /** Facts about a thing. */
 export const THAT = table(`
-loose | stray | strays
+loose | wild | strays
 unsold | unsold | leftover
 empty | empty | leftover
 seized | seized | sentence

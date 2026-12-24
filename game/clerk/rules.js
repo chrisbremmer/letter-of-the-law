@@ -432,6 +432,7 @@ function core(r) {
       if (m === 'wait') return r.act === 'evict' ? `${bare ? 'landlords' : who} must give ${up ? 'at most' : 'at least'} ${amt} of notice before turning a tenant out${T}` : up ? `${must} ${r.act === 'borrow' || r.act === 'lend' ? `return ${noun || 'anything'} borrowed` : V1} within ${amt}${T}` : `${who} must wait ${amt} before ${doingTo(r)}${T}`;
       if (m === 'crowd') return r.act === 'live' ? `${up ? 'no more than' : 'at least'} ${amt} ${up ? 'may' : 'must'} live in ${r.at && !r.at.some(x => x === 'home') ? places(r.at).replace(/^(?:in|at|on) /, '') : 'one house'}${tail({ ...r, at: undefined }, r) && ` ${tail({ ...r, at: undefined }, r)}`}` : up ? `${nobody} ${r.act === 'hire' ? 'employ' : r.act === 'gather' ? 'gather in groups of' : `${V1}${SPOT[r.act] && T ? T : ''} in groups of`} more than ${amt}${SPOT[r.act] ? '' : T}` : `${must} ${r.act === 'hire' ? 'employ' : r.act === 'help' ? V1 + ':' : V1 + ' in groups of'} at least ${amt}${per}${T}`;
       if (m === 'times') return up ? `${nobody} ${custom ? `do this more than ${amt}${per}${T}: “${r.words}”` : `${V1} more than ${amt}${per}${T}`}` : `${must} ${custom ? `do this at least ${amt}${per}${T}: “${r.words}”` : `${V1} at least ${amt}${per}${T}`}`;
+      if (r.act === 'surrender' && a.unit === 'item' && !a.of && o.length) return `${nobody} hand in more than ${amt}${per}${T}`;
       if (r.act === 'fish' && a.unit === 'item') return `${nobody} catch more than ${amt}${per}${T}`;
       if (a.unit === 'pct' && !a.of) return `${nobody} lend at more than ${amt}${per}${T}`;
       const q = a.of ? `${amt} of ${noun || 'work'}` : m === 'hours' ? `${amt}` : amt; return up ? `${nobody} ${m === 'hours' ? `${say(r)} for more than ${q}` : fit(say(r), ` more than ${q}`)}${per}${bits(r)}${T}` : `${must} ${m === 'hours' ? `${say(r)} for at least ${q}` : fit(say(r), ` at least ${q}`)}${per}${bits(r)}${T}`;
@@ -451,7 +452,7 @@ export const describe = r => { const p = parts(r); return [p.law, p.fine, p.info
 const KIN = { bread: 'cake', cake: 'bread', ale: 'cordial', gin: 'cordial', cordial: 'ale' };
 export function gap(r) {
   const o = objs(r)[0], w = r.when?.hours, both = r.at && !everywhere(r) ? r.at[0] : null;
-  if (r.do === 'bounty' && ['kill', 'surrender', 'catch'].includes(r.act) && o) return `You wrote every ${OBJ[o].one}. You did not write where it must come from.`;
+  if (r.do === 'bounty' && ['kill', 'surrender', 'catch'].includes(r.act) && o) return r.that === 'loose' ? `You wrote every wild ${OBJ[o].one}. The clerk can only judge by looking.` : `You wrote every ${OBJ[o].one}. You did not write where it must come from.`;
   if (r.act === 'custom') return 'I can count who does it. I cannot make it change anything else.';
   if (r.do === 'ban' && r.after?.none && r.after.ev === r.act && (r.after.by ?? 'self') === 'self') return 'Whoever stops for that long may never start again.';
   if (['cap', 'floor', 'ban', 'tax', 'license', 'ration', 'subsidise'].includes(r.do) && KIN[o] && !Array.isArray(r.obj) && r.act !== 'own') return `The law says ${OBJ[o].many}. It does not say ${OBJ[KIN[o]].many}.`;

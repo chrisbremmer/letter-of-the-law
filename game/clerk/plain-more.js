@@ -103,8 +103,8 @@ export const MORE = [
     ({ thing: t, money }) => soft(paidFor(t, money, {}), 'I cannot hold a contest. I have put that sum for each one.')],
 
   // "but at most five rats per person per week"
-  [`(${MOST}|only|a limit of|limit|with a limit of|maximum|max) (of)? {n} (of them|{thing}|each)? (for (each|every)? person|per (person|head)|each|a (head|person))? {per}?`, ({ n, thing, per }) => ({ follows: (d) => { const r = d.rules?.[0];
-    return ['bounty', 'subsidise'].includes(r?.do) && r.obj && (!thing || thing.obj === r.obj) ? { mode: 'fix', rules: [{ do: 'cap', act: r.act, obj: r.obj, amt: { ...LIMIT(n), per: per ?? 'week' } }] } : null; } })],
+  [`(${MOST}|only|a limit of|limit|with a limit of|maximum|max) (of)? {n} (of them|{thing}|each)? (for (each|every)? (person|household)|per (person|head|household|house)|each|a (head|person|household|house))? {per}?`, ({ n, thing, per }, i, j, T) => ({ follows: (d) => { const r = d.rules?.[0];
+    return ['bounty', 'subsidise'].includes(r?.do) && r.obj && (!thing || thing.obj === r.obj) ? { mode: 'fix', rules: [{ do: 'cap', act: r.act, obj: r.obj, amt: { ...LIMIT(n), per: per ?? 'week', ...(T.slice(i, j).some((t) => /^house/.test(t.w)) && { each: 'household' }) } }] } : null; } })],
 
   ['{pay}? {money} (only)? for (only)? {thing} (only)?', ({ pay, money, thing: t }) => (all(t.obj, BEASTS) ? paidFor(t, money, pay?.who ?? {}) : null)],
   // the reward that stands, for the wild ones only
@@ -327,6 +327,9 @@ export const MORE = [
 
   // ---- more than one act in one ban -------------------------------------------------------------------------------------------------------
   [`{doings} without {free} (is|are) (now)? ${ILLEGAL}`, ({ doings, free: f }) => { const c = clause('ban', {}, doings); return c && !Array.isArray(c) ? { ...c, licence: f.free } : null; }],
+  ['(it|that|this|which) (costs|will cost|shall cost|is) {money}', ({ money }) => ({ follows: (d) => (d.licence ? { fee: money, free: null } : null) })],
+  ['(a)? (fine|penalty) (for|on) (cheats|cheaters|cheating|liars|lying|fraud) (is|of|:)? {money}', ({ money }) => ({ follows: (d) => (['bounty'].includes(d.rules?.[0]?.do) ? { cheat: money, free: null } : null) })],
+  ['(cheats|cheaters|liars) (pay|must pay|are fined|shall pay) {money}', ({ money }) => ({ follows: (d) => (['bounty'].includes(d.rules?.[0]?.do) ? { cheat: money, free: null } : null) })],
   ['(a|the)? licence (costs|is|will cost|shall cost|will be) {money}', ({ money }) => ({ follows: (d) => (d.licence ? { fee: money, free: null } : null) })],
 
   // ---- things that are had, kept or worn, and people who are not wanted -------------------------------------------------------------------

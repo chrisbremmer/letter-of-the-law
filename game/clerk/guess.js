@@ -72,8 +72,9 @@ function halves(text, book) {
     if (key) { const r = { ...x.rules[0], to: [key] }; if (!validateRule(r).length) { out.push({ ...x, rules: [r], guesses: [...x.guesses], read: true, both: true }); continue; } }
     let y = null; for (const t of [b0, head && `${head} ${b0}`, head && `${head} must ${b0}`].filter(Boolean)) { y = reading(t, book); if (y) break; }
     if (!y) { const l = literal(b0, hoursOf(book))[0]; if (l && !l.left.some((s) => /leaves out/.test(s))) y = l; }
-    if (y && x.rules.length + y.rules.length <= 4) out.push({ rules: [...x.rules, ...y.rules], changes: [...x.changes, ...y.changes].slice(0, 2), left: [...x.left, ...y.left], guesses: [...x.guesses, ...y.guesses], read: true, both: true }); }
-  return out.slice(0, 1);
+    const alone = { ...x, left: [...x.left, `I have left out “${b0.replace(/[\s.,;!]+$/, '')}”.`], read: true, both: Boolean(y) }; if (!y) { if (x.rules.length && !x.rules.some(WORDY)) out.push(alone); continue; }
+    if (y && x.rules.length + y.rules.length <= 4) out.push({ rules: [...x.rules, ...y.rules], changes: [...x.changes, ...y.changes].slice(0, 2), left: [...x.left, ...y.left], guesses: [...x.guesses, ...y.guesses], read: true, both: true }, ...(x.rules.length ? [alone] : [])); }
+  return out.some((c) => c.both) ? out.filter((c) => c.both).slice(0, 2) : out.slice(0, 1);
 }
 
 // ---- in other words ------------------------------------------------------------------------------------------------------------------
@@ -114,6 +115,13 @@ function dear(text) {
   if (!/\b(?:over ?charg\w*|rip(?:ping|ped|s)? (?:\w+ )?off|rip-?off|charg\w+ too much|too (?:dear|expensive|pricey)|price goug\w*|gouge|swindle\w*)\b/i.test(text)) return []; const l = nounsIn(text).map((n) => n.key), who = l.find((k) => SELLS[k]), obj = who ? SELLS[who] : l.find((k) => Object.values(SELLS).includes(k)); if (!obj) return [];
   return [obj === 'house' ? 'cap rent house amt=9c >> Too much is not a figure. I have put nine shillings.' : `cap sell ${obj} amt=${obj === 'bread' || obj === 'ale' || obj === 'fish' ? 1 : 3}c${who ? ` who=${who}` : ''} >> Too much is not a figure. I have put one.`, ...(obj === 'house' ? [] : [`subsidise buy ${obj} amt=50% >> The price stays where it is. The town pays half.`])].map(law);
 }
+/** "Sell the fish cheap to the poor": the price he can hold, or the half that the town can pay. */
+function cheap(text) {
+  if (!/\b(?:cheap(?:er|ly)?|affordable|low(?:er)? price|for less|fair price)\b/i.test(text)) return []; const l = nounsIn(text).map((n) => n.key), obj = l.find((k) => Object.values(SELLS).includes(k) && k !== 'house') ?? SELLS[l.find((k) => SELLS[k] && k !== 'landlord')], poor = /\b(?:poor|needy|beggars?)\b/i.test(text); if (!obj) return [];
+  return [`cap sell ${obj} amt=75%@now >> Cheap is not a figure. I have put three quarters of today’s price.${poor ? ' It holds for everybody, and not only for the poor.' : ''}`, ...(poor ? [`subsidise buy ${obj} who=poor amt=50% >> The price stays where it is. The town pays half of it for the poor.`] : [])].map(law);
+}
+/** "Everyone gets one day off a week": a day has to have a name. */
+const rested = (text) => (/\b(?:one|a|1) (?:rest day|free day|day (?:off|of rest|without work))\b(?=.*\b(?:week|weekly)\b|$)/i.test(text) && !/\b(?:mon|tues|wednes|thurs|fri|satur|sun)day/i.test(text) ? [law('ban work d=sun >> You did not say which day. I have put Sunday, for everybody.')] : []);
 /** "Tax breathing", "pay anyone who dances 2 coins", "a shilling for telling a joke": the town's coin on a deed that is not the town's. */
 const SUM = '(?:(\\d+|an?|one|two|three|four|five|ten) (?:coins?|shillings?|bob|quid|pounds?))', DEED = [
   [new RegExp(`^(?:a |put a )?tax (?:of ${SUM} )?(?:on )?(?:people (?:for|who are) |anyone |everyone |for )?(\\w+ing\\b.*?)(?: (?:at )?${SUM}(?: each time)?)?$`), 'tax', (m) => [doing(m[2]), m[1] ?? m[3]]],
@@ -146,11 +154,13 @@ export function guess(text, { book = [], facts = null } = {}) {
     for (const x of crown ? [] : [...(r ? [r] : []), ...more]) near.push({ ...x, left: [note, ...x.left], read: true });
     const drink = /\b(?:round|drinks?|pints?|beers?|bar|tab|bill)\b/i.test(text) ? ROUNDS.map(law) : [];
     return { say: fun && /owe|owing|back/i.test(text) ? fun.say : crown ? 'I can change what an office does. I cannot change who sits in it.' : CALLED(friend.name[0].toUpperCase() === friend.name[0] ? friend.name : `“${friend.name.replace(/^your /, 'my ')}”`),
-      list: [...(friend.sort || !lead ? words : []), ...near.map((x) => ({ ...x, read: true })), ...(fun?.laws ?? []).map(law), ...drink, ...(friend.sort || !lead ? [] : words.filter((w) => !/^see that|^let /.test(w.words)))], first: true, fun: true, friend: true };
+      list: [...(friend.sort || !lead ? words : []), ...near.map((x) => ({ ...x, read: true })), ...(fun?.laws ?? []).map(law), ...drink, ...(friend.sort || !lead ? [] : words.filter((w) => !/^see that|^let | if an? [\w-]+$/.test(w.words)))], first: true, fun: true, friend: true };
   }
+  // "anyone who owns a rat must also own a cat": the condition is his, and the order may be one of the town's own
+  for (const w of words) if (!w.deed && !w.may && w.rules[0].if && !w.rules[0].unless) { const r = reading(`${w.rules[0].do === 'ban' ? 'nobody may' : 'everyone must'} ${w.words}`, book); if (r?.rules.length === 1 && !WORDY(r.rules[0]) && !r.rules[0].if) near.push({ ...r, rules: [{ ...r.rules[0], if: w.rules[0].if }], read: true }); }
   // "anyone who owns more than one house must give one away": the deed may be one of the town's own
   for (const w of words) if (w.deed) { const r = reading(`nobody may ${w.words}`, book); if (r && !r.rules.some(WORDY)) near.push({ ...r, left: [...r.left, 'It forbids it. What you would have them do about it is not in it.'], read: true }); }
-  near.push(...inKind(text, book), ...dear(text));
+  near.push(...inKind(text, book), ...dear(text), ...cheap(text), ...rested(text));
   near.push(...forfeit(text, facts, book), ...conditioned(text, book), ...again(text, book), ...halves(text, book)); if (!near.length) near.push(...deeds(text));
   if (fun) {
     const everyone = fun.everyone ? literal(text.replace(/\b(?:i|me|myself|the (?:magistrate|mayor))\b/i, 'everyone')) : [];

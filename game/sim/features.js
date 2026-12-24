@@ -108,6 +108,7 @@ const ROLES = {
   owner: (t, r) => r.lets > 0,
   merchant: (t, r) => r.firm >= 0,
   guard: (t, r) => r.id === t.constable,
+  priest: (t, r) => r.role === 'vicar',
   adult: (t, r) => r.age >= GROWN,
   elder: (t, r) => r.age >= OLD,
 };

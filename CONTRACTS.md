@@ -608,6 +608,8 @@ Verbs, the engine's own: work make sell swap buy gift lend gather breed release 
 - **Upkeep is charged for each statute,** 12 coins a week, not for each engine law. A typed law that becomes four engine laws costs the same as any other.
 - `LawBook` remembers licences and permits by key for the whole term, so a law set aside comes back with them. Its running counts start afresh.
 
+**Added in wave 2 (24 December).** New files: `habits.js`, `whereabouts.js`, `dealings.js`, `penalties.js`, `counter.js`, all owned by law. New in an engine law: `needy: [facts]`, only with `on.verb: ['gift']` (to whom something must be given, or is paid for giving; acted out at four in the afternoon, nobody is blamed while nobody fits); `on.alias: true`, only on `sell` and `swap` (sold under a false name); `on.wild: true`, only on a reward for `surrender`. Facts about a person: `owes`, `hungry`. Role `priest`: the vicar. `factsOf()` also gives `top`, `most`, `did`, `states` and `open`, each of which may be missing. `translate().figures` may say plainly that the law touches nobody today, measured on Monday's town. `term.mending(stopId)` is `patches` as a generator, for a page without a worker.
+
 ### 5.7 Features
 
 `sim/features.js` exports `runs(rule) -> { ok, missing }` and the hooks each feature adds to the engine. A feature is on the list only after it passes the four proofs in `lab/clerk/ENGINE.md`: it changes the named act in three of four seeds, `because()` names it, a harmless use leaves the hash alone, and a week with four such laws stays in time. A feature may be built for one case, as `each` is for households in wave 1; `runs` answers for the rule, not the code.

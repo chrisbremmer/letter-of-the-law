@@ -8,6 +8,8 @@ import { createGame } from './shell/game.js';
 import { createStats, install } from './shell/hooks.js';
 import { createAlbum } from './shell/album.js';
 import { isFirstTerm } from './sim/problems.js';
+import { rows } from './story/claims.js';
+import { weekday } from './story/text.js';
 
 const $ = (id) => document.getElementById(id), nap = (ms) => new Promise((r) => setTimeout(r, ms));
 const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname),
@@ -278,8 +280,12 @@ function fitOut() {
   director = parts.createDirector({ stage, staging: parts.createStaging, reduced: still, phone: tier === 'phone', log: () => game.log,
     code: () => game.state.code, problem: () => game.state.monday?.problem.id ?? null,
     onStop: (stop) => { quiet = 0; report({ do: 'arrive', stop: stop.id ?? stop }); }, onDay: () => { quiet = 0; },
-      onEnd: () => report('ended') });
+      onEnd: () => report('ended'), onLook: told });
   if (parts.more) furnish();
+}
+/** What a look round between two cards is showing, under the title of its own record. */
+function told({ ref, ms }) {
+  try { const r = rows(game.log, ref); if (r) parts.caption(`${weekday(r.day)}. ${r.title}.`, ms); } catch (e) { stats.slip(e); }
 }
 /** What nobody needs in the first minute: the newspaper, the statute book, the menu, the story of the making, the thread. */
 let echoed = null;           // whether the newspaper can be printed, once that is known
@@ -324,7 +330,7 @@ async function scenery() {
   const [{ createStage }, { createDirector }, { createStaging }, gags, ...ui] = await Promise.all([import('./stage/stage.js'),
     import('./show/director.js'), import('./show/staging.js'), import('./show/gags.js'),
     import('./ui/sheet.js'), import('./ui/cards.js'), import('./ui/counters.js'), import('./ui/access.js'), import('./ui/hurry.js')]);
-  parts = { createDirector, createStaging, gags, ui, uncovered: ui[3].uncovered };
+  parts = { createDirector, createStaging, gags, ui, uncovered: ui[3].uncovered, caption: ui[3].caption };
   // whoever stands near the film's lens is carved first. Without its facts there is no film, and the player goes straight to the pen
   if (await filmed) try { const f = await import('./show/opening.js'); facts = await f.loadFacts(); parts.createOpening = f.createOpening;
     parts.first = f.firstOf(facts); } catch (e) { stats.slip(e); facts = null; }

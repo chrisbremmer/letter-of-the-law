@@ -307,6 +307,7 @@ function finish(r, d, g, what, notes) {
   if (r.act === 'noise' && r.quiet) { if (r.do !== 'require') return []; r.do = 'ban'; } delete r.quiet; delete r.short;
   if (d.weekly && r.amt && !g.per && !g.daily) { r.amt.per = 'week';
     if (!d.notes?.length) notes.add('You did not say how often. I have put every week.'); }
+  if (d.cheat && r.do === 'bounty') r.pen = { kind: 'fine', ...sum(d.cheat, notes) };
   if (d.licence) { if (r.do !== 'ban') return []; r.do = 'license'; if (d.licence.p) r.amt = sum(d.licence, notes); }
   if (g.each) { const a = r.amt; if (a?.unit === 'item' && !a.each) { if (g.each === 'household') a.each = 'household'; } else return [];
     }
@@ -508,6 +509,7 @@ const joined = (a, b) => { const o = new Set([...a, ...b]); if (a.rough || b.rou
 function freed(list0) {
   const list = []; for (const c of list0) { const { d } = c, was = list.at(-1);
     if (d.fee) { if (!was?.d.licence) return null; was.d = { ...was.d, licence: d.fee }; continue; }
+    if (d.cheat) { if (!was) return null; was.d = { ...was.d, cheat: d.cheat }; continue; }
     if (d.free === null) { if (!was) return null; continue; }
     if (d.free && was && !was.d.free && was.d.rules?.length === 1 && d.free.rules.length === 1 && !d.free.order) {
       const [a, b] = [was.d.rules[0], d.free.rules[0]], scope = {}; if (was.d.mode !== 'ban' || a.act !== b.act || J(a.obj) !== J(b.obj) || b.amt) return null;

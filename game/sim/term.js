@@ -7,7 +7,7 @@ import { createRecords, createLog, rerun } from './records.js';
 import { translate, translateAll, factsOf, keepFacts } from './translate.js';
 import { runs, HAVE } from './features.js';
 import { createPlayback, breadDays } from './playback.js';
-import { guilty, patches as mending } from './guilt.js';
+import { guilty, patching } from './guilt.js';
 import { PROLOGUE, problemOf, orderFor, inheritedFor, crisisOf, isFirstTerm, isShort } from './problems.js';
 import { hear, letter as herLetter, sell, study, TUESDAY } from './schemes.js';
 import { GOODS, TOWN } from './data.js';
@@ -20,7 +20,7 @@ import { gift, warningsOf, wordsThen } from './letters.js';
 import { stops as tell } from '../story/stops.js';
 
 /** Changes whenever the same laws could give another town. tests/term/version.mjs says if it is out of date, and writes it. */
-export const SIM_VERSION = '91d7316e';
+export const SIM_VERSION = '1e5b29e0';
 const SLOTS = 84, PEN = { chest: 1600, bread: 5 }, WIN = { purse: 0, bread: 2, trust: 40 }, TOLERATED = 46, MISSED = 52, RUNOUT = 25;
 /** What Dorcas lends, and what she takes for it each Monday if there is no law she would rather be let off. The ship: loaves. */
 const LOAN = 600, INTEREST = 40, RELIEF = 600;
@@ -487,14 +487,15 @@ export function createTerm({ code, history = [], without = [], trials = true }) 
   const drain = (g, onDay) => { let n = 0; for (;;) { const x = g.next(); if (x.done) return x.value; if (x.value) onDay?.(++n); } };
 
   /** Two better laws for a stop whose clause had a hole, each tried for a week on a copy of last Monday's town. Only once each. */
-  function patches(stopId) {
+  function* mending(stopId) {
     if (mended.has(stopId)) return mended.get(stopId);
     const last = results.at(-1), stop = last?.stops.find((x) => x.id === stopId); if (!stop) throw new Error('patches: no such stop');
     const event = stop.card.did.refs.map((r) => log.get(r)).find((e) => e?.k === 'WHY'), l = last.book.find((x) => x.id === stop.law);
-    const out = !stop.guilt || !event || !l || over ? [] : mending(before, event, l, { book: lived,
-      onDay: visits(last.week) }).map((m) => ({ ...m, stop: stopId }));
+    const out = !stop.guilt || !event || !l || over ? [] : (yield* patching(before, event, l, { book: lived,
+      onDay: visits(last.week) })).map((m) => ({ ...m, stop: stopId }));
     mended.set(stopId, out); return out;
   }
+  const patches = (stopId) => drain(mending(stopId));
   const ending = () => { if (!over) throw new Error('ending: the term is not over'); settle(); return { ...structuredClone(over),
     late: late() }; };
   /** Would Ottilie take up these pairs of Claude's under this sheet? If so she tries them first on Tuesday. */
@@ -505,7 +506,7 @@ export function createTerm({ code, history = [], without = [], trials = true }) 
     if (x.adopted && w === week && ideas.length < 2) ideas.push(structuredClone(pairs)); return x;
   }
   return {
-    start: (onDay) => drain(booting(), onDay), monday, seal: (sheet = null) => drain(sealing(sheet)), patches, ending,
+    start: (onDay) => drain(booting(), onDay), monday, seal: (sheet = null) => drain(sealing(sheet)), patches, mending, ending,
     resign() { if (over) return ending(); if (!week || busy) throw new Error('resign: not in the middle of a week');
       settle(); rec.end({ how: 'resigned', week, breadDays: now.bread, trust: now.trust, purse: now.purse, d: town.day, s: 3 });
       // that Monday never becomes a week, so the page gets its few records with the ending

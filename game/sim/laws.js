@@ -352,10 +352,10 @@ export class LawBook {
     const s = new Set(), a = this.list(verb, g); if (a) for (const l of a) if ((!l.goodSet || l.goodSet.has(g)) && !this.asleep(l)) s.add(l.effect === 'require' || l.effect === 'ration' ? l.limit : l.over || 0);
     return s.size ? [...s] : NONE;
   }
-  /** What duties left undone last time would cost, in a week, somebody with these facts. */
+  /** What duties left undone last time would cost, in a week, somebody with these facts. Nothing, while there is nobody to give to. */
   owing(who, place) {
     this.qty = this.side = 0; this.good = this.verb = -1;
-    let s = 0; for (const l of this.laws) if (l.counts && l.effect === 'require' && !this.asleep(l) && this.covers(l, who, place)) { this.bits |= 1 << l.bit; if ((l.last.get(who.id) || 0) < l.limit) s += this.fear(this.sting(l, who, who), who, 0.4 * l.enforce) * (l.daily ? 7 : 1); }
+    let s = 0; for (const l of this.laws) if (l.counts && l.effect === 'require' && !(l.needy !== undefined && !(l.met >= this.day - 7)) && !this.asleep(l) && this.covers(l, who, place)) { this.bits |= 1 << l.bit; if ((l.last.get(who.id) || 0) < l.limit) s += this.fear(this.sting(l, who, who), who, 0.4 * l.enforce) * (l.daily ? 7 : 1); }
     return s;
   }
 }

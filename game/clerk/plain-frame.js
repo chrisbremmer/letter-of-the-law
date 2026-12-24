@@ -14,6 +14,13 @@ const PREAMBLE = [
   /^(?:in accordance with|pursuant to|under|by virtue of) (?:this|the) (?:law|act|order|decree|bylaw)[, ]+/i,
 ];
 const FRAMES = [
+  // names for whole laws
+  [/^(?:a |an |the )?(\S+(?: percent| per cent)?|\w+ percent) (tariff|duty|levy) on (?:all )?(.+)$/i, 'a tax of $1 on $3'], [/^(?:a )?(?:universal|basic|universal basic|guaranteed|guaranteed basic) (?:basic )?income(?: for (?:all|everyone))?(?: of|:|,)? (.+)$/i, 'the town pays everyone $1'],
+  [/^(?:a )?curfew$/i, 'nobody may be in the street at night'], [/^((?:mon|tues|wednes|thurs|fri|satur|sun)days?) (?:is|are) (?:cancell?ed|abolished|a day off|off|a holiday|holidays)$/i, 'nobody may work on $1'],
+  [/^happy hour(?:,| is| from| between)* (\d+)(?: ?pm)?(?: ?- ?| to | and )(\d+)(?: ?pm)?[,: ]+(.+)$/i, '$3 from $1pm to $2pm'], [/^(who(?:ever)?|any ?one who|any ?body who|every ?one who|people who) (.+?) (must|has to|have to|shall|should) also /i, '$1 $2 $3 '],
+  // "kill 10 rats, get 5 shillings": so much for one
+  [/^((?:kill|catch|bring(?: in| me)?|hand in) )(\d+) ([a-z]+)[,:]? (?:and |to |then )?(?:you )?(?:get|earn|win|receive) (\d+) (?:shillings?|coins?|bob)$/i, (a, v, n, x, m) => { const six = Math.round(m * 2 / n); return six < 1 ? a : `the town pays ${six % 2 ? `${six * 6} pence` : `${six / 2} shillings`} for every ${x.replace(/s$/, '')}`; }],
+  [/\b(gives?|pays?|owes?) me (?=(?:\d|an? |one |two |three |five |ten |half )(?:\S+ )?(?:coins?|shillings?|pence|percent|bob|quid)\b)/gi, (a, v) => `${/s$/.test(v) ? 'pays' : 'must pay'} the town `],
   // people whose first language is another
   [/\b(must|can|may|should|shall|will|can(?:'?t|not| not)|must not|may not|should not|shall not) to (?=[a-z])/gi, '$1 '],
   [/^(please |pls )?to not (?=[a-z])/i, '$1do not '], [/^(please |pls )to (?=[a-z])/i, '$1'], [/^(?:please |pls )?not to (?=[a-z]+ )/i, 'do not '],
@@ -43,6 +50,7 @@ const FRAMES = [
   [/\b(child(?:ren)?(?: under \w+)?|minors?) ((?:shall|may|must|can|is to|are to)(?: not)?) be (?:employed|put to work|engaged|hired)(?: in any (?:trade|work|business|capacity)| for (?:wages|pay|money|hire))?\b/gi, '$1 $2 work'],
   [/\b(?:save|saving) (?=(?:on|in|for|with|where|when|that|at) )/gi, 'except '], [/\b(?:shall|will|must) be guilty of an offence\b/gi, 'pays a fine'],
   [/\b(?:dwellings?|dwelling-?houses?|residences?|abodes?)\b/gi, (w) => (/s$/i.test(w) ? 'houses' : 'house')], [/\bintoxicated\b/gi, 'drunk'], [/\b(?:upon|on to)\b/gi, 'on'], [/\bpremises\b/gi, 'shops'], [/\bincome\b/gi, 'wages'],
+  [/\bin(?:to)? the (?:sea|ocean)\b/gi, 'in the harbour'],
   [/\b(may|shall|must|can|will)( not)? exceed\b/gi, (a, m, no) => (no || /^(?:may|can)$/i.test(m) ? `may${no ? ' not' : ''} be more than` : `${m} be more than`)], [/\b(?:strikes?|assaults?|hits) (another|another person|any other person|others)\b/gi, 'fights'],
   [/\b(fisher(?:s|man|men)?|person|nobody|no ?one|anyone|boat|sailors?) (may|shall|must|can)( not)? land (?=(?:more|any|at|over|[a-z]+ )*\w* ?fish\b)/gi, '$1 $2$3 catch '],
   [/\b(?:be )?(?:confined|detained|held|imprisoned|locked up) for (one|a|two|three|four|five|six|\d+) (?:day and )?night(s?)\b/gi, (a, n, many) => `go to jail for ${n} day${many}`],

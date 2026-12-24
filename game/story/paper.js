@@ -76,7 +76,7 @@ function setting({ log: raw, book, ending, weeks }) {
   const last = log.ask({ k: 'TREASURY', get: 'last', of: 'd' }) ?? log.ask({ k: 'LAW', get: 'last', of: 'd' });
   if (base === null || last === null || last < base) return null;
   const monday = last - (last - base) % 7, term = [base, last], week = [monday, monday + 6];
-  const c = binder(log, { days: term }), served = (monday - base) / 7 + 1;
+  const c = binder(log, { days: term }), served = weeks?.length || (monday - base) / 7 + 1;   // a loan may fall on the Monday after
   const missed = new Map();                                  // night -> who went without supper
   for (const e of c.all('SUPPER', { ate: 0, d: term })) { if (!missed.has(e.d)) missed.set(e.d, new Set()); missed.get(e.d).add(e.who); }
   const bad = [...missed].filter(([, who]) => who.size > HUNGRY).map(([d]) => d);

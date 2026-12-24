@@ -28,3 +28,4 @@ Facts only. One entry per phase or round.
 - **2026-12-24, 06:09, the clerk takes people at their word.** "No brussel sprouts ever." "If you are mean you have to go in the sea." What he cannot turn into something cleverer, he now writes down as said.
 - **2026-12-24, 06:14, the jokes are audited.** 19 terms, 20 laws: every sight gag, thread and record checked against what really happened. 15 suspicions, all cleared up. Thirteen new gags are in.
 - **2026-12-24, 06:13, a stranger tries the clerk.** Four voices, 80 laws, never seen before: 60 get through within two taps. The two strangers before managed 35.
+- **2026-12-24, 07:33, the vicar can be governed.** The register had him down as a labourer, so every law about the vicar touched nobody.

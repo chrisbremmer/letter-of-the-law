@@ -374,7 +374,7 @@ function people(t, s, exception, more = {}) {
     const e = WHO[w].trade;
     if (FACT[w]) { alone.push(FACT[w]); if (w !== 'unemployed') t.figure(w === 'rich' ? `the rich are people with more than ${money(RICH)}`
       : `the poor are people with less than ${money(POOR)}`); }
-    else if (ROLE_NAMES.includes(w)) { role.push(w); if (w === 'merchant') t.figure('the merchants are the people who own a business'); if (w === 'guard') t.figure('the town has one constable'); }
+    else if (ROLE_NAMES.includes(w)) { role.push(w); if (w === 'merchant') t.figure('the merchants are the people who own a business'); if (w === 'guard') t.figure('the town has one constable'); if (w === 'priest') t.figure('the town has one vicar'); }
     else if (w === 'child') { gone.push(w); t.figure('there are no children in the register'); } else if (e === null) gone.push(w); else if (e[0] === '!') lost.push(w);
     else trade.push(e);
   }

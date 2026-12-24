@@ -118,7 +118,7 @@ export function createHost(post, { page = false } = {}) {
     yield* again();
     // The clerk's better laws lie on the desk on Monday, so the first of them has to be ready.
     for (let i = longs.findIndex((j) => j.first); i >= 0; i = longs.findIndex((j) => j.first)) { const [j] = longs.splice(i, 1);
-      try { term.patches(j.args.stopId); } catch { /* it is offered without */ } yield true; }
+      try { yield* term.mending(j.args.stopId); } catch { /* it is offered without */ } yield true; }
     const value = term.monday(); sunday = false; return value;
   }
   function* warm() { clerk.warm(); yield true; const town = makeTown({ seed: 1 }); for (let s = 1; s <= 24; s++) { town.stepSlot();
@@ -126,7 +126,7 @@ export function createHost(post, { page = false } = {}) {
   const JOBS = { boot, seal, monday, warm,
     again, *letters() { return term.letters(); }, *ending() { return yield* whole(term.ending); },
       *resign() { return yield* whole(term.resign); },
-    *patches({ stopId }) { need(isText(stopId), 'no stop'); return term.patches(stopId); },
+    *patches({ stopId }) { need(isText(stopId), 'no stop'); return yield* term.mending(stopId); },
     *scheme({ pairs, sheet = null }) { need(Array.isArray(pairs) && pairs.length <= 3, 'no scheme'); return yield* term.scheme({ pairs,
       sheet }); } };
 

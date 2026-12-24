@@ -62,3 +62,25 @@ test('hours: whoever opens earlier went round the law, whoever stays shut on Sun
   assert.equal(guilty(e, rec).field, 'when'); const [m] = patches(t, e, rec); assert.equal(m.sheet.rules[0].when, undefined); assert.equal(m.now, 0); assert.ok(m.was > 1);
   assert.equal(guilty(e, record('No drink on Sundays.', 'ban sell drink d=sun', t)), null);
 });
+test('a changed law: the place is given in the words in force, not in the words first typed', () => {
+  const t = quiet(1), rec = { ...record('Two shillings for every rat.', PLAIN, t), text: 'Half a crown for every rat.' }, g = guilty(why('breed', 'rat'), rec);
+  assert.equal(g.from, null); assert.equal(g.now.text, rec.text); assert.equal(rec.text.slice(g.now.from, g.now.from + 3), 'rat'); assert.equal(g.omitted, 'wild');
+});
+test('what another law in the book forbids is not missing from this one', () => {
+  const t = quiet(1), rec = record('No one may sell cakes.', 'ban sell cake', t), swap = { id: 'L2', rules: fromShort('ban swap cake') };
+  assert.equal(guilty(why('swap', 'cake'), rec).omitted, 'swap'); assert.equal(guilty(why('swap', 'cake'), rec, [rec, swap]), null);
+});
+test('a mend that would empty the chest is not offered while a cheaper one helps', () => {
+  const t = breeders(1), rec = record('Two shillings for every rat.', PLAIN, t), e = week(PLAIN, 1).log.list('WHY', { act: 'breed' })[0], had = t.treasury;
+  for (const x of patches(t, e, rec)) assert.ok(Number.isFinite(x.purse.was) && Number.isFinite(x.purse.now));
+  t.treasury = 400; const poor = patches(t, e, rec), lasts = (x) => 2 * x.purse.now >= 400; assert.ok(poor.length > 0 && (poor.every(lasts) || !poor.some(lasts))); t.treasury = had;
+});
+test('a tax on every house is paid once by the house', () => {
+  const t = quiet(1), [l] = lawsOf('tax live who=household amt=5c/week', 'L1', t).laws; assert.deepEqual(l.on.verb, ['dwell']); assert.equal(l.flat, true);
+  const [each] = lawsOf('tax live amt=5c/week', 'L1', t).laws; assert.deepEqual(each.on.verb, ['reside']);
+});
+test('a fine on a reward for reports: fewer false ones, and some are found out', () => {
+  const count = (short) => SEEDS.reduce((s, seed) => { const { log } = live(0, short, { town: quiet(seed), days: 14, told: true }); return { lies: s.lies + log.list('REPORT', {}).filter((e) => e.true === false).length, fined: s.fined + log.list('FINE', {}).length }; }, { lies: 0, fined: 0 });
+  const free = count('bounty report amt=5s'), sworn = count('bounty report amt=5s pen=fine:10'); assert.ok(free.lies > 30, `${free.lies}`); assert.ok(sworn.lies * 2 < free.lies, `${sworn.lies} of ${free.lies}`);
+  assert.equal(guilty(why('falseReport', null), record('Half a crown for every report.', 'bounty report amt=5s', quiet(1))).omitted, 'a fine');
+});

@@ -492,7 +492,8 @@ function relative(short, book) {
  */
 export function pocket(text, problemId, book = []) {
   if (NO_LAWS.test(text)) return { ...open('repeal all'), left: [], say: '', or: null };
-  const p = page(problemId), k = squash(text); if (!k) return null;
+  // "get rid of the rats" is no word against the reward for them
+  const p = page(problemId), k0 = squash(text.replace(/\b(?:pls|plz|plse)\b/gi, '')), k = /^get rid (?:of )?(?:all )?rat$/.test(k0) && !/\b(?:law|rule|order)s?\b/i.test(text) ? 'kill all rat' : k0; if (!k) return null;
   let hit = p.get(k), n = null;
   if (!hit) { n = Number(k.match(/\d+/)?.[0]); if (n >= 1 && n <= 999) hit = p.get(k.replace(/\d+/, '#')); }
   if (!hit) return null;
