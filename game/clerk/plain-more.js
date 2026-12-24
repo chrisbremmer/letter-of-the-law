@@ -160,6 +160,9 @@ export const MORE = [
   ['{payer} (earning|making) money (pay|pays) (the town)? {levy}', ({ payer: p, levy }) => (p ? tax({ act: 'earn' }, levy, p) : null)],
   ['(anyone|landlords|people|{folk}) renting out (a|their|any)? (house|houses|home|homes) (pay|pays) (the town)? {levy}', ({ folk: f, levy }, i, j, T) => tax({ act: 'rent', obj: 'house' }, levy, f ?? (T[i].w === 'landlords' ? { who: ['landlord'] } : {}))],
   ['(nobody|no {folk}|{subj}) (may|must|can|shall) not? (sell|charge for|charge) {thing} for more than (today|today price|the usual price|what it costs (now|today))', ({ thing: t }) => share({ obj: t.obj }, 100)],
+  // "a quarter of what the tenant earns": his week's wage is the yardstick
+  [`(the|any|all)? (rent|rents) (may|can|shall|must|should|will|is|are|to) (not|never) (be)? (more than|over|above) {pct} of (a|the|their|your|his|any)? (tenant|tenants|week|weekly|renter)? (wage|wages|pay|earnings)`, ({ pct }) => (pct > 0 && pct <= 100 ? { mode: 'fix', rules: [{ do: 'cap', act: 'rent', obj: 'house', amt: { n: pct, unit: 'pct', of: 'wage' } }] } : null)],
+  [`(nobody|no {folk}) (may|can|shall|must|should) (pay|charge) (more than|over|above) {pct} of (a|the|their|your|his|any)? (tenant|tenants|week|weekly|renter)? (wage|wages|pay|earnings) (in|as|for) rent`, ({ pct }) => (pct > 0 && pct <= 100 ? { mode: 'fix', rules: [{ do: 'cap', act: 'rent', obj: 'house', amt: { n: pct, unit: 'pct', of: 'wage' } }] } : null)],
   ['{subj} {mode} pay {pct} (above|more than|over) today wage', ({ pct }) => share({ wage: true }, 100 + pct, true)],
   ['(the town pays|pay) {money} {per}? for (every|each) shop (opened|open)', ({ money, per }) => ({ ...doneFor({ act: 'open', obj: 'shop' }, money, {}), ...(per && { inner: [{ per }] }) })],
 

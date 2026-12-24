@@ -25,3 +25,13 @@ test('the rats are left alone in week one: a letter and a ticket say how to stop
 test('a chest that nobody empties has no such ticket', () => {
   const { term, say } = start(1234); say('Stop paying for rats.');
   assert.ok(term.monday().problem.tickets.every((t) => !/^Stop paying/.test(t.text))); });
+
+test('a mend that goes on paying is not the first thing offered to a town with an empty chest', () => {
+  const { term, say } = start(1234); const r = say('Everyone must dance on Tuesdays.'), stop = r.stops.find((s) => s.law === 'L0' && s.guilt);
+  assert.ok(stop, 'nobody got round the rat law'); assert.ok(term.patches(stop.id).length, 'there is no mend to hide');
+  assert.deepEqual(term.monday().mend.filter((m) => m.stop === stop.id), []); });
+
+test('the mend of a law that costs the town nothing is offered as before', () => {
+  const { term, say } = start(1234); const r = say('Every house must keep a cat.'), stop = r.stops.find((s) => s.law === 'L1' && s.guilt);
+  assert.ok(stop, 'nobody got round the law about cats'); const mend = term.patches(stop.id); assert.ok(mend.length);
+  assert.deepEqual(term.monday().mend, mend); });

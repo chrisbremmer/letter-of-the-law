@@ -106,6 +106,11 @@ export function createStaging({ play, log = null, routes = ROUTES, look = ROSTER
     const at = play.at[s * P + i]; if (at >= 0 && at < 256) home[i] = at; }
   let now = -1, clock = 0, last = -1, rate = 0, left = 4, searches = 0, sinceSet = 9, asked = 0, first = true, stirred = true;
 
+  // Sentences served out of doors, as the log has them: a board to hold before the courthouse, a broom at the Granary
+  const punished = new Set(['shame', 'labour'].flatMap((kind) => (log?.list?.('SENTENCE', { kind, d: [play.firstDay - 7,
+    play.firstDay + 6] }) ?? []).map((e) => `${kind} ${e.who}`)));
+  const serves = (i, s) => { const c = s * P + i; return play.at[c] >= 0 ? '' : play.act[c] === AT.idle && play.spot[c] === 13 &&
+    punished.has(`shame ${i}`) ? 'shame' : play.act[c] === AT.work && punished.has(`labour ${i}`) ? 'labour' : ''; };
   const siteOf = (at, s) => (at < 0 ? -1 : at < 256 ? HOMES[at].site : play.firms.site[s * firms + at - 256] ?? -1);
   /** Room for those the line itself cannot hold: open ground close to its end. */
   const spillOf = (site) => { let l = spill.get(site); if (l) return l;
@@ -527,6 +532,9 @@ export function createStaging({ play, log = null, routes = ROUTES, look = ROSTER
         (beat + i) % 9 === 4 ? pose.shrug : pose.listen; p.look[i] = say === i ? other : say; }
       else if (idle) { ps = hash(i, Math.floor(clock / 7 + i)) < 0.6 ? pose.stand : pose.listen;
         if (group >= 2000) to = (hash(i, g) - 0.5) * 1.7; }
+      const term = punished.size ? serves(i, now) : '';
+      if (term === 'shame') { ps = pose.stand; h = prop.signboard; p.face[i] = face.worry; p.look[i] = -1; }
+        else if (term === 'labour') { ps = pose.sweep; h = prop.broom; p.face[i] = face.cross; p.look[i] = -1; }
       if (r.act === 'caught' && Math.hypot(X[WILF] - X[i], Z[WILF] - Z[i]) < 3) p.look[i] = WILF;
       const o = play.other[now * P + i]; if (o >= 0 && o < N && state[o] === HERE &&
         Math.hypot(X[o] - X[i], Z[o] - Z[i]) < 2) p.look[i] = o;

@@ -2,6 +2,8 @@
 //
 // Gifts: { effect: 'subsidy', on: { verb: ['dole'], good }, gives: n } hands n of a good to everybody the law covers who comes for it, each
 // day or each week. `kind` on a bounty: the same worth in goods. The town takes them from its store, then buys them like anybody else.
+// Alms: a law on giving with `needy` says to whom. Whoever has to, or is paid to, picks the cheapest thing that counts and the person they like best
+// who fits. False names: a ban with on.alias. The seller weighs it in deal(), through H.price; the customer may notice afterwards.
 // Limits: a ban with `over` and `period` on selling or on opening is a number a shop can count to. It stops when it gets there, or carries
 // on if the next sale is worth more than the fine. A tax with `heirs` goes to whoever the law names, shared out the next morning.
 import { AX } from './data.js';
@@ -43,6 +45,51 @@ function inKind(T, r, verb, qty, c) {
     if (got < had) { p.money += (had - got) * each; T.chest(-(had - got) * each, 'payment', l.statute, p.id); } p.stock[g] += got; if (T.rec.on && got > 0) T.rec.gift({ from: -1, to: p.id, good: g, n: got }); }
 }
 
+// ---- something for the needy -------------------------------------------------------------------------------------------------------
+/** Late in the afternoon, before supper, or in the first hours the law allows. */
+const ALMS = 8;
+/** The cheapest thing of theirs that counts, off their own shelf or out of their own shop: { f, g, cost }. n: how many are still asked for. */
+function sparest(T, r, l, n) {
+  let best = null; for (let g = 0; g < T.NG; g++) { if (T.G[g].service || (l.goodSet !== null && !l.goodSet.has(g))) continue;
+    if (T.G[g].coin) { if (l.goodSet !== null && r.money >= n + 2) best = { f: null, g, cost: n / T.wf(r) }; continue; }
+    const cost = Math.max(T.V(r, g), T.G[g].food && T.foodIn(r) < 3 ? 4 : 0); if (r.stock[g] >= n && (best === null || cost * n < best.cost)) best = { f: null, g, cost: cost * n };
+    const f = r.firm >= 0 ? T.F[r.firm] : null; if (f !== null && f.stock[g] >= n && (best === null || 0.6 * f.price[g] * n < best.cost)) best = { f, g, cost: 0.6 * f.price[g] * n }; }
+  return best;
+}
+function alms(T, h) {
+  const B = T.book; if (h < 3 || h > 10) return; for (const l of B.needies) {
+    if (B.asleep(l) || !B.inTime(l, h) || (h !== ALMS && B.inTime(l, ALMS))) continue; const now = T.day * 12 + h, seen = (T.notes.alms ??= new Map()), told = (T.notes.almsTold ??= new Map()), week = (T.day / 7) | 0;
+    const needy = T.R.filter((x) => !(x.jail > 0) && l.needy.some((f) => B.fits(f, x, B.home(x)))); if (!needy.length) continue; l.met = T.day;
+    const got = new Map(); for (let i = 0; i < T.R.length; i++) {
+      const r = T.R[(i + T.day * 29) % T.R.length]; if (r.jail > 0 || r.busy === now || seen.get(`${l.key} ${r.id}`) === T.day || !B.covers(l, r, B.home(r))) continue;
+      let to = null, like = -9; for (const x of needy) { if (x === r) continue; const b = T.bond(r, x) - 0.3 * (got.get(x.id) ?? 0); if (b > like) { like = b; to = x; } } if (to === null) continue;
+      const had = l.used.get(r.id) || 0, n = l.effect === 'require' ? Math.max(1, Math.ceil(l.limit - had)) : 1, o = sparest(T, r, l, n); if (o === null) continue; const place = B.home(to), keep = B.bits; B.taker = to;
+      const gain = net(B.assess('gift', r, o.g, n, 0, h, place, 0, 0)) + 4 * Math.max(0, T.bond(r, to)) - o.cost - 0.4 - 0.8 * r.sloth; B.bits = keep;
+      if (gain > 0) {
+        if (o.f === null) T.move(r, o.g, -n); else o.f.stock[o.g] -= n; T.move(to, o.g, n); got.set(to.id, (got.get(to.id) ?? 0) + 1); seen.set(`${l.key} ${r.id}`, T.day);
+        if (T.rec.on) T.rec.gift({ from: r.id, to: to.id, good: o.g, n }); if (T.rec.on && T.G[o.g].coin) { T.rec.income({ who: to.id, source: 'gift', sum: n }); T.rec.income({ who: r.id, source: 'cost', sum: -n }); } T.commit('gift', r, o.g, o.g, n, 0, place, 0, 0); T.warm(to, r, 0.05, 'supper');
+        if (T.rec.on && told.get(r.id) !== week) { told.set(r.id, week); T.tellWhy(r, 'gift', o.g, [{ law: l.statute, instead: 'keep', gain: Math.round(gain * 10) / 10 }], 'once'); } }
+      B.taker = null; }
+  }
+}
+/** Nobody can be blamed for not feeding the hungry while nobody is hungry. */
+export const nobodyNeedy = (T, l) => l.needy !== undefined && !(l.met >= T.day - (l.daily ? 1 : 7));
+/** H.other: a supper shared counts too, if it went to somebody the law means. */
+export function other(T, verb, a, b) {
+  const B = T.book; if (verb !== 'gift' || !B.needies.length) return; B.taker = b;
+  for (const l of B.needies) if (l.counts && !B.asleep(l) && l.needy.some((f) => B.fits(f, b, B.home(b))) && B.covers(l, a, B.home(a))) l.used.set(a.id, (l.used.get(a.id) || 0) + 1); B.taker = null;
+}
+
+// ---- false names -----------------------------------------------------------------------------------------------------------------
+/** H.price, first thing in deal(): what is really for sale. */
+export function price(T, who, g, ask) { if (T.book.aliases !== null) T.book.truth = g; return ask; }
+/** Something has just been sold as something else: is it noticed? The same odds as any other offence, and the same constable. */
+function unmask(T, r, verb, good, qty, c) {
+  const B = T.book, p = c.payer ?? r; B.truth = good; B.telling = B.unmasking = true; const a = B.assess(verb, r, c.label, qty, c.price, c.slot, c.place, c.covert, 0, p, 0, B.aliases); B.telling = B.unmasking = false; B.truth = -1;
+  if (!a.illegal) return; T.crimes += a.p; const caught = T.rnd() < a.p; if (T.rec.on) T.tellBreach(r, verb, c.label, a, caught);
+  if (caught) T.punish(r, p, good, a, verb, c.place); else if (r.id >= 0 && a.enforce > 0) T.sin(r, p, verb, c.label, a, c.covert, c.place);
+}
+
 // ---- limits that a shop can count to --------------------------------------------------------------------------------------------
 const PROFIT = 0.35, limited = (l) => l.counts && l.effect === 'ban' && l.over > 0, had = (l, who) => l.used.get(who.id) || 0;
 /** How many more of these may be sold today, by what this seller fears and hopes. law: whose limit it is. */
@@ -69,7 +116,7 @@ function full(T, r, q, c) {
 export function term(T) { const B = T.book, now = T.day * 12 + T.slot; if (!B.limits || B.looked === now) return; B.looked = now; count(T, T.offers); }
 /** H.did: another one gone, something to hand over, something to put by. */
 export function did(T, r, verb, good, qty, c) {
-  const B = T.book; if (B.limits && verb === 'make' && T.rec.on) full(T, r, qty, c); if (B.limits && (verb === 'sell' || verb === 'swap')) count(T, T.offers.filter((o) => o.who === r));
+  const B = T.book; if (B.aliases !== null && c.label !== good && (verb === 'sell' || verb === 'swap')) unmask(T, r, verb, good, qty, c); if (B.limits && verb === 'make' && T.rec.on) full(T, r, qty, c); if (B.limits && (verb === 'sell' || verb === 'swap')) count(T, T.offers.filter((o) => o.who === r));
   if (B.kinds && qty > 0) inKind(T, r, verb, qty, c); if (B.heirs.length) putBy(T);
 }
 
@@ -96,4 +143,4 @@ function share(T) {
     for (const x of got) { x.money += each; x.given += each; T.account(x, l, each, false); if (T.rec.on) T.rec.income({ who: x.id, source: 'gift', sum: each }); } }
 }
 /** H.slot */
-export function slot(T, h) { const B = T.book; if (h === 0 && B.limits && B.by.operate !== undefined) hours(T); if (h === COUNTER && B.by.dole !== undefined) dole(T, h); }
+export function slot(T, h) { const B = T.book; if (h === 0 && B.limits && B.by.operate !== undefined) hours(T); if (h === COUNTER && B.by.dole !== undefined) dole(T, h); if (B.needies.length) alms(T, h); }

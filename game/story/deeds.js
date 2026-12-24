@@ -77,14 +77,17 @@ function doors(x) {
 export function inKind(x, own) {
   if (!x.kind) return null; const who = own.who === undefined ? {} : { to: own.who }, brought = x.q('CLAIM', own, 'sum', 'n');
   const q = x.q('GIFT', { from: -1, good: x.kind.good, ...who }, 'sum', 'n'), due = x.c.ask(brought) * x.kind.n;
-  return { lot: x.c.count(q, { good: x.kind.good }), some: x.c.is(q, '>=', 1), all: x.c.is(q, '>=', due - 0.01), ran: x.c.is(q, '<', due - 0.01),
+  return { lot: x.c.count(q, { good: x.kind.good }), some: x.c.is(q, '>=', 1), all: x.c.is(q, '>=', due - 0.01),
+    ran: x.c.is(q, '<', due - 0.01),
     good: x.c.good({ get: 'first', k: 'GIFT', where: { d: x.w, from: -1, good: x.kind.good }, of: 'good' }) }; }
 /** What the town did with what was brought to it. Half of it may be owed still: then the sum that was paid is no price for the lot. */
 const settled = (x, own, tail = '', more = {}, when = []) => {
   const n = x.lot('CLAIM', own, 'n'), sum = x.coins('CLAIM', own, 'paid'), owed = x.coins('CLAIM', own, 'owed'),
     has = (of, op, v) => x.c.is(x.q('CLAIM', own, 'sum', of), op, v), two = has('n', '>=', 2);
-  const k = inKind(x, own); if (k) return [line(`The town gave {lot} for {n}.${tail}`, { lot: k.lot, n, ...more }, [two, k.some, k.all, ...when]),
-    line(`The town gave {lot} for {n}, and coins when it ran out.${tail}`, { lot: k.lot, n, ...more }, [two, k.some, k.ran, ...when])];
+  const k = inKind(x, own);
+  if (k) return [line(`The town gave {lot} for {n}.${tail}`, { lot: k.lot, n, ...more }, [two, k.some, k.all, ...when]),
+    line(`The town gave {lot} for {n}, and coins when it ran out.${tail}`,
+      { lot: k.lot, n, ...more }, [two, k.some, k.ran, ...when])];
   return [line(`The town took {n}, paid {sum} and owes {owed}.${tail}`, { n, sum, owed, ...more }, [two, has('owed', '>=', 1),
     has('paid', '>=', 1), ...when]), line(`The town took {n}, and owes {owed} for them.${tail}`, { n, owed, ...more }, [two,
     has('owed', '>=', 1), has('paid', '<', 1), ...when]), line(`The town paid {sum} for {n}.${tail}`, { n, sum, ...more }, [two,

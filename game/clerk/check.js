@@ -165,9 +165,9 @@ const SAME = [['noise', 'music', 'loiter'], ['drink', 'ale', 'gin', 'wine', 'tav
 const parts = (r) => [r.act, r.do, r.obj, r.who, r.at, r.to, r.is, r.about, r.amt?.good, r.amt?.each, r.if && 'if',
   (r.pen || ['coin', 'sixpence', 'pct'].includes(r.amt?.unit)) && 'coin',
   ...(r.if ?? []).flatMap((c) => [c.obj, c.k])].flat().filter(Boolean);
-const all = (rules) => rules.flatMap((r) => [...parts(r), ...(r.unless ?? []).flatMap(parts)]),
+export const all = (rules) => rules.flatMap((r) => [...parts(r), ...(r.unless ?? []).flatMap(parts)]),
   wide = (k) => [k, ...(WIDE[k] ?? []), ...(WIDE[k] ?? []).flatMap((x) => WIDE[x] ?? [])];
-const met = (a, b) => a === b || wide(a).includes(b) || wide(b).includes(a) || SAME.some((s) => s.has(a) && s.has(b));
+export const met = (a, b) => a === b || wide(a).includes(b) || wide(b).includes(a) || SAME.some((s) => s.has(a) && s.has(b));
 const PLAIN = set('a an the of for in on at to by with one no do not who is are people person something anything things goods everyone'),
   EVERYBODY = set('goods everyone household person worker item');
 const label = (x) => wordsIn([OBJ[x]?.one, OBJ[x]?.many, WHO[x]?.many, PLACE[x]?.say, STATE[x]?.many,

@@ -20,7 +20,7 @@ import { gift, warningsOf, wordsThen } from './letters.js';
 import { stops as tell } from '../story/stops.js';
 
 /** Changes whenever the same laws could give another town. tests/term/version.mjs says if it is out of date, and writes it. */
-export const SIM_VERSION = '04239cfc';
+export const SIM_VERSION = '91d7316e';
 const SLOTS = 84, PEN = { chest: 1600, bread: 5 }, WIN = { purse: 0, bread: 2, trust: 40 }, TOLERATED = 46, MISSED = 52, RUNOUT = 25;
 /** What Dorcas lends, and what she takes for it each Monday if there is no law she would rather be let off. The ship: loaves. */
 const LOAN = 600, INTEREST = 40, RELIEF = 600;
@@ -259,8 +259,11 @@ export function createTerm({ code, history = [], without = [], trials = true }) 
     const l = live().find((x) => x.id === id), [r] = l.rules, thing = l.rules.length === 1 && r.do === 'bounty' && OBJ[[].concat(r.obj)[0]];
     const said = String(l.typed ?? '').replace(/[.!\s]+$/, ''), named = said && said.length <= 44 ? `Strike out “${said}”.` : null;
     return [{ text: thing ? `Stop paying for ${thing.many}.` : named ?? 'Strike out the law that empties the chest.', short: [`repeal id=${id}`],
-      signer: CAST.DORCAS }];
+      signer: CAST.DORCAS, law: id }];
   }
+  /** The better laws found for last week's stops. A law that empties the chest is not mended by better words that go on paying. */
+  const affordable = () => { const law = leaking()[0]?.law, stops = results.at(-1)?.stops ?? [];
+    return [...mended.values()].flat().filter((m) => !law || stops.find((s) => s.id === m.stop)?.law !== law); };
   /** Everything that may be pinned to the desk this week, the likeliest first. */
   const ready = (p) => { const own = p.tickets.concat(p.spare), out = leaking(); 
     return [...out, ...own.filter((t) => t.text !== out[0]?.text)]; };
@@ -288,7 +291,7 @@ export function createTerm({ code, history = [], without = [], trials = true }) 
     tickets.push(...partly.slice(0, 3 - tickets.length));
     return { week, of, late: late(), problem: { id: p.id, title: p.title, petitioner: who, line: desk.line, spot: p.spot, tickets,
       isNew: true },
-      counters: structuredClone(now), book: book.map(clean), mend: [...mended.values()].flat(), facts: factsOf(town) };
+      counters: structuredClone(now), book: book.map(clean), mend: affordable(), facts: factsOf(town) };
   }
 
   // ---- the week ----------------------------------------------------------------------------------------------------------------------

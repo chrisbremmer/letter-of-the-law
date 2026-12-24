@@ -98,7 +98,7 @@ export const VERBS = [
   ['loiter', '', V('loiter')], ['sleep:sleeps/sleeping/slept', '', V('sleep')], ['nap', '', V('sleep', { short: true })],
     ['take:takes/taking/taken have:has/having/had', '(a|an)? (afternoon|short|daily|little)? (nap|siesta)', V('sleep', { short: true })],
     [`${BEING} ${GO}`, '(asleep|in bed|to (bed|sleep))', V('sleep', { closing: true })], [`${BEING} stay remain`, '(awake|up|up late)', V('sleep', { flip: true, awake: true })],
-  ['drink:drinks/drinking/drunk', '{q}', only(DRINKS, (c) => { const v = V('drink')(c); return v.obj === 'drink' ? omit(v, 'obj') : v;
+  ['drink:drinks/drinking/drunk', '{q}', only(DRINKS, (c) => { const v = V('drink')(c); if (v.obj === 'drink') delete v.obj; return v;
     })], ['drink:drinks/drinking/drunk', '', V('drink')], [`${BEING} stay remain`, 'sober', V('drink', { flip: true })], ['serve', '{q}', only(DRINKS, V('sell'))],
   ['fish:fishes/fishing/fished', '', V('fish')], [GO, 'fishing', V('fish')], ['land bring:brings/bringing/brought', '(in)? {q}', only(new Set(['fish']), V('fish'))],
     ['catch:catches/catching/caught', '{q}', only(new Set(['fish']), V('fish'))],

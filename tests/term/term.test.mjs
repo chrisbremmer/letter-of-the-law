@@ -98,6 +98,6 @@ test('a hole in the law is ringed, and better laws are tried on last Monday’s 
   const { t } = begun(), r = t.seal(null), s = r.stops.find((x) => x.guilt); assert.ok(s, 'the old bounty never said wild rats'); assert.equal(s.guilt.omitted, 'wild');
   assert.equal(r.book[0].guilty.length, r.stops.filter((x) => x.guilt).length);
   const hash = t.town.hash(), was = t.before.hash(), mend = t.patches(s.id); assert.ok(mend.length); assert.equal(t.town.hash(), hash); assert.equal(t.before.hash(), was);
-  for (const m of mend) { assert.equal(m.stop, s.id); assert.ok(m.now < m.was); } assert.deepEqual(t.monday().mend, mend); assert.equal(t.patches(s.id), mend);
+  for (const m of mend) { assert.equal(m.stop, s.id); assert.ok(m.now < m.was); } assert.deepEqual(t.monday().mend, [], 'the chest is empty: see leak.test.mjs'); assert.equal(t.patches(s.id), mend);
   assert.equal(t.seal(mend[0].sheet).week, 2); assert.throws(() => t.patches('no'));
 });

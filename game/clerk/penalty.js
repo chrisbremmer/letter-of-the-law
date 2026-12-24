@@ -1,0 +1,52 @@
+// What happens to whoever breaks the law, when the player says it in words: "or you have to clean the toilets", "on pain of a week in the
+// cell", "if you are rude you go to jail". plain-tails.js knows the short ones. Here the penalty is taken off the sentence, turned into one
+// the town can carry out, and named in the clerk's remark; clerk.js reads the rest as it reads anything else. A penalty the town does not
+// have is never dropped and never made a duty of everybody: he says what he has put for it, and asks.
+import { doing, isVerb, plural } from './literal.js';
+import { plain } from './plain.js';
+
+const YOU = "(?:you|they|he|she|we|the offender|offenders|the culprit)(?:'ll|'re)?", MADE = '(?:(?:will|shall|must|should|have to|has to|hav to|have got to|got to|gotta|need to|needs to|get to|gets to|is|are|(?:is|are) going to|gonna|get|gets)(?: be)? )?(?:(?:made|forced|sentenced|ordered|condemned|put) to |to )?';
+const OR = new RegExp(`^(.+?)(?:(?:,|\\.)? (or else|otherwise|or)|(?:,| and| with)? (on pain of|(?:up)?on penalty of|under (?:pain|penalty) of|punishable by|punished (?:by|with)|(?:the )?(?:penalty|punishment) (?:is|being|will be|shall be)))[, ]+(?:(${YOU}) )?(${MADE})(.+)$`, 'i');
+const IF = new RegExp(`^(?:if|when|whenever) (?:you|someone|anyone|somebody|anybody|they|a person|people|any person|we) (.+?)(?:,|, then| then)? ${YOU} (${MADE})(.+)$`, 'i'), WHO = /^(?:whoever|any ?one who|any ?body who|every ?one who|those who|people who|all who) (.+?) ((?:will|shall|must|should|has to|have to|gets? to)(?: be)?|goes|go|gets?|is|are|loses?|spends?|faces?|does|do) (.+)$/i;
+const FIGURE = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 }, SPAN = { hour: 1, day: 1, night: 1, week: 7, month: 28 };
+/** "for two nights", in days, or undefined. */
+const span = (s) => { const m = /\b(\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten) (hour|day|night|week|month)s?\b/i.exec(s); return m ? Math.min(28, (FIGURE[m[1].toLowerCase()] ?? +m[1]) * SPAN[m[2].toLowerCase()]) : undefined; };
+const CELL = /\b(?:jail\w*|prison|gaol|cells?|dungeon|locked up|lock-?up|behind bars|confined|detained|imprison\w*|under arrest)\b/, STOCKS = /\b(?:stocks|pillory|shamed?|laughed at|apologi[sz]e|say (?:that )?(?:you|they)(?:'re| are) sorry|say sorry|dunce|humiliated)\b/;
+const GONE = /\b(?:banish\w*|exiled?|deported|walk(?:ing)? the plank|swim home|(?:thrown|kicked|sent|cast) (?:out|off)|leave (?:the |this )?(?:town|island)(?: for good| forever)?|never come back)\b/, JOB = /\b(?:los(?:e|es|ing) (?:your|their|his|her|the) jobs?|(?:be |get |gets |being )?(?:sacked|dismissed))\b/;
+const SHUT = /\b(?:los(?:e|es|ing) (?:your|their|his|the) (?:shop|licen[cs]e|tavern)|(?:shop|tavern|business) (?:is |gets |will be )?(?:shut|closed)|be (?:shut|closed) down|closed down)\b/, TAKEN = /^(?:los(?:e|es|ing)|forfeit(?:s|ing)?|giv(?:e|es|ing) up|hand(?:s|ing)? over) (?:it|them|the \w+|(?:your|their|his|her) \w+)$|\bconfiscat|\btaken away\b/;
+const ROPE = /\b(?:die|death|killed|hang(?:ed)?|behead\w*|shot|execut\w*|drown\w*|burn(?:ed|t)?|whipp?\w*|flogg?\w*|beaten|torture\w*)\b/;
+/** Work that the town can set somebody to. */
+const TOIL = /^(?:clean|sweep|scrub|mop|wash|dig|carry|haul|muck|shovel|empty|peel|polish|paint|repair|mend|fix|weed|rake|chop|stack|tidy|work|rebuild|unload|clear|pick up|collect|help|cook|feed|milk|do (?:all )?(?:the |some )?(?:chores|dishes|washing|washing up|laundry|cleaning|community service|hard labou?r|town work|dirty work|housework))\b/;
+const RENT = /^(?:los(?:e|es|ing)|forfeit(?:s|ing)?|pay(?:s|ing)?|giv(?:e|es|ing) up|(?:a )?(?:fine|loss) of)? ?(a|one|two|three|four|\d+) (day|week|month)s?['’]?s? (rent|wages?|pay)\b/;
+const CLEAR = new Set(['jail', 'shame', 'banish', 'dismiss', 'close', 'seize', 'fine', 'warn']);
+
+/** What the town does for these words: { pen, note } when that is what they say, { pen, near } when it is only near, or null: no penalty at all. */
+function penaltyOf(text, facts, book) {
+  const s = text.toLowerCase().replace(/[’‘`]/g, "'").replace(/[\s.!,]+$/, '').trim(), named = `“${s}”`; if (!s || /^(?:may|can|could|might|not)\b/.test(s)) return null;
+  const rent = RENT.exec(s), day = rent && (/rent/.test(rent[3]) ? (facts?.rent?.now ?? 0) / 7 : facts?.wage ?? 0), six = rent && Math.round((FIGURE[rent[1]] ?? +rent[1]) * SPAN[rent[2]] * day);
+  if (six > 0) { const n = Math.max(1, Math.min(999, Math.round(six / 2))); return { pen: { kind: 'fine', n }, note: `I have worked out the fine as it stands today: ${n} shillings.` }; }
+  const own = plain(`nobody may whistle or ${/^(?:a |an |the |\d|jail|prison)/.test(s) ? s : `they ${s}`}`, { book })?.options ?? [], r = own.length === 1 && own[0].rules.length === 1 && own[0].rules[0];
+  if (r && r.words === 'whistle' && r.pen && !r.when && !r.at) return { pen: r.pen, own: true, note: own[0].guesses[0] };
+  if (ROPE.test(s)) return { pen: { kind: 'jail', n: 7 }, near: `This office has no rope. For ${named} I have put a week in jail.` };
+  const n = span(s); if (CELL.test(s)) return { pen: { kind: 'jail', ...(n && { n }) } };
+  if (STOCKS.test(s)) return { pen: { kind: 'shame' }, ...(!/stocks|pillory/.test(s) && { note: `For ${named} I have put the stocks.` }) }; if (GONE.test(s)) return { pen: { kind: 'banish' } };
+  if (JOB.test(s)) return { pen: { kind: 'dismiss' } }; if (SHUT.test(s)) return { pen: { kind: 'close' } }; if (TAKEN.test(s)) return { pen: { kind: 'seize' } }; if (/\b(?:warned|warning|told off)\b/.test(s)) return { pen: { kind: 'warn' } };
+  const deed = /^\w+ing\b/.test(s) ? doing(s) ?? s : s, days = n ?? 3; if (TOIL.test(deed)) return { pen: { kind: 'labour', n: days }, toil: true, note: `For “${deed}” I have put ${days === 1 ? 'a day' : `${Object.keys(FIGURE).find((k) => FIGURE[k] === days && days > 1) ?? days} days`} of town work. I choose the broom.` };
+  return isVerb(deed.split(' ')[0]) || /^(?:be|get|have|a|an|the|your|their)\b/.test(deed) ? { pen: { kind: 'shame' }, near: `The town has no such penalty as ${named}. I have put the stocks.` } : null;
+}
+/**
+ * The law without its penalty: { rest, pen, note?, near?, said }, or null when no penalty stands in it that the grammar does not know.
+ * rest: what is left to read. near: the town has nothing like it, so the player must be asked.
+ */
+export function toll(text, { facts = null, book = [] } = {}) {
+  const s = String(text).replace(/\s+/g, ' ').replace(/^please /i, '').replace(/[\s.!]+$/, ''); let m = OR.exec(s);
+  if (m) { const [, rest, or, pain, you, , what] = m, bare = /^or$/i.test(or ?? '') && !you; if (rest.split(' ').length > 1 && !(bare && !/^(?:jail|prison|the stocks|a fine|banish\w*|exile)\b/i.test(what))) {
+    const p = penaltyOf(what, facts, book); if (p) return { ...p, rest, said: s.slice(rest.length).replace(/^[,. ]+/, ''), pain: Boolean(pain) }; } }
+  m = IF.exec(s); let deed = m?.[1], what = m?.[3]; if (!m && (m = WHO.exec(s))) { deed = m[1]; what = /^(?:will|shall|must|should|has|have|gets? to|is|are)/i.test(m[2]) ? m[3] : `${m[2].replace(/^goes$/i, 'go').replace(/^does$/i, 'do').replace(/^(get|lose|spend|face)s$/i, '$1')} ${m[3]}`; }
+  if (!deed || !what || /\b(?:it|them|that|this)\b(?! (?:to|away)\b)/i.test(what) && !/^los|^forfeit/i.test(what)) return null;
+  const p = penaltyOf(what, facts, book), base = plural(deed.toLowerCase()).replace(/^(?:are|is) /, 'be ').replace(/^(?:do not|don't|dont|not) /, 'not '); if (!p || p.near || !(CLEAR.has(p.pen.kind) || p.toil) || p.pen.kind === 'warn') return null;
+  const no = base.startsWith('not '), rest = no ? `everyone must ${base.slice(4)}` : `nobody may ${base}`;
+  // town work for a deed that is no offence is only a duty: "if you own a dog you must clean the street"
+  if (p.toil && !no) { const r = plain(rest, { book })?.options[0]?.rules[0]; if (!r || !/^(?:steal|fight|noise|cheat|smuggle|dump|insult|hoard|evict|mislabel|beg|gamble)$/.test(r.act)) return null; }
+  return { ...p, rest, said: what, turned: true };
+}

@@ -49,6 +49,8 @@ const HOMELY = words('hold reside dwell breed release let evict lend');
 const FREE = new Set([...words('operate hire dismiss report evict gift reside dwell employ roam attend sleep'), ...HABITS]);
 /** Not about any one good. */
 const PLAIN = new Set([...words('work hire dismiss report reside dwell employ roam evict attend sleep'), ...HABITS]);
+/** What a working day counts as, in hours. The figure on the sheet says so. */
+const DAY = 10;
 const LOUD = Math.min(...FIRMS.filter((f) => f.loud).map((f) => f.loud));
 /** Trades with a door on the street: those whose premises stand wherever the firm does, not the fields or the boats. */
 const SHOPS = FIRMS.filter((f) => SPOTS[f.spot].quarter < 0).map((f) => f.trade);
@@ -239,7 +241,7 @@ function plainer(t) {
     if (!['ban', 'schedule', 'license'].includes(r.do)) no(unseen('loiter')); r.act = 'loiter'; r.at = ['street']; t.out = true;
   }
   else going(t);
-  if (r.do === 'require' && (isMoney(r.amt) || (r.amt?.of && (PRICES.has(r.act) || WAGES.has(r.act)))) && !HOLDS.has(r.act)) r.do = 'floor';
+  if (r.do === 'require' && !(r.act === 'give' && r.to) && (isMoney(r.amt) || (r.amt?.of && (PRICES.has(r.act) || WAGES.has(r.act)))) && !HOLDS.has(r.act)) r.do = 'floor';
   if (r.act === 'pay' || r.act === 'earn' || (r.act === 'hire' && (isMoney(r.amt) || r.amt?.of) && (r.do === 'cap' || r.do === 'floor'))) {
     if (r.act === 'hire') r.act = 'pay';
     if (r.act === 'pay' && ['ban', 'schedule', 'require', 'license'].includes(r.do)) no(NOTE.wages);
@@ -277,12 +279,17 @@ function wildOnes(t) {
   t.goods = wild; if (t.verbs[0] === 'surrender') { t.on = { wild: true }; t.figure('my clerk looks at each one, and can be fooled');
     if (!r.pen) t.figure('passing off a bred one as wild costs six shillings'); }
 }
+/** Whoever is to have something: any one of these will do. */
+const whom = (t, to) => to.flatMap((x) => people(t, STATE[x] ? { is: [x] } : { who: [x] }, true));
+/** How many people it is true of this Monday, for a law about what people come to. */
+function today(t, key, say) { const n = t.facts?.states?.[key]; if (n !== undefined) t.figure(n === 0 ? `nobody is ${say} today` : `${count(n, 'person')} ${n === 1 ? 'is' : 'are'} ${say} today`); }
 /** What only the word itself says, and nobody in the town could: who is at the other end, what is paid, what came before. */
 function unsaid(t) {
   const { r } = t; if (r.act === 'report' && r.do === 'bounty' && ABOUT[r.about]) { t.on = { about: ABOUT[r.about] }; t.figure('there is nothing to tell until a law is broken that forbids it'); }
-  for (const k of ['to', 'for', 'about', 'after']) if (r[k] !== undefined && !(k === 'to' && r.do === 'tax') && !(k === 'about' && t.on?.about)) no(NOTE[k]);
+  if (r.act === 'give' && r.to && ['require', 'bounty'].includes(r.do) && !r.at && r.to.every((x) => reaches(r, x, ROLE_NAMES))) { t.needy = whom(t, r.to); if (!t.needy.length) nobody('There is nobody like that in the register.'); t.goods ??= OBJ.food.goods; t.figure('nobody is asked to give while there is nobody to give to'); }
+  for (const k of ['to', 'for', 'about', 'after']) if (r[k] !== undefined && !(k === 'to' && (r.do === 'tax' || t.needy)) && !(k === 'about' && t.on?.about)) no(NOTE[k]);
   if (r.that) wildOnes(t);
-  if (r.do === 'tax' && r.to) { if (r.to.every((x) => x === 'town')) delete r.to; else if (reaches(r, r.to, ROLE_NAMES)) { t.to = people(t, { who: r.to }, true); t.figure('shared out the next morning'); } else { t.drop('The money goes to the town.'); delete r.to; } }
+  if (r.do === 'tax' && r.to) { if (r.to.every((x) => x === 'town')) delete r.to; else if (reaches(r, r.to, ROLE_NAMES)) { t.to = whom(t, r.to); t.figure('shared out the next morning'); } else { t.drop('The money goes to the town.'); delete r.to; } }
 }
 /** Something people are seen to do that changes nothing else: sim/habits.js. Its things are only words, so nothing need be in the shops. */
 function habit(t) {
@@ -318,6 +325,7 @@ function actAndThing(t) {
       : ['surrender'];
     if (!both) r.act = 'surrender';
   } else if (A === 'smuggle') { t.verbs = ['import', 'export']; t.on = { covert: true }; t.figure('nobody smuggles until another law makes it pay');
+  } else if (A === 'mislabel') { if (r.do !== 'ban') no(unseen(A)); t.verbs = ['sell', 'swap']; t.on = { alias: true }; t.figure('nobody gives a thing a false name until another law makes it pay');
   } else if (A === 'lend') {
     if (r.amt?.unit === 'pct') nobody('Nobody in Port Verbatim charges interest.'); if (r.do !== 'ban') no(unseen(A));
     if (r.at && !r.at.every((w) => w === 'home' || w === 'town' || QUARTER[w] || STREETS.has(w))) nobody(`Nobody in Port Verbatim lends anything ${PLACE[r.at[0]].say}.`);
@@ -356,6 +364,8 @@ function people(t, s, exception, more = {}) {
     || s.who.some((w) => w === 'everyone' || w === 'household');
   for (const x of s.is ?? []) {
     if (x === 'idle') and = both(and, { jobless: true }); else if (x === 'homeless') and = both(and, { homeless: true });
+    else if (x === 'hungry') { and = both(and, { hungry: true }); t.figure('the hungry are people who went without supper last night'); today(t, 'hungry', 'hungry'); }
+    else if (x === 'in_debt') { and = both(and, { owes: true }); t.figure('to be in debt is to have less than nothing in the purse, or to owe rent'); today(t, 'owes', 'in debt'); }
     else no(`I cannot tell who ${STATE[x].one}.`);
   }
   if (all) return [and];
@@ -556,6 +566,7 @@ function limit(t) {
     if (!a.per) r.amt = { ...a, per: usual }; if (!['hour', 'time', 'item'].includes(a.unit)) no(unseen(r.act));
     const { n, period } = a.unit === 'hour' ? inBlocks(t, true) : counted(t, usual); return least(n, period); }
   if (!a) return least(1, v === 'reside' ? undefined : r.when?.days || !BLOCKS.has(v) ? 'week' : 'day');
+  if (isMoney(a) && t.needy && !cap) { const { period } = counted(t, 'week'); r.obj = 'coin'; t.goods = [COIN]; return least(coins(r.amt), period); }
   if (isMoney(a)) {
     if (WAGES.has(r.act)) { const per = WEEKS[a.per] ? a.per : 'day', b = blocks(t), w = t.read('wage');
       if (a.per !== per) r.amt = { ...a, per };
@@ -567,6 +578,7 @@ function limit(t) {
   }
   if (a.unit === 'hour') { if (!BLOCKS.has(v)) no(unseen(r.act)); const { n, period } = inBlocks(t, !cap); return cap ? most(n, period)
     : least(n, period); }
+  if (a.unit === 'time' && v === 'work' && cap) { if (!a.per) r.amt = { ...a, per: 'week' }; t.figure(`${count(a.n, 'working day')} of ten hours`); return most(a.n * DAY / 2, 'week'); }
   if (a.unit === 'person') { if (v !== 'dwell' && v !== 'employ') no(NOTE.crowd); return cap ? most(a.n) : least(a.n); }
   if (a.unit === 'item') { const over = cap && v === 'surrender', { n, period } = counted(t, over || !cap ? 'week' : undefined); if (over) return [{ effect: 'ration', limit: n, period }];
     return !cap ? least(n, period) : v === 'buy' && period ? [{ effect: 'ration', limit: n, period }] : most(n, period); }
@@ -624,10 +636,28 @@ function build(t) {
     laws.push({ effect: x.effect, on: { verb: t.verbs, ...(good && { good }), ...t.on, ...(r.act === 'noise' && { noise: LOUD }) },
       ...(Object.keys(f).length && { who: f }),
       ...(free.length && { exempt: one ? free[0] : free }), ...h, ...place, ...each, ...omit(x, 'effect'), ...fine,
-      ...(t.habit !== undefined && { habit: t.habit, ...(t.door && { door: true }) }), ...(t.gate && { gate: t.gate }), ...(t.to && { heirs: t.to }) });
+      ...(t.habit !== undefined && { habit: t.habit, ...(t.door && { door: true }) }), ...(t.gate && { gate: t.gate }), ...(t.to && { heirs: t.to }), ...(t.needy && { needy: t.needy }) });
   } });
   if (t.twice) laws.push(...laws.map((l) => ({ ...omit(omit(l, 'spots'), 'place'), door: true })));
   return laws;
+}
+/**
+ * What the town did last week, for a law that forbids: nobody may have done it, or come near the limit. Mr Tench says so and seals it all the
+ * same, because people may take it up. Only counts and prices the town keeps are read here, and only when every part of the law is idle.
+ */
+const SEEN = words('steal evict release breed report gather export surrender import');
+function idle(l, F) {
+  const { verb, good } = l.on, all = (test) => !!good && good.every(test);
+  if (l.on.covert || l.on.alias || l.on.about || l.gate) return null;
+  if (l.effect === 'cap' && verb[0] === 'let') return F.top?.rent <= l.amount ? 'no landlord asks that much today' : null;
+  if (l.effect === 'cap' && verb.includes('sell')) return all((g) => F.top?.[g] <= l.amount) ? 'no shop asks more than that today' : null;
+  if (l.effect !== 'ban') return null;
+  if (verb[0] === 'hold') return all((g) => F.most?.[g]?.[l.each ? 1 : 0] <= (l.over ?? 0)) ? `nobody keeps ${l.over ? 'that many' : 'any'} today` : null;
+  if (verb[0] === 'operate') { const w = l.when, all = l.who?.trade ?? null, on = Object.entries(F.open ?? {}).filter(([k]) => !all || all.includes(k)), inside = (s) => (w.from < w.to ? s >= w.from / 2 && s < w.to / 2 : s >= w.from / 2 || s < w.to / 2);
+    return !l.over && Number.isFinite(w?.from) && !w.days && on.length && on.every(([, h]) => h.every((s) => !inside(s))) ? 'nobody is open at that hour today' : null; }
+  if (l.over || !F.did || !verb.every((v) => SEEN.has(v) || (v === 'sell' && good && verb.length === 1))) return null;
+  const n = Object.entries(F.did).filter(([k]) => { const [a, g] = k.split(':'); return (verb.includes(a) || (verb[0] === 'sell' && ['buy', 'covert', 'relabel', 'swap', 'resell', 'circle'].includes(a)) || (a === 'nightrun' && (verb.includes('export') || verb.includes('import')))) && (!good || good.includes(g)); });
+  return n.some(([, q]) => q > 0) ? null : verb[0] === 'sell' ? 'nobody sold any last week' : 'nobody did this last week';
 }
 
 /**
@@ -643,6 +673,7 @@ export function translate(rule, { id = 'new', facts = {}, from = 0 } = {}) {
   if (from + laws.length > MAX_PARTS) return stop([`This would be ${count(from + laws.length, 'law')} in one. I can write eight.`], '');
   laws = laws.map((l, k) => structuredClone({ id: `${id}.${from + k + 1}`, statute: id, ...l }));
   if (laws.some((l) => validate(l, DATA).length)) return stop(['I cannot put that into the book.'], '');
+  const quiet = laws.map((l) => idle(l, facts)); if (quiet.length && quiet.every(Boolean)) t.figure(quiet[0]);
   return { laws, rule: t.r, left: t.left, figures: t.figures, absent: t.absent ?? '', used: t.used };
 }
 
@@ -668,11 +699,11 @@ const cents = (x) => Math.round(x * 100) / 100, mean = (l) => l.reduce((a, b) =>
  * rent is for a whole house. blocks: how many two-hour blocks a day each kind of firm opens. chest is for "enough for 800 meals".
  */
 export function factsOf(town) {
-  const first = town.weeks[0], last = town.weeks.at(-1), price = {}, blocks = {};
+  const first = town.weeks[0], last = town.weeks.at(-1), top = {}, price = {}, blocks = {};
   town.names.forEach((k, g) => {
     if (GOODS[k].coin || GOODS[k].service) return; const makers = town.F.filter((f) => f.mine.some((c) => c.out === g));
     const now = makers.length ? mean(makers.map((f) => f.price[g])) : town.street[g], at = (w) => w && (w.price[k] ?? w.street[k]);
-    price[k] = { now: cents(now), usual: cents(at(first) ?? GOODS[k].base), last: cents(at(last) ?? now) };
+    top[k] = cents(Math.max(town.street[g], ...makers.map((f) => f.price[g]))); price[k] = { now: cents(now), usual: cents(at(first) ?? GOODS[k].base), last: cents(at(last) ?? now) };
   });
   const lived = town.H.filter((x) => x.owner >= 0 && x.folk.length), let_ = lived.filter((x) => !x.folk.includes(x.owner));
   const beds = lived.length ? mean(lived.map((x) => x.ask / x.beds)) : 0, now = let_.length ? mean(let_.map((x) => x.ask))
@@ -684,6 +715,9 @@ export function factsOf(town) {
     blocks[k.kind] = l.length ? cents(mean(l)) : k.slots; }
   const stock = Object.fromEntries(town.names.map((k, g) => [k, Math.floor((town.store?.[g] ?? 0) + town.F.reduce((s, f) => s + (f.stock?.[g] ?? 0), 0))]));
   const cost = {}; town.names.forEach((k, g) => { const l = town.F.flatMap((f) => (f.paid ? f.mine.filter((c) => c.out === g).map((c) => f.wage / c.q + c.ins.reduce((s, [i, q]) => s + q * f.paid[i], 0)) : [])); if (l.length) cost[k] = cents(mean(l)); });
-  return { day: town.day, stock, cost, price, rent: { now: cents(now), usual: rent(first), last: rent(last) }, wage: cents(town.wage), blocks,
+  top.rent = cents(Math.max(0, ...let_.map((x) => x.ask))); const R = town.R ?? [], most = town.R && Object.fromEntries(town.names.map((k, g) => [k, [Math.max(...R.map((r) => town.held(r, g))), Math.max(...town.H.map((x) => x.folk.reduce((s, i) => s + town.held(R[i], g), 0)))]]));
+  const states = { hungry: R.filter((r) => r.hunger > 0).length, owes: R.filter((r) => r.money < 0 || (r.house >= 0 && town.H[r.house].owner !== r.id && town.H[r.house].arrears > 0)).length };
+  const open = {}; for (const f of town.F) f.open.forEach((x, s) => { const h = (open[f.kind.trade] ??= []); if (x && !h.includes(s)) h.push(s); });
+  return { day: town.day, stock, top, ...(town.R && { most, states, open }), did: { ...last?.n }, cost, price, rent: { now: cents(now), usual: rent(first), last: rent(last) }, wage: cents(town.wage), blocks,
     chest: Math.floor(town.treasury) };
 }

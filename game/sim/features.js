@@ -2,7 +2,7 @@
 // sim/engine.js and its siblings call H at fixed points; laws.js calls H.scope; the clerk asks runs() before it offers a rule.
 // No good, trade or place is named here: a feature reads the law, never a list of cases.
 import { needs } from '../clerk/rules.js';
-import { OBJ } from '../clerk/words.js';
+import { OBJ, STATE } from '../clerk/words.js';
 import { DOORS, GOODS, PLACES, RECIPES, SPOTS } from './data.js';
 import { did as sentenced, dread, found, reaches, sentence, serve, suits, term as serving } from './penalties.js';
 import * as habits from './habits.js';
@@ -29,12 +29,16 @@ const quota = (r) => r.do === 'cap' && list('surrender kill').has(r.act) && r.am
 const wildOnly = (r) => r.that === 'loose' && ['bounty', 'subsidise'].includes(r.do) && list('surrender kill catch').has(r.act) && [].concat(r.obj ?? []).some((o) => OBJ[o].goods?.some((g) => GOODS[g]?.live && GOODS[g].wild));
 const HOLDING = list('own hoard'), REPEATS = list('thief smuggler'), penalties = (r) => [].concat(r.pen ?? []);
 /** Nobody could do it, so it would only bring fines: at a place where nobody has any business, or handing money about. Tried, two weeks on two seeds. */
-const hopeless = (r) => !!r.at?.every((w) => EMPTY.has(w)) || (r.act === 'give' && [].concat(r.obj ?? []).includes('coin'));
+const hopeless = (r) => (r.act === 'surrender' && [].concat(r.obj ?? []).includes('coin')) || !!r.at?.every((w) => EMPTY.has(w)) || (r.act === 'give' && [].concat(r.obj ?? []).includes('coin'));
 /** To be out, or not to be at home: the one kind of whereabouts that translate.js can write down so far. */
 const curfew = (r) => (r.do === 'require' ? r.act === 'attend' && r.at?.join() === 'home' && !r.amt : ['ban', 'schedule', 'license'].includes(r.do) && (r.act === 'loiter' ? outside(r.at) : r.act === 'enter' ? !!r.at && outside(r.at) : r.act === 'leave' && r.at?.join() === 'home'));
 /** Things people do that change nothing else: forbidden, asked for, licensed, taxed or paid for in money. sim/habits.js */
 const habit = (r) => habits.HABITS.includes(r.act) && !['floor', 'first'].includes(r.do) && !(r.do === 'cap' && !['item', 'time'].includes(r.amt.unit)) && !r.amt?.good && r.amt?.unit !== 'pct'
   && r.amt?.unit !== 'person' && !(r.do === 'require' && r.amt && !['item', 'time', 'hour'].includes(r.amt.unit)) && true;
+/** To give something to the hungry, the poor, or anybody the register can point out. */
+const alms = (r) => r.act === 'give' && !!r.to && (r.do === 'require' || r.do === 'bounty') && !r.for && !r.at && every(r, (s) => s === r || !s.to) && r.to.every((x) => reaches(r, x, ROLE_NAMES) && !['town', 'informer', 'finder', 'guard'].includes(x)) && !['pct', 'hour', 'person', 'time'].includes(r.amt?.unit) && (r.do === 'require' || ![].concat(r.obj ?? []).includes('coin'));
+/** What can be told about a person from the register and the accounts. */
+const STATES = list('idle homeless in_debt hungry');
 const everyday = (r) => [].concat(r.obj ?? []).some((o) => OBJ[o].goods === null || OBJ[o].goods.length > 0);
 /** Entering, being about, gathering, turning up and sleeping, as far as somebody sees it. Nobody sees who goes into a house. */
 const whereabouts = (r) => { const a = r.amt?.unit, home = r.at?.includes('home');
@@ -48,26 +52,26 @@ const whereabouts = (r) => { const a = r.amt?.unit, home = r.at?.includes('home'
  */
 const BUILT = {
   scope: () => true,
-  name: (r) => every(r, (s) => !s.that) && ((r.act === 'smuggle' && ['ban', 'schedule', 'license'].includes(r.do)) || (r.act === 'lend' && (r.do === 'ban' || (r.do === 'cap' && r.amt.unit === 'pct')))),
+  name: (r) => every(r, (s) => !s.that) && ((r.act === 'mislabel' && r.do === 'ban') || (r.act === 'smuggle' && ['ban', 'schedule', 'license'].includes(r.do)) || (r.act === 'lend' && (r.do === 'ban' || (r.do === 'cap' && r.amt.unit === 'pct')))),
   property: (r) => HOLDING.has(r.act) && [].concat(r.obj).every((o) => o === 'house') && (r.do === 'ban' || r.do === 'cap' || r.do === 'tax') || (r.do === 'cap' && r.amt.n >= 1 && SINGLE.has([].concat(r.obj).join())),
   streets: (r) => every(r, (s) => !s.after),
   each: (r) => r.amt?.each === 'household' && (list('own hoard live').has(r.act) || quota(r)),
   relative: (r) => r.amt?.unit !== 'item' && r.obj !== 'goods',
   raise: (r) => r.act === 'raise' && (r.do === 'ban' || r.do === 'cap') && r.amt?.unit !== 'time' && r.obj !== 'goods' && every(r, (s) => !s.after),
-  duty: (r) => (habits.HABITS.includes(r.act) && habit(r)) || whereabouts(r) || (DUTIES.has(r.act) && !hopeless(r) && r.amt?.unit !== 'coin' && r.amt?.unit !== 'sixpence' && !r.amt?.of) || curfew(r),
+  duty: (r) => alms(r) || (habits.HABITS.includes(r.act) && habit(r)) || whereabouts(r) || (DUTIES.has(r.act) && !hopeless(r) && r.amt?.unit !== 'coin' && r.amt?.unit !== 'sixpence' && !r.amt?.of) || curfew(r),
   strays: (r) => every(r, (s) => !s.that || (s === r && wildOnly(r))) && (r.act === 'release' || wildOnly(r)),
   gauge: (r) => (r.do !== 'cap' || r.amt.unit === 'coin' || r.amt.unit === 'sixpence' || LIMITS.has(r.act) || HOLDING.has(r.act) || quota(r) || (r.act === 'sell' && r.amt.per === 'person')) && every(r, (s) => !s.if || s.if.every((c) => (s === r && weighed(r, c)) || known(r, s, c))),
   be: (r) => (r.act === 'hire' && r.do === 'cap' && r.amt.unit === 'person') || curfew(r) || whereabouts(r) || (r.act === 'fight' && habit(r)),
   custom: (r) => habit(r),
-  state: (r) => (r.act === 'work' && r.do === 'ban' && r.is?.join() === 'unpaid') || (r.act === 'carry' && every(r, (s) => s === r || !s.obj) && !r.is && (!everyday(r) || (r.do === 'ban' && !!r.at && r.at.every((w) => EMPTY.has(w)))) && habit(r)),
+  state: (r) => (r.act !== 'carry' && every(r, (s) => (s.is ?? []).concat(s.to ?? []).every((x) => !(x in STATE) || STATES.has(x)))) || (r.act === 'work' && r.do === 'ban' && r.is?.join() === 'unpaid') || (r.act === 'carry' && every(r, (s) => s === r || !s.obj) && !r.is && (!everyday(r) || (r.do === 'ban' && !!r.at && r.at.every((w) => EMPTY.has(w)))) && habit(r)),
   sentence: (r) => penalties(r).every((p) => suits(r, p)),
-  ladder: (r) => (penalties(r).length > 1 || r.amt?.unit === 'time') && (r.amt?.unit !== 'time' || habit(r) || whereabouts(r)) && every(r, (s) => !s.who?.some((w) => REPEATS.has(w))),
+  ladder: (r) => (r.act === 'work' && r.do === 'cap' && ['week', undefined].includes(r.amt.per) && penalties(r).length < 2) || (penalties(r).length > 1 || r.amt?.unit === 'time') && (r.amt?.unit !== 'time' || habit(r) || whereabouts(r)) && every(r, (s) => !s.who?.some((w) => REPEATS.has(w))),
   purse: (r) => r.do !== 'award' && !(r.do === 'tax' && r.to && !r.to.every((x) => x === 'town') && !reaches(r, r.to, ROLE_NAMES)) && penalties(r).every((p) => !p.to || reaches(r, p.to, ROLE_NAMES)),
   kind: (r) => (r.do !== 'subsidise' || gift(r)) && (!r.amt?.good || (r.do === 'bounty' && r.amt.unit === 'item' && MADE.has(OBJ[r.amt.good].goods?.[0]) && OBJ[r.amt.good].goods.length === 1)) && !r.for && !r.reward?.good && penalties(r).every((p) => suits(r, p)),
   age: (r) => every(r, (s) => !s.if || s.if.every((c) => c.k !== 'age' || ofPeople(r, c))),
   cost: (r) => (r.amt.of === 'wage' ? r.act === 'rent' && r.amt.unit === 'pct' : r.obj !== 'goods'),
   wages: (r) => r.do !== 'require' || !!r.amt || r.act === 'pay',
-  other: (r) => (r.do === 'tax' && !!r.to && !r.about && every(r, (s) => s === r || !s.to)) || every(r, (s) => !s.to && !s.for) && r.do === 'bounty' && r.act === 'report' && ['hoard', 'smuggle', 'own', 'steal', 'sell', 'work', 'open'].includes(r.about),
+  other: (r) => alms(r) || (r.do === 'tax' && !!r.to && !r.about && every(r, (s) => s === r || !s.to)) || every(r, (s) => !s.to && !s.for) && r.do === 'bounty' && r.act === 'report' && ['hoard', 'smuggle', 'own', 'steal', 'sell', 'work', 'open'].includes(r.about),
 };
 /** Conditions that translate.js writes down as a limit: "if more than two are bought in a day" is a ration, "if it costs more than" a cap. */
 const weighed = (r, c) => c.k === 'wealth' || (r.do === 'ban' && !r.amt && !c.obj && !c.of && ((c.k === 'qty' && c.op[0] === 'g' && !!r.obj && LIMITS.has(r.act)) || (c.k === 'price' && list('sell buy swap rent').has(r.act))));
@@ -162,7 +166,7 @@ export function done(town, l, r) {
 }
 /** The reckoning of a duty that is counted, for the free and for those in the cells alike. People are found out as often as anybody else who breaks a law. */
 function duty(town, l) {
-  if (l.shut) return true; const B = town.book; B.now = null; B.teller = -9; const good = l.goodSet ? [...l.goodSet][0] : 0;
+  if (l.shut || dealings.nobodyNeedy(town, l)) return true; const B = town.book; B.now = null; B.teller = -9; const good = l.goodSet ? [...l.goodSet][0] : 0;
   for (const r of town.R) {
     const home = B.home(r); if (!B.covers(l, r, home) || done(town, l, r) >= l.limit - 1e-9) continue;
     const p = 0.4 * l.enforce * B.load; town.crimes += p; if (town.rnd() < p) town.punish(r, r, good, { fine: l.fine, key: l.key }, l.on.verb[0], home);
@@ -206,8 +210,8 @@ export const H = {
   term,               // (town, r, act, good, slot, place) -> null | { gain, pen, bit }  in put() of choose(). gain is added to the act, pen to what is feared; set B.bits |= 1 << bit
   did,                // (town, r, verb, good, qty, ctx)  end of commit(), also when no law mentions the verb. ctx: { label, price, slot, place, covert, payer }
   eye: null,          // (book, l, who, brain, slot, place) -> number  in breach() of laws.js: times the flat odds of being seen. sim/constable.js
-  price: null,        // (town, who, good, ask) -> ask  before deal() describes a sale, in rentDay(), and for a wage (good 0)
-  other: null,        // (town, verb, a, b)  a did it, b is the second person: take(), supper(), hiring, rentDay()
+  price: dealings.price,   // (town, who, good, ask) -> ask  before deal() describes a sale, in rentDay(), and for a wage (good 0)
+  other: dealings.other,   // (town, verb, a, b)  a did it, b is the second person: take(), supper(), hiring, rentDay()
   sentence,           // (town, r, payer, law, step) -> bool  in punish(), before the fine. law from B.law(a.key); true: handled, take no fine
   scope,              // (l, who, ctx) -> bool  called by laws.js alone, for laws whose exceptions are a list
   call,               // (town, r, errand) -> errand  in callOn(), for each person due, after everyone has prepared and before anyone is inspected. Only when B.shared is not null

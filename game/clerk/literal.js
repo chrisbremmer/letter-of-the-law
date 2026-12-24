@@ -197,5 +197,5 @@ export function literal(text, hours = () => null) {
     if (!out.some((y) => y.words === q.words)) out.push({ rules: [r], changes: [], left: [...q.left, ...(x.may ? ['It makes them do it. You said only that they may.'] : []), COUNTED], guesses: [], literal: true, may: Boolean(x.may), plainly: !q.left.length && !x.may && !x.thing && !x.beast && !x.cond && !x.deed && MODALS.test(s), words: q.words, ...(x.deed && { deed: true }) }); }
   return out.slice(0, 3);
 }
-export { does, doing, plural };
+export { does, doing, plural, undo };
 export const isVerb = (w) => VERB.has(w);

@@ -92,7 +92,8 @@ function up(x, deed) {
   const PER = { day: 'a day', week: 'a week' }[x.e.per], sums = ['shift', 'relocate', 'split', 'front', 'register', 'pay', 'underpay',
     'hire', 'dismiss'].includes(deed);
   const k = inKind(x, own);
-  return tell(x, 'card.up', [k && line('{lot}, from the town', { lot: k.lot }, [k.some, k.all]),
+  return tell(x, 'card.up', [k && line('{lot}, from the town', { lot: k.lot }, [k.some, k.all],
+    c.all('GIFT', { from: -1, to: x.who, d: x.w }).slice(0, 12)),
     !k && line('{sum}, paid by the town', { sum: c.money(sum) }, [c.is(sum, '>=', 0.5), c.is(shut('sum'), '>=', 0.5)],
     c.all('CLAIM', { ...own, d: x.w }).slice(0, 12)),
     claims.length > 0 && line('{sum}, which the town still owes', { sum: c.money(owed) }, [c.is(owed, '>=', 1)],
@@ -355,7 +356,8 @@ const REASON = {
     return s && BORNE[s.kind] && [`${he} ${BORNE[s.kind][0]}.`, {}, s]; },
   taxed: (x, he) => { const t = x.first('TAX', { who: x.who }); return t && [`${he} paid {sum} in tax.`,
     { sum: x.coins('TAX', { who: x.who }, 'sum') }, t]; },
-  'paid by the town': (x, he) => { const l = x.first('CLAIM', { who: x.who }); return l && [`The town paid ${x.p.him} {sum}.`,
+  'paid by the town': (x, he) => { const l = x.first('CLAIM', { who: x.who }); return l &&
+    !x.first('GIFT', { from: -1, to: x.who }) && [`The town paid ${x.p.him} {sum}.`,
     { sum: x.coins('CLAIM', { who: x.who }, 'paid') }, l]; },
   hunger: (x, he) => { const s = x.first('SUPPER', { who: x.who, ate: 0 }), n = x.q('SUPPER', { who: x.who, ate: 0 });
     return s && [`${he} went without supper on {when}.`, { when: x.c.ask(n) > 1 ? x.c.count(n, { unit: 'night' }) : x.c.day(s, 'd') },

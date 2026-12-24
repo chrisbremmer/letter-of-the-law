@@ -22,9 +22,9 @@ export const MAX_LAWS = 128, MAX_STATUTES = 30, MAX_PARTS = 8;        // MAX_PAR
 const STATES = new Set(['hold', 'dwell', 'reside', 'employ']), DEALS = { sell: ['sell', 'swap', 'buy'], let: ['let', 'swap', 'buy'] };
 const SEIZED = new Set(['import', 'export']);        // caught at the gangway, the goods are forfeit as well
 const PAID = new Set(['work']);                      // the other party sets the price, so the other party answers for it
-const FACTS = { trade: 'names', place: 'names', moneyOver: 'number', moneyUnder: 'number', jobless: 'flag', homeless: 'flag', ageOver: 'number', ageUnder: 'number', workedOver: 'number', workedUnder: 'number', owns: 'owns' };
+const FACTS = { trade: 'names', place: 'names', moneyOver: 'number', moneyUnder: 'number', jobless: 'flag', homeless: 'flag', owes: 'flag', hungry: 'flag', ageOver: 'number', ageUnder: 'number', workedOver: 'number', workedUnder: 'number', owns: 'owns' };
 const WHOM = { ...FACTS, role: 'roles' }, EXCEPT = { ...WHOM, good: 'goods', spots: 'spots', when: 'when', days: 'days' }, NARROW = ['good', 'spots', 'when', 'days'];
-const KEYS = ['id', 'statute', 'text', 'effect', 'on', 'who', 'exempt', 'when', 'days', 'place', 'spots', 'each', 'amount', 'percent', 'over', 'limit', 'period', 'fine', 'pen', 'reward', 'enforce', 'flat', 'habit', 'door', 'crowd', 'gate', 'gives', 'kind', 'heirs'];
+const KEYS = ['id', 'statute', 'text', 'effect', 'on', 'who', 'exempt', 'when', 'days', 'place', 'spots', 'each', 'amount', 'percent', 'over', 'limit', 'period', 'fine', 'pen', 'reward', 'enforce', 'flat', 'habit', 'door', 'crowd', 'gate', 'gives', 'kind', 'heirs', 'needy'];
 const NUMBERS = { amount: [0, 2000], percent: [0, 100], over: [0, 1e5], limit: [0, 1e5], crowd: [1, 999], gives: [1, 999], fine: [0, 2000], enforce: [0, 1] };
 const STEP = ['kind', 'sum', 'pct', 'n', 'goods', 'to'], SHARES = ['victim', 'informer', 'constable'];           // one step of `pen`, and who may be paid out of it
 /** Comparisons, for what somebody keeps and for what the town holds or pays. */
@@ -80,12 +80,13 @@ export function validate(l, data) {
   if (!EFFECTS.includes(l.effect)) bad.push('effect');
   if (!plain(l.on) || !some(l.on.verb, v => VERBS.includes(v))) bad.push('verb');
   else {
-    for (const k of Object.keys(l.on)) if (!['verb', 'good', 'noise', 'covert', 'above', 'below', 'about', 'wild'].includes(k)) bad.push('unknown on.' + k.slice(0, 20));
+    for (const k of Object.keys(l.on)) if (!['verb', 'good', 'noise', 'covert', 'alias', 'above', 'below', 'about', 'wild'].includes(k)) bad.push('unknown on.' + k.slice(0, 20));
     if (l.on.good !== undefined && !isGoods(l.on.good)) bad.push('good');
     if (l.on.noise !== undefined && !(Number.isFinite(l.on.noise) && l.on.noise >= 0 && l.on.noise <= 10)) bad.push('noise');
     if ((l.habit !== undefined) !== l.on.verb.some(v => HABITS.includes(v)) || (l.habit !== undefined && !(typeof l.habit === 'string' && l.habit.length < 81 && l.on.verb.length === 1)) || (l.door !== undefined && l.door !== true)) bad.push('habit');
     if (l.crowd !== undefined && !(l.effect === 'ban' && l.on.verb.join() === 'roam')) bad.push('crowd');
     if (l.on.covert !== undefined && l.on.covert !== true) bad.push('covert');
+    if (l.on.alias !== undefined && !(l.on.alias === true && l.on.verb.every(v => v === 'sell' || v === 'swap'))) bad.push('alias');
     if (l.on.wild !== undefined && !(l.on.wild === true && l.effect === 'subsidy' && l.on.verb.join() === 'surrender')) bad.push('wild');                      // paid only for what was caught out of doors
     for (const k of ['above', 'below']) if (l.on[k] !== undefined && !(Number.isFinite(l.on[k]) && l.on[k] >= 0)) bad.push(k);
     if (l.each !== undefined && !(l.each === 'household' && (l.on.verb.every(v => v === 'hold') || (l.effect === 'ration' && l.on.verb.join() === 'surrender')))) bad.push('each');          // built for what a house holds, and what it may hand in
@@ -101,6 +102,7 @@ export function validate(l, data) {
   if ((l.gives !== undefined) !== (plain(l.on) && l.on.verb?.[0] === 'dole') || (l.gives !== undefined && !(l.effect === 'subsidy' && l.on.good && l.period !== undefined))) bad.push('gives');
   if (l.kind !== undefined && !(l.effect === 'subsidy' && plain(l.kind) && isGoods([l.kind.good]) && l.kind.n >= 1)) bad.push('kind');
   if (l.heirs !== undefined && !(l.effect === 'tax' && Array.isArray(l.heirs))) bad.push('heirs');
+  if (l.needy !== undefined) { if (!(plain(l.on) && l.on.verb?.join() === 'gift' && Array.isArray(l.needy) && l.needy.length)) bad.push('needy'); else l.needy.forEach(f => facts(f, 'needy', WHOM)); }
   if (plain(l.on) && l.on.about !== undefined && !some(l.on.about, v => VERBS.includes(v))) bad.push('about');
   if (l.gate !== undefined && !some(l.gate, x => compares(x) && ['stock', 'price'].includes(x.k))) bad.push('gate');
   const upTo = (v, hi) => v === undefined || (typeof v === 'number' && v >= 0 && v <= hi), paid = to => to === undefined || SHARES.includes(to) || (Array.isArray(to) && to.length > 0);
@@ -135,11 +137,13 @@ export class LawBook {
     this.broke = false;    // a town that has used up its credit pays nothing, and its constables work half-heartedly
     this.load = 1;         // share of the usual vigilance left when constables are run off their feet
     this.bits = 0;         // statutes that touched anything assessed since the caller last cleared this
-    this.day = 0; this.wd = 0; this.anytime = false; this.telling = false; this.at = 0;
+    this.day = 0; this.wd = 0; this.anytime = false; this.telling = false; this.unmasking = false; this.at = 0;
     this.verb = ''; this.good = -1; this.qty = 0; this.price = 0; this.slot = -1; this.side = 0;                // the act being weighed, for penalties that depend on it. Kept only while `penal`
     this.now = null;       // the breach commit() has just been told of, for the sentence that may follow
     this.teller = -9;      // who last told the constable something
     this.asked = null;     // the law somebody was last asked about by name
+    this.truth = -1;       // what is really in the bag, while a seller thinks about a name for it; -1: not known. Only while `aliases`
+    this.taker = null;     // who is being given something, for laws that say to whom
     this.full = false;     // no bed left in the lock-up, as everybody can see. Renewed every two hours
     this.heads = new Map(); // how many have been seen in each place since the block began. Only while `crowds`
     this.tame = 0;         // of the lot being handed in, how many are owned up to as bred indoors
@@ -196,6 +200,7 @@ export class LawBook {
     this.kinds = this.laws.some(l => l.kind !== undefined); this.heirs = [...new Map(this.laws.filter(l => l.heirs !== undefined).reverse().map(l => [l.statute, l])).values()];          // one for each typed law
     this.limits = this.laws.some(l => l.effect === 'ban' && l.counts && l.over > 0 && l.on.verb.some(v => ['sell', 'swap', 'operate', 'make'].includes(v)));
     this.crowds = this.laws.some(l => l.crowd !== undefined);
+    this.aliases = orNull(this.laws.filter(l => l.on.alias)); this.needies = this.laws.filter(l => l.needy !== undefined);
     this.choosy = this.laws.some(l => l.on.wild === true); this.quotas = this.laws.some(l => l.effect === 'ration' && l.on.verb[0] === 'surrender');          // does the counter ask where a beast came from, and does it stop taking them?
     this.penal = this.laws.some(l => l.pen !== undefined || l.reward !== undefined);                             // is any penalty more than a plain fine?
     this.dole = this.laws.some(l => trades(l).some(w => w.jobless !== undefined));
@@ -240,6 +245,8 @@ export class LawBook {
     if (w.moneyUnder !== undefined && !(who.money < w.moneyUnder)) return false;
     if (w.jobless !== undefined && w.jobless !== (who.job < 0 && who.firm < 0 && !(who.lets > 2))) return false;
     if (w.homeless !== undefined && w.homeless !== (who.house < 0)) return false;
+    if (w.owes !== undefined && w.owes !== (who.money < 0 || (this.town !== null && who.house >= 0 && this.town.H[who.house].owner !== who.id && this.town.H[who.house].arrears > 0))) return false;
+    if (w.hungry !== undefined && w.hungry !== (who.hunger > 0)) return false;
     if (w.ageOver !== undefined && !(who.age > w.ageOver)) return false;
     if (w.ageUnder !== undefined && !(who.age < w.ageUnder)) return false;
     if (w.workedOver !== undefined && !(who.worked > w.workedOver)) return false;
@@ -260,7 +267,9 @@ export class LawBook {
   list(verb, g) { return (verb === 'make' || verb === 'gather') && this.wild[g] ? this.harvest : this.by[verb]; }
   asleep(l) { return l.shut === true || l.i >= this.base && (l.bit === this.off || this.off === -2 || (this.off === -3 && l.bit !== this.only)); }
   hits(l, verb, who, g, slot, place, noise) {
+    if (l.on.alias) return this.misnamed(l, who, g, slot, place);
     if (l.goodSet !== null && !l.goodSet.has(g)) return false;
+    if (l.needy !== undefined && !(this.taker !== null && l.needy.some(f => this.fits(f, this.taker, this.home(this.taker))))) return false;
     if (l.on.noise && !(noise >= l.on.noise)) return false;
     if (l.rite && l.rite !== noise) return false;
     if (l.on.about !== undefined && !this.asked?.on.verb.some(v => l.on.about.includes(v))) return false;
@@ -269,6 +278,11 @@ export class LawBook {
     if (l.spots && !this.within(l, place)) return false;
     if (l.clock && !this.anytime && !STATES.has(verb) && !this.inTime(l, slot)) return false;
     return this.covers(l, who, place, g, slot);
+  }
+  /** Sold over a counter as something it is not? The law may name the thing or the name. Only a seller choosing a name, and features.js told() afterwards, know what is in the bag. */
+  misnamed(l, who, g, slot, place) {
+    if (this.truth < 0 || this.truth === g || (this.telling && !this.unmasking) || (place >> 2 & 31) === 0 || (l.goodSet !== null && !l.goodSet.has(g) && !l.goodSet.has(this.truth))) return false;
+    return !(l.placeIx >= 0 && l.placeIx !== (place & 3)) && !(l.spots && !this.within(l, place)) && !(l.clock && !this.anytime && !this.inTime(l, slot)) && this.covers(l, who, place, g, slot);
   }
   /**
    * What the law makes of one event. Pure, apart from `bits`.

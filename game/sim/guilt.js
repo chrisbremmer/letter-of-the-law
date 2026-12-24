@@ -100,21 +100,24 @@ const SAME = { wild: 'wild|stray|strays|feral|loose', 'per house': 'house|houses
 /** Does the player's own sentence say so already, or the law that was made of it? Then it is no gap, whatever else went wrong. */
 function says(record, rule, word) {
   if (word === 'how many') return record.rules.some((r) => r.do === 'cap' && r.act === rule.act && r.amt?.unit === 'item');
-  return new RegExp(`\\b(${SAME[word] ?? word})\\b`, 'i').test(record.typed) || (!SAME[word] &&
+  return new RegExp(`\\b(${SAME[word] ?? word})\\b`, 'i').test(record.text ?? record.typed) || (!SAME[word] &&
     record.rules.some((r) => r.do === 'ban' && r.act === rule.act && overlaps(r, rule)));
 }
 /**
  * Which part of the player's sentence let this through, or null: for a change to the book, for plain obedience, and for a breach the law
- * already covers. from and to count letters in record.typed; with `omitted` they are both the place for the caret.
+ * already covers. from and to count letters in record.typed; with `omitted` they are both the place for the caret. Of a law whose words
+ * were changed since, they are null, and `now` holds the words in force with places of their own: { text, from, to }.
  */
 export function guilty(event, record) {
   if (!event || event.change || !record?.typed || record.via === 'crown') return null; let at = null;
+  const now = record.text && record.text !== record.typed ? record.text : null;
+  const mark = (from, to, more) => ({ ...(now ? { from: null, to: null, now: { text: now, from, to } } : { from, to }), ...more });
   for (const [ruleIndex, r] of record.rules.entries()) for (const [field, wouldCover, missing, other] of relaxed(r, event, record)) {
-    if (!covers(wouldCover, record)) continue; at ??= finder(record.typed);
+    if (!covers(wouldCover, record)) continue; at ??= finder(now ?? record.typed);
     const thing = at.obj(r, event.good), hit = missing ? null : at[field](r, event.good), say = missing ?? unsaid(field, wouldCover);
-    if (hit) return { ruleIndex, field, from: hit[0], to: hit[1], omitted: null, wouldCover };
+    if (hit) return { ruleIndex, field, ...mark(hit[0], hit[1], { omitted: null, wouldCover }) };
     if (say && !says(record, wouldCover, say)) { const i = thing ? thing[0] : at.end();
-      return { ruleIndex: other ? record.rules.indexOf(other) : ruleIndex, field, from: i, to: i, omitted: say, wouldCover }; } }
+      return { ruleIndex: other ? record.rules.indexOf(other) : ruleIndex, field, ...mark(i, i, { omitted: say, wouldCover }) }; } }
   return null;
 }
 
@@ -130,16 +133,21 @@ function ideas(event, r, g, record) {
     if (['breed', 'resell', 'passoff'].includes(event.act))
       out.push({ do: 'ban', act: event.act === 'resell' ? 'sell' : 'breed', obj: structuredClone(r.obj), pen: { kind: 'fine', n: 20 } });
     if (r.amt?.unit === 'coin') out.push(set({ amt: r.amt.n > 1 ? { ...r.amt, n: Math.floor(r.amt.n / 2) } : { ...r.amt, unit: 'sixpence' } }));
+    // what comes off a ship is sold by nobody who lives here, so it is the buyers who have to be told
+    if (event.act === 'resell') out.push(noBuying(r));
   } else if (g.field === 'when') {
     const [a, b] = r.when.hours; out.push(asked); if ((b - a + 24) % 24 <= 18) out.push(set({ when: { ...r.when, hours: [(a + 22) % 24, (b + 2) % 24] } }));
   } else {
     out.push(asked); const p = asked.pen ?? pen; if (g.field === 'act' && flat(p) && p.n < 30) out.push({ ...asked, pen: { kind: 'fine', n: 30 } });
+    if (event.act === 'resell') out.push(noBuying(r));
   }
-  if (r.do === 'ban' && flat(pen) && pen.n < 200) out.push(set({ pen: { ...pen, n: Math.min(200, Math.max(20, pen.n * 5)) } }));
+  if (event.act === 'relabel' && r.do !== 'floor') out.push({ do: 'ban', act: 'mislabel', obj: wordFor(event.good) ?? structuredClone(r.obj), pen: { kind: 'fine', n: 20 } });
+  else if (r.do === 'ban' && flat(pen) && pen.n < 200) out.push(set({ pen: { ...pen, n: Math.min(200, Math.max(20, pen.n * 5)) } }));
   // a new reward would take the place of the limit that goes with it
   const kept = record.rules.filter((q) => q !== r && q.do === 'cap' && q.act === 'surrender'), alone = (o) => !Array.isArray(o) && PAYS.has(o.do);
   return kept.length ? out.map((o) => (alone(o) ? [o, ...kept] : o)) : out;
 }
+const noBuying = (r) => ({ ...alsoBan(r, 'buy'), pen: { kind: 'fine', n: 20 } });
 /** A rule without its fine, to tell whether two say the same. */
 const bald = (r) => JSON.stringify({ ...r, pen: 0 });
 /** The law in words, with its fine where that is what is new. */
@@ -183,7 +191,7 @@ export function patches(before, event, record, { book = null, onDay = null } = {
     const left = record.rules.filter((r) => !x.rules.some((n) => overlaps(n, r)));
     const stay = left.length === record.rules.length ? record.laws
       : translateAll(left, { id: record.id, facts: keepFacts(record.facts, facts) }).laws;
-    const now = count(week([...others, ...stay, ...x.laws]), event, any); if (now >= was) continue;
+    const now = count(week([...others, ...stay, ...x.laws]), event, any); if (now > was * 0.8) continue;     // one in 68 fewer is luck, not a mend
     const fits = rules.some((r) => bald(r) === bald(g.wouldCover)) && now * 2 <= was ? 0 : 1;
     const sheet = { typed: text, toWit: null, rules: x.rules, changes: [], via: 'mend', keepBoth: false };
     tried.push({ fits, stop: null, text, sheet, was, now });

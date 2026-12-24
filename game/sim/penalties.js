@@ -29,7 +29,7 @@ export function reaches(r, to, roles) {
   if (to === 'town' || to === 'informer' || to === 'finder' || to === 'guard') return true;
   if (to === 'victim') return WRONGED.has(r.act);
   if (to in WHO) return roles.includes(to) || (WHO[to].trade !== null && WHO[to].trade?.[0] !== '!') || to === 'unemployed';
-  return to === 'idle' || to === 'homeless';
+  return ['idle', 'homeless', 'hungry', 'in_debt'].includes(String(to));
 }
 
 // ---- what a penalty is worth avoiding -----------------------------------------------------------------------------------

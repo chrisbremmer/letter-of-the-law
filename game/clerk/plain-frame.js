@@ -1,0 +1,72 @@
+// The frame round an order. A lawyer writes "a tax of one tenth shall be levied upon all rents received", a foreigner "it is not allowed to
+// drink in the morning", a mayor "I am in charge now so everyone hops". Inside each stands a plain order, and that is what the grammar can
+// read. clerk.js asks for it when the words as they were typed have no reading; what was typed stays on the sheet, and account.js
+// compares it with the law, so that nothing is lost here in silence. A line may only change how a thing is said, and never what.
+import { undo } from './literal.js';
+
+const FOLK = '(?:any ?one|any ?body|every ?one|every ?body|people|all persons|persons?|those|citizens?)', MODAL = '(?:must|shall|should|will|has to|have to|is to|are to)', MAY = '(?:may|can|could)';
+const SPAN = '(day|week|month|year)', PART = { half: 50, third: 33, quarter: 25, fifth: 20, tenth: 10, twentieth: 5, hundredth: 1 }, TIMES = { one: 'once', two: 'twice', 1: 'once', 2: 'twice' };
+/** Before an order, and none of its business. */
+const PREAMBLE = [
+  /^(?:(?:hi|hello|ok(?:ay)?|right|well)[,!. ]+)?(?:i(?:'?m| am)|we(?:'?re| are)) (?:in charge|the (?:boss|king|queen|mayor|magistrate)) (?:now|here|today)?[,. ]*(?:and )?(?:so|therefore|which means)[, ]+(?:now )?/i,
+  /^(?:whereas .+?, )?(?:be it (?:hereby )?(?:enacted|resolved|ordained|decreed)|it is (?:hereby )?(?:enacted|resolved|ordained|provided|further provided))(?: that)?[,:]? /i,
+  /^(?:it is the law|the law (?:is|says)|notice is (?:hereby )?given|(?:the )?(?:council|court|magistrate|town) (?:hereby )?(?:orders|rules|declares|decrees|resolves)) that /i,
+  /^(?:in accordance with|pursuant to|under|by virtue of) (?:this|the) (?:law|act|order|decree|bylaw)[, ]+/i,
+];
+const FRAMES = [
+  // people whose first language is another
+  [/\b(must|can|may|should|shall|will|can(?:'?t|not| not)|must not|may not|should not|shall not) to (?=[a-z])/gi, '$1 '],
+  [/^(please |pls )?to not (?=[a-z])/i, '$1do not '], [/^(please |pls )to (?=[a-z])/i, '$1'], [/^(?:please |pls )?not to (?=[a-z]+ )/i, 'do not '],
+  [/\b(?:every|all|each) (?:the )?(?:peoples?|persons)\b/gi, 'everyone'], [/\bchildrens\b/gi, 'children'], [/\bpeoples\b/gi, 'people'], [/\bbreads\b/gi, 'loaves of bread'],
+  [/\b(?:the )?old (?:persons?|peoples)\b/gi, 'old people'], [/\b(?:the )?poor (?:persons?|peoples|famil(?:y|ys|ies))\b/gi, 'the poor'], [/\b(?:the )?rich persons?\b/gi, 'the rich'],
+  [/^(?:to )?who (?=(?:do(?:es)?(?:n'?t| not)|has|have|is|are|not|wants?|makes?|sells?|steals?|breaks?|comes?|goes|works?) )/i, 'whoever '], [/\bto who (?=(?:has|have|is|are|does|do) )/gi, 'to anyone who '],
+  [/\bwhoever do(?:n'?t| not) /gi, 'whoever does not '], [/\b(night|evening|morning|day) (?:the|all the) (?=\w+ (?:must|may|shall|should|can))/i, '$1, all the '],
+  [/^it must be (?!that\b)([a-z]+) (in|at|on) (.+)$/i, 'there must be $1 $2 $3'], [/\bmust be close\b/gi, 'must be closed'], [/\bmust be open(?:ed)?\b/gi, 'must be open'], [/\bminimum (one|two|three|a|an|\d+)\b/gi, 'at least $1'],
+  [/\bfor (?=(?:catch|make|sell|buy|keep|stop|help|feed|clean) )/gi, 'to '],
+  // "it is not allowed to", "is forbidden to"
+  [new RegExp(`^(?:it )?(?:is|shall be|will be) (?:strictly |absolutely |hereby )?(?:not (?:allowed|permitted|ok(?:ay)?|legal|lawful|possible)|forbidden|prohibited|illegal|unlawful|an offence|a crime)(?: for ${FOLK})? to (?=[a-z])`, 'i'), 'nobody may '],
+  [/^(?:it )?(?:is|shall be|will be) (?:strictly |absolutely |hereby )?(?:not (?:allowed|permitted)|forbidden|prohibited|illegal|unlawful) for (?!every|any)(.+?) to (?=[a-z])/i, '$1 may not '],
+  [/^(?:it )?(?:is|shall be|will be) (?:hereby )?(?:obligat\w+|compulsory|mandatory|required|necessary|the duty of every\w+)(?: for (?:every ?one|every ?body|all|people))? to (?=[a-z])/i, 'everyone must '],
+  [/^(?:it )?(?:is|shall be) the duty of (.+?) to (?=[a-z])/i, '$1 must '],
+  // how often, how many
+  [new RegExp(`\\b(?:in|on|during|within) (?:any|a|one|each|every)(?: (?:one|given|single))? ${SPAN}\\b`, 'gi'), 'a $1'], [new RegExp(`(\\b(?:one|two|three|four|five|\\d+)\\b.*?) in the ${SPAN}\\b`, 'gi'), '$1 a $2'],
+  [/\bper annum\b/gi, 'a year'], [new RegExp(`\\b(one|two|1|2) times?(?: (?:in|per|a|each|every)(?: the| a)?)? ${SPAN}\\b`, 'gi'), (a, n, s) => `${TIMES[n.toLowerCase()]} a ${s}`],
+  // parts of a whole
+  [/\b(?:a |one[ -])(half|third|quarter|fifth|tenth|twentieth|hundredth)(?: part)? (?=of |shall |on )/gi, (a, p) => `${PART[p.toLowerCase()]} percent `], [/\b(two)[ -]thirds (?=of )/gi, '67 percent '], [/\b(three)[ -]quarters (?=of )/gi, '75 percent '],
+  // taxes
+  [/^(?:a |the )?(tax|duty|levy|toll) of (.+?) (?:shall|will|must|is to|should) be (?:levied|imposed|charged|laid|placed|put|collected|paid|due|payable) (?:up)?on (?:all |every |each |any |the )*(.+?)(?: (?:received|collected|made|sold|paid|due))?$/i, (a, t, n, x) => `a tax of ${n} on ${x}`],
+  [/^(?:a |the )?(tax|duty|levy|toll) (?:shall|will|must|is to|should) be (?:levied|imposed|charged|laid|placed|put|collected|paid) (?:up)?on (?:all |every |each |any |the )*(.+?) (?:at (?:a rate of |the rate of )?|of )(.+)$/i, (a, t, x, n) => `a tax of ${n} on ${x}`],
+  // the lawyer's people
+  [/\bwho(?:m)?so(?:ever)?\b/gi, 'whoever'], [/\b(?:any|a|every|each) (?:person|one|body|man|woman|citizen|resident|inhabitant|individual)(?:,? being)? (?:who|that|which) (?:shall |should |may )?/gi, 'anyone who '],
+  [new RegExp(`^(?:any (?:person|one)|anyone|whoever|persons?|those|people)(?: who (?:is|are))? (?:found guilty|convicted) of (?:the )?(\\w+)`, 'i'), (a, x) => ({ theft: 'thieves', stealing: 'thieves', robbery: 'thieves', burglary: 'thieves', smuggling: 'smugglers' }[x.toLowerCase()] ?? `anyone caught ${/ing$/i.test(x) ? x : `at ${x}`}`)],
+  [/\bable-?bodied (?=[a-z])/gi, ''], [/\b(?:householders?)\b/gi, (w) => (/s$/i.test(w) ? 'households' : 'household')], [/\b(under|over|below|above) (\w+) years(?: of age| old)?\b/gi, '$1 $2'], [/\b(\w+) years of age\b/gi, '$1'],
+  [/\b(child(?:ren)?(?: under \w+)?|minors?) ((?:shall|may|must|can|is to|are to)(?: not)?) be (?:employed|put to work|engaged|hired)(?: in any (?:trade|work|business|capacity))?\b/gi, '$1 $2 work'],
+  [/\b(?:save|saving) (?=(?:on|in|for|with|where|when|that|at) )/gi, 'except '], [/\b(?:shall|will|must) be guilty of an offence\b/gi, 'pays a fine'],
+  [/\b(?:dwellings?|dwelling-?houses?|residences?|abodes?)\b/gi, (w) => (/s$/i.test(w) ? 'houses' : 'house')], [/\bintoxicated\b/gi, 'drunk'], [/\b(?:upon|on to)\b/gi, 'on'], [/\bpremises\b/gi, 'shops'], [/\bincome\b/gi, 'wages'],
+  [/\b(may|shall|must|can|will)( not)? exceed\b/gi, (a, m, no) => (no || /^(?:may|can)$/i.test(m) ? `may${no ? ' not' : ''} be more than` : `${m} be more than`)], [/\b(?:strikes?|assaults?|hits) (another|another person|any other person|others)\b/gi, 'fights'],
+  [/\b(fisher(?:s|man|men)?|person|nobody|no ?one|anyone|boat|sailors?) (may|shall|must|can)( not)? land (?=(?:more|any|at|over|[a-z]+ )*\w* ?fish\b)/gi, '$1 $2$3 catch '],
+  [/\b(?:be )?(?:confined|detained|held|imprisoned|locked up) for (one|a|two|three|four|five|six|\d+) (?:day and )?night(s?)\b/gi, (a, n, many) => `go to jail for ${n} day${many}`],
+  [/^(whoever|any ?one who|those who|people who|he who) ((?:does not |do not )?\w+(?: \w+){0,3}?) (?:do(?:es)?(?:n'?t| not)|shall not|must not) (?=[a-z]+)/i, '$1 $2 may not '],
+  // a stray one
+  [/^(?:(?:any|all|every|a|an) )?([a-z]+) (?:which (?:is|are) |that (?:is|are) )?(?:found |caught |seen )?(?:wandering|roaming|straying|running|loose|at large)(?: (?:at large|loose|free|wild|about|around|the streets?))* (?=(?:may|must|shall|should|can|is|are|will|belongs?)\b)/i, 'stray $1 '],
+  [/\b(?:seized|impounded|taken into custody|confiscated)\b/gi, 'caught'],
+];
+const ago = (s) => s.replace(/\s+/g, ' ').replace(/ ,/g, ',').trim();
+/** "In the night all the doors must be closed": when, after what. Not a condition, and not a place. */
+const LEADING = /^((?:in|at|on|during|every|each|before|after|once|twice)(?: \S+){0,3}? (?:night|evening|morning|afternoon|noon|midnight|day|week|month|year|dark|dawn|dusk|sunset|sunrise|winter|summer|spring|autumn|(?:mon|tues|wednes|thurs|fri|satur|sun)days?)s?)(?:, | )((?:all|every\w*|each|no|nobody|any\w*|the|people|\w+s) .+)$/i;
+const last = (s) => { const m = LEADING.exec(s); return m && !/^(?:every|each) \w+$/i.test(m[2]) && !/^once (?:the|it)\b/i.test(m[1]) ? `${m[2]} ${m[1].toLowerCase().replace(/^in the night$/, 'at night')}` : s; };
+/** "Geese may be caught by any citizen": any citizen may catch geese. "Houses shall be kept clean at the expense of the landlord": landlords must. */
+function active(s) {
+  const cost = new RegExp(`^(.+?) (${MODAL}) be (\\w+)( .+?)? at (?:the )?(?:expense|cost) of (?:the |his |her |their |its )?(.+)$|^(.+?) (${MODAL}) be (\\w+)( .+?)? at (?:the )?([a-z]+?)(?:'s|s'|s)? (?:own )?(?:expense|cost)$`, 'i').exec(s);
+  if (cost) { const [, a1, , d1, r1, w1, a2, , d2, r2, w2] = cost, v = undo((d1 ?? d2).toLowerCase()); const who = w1 ?? w2; if (v) return `${/s$|people|poor|rich|town|every|each/i.test(who) ? who : `${who}s`} must ${v} ${(a1 ?? a2).toLowerCase()}${r1 ?? r2 ?? ''}`; }
+  const by = new RegExp(`^(.+?) (${MODAL}|${MAY})( not| only)? be (\\w+)( .+?)? (only )?by ((?:any|every|each|all|the|a|an|no) .+|[a-z]+s|any ?one|every ?one|no ?body)$`, 'i').exec(s);
+  if (by && !/^(?:the )?(?:town|law|court|magistrate|clerk|night|day|sea|boat|ship)$/i.test(by[7]) && !/^(?:no|nobody|not|only)\b/i.test(by[1])) { const v = undo(by[4].toLowerCase()), only = /only/i.test(by[3] ?? '') || by[6];
+    if (v) return `${only ? 'only ' : ''}${by[7]} ${by[2]}${/not/i.test(by[3] ?? '') ? ' not' : ''} ${v} ${by[1].replace(/^(?:any|all|every) /i, '')}${by[5] ?? ''}`; }
+  return s;
+}
+/** The plain order inside, or the text itself when there is no frame to take off. */
+export function unframe(text) {
+  let s = String(text).replace(/[’‘`]/g, "'").replace(/\s+/g, ' ').trim(); const end = /[.!]+$/.exec(s)?.[0] ?? ''; s = s.slice(0, s.length - end.length); const was = s;
+  for (const p of PREAMBLE) s = s.replace(p, ''); for (const [cue, to] of FRAMES) s = s.replace(cue, to);
+  s = ago(active(last(ago(s)))); return s.toLowerCase() === was.toLowerCase() || s.split(' ').length < 2 ? text : s + end;
+}
